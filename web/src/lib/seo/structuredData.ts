@@ -5,7 +5,7 @@
 // is not an article). Periodical only sets properties the dataset
 // actually confirms (see docs/JOURNAL-DATA-AUDIT.md) -- no fabricated
 // identifiers, no impact/indexing claims (brief §68).
-import { site, externalSystems } from '@/data/site';
+import { site, externalSystems, socialAccounts } from '@/data/site';
 import type { Journal } from '@/types';
 
 export function organizationJsonLd() {
@@ -23,7 +23,7 @@ export function organizationJsonLd() {
       addressLocality: office.addressLocality.en,
       addressCountry: office.addressCountry,
     })),
-    sameAs: Object.values(externalSystems),
+    sameAs: [...Object.values(externalSystems), ...Object.values(socialAccounts)],
   };
 }
 

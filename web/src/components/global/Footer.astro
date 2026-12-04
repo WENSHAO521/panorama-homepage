@@ -2,7 +2,7 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import Logo from '@/components/ui/Logo.astro';
 import { footerPlatformLogos, getFooterGroups, getLegalNav } from '@/data/navigation';
-import { getOfficeDirectory, site } from '@/data/site';
+import { getOfficeDirectory, rssFeeds, site, socialAccounts } from '@/data/site';
 import { getNavigationLabels } from '@/i18n/navigation';
 import { localizePath } from '@/i18n/utils';
 
@@ -83,13 +83,33 @@ const year = new Date().getFullYear();
 
     <div class="site-footer__legal">
       <p class="text-caption">© {year} {site.legalName}. {labels.allRightsReserved}</p>
-      <nav aria-label={labels.legal}>
-        <ul class="site-footer__legal-list" role="list">
-          {legalNav.map((item) => (
-            <li><a href={item.path} class="text-caption">{item.label}</a></li>
-          ))}
+      <div class="site-footer__legal-end">
+        <nav aria-label={labels.legal}>
+          <ul class="site-footer__legal-list" role="list">
+            {legalNav.map((item) => (
+              <li><a href={item.path} class="text-caption">{item.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <!-- Same three icons, in the same order, as the books.panorama-sg.com footer. -->
+        <ul class="site-footer__social" role="list" aria-label={labels.socialMedia}>
+          <li>
+            <a href={rssFeeds.articles} type="application/rss+xml" title={labels.rssFeed} aria-label={labels.rssFeed}>
+              <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#f26522"></rect><circle cx="4.4" cy="11.6" r="1.5" fill="#fff"></circle><path d="M3 7.2a5.8 5.8 0 0 1 5.8 5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M3 3.6a9.4 9.4 0 0 1 9.4 9.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg>
+            </a>
+          </li>
+          <li>
+            <a href={socialAccounts.facebook} target="_blank" rel="noopener noreferrer me" title="Facebook" aria-label="Facebook">
+              <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#1877f2"></rect><path d="M10.9 16v-5.8h1.95l.3-2.27H10.9V6.48c0-.66.18-1.1 1.12-1.1h1.2V3.35a16 16 0 0 0-1.75-.09c-1.73 0-2.92 1.06-2.92 3v1.67H6.6v2.27h1.95V16Z" fill="#fff"></path></svg>
+            </a>
+          </li>
+          <li>
+            <a href={socialAccounts.x} target="_blank" rel="noopener noreferrer me" title="X (Twitter)" aria-label="X (Twitter)">
+              <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#fff"></rect><path d="M10.53 3.5h1.66L8.56 7.65l4.27 5.65H9.49L6.87 9.87 3.87 13.3H2.21l3.88-4.44L2 3.5h3.42l2.37 3.13Zm-.58 8.8h.92L4.93 4.44h-.99Z" fill="#000"></path></svg>
+            </a>
+          </li>
         </ul>
-      </nav>
+      </div>
     </div>
   </div>
 </footer>
@@ -353,6 +373,39 @@ const year = new Date().getFullYear();
       column-gap: clamp(1.25rem, 3vw, 3.25rem);
       row-gap: 1rem;
     }
+  }
+
+  .site-footer__legal-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .site-footer__social {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 44px hit area around a 20px mark, as on the books site. */
+  .site-footer__social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--p-radius-button);
+    transition: transform var(--p-duration-base) var(--p-ease-standard);
+  }
+
+  .site-footer__social a:hover { transform: translateY(-2px); }
+
+  .site-footer__social svg { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer__social a:hover { transform: none; }
   }
 
   @media (max-width: 639px) {
