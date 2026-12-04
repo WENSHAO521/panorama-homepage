@@ -129,6 +129,21 @@ export const externalSystems = {
   credentials: 'https://credentials.panorama-sg.com',
 } as const;
 
+// Group social accounts, shared with books.panorama-sg.com (its footer links
+// the same two). Shown as icons in the site footer.
+export const socialAccounts = {
+  facebook: 'https://www.facebook.com/profile.php?id=61581396227968',
+  x: 'https://x.com/GroupSchol95504',
+} as const;
+
+// RSS feeds built by src/pages/feed.xml.ts and src/pages/news/feed.xml.ts,
+// plus the books site's own new-titles feed.
+export const rssFeeds = {
+  articles: '/feed.xml',
+  announcements: '/news/feed.xml',
+  books: `${externalSystems.books}/feed.xml`,
+} as const;
+
 export const corporateStructure = {
   group: 'Panorama Scholarly Group',
   divisions: [
