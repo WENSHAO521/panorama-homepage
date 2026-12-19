@@ -1,69 +1,184 @@
 ---
-import SectionHeading from '@/components/ui/SectionHeading.astro';
-import JournalMarquee from './JournalMarquee.astro';
+import { Image } from 'astro:assets';
+import PhraseText from '@/components/ui/PhraseText.astro';
 import { getContent } from '@/i18n/content';
 import { localizePath } from '@/i18n/utils';
+import { getActiveJournals } from '@/lib/content/journals';
+import { getAllImprints } from '@/lib/content/imprints';
+import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
+import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
+import atriLogo from '@/assets/partners/asia-technology-research-institute-logo.png';
+import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
+import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
+import taoistLogo from '@/assets/partners/taoist-association-korea-logo.png';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
+
+// Every active journal with a cover, grouped by imprint order, scrolls past
+// in one band. The list is rendered twice so the loop has no seam; the copy
+// is hidden from assistive technology.
+const imprints = getAllImprints();
+const imprintOrder = new Map(imprints.map((imprint, index) => [imprint.slug, index]));
+const imprintName = new Map(imprints.map((imprint) => [imprint.slug, imprint.name]));
+const journals = getActiveJournals()
+  .flatMap((journal) => {
+    const cover = getJournalCoverAsset(journal.cover);
+    return cover ? [{ journal, cover }] : [];
+  })
+  .sort((a, b) => (imprintOrder.get(a.journal.imprint) ?? 9) - (imprintOrder.get(b.journal.imprint) ?? 9));
+
+const logoPaths = [
+  '/indexes/Crossref.svg', '/indexes/Google_Scholar.png', '/indexes/OpenAlex.png', '/indexes/Dimensions.png',
+  '/indexes/CLOCKSS.png', '/indexes/LOCKSS.png', '/indexes/ISSN.png', '/indexes/ISNI.png',
+  '/indexes/DOI_Foundation.png', '/indexes/Zenodo.svg', '/indexes/OpenAIRE.svg', '/indexes/PKP.svg',
+  '/indexes/PhilPapers.svg', '/indexes/Semantic_Scholar.png', '/indexes/BASE.png',
+];
+const logos = [
+  { name: 'Asia Technology Research Institute', src: atriLogo },
+  { name: 'Shiharr Publishing', src: shiharrLogo, invert: true },
+  { name: 'J&L Academic Group', src: jandlLogo },
+  { name: 'Taoist Association of Korea', src: taoistLogo },
+  ...logoPaths.flatMap((path) => {
+    const src = getIndexLogoAsset(path);
+    const name = path.split('/').pop()!.replace(/\.\w+$/, '').replace(/_/g, ' ');
+    return src ? [{ name, src }] : [];
+  }),
+];
 ---
 
-<section class="row featured-journals">
-  <div class="container-wide">
-    <div class="featured-journals__header">
-      <SectionHeading
-        title={t('home.featuredJournals')}
-        lede={t('home.featuredLede')}
-      />
-      <a href={localizePath('/journals/', locale)} class="featured-journals__link">{t('common.browseJournals')}</a>
+<section class="featured" aria-labelledby="featured-title">
+  <div class="container-wide featured__head">
+    <div>
+      <h2 id="featured-title" class="featured__title"><PhraseText text={t('home.featuredJournals')} locale={locale} /></h2>
+      <p class="featured__lede">{t('home.featuredLede')}</p>
+    </div>
+    <a href={localizePath('/journals/', locale)} class="featured__link">{t('common.browseJournals')} <span aria-hidden="true">→</span></a>
+  </div>
+
+  <div class="marquee marquee--covers" dir="ltr">
+    <div class="marquee__track">
+      {[0, 1].map((copy) => (
+        <ul class="marquee__group" role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {journals.map(({ journal, cover }) => (
+            <li>
+              <a
+                href={journal.journalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabindex={copy === 1 ? -1 : undefined}
+                style={`--imprint: var(--imprint-${journal.imprint})`}
+              >
+                <Image src={cover} alt="" width={416} height={588} widths={[208, 416]} sizes="13rem" loading="lazy" />
+                <span class="marquee__imprint">{imprintName.get(journal.imprint)}</span>
+                <span class="marquee__name" dir="auto">{journal.title}</span>
+                <span class="visually-hidden">({t('common.opensNewTab')})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   </div>
-  <JournalMarquee locale={locale} />
+
+  <div class="container-wide featured__partners">
+    <p>{t('home.partnersLabel')}</p>
+  </div>
+  <div class="marquee marquee--logos" dir="ltr">
+    <div class="marquee__track">
+      {[0, 1].map((copy) => (
+        <ul class="marquee__group" role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {logos.map((logo) => (
+            <li class:list={[{ 'is-inverse': 'invert' in logo && logo.invert }]}><Image src={logo.src} alt={copy === 1 ? '' : logo.name} height={112} widths={[240, 480]} sizes="15rem" loading="lazy" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
 </section>
 
 <style>
-  .featured-journals {
-    background: var(--surface-primary);
-    padding-block: 3.5rem 3.5rem;
-  }
+  .featured { padding-block: clamp(3.5rem, 6vw, 4.5rem) clamp(3rem, 5vw, 4rem); background: var(--surface-primary); }
 
-  .featured-journals :global(.section-heading__title) {
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.12;
-  }
-
-  .featured-journals :global(.section-heading__lede) {
-    margin-top: 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .featured-journals__header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .featured-journals__link {
-    margin-top: 0.5rem;
-    color: var(--text-primary);
-    font-size: 0.875rem;
-    font-weight: var(--fw-semibold);
+  .featured__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
+  .featured__title { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
+  .featured__lede { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
+  .featured__link {
+    color: var(--text-accent);
+    font-size: 0.9375rem;
+    font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: var(--brand-accent);
-    text-underline-offset: 0.35em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
     white-space: nowrap;
   }
+  .featured__link:hover { color: var(--text-link-hover); }
+  .featured__link span { display: inline-block; transition: transform var(--p-duration-base); }
+  .featured__link:hover span { transform: translateX(3px); }
+  .featured__link span:dir(rtl) { transform: scaleX(-1); }
 
-  .featured-journals__link span {
-    margin-inline-start: 0.25rem;
-    font-size: 1rem;
+  .marquee {
+    overflow: hidden;
+    padding-block: 0.9rem 0.5rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .marquee--covers { margin-top: 2.25rem; }
+  .marquee__track { display: flex; width: max-content; animation: marquee 90s linear infinite; }
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track { animation-play-state: paused; }
+  .marquee__group { display: flex; gap: 1.75rem; margin: 0; padding: 0 1.75rem 0 0; list-style: none; }
+
+  .marquee--covers a { display: flex; flex-direction: column; gap: 0.6rem; width: 13rem; color: var(--text-primary); text-decoration: none; }
+  .marquee--covers :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 400 / 566;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgb(20 25 24 / 0.14), 0 14px 28px -14px rgb(20 25 24 / 0.4);
+    transition: transform var(--p-duration-base) var(--p-ease-standard);
+  }
+  .marquee--covers a:hover :global(img) { transform: translateY(-4px); }
+  .marquee--covers a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 4px; }
+  .marquee__imprint { color: var(--imprint); font-size: 0.75rem; font-weight: 600; }
+  .marquee__name { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; unicode-bidi: plaintext; }
+
+  .featured__partners { margin-top: 3.5rem; }
+  .featured__partners p { margin: 0; color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
+
+  .marquee--logos .marquee__track { animation-duration: 110s; animation-direction: reverse; }
+  .marquee--logos .marquee__group { gap: 5rem; padding-inline-end: 5rem; align-items: center; }
+  .marquee--logos li { display: flex; align-items: center; height: 5.25rem; }
+  .marquee--logos :global(img) {
+    display: block;
+    width: auto;
+    height: 3.5rem;
+    max-width: 15rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.85;
+    mix-blend-mode: multiply;
+    transition: filter var(--p-duration-base), opacity var(--p-duration-base);
+  }
+  .marquee--logos :global(img:hover) { filter: none; opacity: 1; }
+  .marquee--logos .is-inverse :global(img), .marquee--logos .is-inverse :global(img:hover) { filter: grayscale(1) invert(1); }
+
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @media (max-width: 767px) {
+    .marquee--covers a { width: 9.5rem; }
+    .marquee__name { font-size: 0.9375rem; }
+    .marquee__track { animation-duration: 70s; }
+    .marquee--logos .marquee__group { gap: 2.5rem; padding-inline-end: 2.5rem; }
+    .marquee--logos :global(img) { height: 2.5rem; max-width: 10rem; }
   }
 
-  .featured-journals__link:hover { color: var(--interactive-default); }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { overflow-x: auto; }
+    .marquee__track { animation: none; }
+    .marquee__group[aria-hidden='true'] { display: none; }
+  }
 </style>

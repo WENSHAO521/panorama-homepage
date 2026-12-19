@@ -18,41 +18,40 @@
 
 :root {
   /* ───────────────────────── PRIMITIVE: COLOUR ───────────────────────── */
-  /* Japanese Editorial Minimalism — warm, restrained, low-chroma.
-     Kinari (unbleached silk) is the canvas, Unohana (deutzia white) the
-     card stock, Sumi (ink) the group brand colour, with Shu (vermilion)
-     used sparingly for links and small labels. Kincha gold is kept for
-     rules and ornaments only. Contrast ratios are recorded in
-     docs/DESIGN-SYSTEM.md §Colour. */
+  /* 2026-12 redesign: warm paper canvas, green-black ink, the wordmark's
+     deep teal (#244344) as the group brand colour, and a brick vermilion
+     used sparingly for links and small labels. The primitive names are
+     kept from the earlier palette so every selector picks up the new
+     values. Ink #151918 is 17:1 on paper; vermilion #AE4329 is 5.3:1. */
 
   /* Paper — Kinari / Unohana */
-  --p-paper-0:      #FDFBF6; /* Unohana — cards, raised surfaces */
-  --p-paper-50:     #F7F3EC; /* Kinari — page background */
-  --p-paper-100:    #EDE6DA; /* secondary bands */
-  --p-paper-200:    #E3DBCC;
+  --p-paper-0:      #FFFFFF; /* Unohana — cards, raised surfaces */
+  --p-paper-50:     #FAF8F4; /* Kinari — page background */
+  --p-paper-100:    #F0ECE4; /* secondary bands */
+  --p-paper-200:    #E6E1D6;
 
   /* Sumi ink neutrals (warm undertone) */
-  --p-ink-900:      #2B2724; /* body text — 13.4:1 on Kinari */
-  --p-ink-700:      #62594F; /* secondary text — 6.2:1 on Kinari, 5.5:1 on bands */
-  --p-ink-500:      #6B6156; /* muted text — 5.5:1 on Kinari, 4.9:1 on bands */
+  --p-ink-900:      #151918; /* body text — 13.4:1 on Kinari */
+  --p-ink-700:      #434B49; /* secondary text — 6.2:1 on Kinari, 5.5:1 on bands */
+  --p-ink-500:      #5E6865; /* muted text — 5.5:1 on Kinari, 4.9:1 on bands */
 
   /* Sumi — group brand family (buttons, inverse surfaces) */
-  --p-sumi-950:     #151210; /* deepest inverse field */
-  --p-sumi-900:     #1F1B19; /* primary hover / inverse surface */
-  --p-sumi-800:     #2B2724; /* group primary */
-  --p-sumi-700:     #433C37;
-  --p-sumi-600:     #7A7066; /* focus ring / decorative strokes — 4.4:1 on Kinari */
+  --p-sumi-950:     #0E1F20; /* deepest inverse field */
+  --p-sumi-900:     #13292A; /* primary hover / inverse surface */
+  --p-sumi-800:     #244344; /* group primary */
+  --p-sumi-700:     #2F5455;
+  --p-sumi-600:     #5E6865; /* focus ring / decorative strokes — 4.4:1 on Kinari */
 
   /* Shu — vermilion accent for links and small labels */
-  --p-shu-700:      #A04A35; /* 5.4:1 on Kinari, 4.8:1 on #EDE6DA */
-  --p-shu-800:      #843826; /* hover — 7.4:1 on Kinari */
-  --p-shu-300:      #E8A894; /* on sumi inverse surfaces — 8.5:1 on #1F1B19 */
+  --p-shu-700:      #AE4329; /* 5.4:1 on Kinari, 4.8:1 on #EDE6DA */
+  --p-shu-800:      #8A321D; /* hover — 7.4:1 on Kinari */
+  --p-shu-300:      #F2A890; /* on sumi inverse surfaces — 8.5:1 on #1F1B19 */
 
   /* Stone — warm hairlines */
-  --p-stone-100:    #EDE6DA;
-  --p-stone-200:    #DDD5C7; /* default border */
-  --p-stone-300:    #C9BFAE; /* strong border */
-  --p-stone-500:    #8A8072;
+  --p-stone-100:    #F0ECE4;
+  --p-stone-200:    #DDD8CE; /* default border */
+  --p-stone-300:    #C2BBAD; /* strong border */
+  --p-stone-500:    #8A8579;
 
   /* Kincha gold — decoration only (never small text) */
   --p-gold-300:     #CDBA92;
@@ -108,7 +107,7 @@
   --p-space-11:  10rem;    /* 160px */
 
   /* ───────────────────────── PRIMITIVE: RADIUS ───────────────────────── */
-  --p-radius-button:   8px;
+  --p-radius-button:   4px;
   --p-radius-surface: 10px;
   --p-radius-card:    12px;
   --p-radius-feature: 16px;

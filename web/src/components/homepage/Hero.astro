@@ -1,102 +1,115 @@
 ---
-import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { getContent } from '@/i18n/content';
+import { getNavigationLabels } from '@/i18n/navigation';
 import { localizePath } from '@/i18n/utils';
-import { getActiveJournals, getFeaturedJournals, getJournalBySlug } from '@/lib/content/journals';
 import { getAllImprints } from '@/lib/content/imprints';
-import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
+const nav = getNavigationLabels(locale);
 
-// Cover wall: the curated lead journal (featured flag, docs/HOMEPAGE.md
-// §Featured journal selection) sits in the middle of the fan; the other four
-// are Health Nexus and one title from each remaining imprint, in imprint order.
-const [lead, ...others] = getFeaturedJournals();
-const also = getJournalBySlug('healthnexus') ?? others[0];
-const activeJournals = getActiveJournals();
-const shownImprints = new Set([lead.imprint, also?.imprint]);
-const rest = getAllImprints().flatMap((imprint) => {
-  if (shownImprints.has(imprint.slug)) return [];
-  const journal = activeJournals.find((j) => j.imprint === imprint.slug && getJournalCoverAsset(j.cover));
-  return journal ? [journal] : [];
-});
-const ordered = [also, rest[0], lead, ...rest.slice(1)].filter((j): j is NonNullable<typeof j> => Boolean(j));
-const wall = ordered.flatMap((journal) => {
-  const cover = getJournalCoverAsset(journal.cover);
-  return cover ? [{ journal, cover }] : [];
-}).slice(0, 5);
+// Five imprint-coloured spines of different heights, with the inverse
+// wordmark laid over their feet. The hues come from the imprint tokens so
+// the hero never drifts from the imprint sub-sites.
+const heights = [288, 368, 248, 408, 328];
+const spines = getAllImprints().slice(0, 5).map((imprint, index) => ({
+  slug: imprint.slug,
+  x: 20 + index * 104,
+  top: 520 - heights[index],
+  delay: index * 90,
+}));
+
+const audiences = [
+  { title: t('home.audAuthor'), text: t('home.audAuthorText'), href: localizePath('/journals/', locale) },
+  { title: t('home.audReader'), text: t('home.audReaderText'), href: localizePath('/journals/', locale) },
+  { title: t('home.audLibrarian'), text: t('home.audLibrarianText'), href: localizePath('/infrastructure/', locale) },
+];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="container-wide hero__intro">
-    <div>
-      <p class="text-overline hero__eyebrow">{t('home.heroOverline')}</p>
+  <div class="container-wide hero__grid">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">{t('home.heroOverline')}</p>
       <h1 id="hero-title" class="hero__title"><PhraseText text={t('home.heroStatement')} locale={locale} /></h1>
-    </div>
-    <div class="hero__search">
+      <p class="hero__lede">{t('home.heroLede')}</p>
+
       <form action={localizePath('/search/', locale)} method="get" role="search" class="hero__form">
         <label for="hero-search" class="visually-hidden">{t('home.searchLabel')}</label>
-        <svg viewBox="0 0 17 17" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7.2" cy="7.2" r="5.2" /><path d="M11 11l4.5 4.5" /></svg>
+        <svg viewBox="0 0 18 18" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M12.5 12.5 16 16" /></svg>
         <input id="hero-search" name="q" type="search" placeholder={t('home.searchLabel')} autocomplete="off" />
-        <button type="submit" aria-label={t('home.searchLabel')}>
-          <svg viewBox="0 0 14 10" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 5h12M8 1l4 4-4 4" /></svg>
-        </button>
+        <button type="submit" class="hero__submit">{nav.search}</button>
       </form>
-      <a class="action-link" href={localizePath('/journals/', locale)}>{t('common.browseJournals')}</a>
+
+      <nav class="hero__audiences" aria-label={t('home.audienceLabel')}>
+        {audiences.map((audience) => (
+          <a href={audience.href}>
+            <strong>{audience.title} <span class="hero__arrow" aria-hidden="true">→</span></strong>
+            <span>{audience.text}</span>
+          </a>
+        ))}
+      </nav>
     </div>
 
-    <div class="hero__wall">
-      <ul class="hero__wall-list" role="list">
-        {wall.map(({ journal, cover }) => (
-          <li>
-            <a class="hero__wall-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
-              <Image src={cover} alt="" width={280} height={396} widths={[140, 280]} sizes="(min-width: 1280px) 8.5rem, (min-width: 640px) 7rem, 18vw" loading="eager" />
-              <span class="visually-hidden">{journal.title} ({t('common.opensNewTab')})</span>
-            </a>
-          </li>
+    <div class="hero__art" aria-hidden="true">
+      <svg viewBox="0 0 560 540" class="hero__spines" focusable="false">
+        <circle cx="470" cy="70" r="44" class="hero__sun" />
+        {spines.map((spine) => (
+          <g class="hero__spine" style={`--d:${spine.delay}ms`}>
+            <path d={`M${spine.x} 520V${spine.top + 52}a52 52 0 0 1 104 0V520z`} style={`fill: var(--imprint-${spine.slug})`} />
+            <rect x={spine.x + 18} y={spine.top + 86} width="68" height="3" fill="#fff" opacity=".35" />
+            <rect x={spine.x + 18} y={spine.top + 98} width="44" height="3" fill="#fff" opacity=".22" />
+          </g>
         ))}
-      </ul>
-      <p class="hero__wall-meta">
-        <strong>{activeJournals.length}</strong>
-        <span>{t('journals.active')}</span>
-        <span aria-hidden="true">·</span>
-        <span>{t('common.openAccess')}</span>
-      </p>
+        <image href="/brand/psg/wordmark/panorama-wordmark-inverse.svg" x="70" y="392" width="420" height="101" class="hero__wordmark" />
+        <rect x="0" y="520" width="560" height="2" class="hero__shelf" />
+      </svg>
     </div>
   </div>
-
 </section>
 
 <style>
   .hero { background: var(--surface-primary); }
 
-  .hero__eyebrow { color: var(--text-accent); }
-
-  .hero__intro {
+  .hero__grid {
     display: grid;
-    justify-items: start;
-    gap: 1.75rem 2rem;
-    padding-block: clamp(2.25rem, 6vw, 4.75rem) clamp(2rem, 4vw, 3.5rem);
+    gap: 2.5rem;
+    align-items: center;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .hero__copy { display: flex; flex-direction: column; gap: 1.6rem; min-width: 0; }
+
+  .hero__eyebrow {
+    margin: 0;
+    color: var(--text-accent);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   .hero__title {
-    max-width: 15ch;
-    margin-top: 1rem;
-    font-size: clamp(2.6rem, 5.4vw, 4.25rem);
+    margin: 0;
+    font-size: clamp(2.75rem, 6vw, 5.25rem);
     font-weight: var(--fw-regular);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    line-height: 1;
+    letter-spacing: -0.022em;
     text-wrap: balance;
   }
+  :global(html:lang(zh-Hans)) .hero__title,
+  :global(html:lang(zh-Hant)) .hero__title,
+  :global(html:lang(ja)) .hero__title,
+  :global(html:lang(ko)) .hero__title { line-height: 1.22; letter-spacing: 0.01em; max-width: 14em; }
+  :global(html:lang(ar)) .hero__title { line-height: 1.35; letter-spacing: 0; }
 
-  .hero__search {
-    display: grid;
-    justify-items: start;
-    gap: 1rem;
-    width: min(100%, 27.5rem);
+  .hero__lede {
+    margin: 0;
+    max-width: 34em;
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.6;
   }
 
   .hero__form {
@@ -104,122 +117,103 @@ const wall = ordered.flatMap((journal) => {
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    height: 3.5rem;
-    padding-inline: 1rem 0.5rem;
+    max-width: 35rem;
+    height: 3.75rem;
+    padding-inline: 1.1rem 0.5rem;
     color: var(--text-secondary);
     background: var(--surface-raised);
     border: var(--p-border-hairline) solid var(--border-strong);
     border-radius: var(--p-radius-button);
     transition: border-color var(--p-duration-base) var(--p-ease-standard);
   }
-  .hero__form:focus-within { border-color: var(--interactive-default); }
+  .hero__form:focus-within { border-color: var(--brand-primary); }
+  .hero__form svg { flex: none; }
   .hero__form input {
     flex: 1;
     min-width: 0;
     height: 100%;
     color: var(--text-primary);
     font: inherit;
-    font-size: 0.95rem;
+    font-size: 1rem;
     background: none;
     border: 0;
     outline: none;
   }
-  .hero__form input::placeholder { color: var(--text-secondary); }
-  .hero__form button {
-    display: grid;
-    place-items: center;
-    min-width: 2rem;
-    min-height: 2rem;
-    color: var(--text-secondary);
-    background: none;
+  .hero__form input::placeholder { color: var(--text-muted); }
+  .hero__submit {
+    flex: none;
+    height: 2.75rem;
+    padding-inline: 1.15rem;
+    color: var(--text-inverse);
+    font: 600 0.9375rem/1 var(--font-sans);
+    background: var(--brand-primary);
     border: 0;
+    border-radius: var(--p-radius-button);
     cursor: pointer;
+    transition: background var(--p-duration-base) var(--p-ease-standard), transform var(--p-duration-fast);
   }
-  .hero__form button:hover { color: var(--interactive-default); }
-  .hero__form button svg:dir(rtl) { transform: scaleX(-1); }
-  .hero__form button:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-  }
+  .hero__submit:hover { background: var(--brand-primary-hover); }
+  .hero__submit:active { transform: translateY(1px); }
+  .hero__submit:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
-  .hero__wall { display: grid; gap: 1rem; width: 100%; max-width: 36rem; }
-
-  /* The five covers overlap like a fanned stack: the middle one is largest and
-     on top, the outer ones tilt away from it. */
-  .hero__wall-list {
+  .hero__audiences {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
-    align-items: end;
-    margin: 0;
-    padding: 0.75rem 0.5rem 0;
-    list-style: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 40rem;
+    margin-top: 0.25rem;
+    border-top: var(--p-border-hairline) solid var(--border-subtle);
   }
-  .hero__wall-list li { position: relative; }
-  .hero__wall-list li + li { margin-inline-start: -8%; }
-  .hero__wall-list li:nth-child(1) { z-index: 1; transform: translateY(-1.1rem) rotate(-3deg); }
-  .hero__wall-list li:nth-child(2) { z-index: 2; transform: translateY(-0.35rem) rotate(-1.2deg); }
-  .hero__wall-list li:nth-child(3) { z-index: 4; transform: scale(1.14); transform-origin: bottom center; }
-  .hero__wall-list li:nth-child(4) { z-index: 2; transform: translateY(-0.35rem) rotate(1.2deg); }
-  .hero__wall-list li:nth-child(5) { z-index: 1; transform: translateY(-1.1rem) rotate(3deg); }
-  .hero__wall-list li:hover { z-index: 5; }
-
-  .hero__wall-cover {
-    position: relative;
-    display: block;
-    background: var(--border-subtle);
-    box-shadow: 0 2px 4px rgb(31 27 25 / 0.12), 0 24px 40px -18px rgb(31 27 25 / 0.5);
-    transition: transform var(--p-duration-slow) var(--p-ease-decelerate);
-  }
-  .hero__wall-cover :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; }
-  .hero__wall-cover:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  .hero__wall-meta {
+  .hero__audiences a {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.5rem;
-    margin: 1rem 0 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-caption);
-  }
-  .hero__wall-meta strong {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.1rem 0.25rem 0;
+    margin-inline-end: 1.1rem;
     color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 2.4rem;
-    font-weight: var(--fw-regular);
-    line-height: 1;
+    text-decoration: none;
+    border-inline-end: var(--p-border-hairline) solid var(--border-subtle);
+  }
+  .hero__audiences a:last-child { border: 0; margin: 0; }
+  .hero__audiences strong { font: 600 0.9375rem/1.35 var(--font-sans); transition: color var(--p-duration-base); }
+  .hero__audiences span:not(.hero__arrow) { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.45; }
+  .hero__arrow { display: inline-block; transition: transform var(--p-duration-base) var(--p-ease-standard); }
+  .hero__arrow:dir(rtl) { transform: scaleX(-1); }
+  .hero__audiences a:hover strong { color: var(--text-accent); }
+  .hero__audiences a:hover .hero__arrow { transform: translateX(3px); }
+  .hero__audiences a:hover .hero__arrow:dir(rtl) { transform: scaleX(-1) translateX(3px); }
+
+  .hero__art { display: flex; justify-content: center; }
+  .hero__spines { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
+  .hero__sun { fill: var(--text-accent); }
+  .hero__shelf { fill: var(--text-primary); }
+  .hero__spine { transition: filter var(--p-duration-base); }
+  .hero__spine:hover { filter: brightness(1.08); }
+
+  @media (max-width: 639px) {
+    .hero__art { order: -1; }
+    .hero__spines { max-width: 17rem; }
+    .hero__audiences { grid-template-columns: 1fr; max-width: none; }
+    .hero__audiences a { border: 0; border-top: var(--p-border-hairline) solid var(--border-subtle); margin: 0; padding: 0.85rem 0; }
+    .hero__audiences a:first-child { border-top: 0; }
   }
 
-  @media (hover: hover) {
-    .hero__wall-cover:hover { transform: translateY(-0.125rem); }
-  }
-
-  @media (min-width: 1280px) {
-    .hero__intro {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: clamp(2.5rem, 5vw, 5rem);
-      align-items: center;
-    }
-    .hero__wall { grid-column: 2; grid-row: 1 / span 2; justify-items: end; max-width: none; }
-    .hero__wall-list { grid-template-columns: repeat(5, clamp(6rem, 8vw, 8.25rem)); padding-inline-end: 1rem; }
-    .hero__wall-list li + li { margin-inline-start: -1.5rem; }
+  @media (min-width: 1024px) {
+    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .hero__copy { grid-column: 1 / span 7; }
+    .hero__art { grid-column: 8 / span 5; align-self: end; }
+    .hero__spines { max-width: none; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero__intro > div:not(.hero__wall) { animation: hero-in 480ms var(--p-ease-decelerate) both; }
-    .hero__intro > .hero__search { animation-delay: 90ms; }
-    .hero__wall-cover { animation: hero-in 480ms var(--p-ease-decelerate) backwards; }
-    .hero__wall-list li:nth-child(2) .hero__wall-cover { animation-delay: 70ms; }
-    .hero__wall-list li:nth-child(3) .hero__wall-cover { animation-delay: 140ms; }
-    .hero__wall-list li:nth-child(4) .hero__wall-cover { animation-delay: 210ms; }
-    .hero__wall-list li:nth-child(5) .hero__wall-cover { animation-delay: 280ms; }
+    .hero__copy > * { animation: hero-in 560ms var(--p-ease-decelerate) both; }
+    .hero__copy > :nth-child(2) { animation-delay: 60ms; }
+    .hero__copy > :nth-child(3) { animation-delay: 120ms; }
+    .hero__copy > :nth-child(n + 4) { animation-delay: 180ms; }
+    .hero__spine { transform-origin: 50% 100%; transform-box: fill-box; animation: hero-rise 900ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d); }
+    .hero__sun { animation: hero-fade 900ms 500ms both; }
+    .hero__wordmark { animation: hero-fade 900ms 800ms both; }
   }
-  @keyframes hero-in {
-    from { opacity: 0; transform: translateY(0.75rem); }
-    to { opacity: 1; transform: none; }
-  }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+  @keyframes hero-rise { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
 </style>
