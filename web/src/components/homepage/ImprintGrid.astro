@@ -1,6 +1,6 @@
 ---
+import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
-import ImprintCard from '@/components/imprint/ImprintCard.astro';
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getLocalizedImprints } from '@/i18n/catalog';
@@ -12,80 +12,80 @@ import { localizePath } from '@/i18n/utils';
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
+const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 
+// One ruled row per imprint: colour bar, name, scope, count and three covers.
 const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((imprint) => {
   const journals = getJournalsForImprint(imprint.slug, locale);
-  // Up to three covers per card, fanned at the foot of the tile.
   const covers = journals.flatMap((j) => { const c = getJournalCoverAsset(j.cover); return c ? [c] : []; }).slice(0, 3);
   return { imprint, count: journals.length, covers };
 });
 ---
 
-<!-- One tinted card per imprint: wordmark, scope, and a fan of its covers.
-     Deliberately
-     not a .row, so the group-wide section padding (up to 7rem each side)
-     doesn't turn a single line of logos into a tall empty band. -->
-<section class="imprint-section" aria-labelledby="imprint-section-title">
+<section class="imprint-rows" aria-labelledby="imprint-rows-title">
   <div class="container-wide">
-    <div class="imprint-section__inner">
-      <div class="imprint-section__header">
-        <h2 id="imprint-section-title" class="imprint-section__title"><PhraseText text={t('home.imprintsTitle')} /></h2>
-        <a href={localizePath('/imprints/', locale)} class="imprint-section__link">{t('common.viewAllImprints')}</a>
-      </div>
-
-      <ul class="imprint-grid" role="list">
-        {imprints.map(({ imprint, count, covers }) => (
-          <ImprintCard imprint={imprint} locale={locale} count={count} countLabel={t('common.journals')} covers={covers} />
-        ))}
-      </ul>
+    <div class="imprint-rows__head">
+      <h2 id="imprint-rows-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
+      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')} <span aria-hidden="true">→</span></a>
     </div>
+
+    <ul class="imprint-rows__list" role="list">
+      {imprints.map(({ imprint, count, covers }) => (
+        <li>
+          <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug})`}>
+            <span class="imprint-rows__bar" aria-hidden="true"></span>
+            <span class="imprint-rows__name">{imprint.name}</span>
+            <span class="imprint-rows__scope">{imprint.scope}</span>
+            <span class="imprint-rows__count">{count}{countJoin}{t('common.journals')}</span>
+            <span class="imprint-rows__covers" aria-hidden="true">
+              {covers.map((cover) => <Image src={cover} alt="" width={96} height={136} loading="lazy" />)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 
 <style>
-  .imprint-section {
-    background: var(--surface-primary);
-    padding-block: clamp(2.5rem, 5vw, 4rem);
-  }
+  .imprint-rows { background: var(--surface-primary); padding-block: clamp(3.5rem, 6vw, 5.5rem); }
+  .imprint-rows__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1.75rem; }
+  .imprint-rows__head h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
+  .imprint-rows__link { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
+  .imprint-rows__link span { display: inline-block; transition: transform var(--p-duration-base); }
+  .imprint-rows__link:hover span { transform: translateX(3px); }
+  .imprint-rows__link span:dir(rtl) { transform: scaleX(-1); }
 
-  .imprint-section__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-  }
-
-  .imprint-section__title {
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
-  .imprint-section__link {
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    font-weight: var(--fw-medium);
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 0.3em;
-    white-space: nowrap;
-  }
-  .imprint-section__link:hover { color: var(--interactive-default); text-decoration-color: currentColor; }
-
-  .imprint-grid {
+  .imprint-rows__list { margin: 0; padding: 0; list-style: none; border-top: var(--p-border-hairline) solid var(--text-primary); }
+  .imprint-rows__list li { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
+  .imprint-rows__list a {
     display: grid;
-    gap: 1rem;
-    list-style: none;
-    margin: 1.75rem 0 0;
-    padding: 0;
+    grid-template-columns: 6px minmax(10rem, 15rem) minmax(0, 1fr) 7rem 10.5rem;
+    column-gap: 1.5rem;
+    align-items: center;
+    padding-block: 1.1rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background var(--p-duration-base);
   }
+  .imprint-rows__list a:hover { background: var(--surface-raised); }
+  .imprint-rows__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
+  .imprint-rows__bar { height: 4rem; background: var(--imprint); border-radius: 1px; }
+  .imprint-rows__name { color: var(--imprint); font: 600 1.5rem/1.1 var(--font-body); letter-spacing: -0.01em; }
+  .imprint-rows__scope { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
+  .imprint-rows__count { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .imprint-rows__covers { display: flex; justify-content: flex-end; gap: 0.5rem; }
+  .imprint-rows__covers :global(img) { width: 3rem; height: auto; aspect-ratio: 400 / 566; object-fit: cover; border-radius: 1px; box-shadow: 0 1px 3px rgb(20 25 24 / 0.25); transition: transform var(--p-duration-base); }
+  .imprint-rows__list a:hover .imprint-rows__covers :global(img) { transform: translateY(-3px); }
 
-  .imprint-grid { grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 640px) { .imprint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1200px) { .imprint-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (max-width: 767px) {
+    .imprint-rows__list a { grid-template-columns: 6px minmax(0, 1fr) auto; row-gap: 0.35rem; column-gap: 1rem; }
+    .imprint-rows__bar { grid-row: 1 / 3; height: 3.5rem; }
+    .imprint-rows__name { font-size: 1.25rem; }
+    .imprint-rows__scope { grid-column: 2; }
+    .imprint-rows__count { display: none; }
+    .imprint-rows__covers { grid-column: 3; grid-row: 1 / 3; gap: 0.25rem; }
+    .imprint-rows__covers :global(img) { width: 2.1rem; }
+    .imprint-rows__covers :global(img:nth-child(3)) { display: none; }
+  }
 </style>
