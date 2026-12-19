@@ -2,298 +2,210 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import Button from '@/components/ui/Button.astro';
+import imprintsData from '@/data/imprints.json';
+import type { Imprint } from '@/types';
+import { getLocalizedImprints } from '@/i18n/catalog';
 import { getGovernanceCopy } from '@/i18n/group';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getGovernanceCopy(locale);
+const imprints = getLocalizedImprints(imprintsData as Imprint[], locale);
+const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--surface-secondary)'];
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/about/governance/"
-  locale={locale}
->
-  <div class="governance-page">
-    <SectionSubnav section="about" locale={locale} />
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/about/governance/" locale={locale}>
+  <SectionSubnav section="about" locale={locale} />
 
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="governance-title">
-      <div slot="aside" class="governance-hero__aside-content group-hero__aside-content" aria-label={copy.briefLabel}>
-        <p class="text-overline">{copy.briefLabel}</p>
-        <dl>
-          {copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
-        </dl>
+  <!-- Hero: the structure drawn as a diagram, the group above shared standards above independent imprints. -->
+  <section class="gv-hero" aria-labelledby="gv-title">
+    <div class="container-wide gv-hero__grid">
+      <div class="gv-hero__copy rd-enter">
+        <p class="rd-eyebrow">{copy.overline}</p>
+        <h1 id="gv-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p>{copy.heroLede}</p>
       </div>
-    </GroupHero>
-
-    <section class="governance-intro row" aria-labelledby="governance-intro-title">
-      <div class="container-wide governance-intro__grid">
-        <div>
-          <p class="text-overline">{copy.framework}</p>
-          <h2 id="governance-intro-title"><PhraseText text={copy.introTitle} /></h2>
-        </div>
-        <div class="governance-intro__copy">
-          {copy.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
-        </div>
-      </div>
-    </section>
-
-    <section class="governance-practices row" aria-labelledby="practices-title">
-      <div class="container-wide">
-        <header class="governance-section-head">
-          <div>
-            <p class="text-overline">{copy.howItWorks}</p>
-            <h2 id="practices-title"><PhraseText text={copy.practicesTitle} /></h2>
+      <div class="gv-diagram" aria-hidden="true">
+        <div class="gv-diagram__group">Panorama Scholarly Group</div>
+        <span class="gv-diagram__stem"></span>
+        <div class="gv-diagram__band"><strong>{copy.brief[1].label}</strong> · {copy.brief[1].value}</div>
+        <div class="gv-diagram__field">
+          <span class="gv-diagram__field-label">{copy.brief[0].value}</span>
+          <div class="gv-diagram__imprints">
+            {imprints.map((imprint, index) => (
+              <span style={`--c: var(--imprint-${imprint.slug}); --d: ${index * 90}ms`}><em>{imprint.name}</em></span>
+            ))}
           </div>
-          <p>{copy.practicesIntro}</p>
-        </header>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <ol class="governance-practice-list">
-          {copy.practices.map((practice, index) => (
-            <li>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <div>
-                <h3><PhraseText text={practice.title} /></h3>
-                <p>{practice.body}</p>
-              </div>
-            </li>
+  <div class="container-wide">
+    <dl class="gv-brief" aria-label={copy.briefLabel}>
+      {copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+    </dl>
+  </div>
+
+  <section class="gv-intro" aria-labelledby="gv-intro-title">
+    <div class="container-wide gv-split">
+      <div class="gv-split__head">
+        <p class="rd-eyebrow">{copy.framework}</p>
+        <h2 class="rd-h2" id="gv-intro-title"><PhraseText text={copy.introTitle} /></h2>
+      </div>
+      <div class="gv-intro__text">
+        {copy.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Four commitments as a quadrant split by hairline cross. -->
+  <section class="gv-quad-wrap" aria-labelledby="gv-practices-title">
+    <div class="container-wide">
+      <header class="gv-head">
+        <div>
+          <p class="rd-eyebrow">{copy.howItWorks}</p>
+          <h2 class="rd-h2" id="gv-practices-title"><PhraseText text={copy.practicesTitle} /></h2>
+        </div>
+        <p>{copy.practicesIntro}</p>
+      </header>
+      <ol class="gv-quad">
+        {copy.practices.map((practice, index) => (
+          <li>
+            <span class="gv-quad__n" aria-hidden="true">{index + 1}</span>
+            <div>
+              <h3><PhraseText text={practice.title} /></h3>
+              <p>{practice.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Responsibilities beside three nested rings: group, editorial teams, authors. -->
+  <section class="gv-rings" aria-labelledby="gv-resp-title">
+    <div class="container-wide gv-split gv-split--center">
+      <svg class="gv-rings__art" viewBox="0 0 420 420" aria-hidden="true">
+        <circle cx="210" cy="210" r="200" fill={ringFills[0]} />
+        <circle cx="210" cy="210" r="140" fill={ringFills[1]} />
+        <circle cx="210" cy="210" r="80" fill={ringFills[2]} />
+        <text x="210" y="42" text-anchor="middle" class="is-light">{copy.responsibilities[0]?.title}</text>
+        <text x="210" y="102" text-anchor="middle" class="is-light">{copy.responsibilities[1]?.title}</text>
+        <text x="210" y="216" text-anchor="middle">{copy.responsibilities[2]?.title}</text>
+      </svg>
+      <div class="gv-rings__text">
+        <p class="rd-eyebrow">{copy.sharedResponsibility}</p>
+        <h2 class="rd-h2" id="gv-resp-title"><PhraseText text={copy.responsibilitiesTitle} /></h2>
+        <p class="gv-rings__intro">{copy.responsibilitiesIntro}</p>
+        <ol>
+          {copy.responsibilities.map((item, index) => (
+            <li><i style={`background: ${ringFills[index] ?? ringFills[2]}`} aria-hidden="true"></i><strong>{item.title}</strong><span>{item.body}</span></li>
           ))}
         </ol>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="governance-responsibilities row row--inverse" aria-labelledby="responsibilities-title">
-      <div class="container-wide">
-        <header class="governance-section-head governance-section-head--inverse">
-          <div>
-            <p class="text-overline">{copy.sharedResponsibility}</p>
-            <h2 id="responsibilities-title"><PhraseText text={copy.responsibilitiesTitle} /></h2>
-          </div>
-          <p>{copy.responsibilitiesIntro}</p>
-        </header>
-
-        <div class="governance-responsibility-list">
-          {copy.responsibilities.map((responsibility, index) => (
-            <article>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <h3><PhraseText text={responsibility.title} /></h3>
-              <p>{responsibility.body}</p>
-            </article>
-          ))}
-        </div>
+  <section class="gv-close" aria-labelledby="gv-close-title">
+    <div class="container-wide gv-close__inner">
+      <div>
+        <p class="rd-eyebrow">{copy.standardsOverline}</p>
+        <h2 class="rd-h2" id="gv-close-title"><PhraseText text={copy.closingTitle} /></h2>
+        <p>{copy.closingBody}</p>
       </div>
-    </section>
-
-    <section class="governance-closing row" aria-labelledby="governance-closing-title">
-      <div class="container-wide governance-closing__inner">
-        <div>
-          <p class="text-overline">{copy.standardsOverline}</p>
-          <h2 id="governance-closing-title"><PhraseText text={copy.closingTitle} /></h2>
-        </div>
-        <div class="governance-closing__copy">
-          <p>{copy.closingBody}</p>
-          <div class="governance-closing__actions">
-            <Button href={localizePath('/standards/editorial/', locale)} variant="primary">{copy.editorialStandards}</Button>
-            <Button href={localizePath('/standards/ethics/', locale)} variant="secondary">{copy.publicationEthics}</Button>
-            <Button href={localizePath('/about/contact/', locale)} variant="secondary">{copy.raiseQuestion}</Button>
-          </div>
-        </div>
+      <div class="rd-actions">
+        <a class="rd-btn rd-btn--light" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
+        <a class="rd-btn rd-btn--ghost" href={localizePath('/standards/ethics/', locale)}>{copy.publicationEthics}</a>
+        <a class="rd-btn rd-btn--ghost" href={localizePath('/about/contact/', locale)}>{copy.raiseQuestion}</a>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .governance-page { background: var(--surface-primary); }
+  .gv-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .gv-hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .gv-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .gv-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .gv-hero__copy > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
 
-  .row { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
+  .gv-diagram { display: flex; flex-direction: column; align-items: center; }
+  .gv-diagram__group { padding: 1.25rem 2rem; color: #fff; font: 500 1rem var(--font-display); background: var(--surface-inverse); border-radius: 2px; }
+  .gv-diagram__stem { width: 1px; height: 2.5rem; background: var(--text-primary); }
+  .gv-diagram__band { width: 100%; padding: 0.95rem 1rem; text-align: center; font: 400 0.875rem var(--font-body); background: var(--surface-secondary); border: 1px solid var(--text-primary); }
+  .gv-diagram__field { position: relative; width: 100%; margin-top: 2rem; padding: 2.5rem 1.25rem 1.25rem; border: 1px dashed var(--text-accent); background: repeating-linear-gradient(45deg, transparent 0 7px, rgb(174 67 41 / 0.12) 7px 8px); }
+  .gv-diagram__field-label { position: absolute; top: 0.7rem; inset-inline-start: 1rem; color: var(--text-accent); font: 600 0.75rem var(--font-body); }
+  .gv-diagram__imprints { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+  .gv-diagram__imprints span { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 9rem; padding: 0.5rem 0.25rem; background: var(--c); transform-origin: bottom; animation: gv-grow 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(300ms + var(--d)); }
+  .gv-diagram__imprints span::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 1px; height: 3.75rem; background: rgb(21 25 24 / 0.45); }
+  .gv-diagram__imprints em { color: #fff; font: 600 0.6875rem/1.25 var(--font-body); font-style: normal; text-align: center; }
+  @keyframes gv-grow { from { transform: scaleY(0); } }
 
-  .governance-intro,
-  .governance-practices,
-  .governance-closing { padding-block: clamp(4rem, 8vw, 7rem); }
+  .gv-brief { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--border-subtle); }
+  .gv-brief div { padding: 1.75rem 1.5rem 1.75rem 0; }
+  .gv-brief div + div { padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--border-subtle); }
+  .gv-brief dt { color: var(--text-accent); font: 600 0.75rem var(--font-body); }
+  .gv-brief dd { margin: 0.4rem 0 0; font: 400 1.5rem/1.3 var(--font-display); }
 
-  .governance-intro__grid,
-  .governance-closing__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 9vw, 9rem);
-    align-items: start;
+  .gv-intro, .gv-rings { padding-block: clamp(4rem, 8vw, 7rem); }
+  .gv-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); }
+  .gv-split--center { align-items: center; }
+  .gv-split__head { display: flex; flex-direction: column; gap: 0.875rem; }
+  .gv-intro__text { display: flex; flex-direction: column; gap: 1.125rem; padding-top: 1.75rem; }
+  .gv-intro__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
+
+  .gv-quad-wrap { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .gv-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 3rem; }
+  .gv-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+  .gv-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .gv-quad { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; list-style: none; }
+  .gv-quad::before, .gv-quad::after { content: ''; position: absolute; background: var(--text-primary); }
+  .gv-quad::before { inset-block: 0; inset-inline-start: 50%; width: 1px; }
+  .gv-quad::after { inset-inline: 0; top: 50%; height: 1px; }
+  .gv-quad li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 3rem; transition: background var(--p-duration-base); }
+  .gv-quad li:hover { background: rgb(255 255 255 / 0.5); }
+  .gv-quad__n { color: transparent; font: 300 5.5rem/0.8 var(--font-display); -webkit-text-stroke: 1px var(--text-accent); }
+  .gv-quad h3 { margin: 0; font: 400 1.75rem/1.2 var(--font-display); }
+  .gv-quad p { margin: 0.625rem 0 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+
+  .gv-rings__art { width: 100%; max-width: 26rem; height: auto; }
+  .gv-rings__art text { fill: var(--text-primary); font: 500 0.875rem var(--font-body); }
+  .gv-rings__art text.is-light { fill: #F1F4F2; }
+  .gv-rings__text { display: flex; flex-direction: column; gap: 1rem; }
+  .gv-rings__intro { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+  .gv-rings ol { margin: 1rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
+  .gv-rings li { display: grid; grid-template-columns: 1.5rem 12.5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; padding-block: 1.25rem; border-bottom: 1px solid var(--border-subtle); }
+  .gv-rings li i { display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(21 25 24 / 0.2); }
+  .gv-rings li strong { font: 400 1.375rem var(--font-display); }
+  .gv-rings li span { color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+
+  .gv-close { padding-block: clamp(4rem, 7vw, 6rem); color: #E5ECEA; background: var(--surface-inverse); }
+  .gv-close__inner { display: flex; justify-content: space-between; align-items: end; gap: 3rem; }
+  .gv-close__inner > div:first-child { display: flex; flex-direction: column; gap: 0.75rem; max-width: 40rem; }
+  .gv-close .rd-eyebrow { color: var(--text-accent-inverse); }
+  .gv-close h2 { color: #fff; }
+  .gv-close p:not(.rd-eyebrow) { margin: 0; color: #C9D5D2; font: 400 1.0625rem/1.6 var(--font-body); }
+  .gv-close .rd-actions { flex: none; }
+
+  @media (max-width: 56rem) {
+    .gv-hero__grid, .gv-split { grid-template-columns: minmax(0, 1fr); }
+    .gv-diagram__imprints { gap: 0.4rem; }
+    .gv-diagram__imprints span { height: 7rem; }
+    .gv-diagram__imprints em { font-size: 0.5625rem; }
+    .gv-brief { grid-template-columns: minmax(0, 1fr); }
+    .gv-brief div, .gv-brief div + div { padding: 1.25rem 0; border-inline-start: 0; border-top: 1px solid var(--border-subtle); }
+    .gv-intro__text { padding-top: 0; }
+    .gv-head { display: block; }
+    .gv-head > p { margin-top: 0.75rem; }
+    .gv-quad { grid-template-columns: minmax(0, 1fr); }
+    .gv-quad::before, .gv-quad::after { display: none; }
+    .gv-quad li { grid-template-columns: 4rem minmax(0, 1fr); padding: 1.75rem 0; border-top: 1px solid var(--text-primary); }
+    .gv-quad__n { font-size: 3.75rem; }
+    .gv-rings__art { max-width: 20rem; margin-inline: auto; }
+    .gv-rings li { grid-template-columns: 1.25rem minmax(0, 1fr); }
+    .gv-rings li span { grid-column: 2; }
+    .gv-close__inner { flex-direction: column; align-items: flex-start; }
   }
-
-  .governance-intro h2,
-  .governance-closing h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .governance-intro__copy { padding-top: 0.25rem; }
-
-  .governance-intro__copy p,
-  .governance-closing__copy > p {
-    max-width: 38rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.55vw, 1.2rem);
-    line-height: 1.5;
-  }
-
-  .governance-intro__copy p + p {
-    margin-top: 1.25rem;
-    color: var(--text-muted);
-    font-size: 0.92rem;
-  }
-
-  .governance-section-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: end;
-  }
-
-  .governance-section-head h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .governance-section-head > p {
-    max-width: 30rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .governance-practice-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 3.25rem 0 0;
-    padding: 0;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    list-style: none;
-  }
-
-  .governance-practice-list li {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: 1.25rem;
-    min-height: 12rem;
-    padding: 1.25rem 1.5rem 1.5rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .governance-practice-list li:nth-child(2n) { border-inline-end: 0; }
-  .governance-practice-list li:nth-child(n + 3) { border-bottom: 0; }
-  /* Left column (1st and 3rd) starts flush with the heading so all four numerals align. */
-  .governance-practice-list li:nth-child(2n + 1) { padding-inline-start: 0; }
-
-  .governance-practice-list span,
-  .governance-responsibility-list span {
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-    line-height: 1;
-  }
-
-  .governance-practice-list span { color: var(--text-accent); }
-  .governance-responsibility-list span { color: var(--text-accent-inverse); }
-
-  .governance-practice-list h3 {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .governance-practice-list p {
-    max-width: 28rem;
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
-  .governance-responsibilities {
-    border-bottom: 0;
-    padding-block: clamp(4rem, 8vw, 7rem);
-  }
-
-  .governance-section-head--inverse .text-overline { color: var(--text-accent-inverse); }
-  .governance-section-head--inverse h2 { color: var(--text-inverse); }
-  .governance-section-head--inverse > p { color: var(--text-inverse-muted); }
-
-  .governance-responsibility-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .governance-responsibility-list article {
-    min-height: 12rem;
-    padding: 1.25rem 1.25rem 1.25rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .governance-responsibility-list article:first-child { padding-inline-start: 0; }
-  .governance-responsibility-list article:last-child { border-inline-end: 0; }
-
-  .governance-responsibility-list h3 {
-    margin-top: 2.25rem;
-    color: var(--text-inverse);
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .governance-responsibility-list p {
-    max-width: 18rem;
-    margin-top: 0.5rem;
-    color: var(--text-inverse-muted);
-    font-family: var(--font-display);
-    font-size: 0.88rem;
-    line-height: 1.45;
-  }
-
-  .governance-closing__inner { align-items: end; }
-
-  .governance-closing__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  @media (max-width: 900px) {
-    .governance-section-head { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  }
-
-  @media (max-width: 639px) {
-    .governance-intro__grid,
-    .governance-closing__inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .governance-intro h2,
-    .governance-closing h2,
-    .governance-section-head h2 { max-width: 16ch; font-size: clamp(2rem, 4vw, 2.75rem); }
-    .governance-practice-list,
-    .governance-responsibility-list { grid-template-columns: minmax(0, 1fr); }
-    .governance-practice-list li,
-    .governance-practice-list li:first-child,
-    .governance-practice-list li:nth-child(2n),
-    .governance-practice-list li:nth-child(n + 3) { min-height: 0; padding: 1.25rem 0; border-inline-end: 0; border-bottom: var(--p-border-hairline) solid var(--border-strong); }
-    .governance-practice-list li:last-child { border-bottom: 0; }
-    .governance-responsibility-list article,
-    .governance-responsibility-list article:first-child { min-height: 0; padding: 1.25rem 0; border-inline-end: 0; border-bottom: var(--p-border-hairline) solid var(--border-inverse); }
-    .governance-responsibility-list article:last-child { border-bottom: 0; }
-    .governance-responsibility-list h3 { margin-top: 1.25rem; }
-  }
+  @media (prefers-reduced-motion: reduce) { .gv-diagram__imprints span { animation: none; } }
 </style>

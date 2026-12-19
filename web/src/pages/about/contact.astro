@@ -2,14 +2,14 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import Button from '@/components/ui/Button.astro';
 import { externalSystems, getOfficeDirectory, site } from '@/data/site';
 import { getContactCopy } from '@/i18n/group';
+import { getContent } from '@/i18n/content';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getContactCopy(locale);
+const t = getContent(locale);
 const offices = getOfficeDirectory(locale);
 
 const routes = copy.routes.map((route, index) => ({
@@ -17,273 +17,187 @@ const routes = copy.routes.map((route, index) => ({
   href: index === 0 ? localizePath('/publishing/', locale) : index === 1 ? externalSystems.research : index === 2 ? localizePath('/infrastructure/', locale) : localizePath('/about/partnerships/', locale),
   external: index === 1,
 }));
+
+// Line icons drawn for the four routes: books on a shelf, a globe, linked nodes, two overlapping circles.
+const routeIcons = [
+  '<path d="M10 44V14l12-4v34"/><path d="M22 44V12h10v32"/><path d="M32 44l6-30 9 2-6 30"/><path d="M6 44h44"/><path d="M25 18h4M25 22h4"/>',
+  '<circle cx="28" cy="28" r="18"/><ellipse cx="28" cy="28" rx="8" ry="18"/><path d="M10 28h36M13 19h30M13 37h30"/><circle cx="40" cy="18" r="3" fill="#AE4329" stroke="none"/>',
+  '<rect x="8" y="8" width="12" height="12"/><rect x="36" y="8" width="12" height="12"/><rect x="22" y="36" width="12" height="12"/><path d="M20 14h16M14 20v10h14v6M42 20v10H28"/>',
+  '<circle cx="21" cy="28" r="13"/><circle cx="35" cy="28" r="13"/><path d="M28 17.5v21" stroke="#AE4329"/>',
+];
+// City line drawings: Hong Kong's towers over the harbour; Nanjing's crenellated wall under Purple Mountain.
+const cityLines: Record<string, string> = {
+  'hong-kong': '<path d="M0 70 L20 70 L20 48 L30 48 L30 70 L40 70 L40 30 L48 22 L56 30 L56 70 L66 70 L66 40 L78 40 L78 70 L88 70 L88 52 L96 52 L96 70 L110 70 L110 14 L116 6 L122 14 L122 70 L134 70 L134 44 L146 44 L146 70 L160 70 L160 34 L170 34 L170 70 L184 70 L184 56 L196 56 L196 70 L300 70" stroke-opacity=".7"/><path d="M200 70 Q240 36 300 50" stroke-opacity=".35"/><path d="M0 78h300M10 84h120M150 84h140" stroke-opacity=".25"/>',
+  nanjing: '<path d="M0 52 Q60 18 120 40 Q170 10 230 34 Q270 26 300 40" stroke-opacity=".35"/><path d="M0 70h300" stroke-opacity=".7"/><path d="M60 70V54h8v-4h8v4h8v-4h8v4h8v-4h8v4h8v-4h8v4h8v16" stroke-opacity=".7"/><path d="M96 70v-8a6 6 0 0 1 12 0v8" stroke-opacity=".7"/><path d="M190 70V50l14-8 14 8v20M186 50h36" stroke-opacity=".6"/><path d="M0 78h300M10 84h120M150 84h140" stroke-opacity=".25"/>',
+};
+const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/about/contact/"
-  locale={locale}
->
-  <div class="contact-page">
-    <SectionSubnav section="about" locale={locale} />
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/about/contact/" locale={locale}>
+  <SectionSubnav section="about" locale={locale} />
 
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="contact-title" variant="compact">
-      <div slot="actions">
-        <a class="contact-hero__email" href={`mailto:${site.email}`}>{site.email}</a>
+  <section class="ct-hero" aria-labelledby="ct-title">
+    <div class="container-wide ct-hero__grid">
+      <div class="ct-hero__copy rd-enter">
+        <p class="rd-eyebrow">{copy.overline}</p>
+        <h1 id="ct-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p>{copy.heroLede}</p>
       </div>
-
-      <div slot="aside" class="contact-hero__aside-content" aria-label={copy.generalOverline}>
-        <p class="text-overline">{copy.generalOverline}</p>
-        <p>{copy.generalBody}</p>
-      </div>
-    </GroupHero>
-
-    <section class="contact-routes row" aria-labelledby="routes-title">
-      <div class="container-wide">
-        <header class="contact-section-head">
-          <div>
-            <p class="text-overline">{copy.chooseOverline}</p>
-            <h2 id="routes-title"><PhraseText text={copy.routesTitle} /></h2>
-          </div>
-          <p>{copy.routesIntro}</p>
-        </header>
-
-        <div class="contact-route-list">
-          {routes.map((route) => (
-            <a class="contact-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
-              <span class="contact-route__mark" aria-hidden="true"></span>
-              <span class="contact-route__body">
-                <strong>{route.title}</strong>
-                <span>{route.body}</span>
-              </span>
-              <span class="contact-route__action">{route.label}</span>
-            </a>
-          ))}
+      <div class="ct-mail rd-enter">
+        <svg class="ct-mail__art" viewBox="0 0 340 340" fill="none" stroke="#D5E3DF" aria-hidden="true">
+          {rings.map((r) => <circle cx="240" cy="240" r={r} stroke-opacity={(0.25 - r / 1800).toFixed(2)} />)}
+          <path d="M140 190 L240 240 L330 150" stroke="#F2A890" stroke-opacity="0.8" />
+        </svg>
+        <p class="rd-eyebrow">{copy.generalOverline}</p>
+        <a class="ct-mail__address" href={`mailto:${site.email}`}>{site.email}</a>
+        <p class="ct-mail__body">{copy.generalBody}</p>
+        <div class="rd-actions ct-mail__actions">
+          <a class="rd-btn rd-btn--light" href={`mailto:${site.email}`}>{t('contact.emailGroup')}</a>
+          <button class="rd-btn rd-btn--ghost" type="button" data-copy={site.email} data-copied={t('contact.copied')}>
+            <span>{t('contact.copyAddress')}</span>
+          </button>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="contact-details row row--inverse" aria-labelledby="details-title">
-      <div class="container-wide contact-details__grid">
+  <section class="ct-routes" aria-labelledby="ct-routes-title">
+    <div class="container-wide">
+      <header class="ct-head">
         <div>
-          <p class="text-overline">{copy.writeOverline}</p>
-          <h2 id="details-title"><PhraseText text={copy.detailsTitle} /></h2>
+          <p class="rd-eyebrow">{copy.chooseOverline}</p>
+          <h2 class="rd-h2" id="ct-routes-title"><PhraseText text={copy.routesTitle} /></h2>
         </div>
-        <div class="contact-details__copy">
-          <p>
-            {copy.detailsBody}
-          </p>
-          <a class="contact-details__email" href={`mailto:${site.email}`}>{site.email}</a>
-          <div class="contact-office-list">
-            {offices.map((office) => (
-              <div class="contact-office">
-                <p class="contact-office__label">{office.label}</p>
-                <address>{office.streetAddress}</address>
-              </div>
-            ))}
-          </div>
-        </div>
+        <p>{copy.routesIntro}</p>
+      </header>
+      <div class="ct-routes__grid">
+        {routes.map((route, index) => (
+          <a class="ct-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
+            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={routeIcons[index]} />
+            <h3>{route.title}</h3>
+            <p>{route.body}</p>
+            <span class="rd-go">{route.label}</span>
+          </a>
+        ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="contact-closing row" aria-labelledby="contact-closing-title">
-      <div class="container-wide contact-closing__inner">
-        <div>
-          <p class="text-overline">{copy.beforeOverline}</p>
-          <h2 id="contact-closing-title"><PhraseText text={copy.closingTitle} /></h2>
-        </div>
-        <div class="contact-closing__copy">
-          <p>{copy.closingBody}</p>
-          <div class="contact-closing__actions">
-            <Button href={localizePath('/journals/', locale)} variant="primary">{copy.browseJournals}</Button>
-            <Button href={localizePath('/standards/', locale)} variant="secondary">{copy.viewStandards}</Button>
-            <Button href={localizePath('/infrastructure/', locale)} variant="secondary">{copy.viewInfrastructure}</Button>
-          </div>
-        </div>
+  <section class="ct-write" aria-labelledby="ct-write-title">
+    <div class="container-wide ct-write__grid">
+      <div class="ct-write__head">
+        <p class="rd-eyebrow">{copy.writeOverline}</p>
+        <h2 class="rd-h2" id="ct-write-title"><PhraseText text={copy.detailsTitle} /></h2>
+        <p>{copy.detailsBody}</p>
       </div>
-    </section>
-  </div>
+      <div class="ct-offices">
+        {offices.map((office) => (
+          <div class="ct-office">
+            <svg viewBox="0 0 300 90" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" set:html={cityLines[office.id] ?? cityLines['hong-kong']} />
+            <p class="ct-office__label">{office.label}</p>
+            <p class="ct-office__city">{office.addressLocality}</p>
+            <address>{office.streetAddress}</address>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-close" aria-labelledby="ct-close-title">
+    <div class="container-wide ct-close__grid">
+      <div class="ct-close__head">
+        <p class="rd-eyebrow">{copy.beforeOverline}</p>
+        <h2 class="rd-h2" id="ct-close-title"><PhraseText text={copy.closingTitle} /></h2>
+        <p>{copy.closingBody}</p>
+      </div>
+      <nav class="ct-close__links" aria-labelledby="ct-close-title">
+        <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/standards/', locale)}>{copy.viewStandards} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/infrastructure/', locale)}>{copy.viewInfrastructure} <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </section>
 </BaseLayout>
 
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.querySelector('span');
+    const original = label?.textContent ?? '';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        if (label) label.textContent = button.dataset.copied ?? original;
+        setTimeout(() => { if (label) label.textContent = original; }, 2000);
+      } catch {
+        window.location.href = `mailto:${button.dataset.copy}`;
+      }
+    });
+  });
+</script>
+
 <style>
-  .contact-page { background: var(--surface-primary); }
+  .ct-hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(4rem, 7vw, 6rem); }
+  .ct-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: stretch; }
+  .ct-hero__copy { display: flex; flex-direction: column; justify-content: center; gap: 1.375rem; }
+  .ct-hero h1 { max-width: 9em; margin: 0; font-size: clamp(2.75rem, 5.2vw, 4.5rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.024em; }
+  .ct-hero__copy > p:last-child { max-width: 28em; margin: 0; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
 
-  .contact-hero__email,
-  .contact-details__email {
-    display: inline-block;
-    margin-top: 1.75rem;
-    border-bottom: var(--p-border-hairline) solid var(--brand-accent);
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    text-decoration: none;
+  .ct-mail { position: relative; display: flex; flex-direction: column; gap: 1.125rem; padding: clamp(1.75rem, 4vw, 2.75rem); overflow: hidden; color: #E5ECEA; background: var(--surface-inverse); border-radius: 2px; animation-delay: 120ms; }
+  .ct-mail__art { position: absolute; inset-inline-end: -3.75rem; bottom: -3.75rem; width: 21rem; height: 21rem; }
+  .ct-mail .rd-eyebrow { position: relative; color: var(--text-accent-inverse); }
+  .ct-mail__address { position: relative; width: fit-content; color: #fff; font: 400 clamp(1.375rem, 2.4vw, 1.875rem)/1.15 var(--font-display); text-decoration: none; overflow-wrap: anywhere; }
+  .ct-mail__address::after { content: ''; position: absolute; inset-inline: 0; bottom: -0.25rem; height: 1px; background: #F2A890; transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
+  .ct-mail__address:hover::after { transform: scaleX(1); }
+  .ct-mail__body { position: relative; max-width: 26em; margin: 0; color: #C9D5D2; font: 400 0.9375rem/1.65 var(--font-body); }
+  .ct-mail__actions { position: relative; margin-top: 0.625rem; }
+  .ct-mail button { cursor: pointer; }
+
+  .ct-routes { padding-bottom: clamp(4.5rem, 8vw, 7.5rem); }
+  .ct-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
+  .ct-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+  .ct-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .ct-routes__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ct-route { display: flex; flex-direction: column; gap: 0.875rem; padding: 2rem 1.75rem 2rem 0; color: inherit; text-decoration: none; transition: transform var(--p-duration-base); }
+  .ct-route + .ct-route { padding-inline-start: 1.75rem; border-inline-start: 1px solid var(--border-subtle); }
+  .ct-route:hover { transform: translateY(-2px); }
+  .ct-route svg { width: 3.5rem; height: 3.5rem; color: var(--brand-primary); }
+  .ct-route h3 { margin: 0; font: 400 1.5rem/1.25 var(--font-display); }
+  .ct-route p { flex: 1; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); }
+  .ct-route:hover .rd-go::after { transform: translateX(3px); }
+
+  .ct-write { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .ct-write__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); }
+  .ct-write__head { display: flex; flex-direction: column; gap: 0.875rem; }
+  .ct-write__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+  .ct-offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .ct-office { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem; background: var(--surface-primary); border-radius: 2px; }
+  .ct-office svg { width: 100%; height: auto; margin-bottom: 0.5rem; color: var(--text-primary); }
+  .ct-office__label { margin: 0; color: var(--text-accent); font: 600 0.8125rem var(--font-body); }
+  .ct-office__city { margin: 0; font: 400 2.5rem/1 var(--font-display); letter-spacing: -0.02em; }
+  .ct-office address { color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); font-style: normal; }
+
+  .ct-close { padding-block: clamp(4rem, 8vw, 7rem); }
+  .ct-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
+  .ct-close__head { display: flex; flex-direction: column; gap: 0.875rem; }
+  .ct-close__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
+  .ct-close__links { display: flex; flex-direction: column; }
+  .ct-close__links a { display: flex; justify-content: space-between; padding-block: 1rem; color: var(--text-primary); font: 500 1rem var(--font-body); text-decoration: none; border-bottom: 1px solid var(--border-strong); transition: color var(--p-duration-fast), padding var(--p-duration-base); }
+  .ct-close__links a:first-child { border-top: 1px solid var(--border-strong); }
+  .ct-close__links a:hover { padding-inline-start: 0.375rem; color: var(--text-accent); }
+  .ct-close__links a:dir(rtl) span { transform: scaleX(-1); }
+
+  @media (max-width: 72rem) {
+    .ct-routes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ct-route:nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
+    .ct-write__grid { grid-template-columns: minmax(0, 1fr); }
   }
-
-  .contact-hero__email:hover,
-  .contact-hero__email:focus-visible,
-  .contact-details__email:hover,
-  .contact-details__email:focus-visible { color: var(--interactive-default); }
-
-  address {
-    margin: 1.25rem 0 0;
-    color: var(--text-secondary);
-    font-size: 0.78rem;
-    font-style: normal;
-    line-height: 1.55;
-  }
-
-  .contact-office-list {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1.25rem;
-  }
-
-  .contact-office {
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-    padding-top: 0.75rem;
-  }
-
-  .contact-office__label {
-    margin: 0;
-    color: var(--text-primary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .contact-office address {
-    margin-top: 0.5rem;
-  }
-
-  .row { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
-
-  .contact-routes,
-  .contact-closing { padding-block: clamp(4rem, 8vw, 7rem); }
-
-  .contact-section-head,
-  .contact-details__grid,
-  .contact-closing__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: end;
-  }
-
-  .contact-section-head h2,
-  .contact-details h2,
-  .contact-closing h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .contact-section-head > p,
-  .contact-details__copy > p,
-  .contact-closing__copy > p {
-    max-width: 30rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .contact-route-list {
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .contact-route {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) auto;
-    gap: clamp(1rem, 3vw, 3rem);
-    align-items: center;
-    padding-block: 1.5rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-    color: inherit;
-    text-decoration: none;
-    transition: background-color var(--p-duration-base) var(--p-ease-standard), padding-inline var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .contact-route:hover,
-  .contact-route:focus-visible {
-    background: var(--surface-secondary);
-    color: inherit;
-    padding-inline: 0.5rem;
-  }
-
-  /* Routes are alternatives, not steps, so a gold mark replaces 01–04. */
-  .contact-route__mark {
-    width: 1.5rem;
-    height: 2px;
-    background: var(--brand-accent);
-  }
-
-  .contact-route__body { display: grid; gap: 0.25rem; }
-
-  .contact-route__body strong {
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .contact-route__body span {
-    max-width: 38rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.88rem;
-    line-height: 1.4;
-  }
-
-  .contact-route__action {
-    border-bottom: var(--p-border-hairline) solid var(--brand-accent);
-    color: var(--text-primary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.8;
-  }
-
-  .contact-route:hover .contact-route__action,
-  .contact-route:focus-visible .contact-route__action { color: var(--interactive-default); }
-
-  .contact-details {
-    border-bottom: 0;
-    padding-block: clamp(4rem, 8vw, 7rem);
-  }
-
-  .contact-details h2 { color: var(--text-inverse); }
-  .contact-details .text-overline { color: var(--text-accent-inverse); }
-  .contact-details__copy > p { color: var(--text-inverse-muted); }
-  .contact-details__email { color: var(--text-inverse); }
-  .contact-details__copy address { color: var(--text-inverse-muted); }
-  .contact-details .contact-office { border-top-color: color-mix(in srgb, var(--text-inverse) 22%, transparent); }
-  .contact-details .contact-office__label { color: var(--text-inverse); }
-
-  .contact-closing__inner { align-items: end; }
-
-  .contact-closing__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  @media (max-width: 900px) {
-    .contact-section-head,
-    .contact-details__grid,
-    .contact-closing__inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  }
-
-  @media (max-width: 639px) {
-    .contact-section-head h2,
-    .contact-details h2,
-    .contact-closing h2 { max-width: 16ch; font-size: clamp(2rem, 4vw, 2.75rem); }
-    .contact-route { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem 1rem; }
-    .contact-route__action { grid-column: 2; justify-self: start; }
+  @media (max-width: 56rem) {
+    .ct-hero__grid, .ct-close__grid { grid-template-columns: minmax(0, 1fr); }
+    .ct-head { display: block; }
+    .ct-head > p { margin-top: 0.75rem; }
+    .ct-routes__grid, .ct-offices { grid-template-columns: minmax(0, 1fr); }
+    .ct-route, .ct-route + .ct-route { padding: 1.75rem 0; border-inline-start: 0; border-bottom: 1px solid var(--border-subtle); }
+    .ct-office { padding: 1.5rem; }
+    .ct-office__city { font-size: 2.25rem; }
   }
 </style>

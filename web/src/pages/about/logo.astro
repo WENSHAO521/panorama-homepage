@@ -2,8 +2,6 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import Button from '@/components/ui/Button.astro';
-import GroupHero from '@/components/group/GroupHero.astro';
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getLogoGuidelinesCopy } from '@/i18n/brand';
@@ -43,20 +41,32 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
   <div class="logo-page">
     <SectionSubnav section="about" locale={locale} />
 
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="logo-title">
-      <div slot="aside" class="group-hero__aside-content" aria-label={copy.briefLabel}>
-        <p class="text-overline">{copy.briefLabel}</p>
-        <dl>
-          {copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
-        </dl>
+    <!-- Hero: a brand-book spec sheet on grid paper; the wordmark inside its clear-space frame. -->
+    <section class="lg-hero" aria-labelledby="logo-title">
+      <div class="container-wide lg-hero__grid">
+        <div class="lg-hero__copy rd-enter">
+          <p class="rd-eyebrow">{copy.overline}</p>
+          <h1 id="logo-title"><PhraseText text={copy.heroTitle} /></h1>
+          <p>{copy.heroLede}</p>
+          <dl class="lg-hero__facts" aria-label={copy.briefLabel}>
+            {copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+          </dl>
+        </div>
+        <div class="lg-hero__spec" aria-hidden="true">
+          <span class="lg-hero__zone"></span>
+          <span class="lg-hero__x lg-hero__x--top">X</span>
+          <span class="lg-hero__x lg-hero__x--bottom">X</span>
+          <span class="lg-hero__x lg-hero__x--start">X</span>
+          <img src={`${wordmarkDir}/panorama-wordmark.svg`} alt="" width="618" height="148" />
+        </div>
       </div>
-    </GroupHero>
+    </section>
 
     <section id="versions" class="logo-section row" aria-labelledby="versions-title">
       <div class="container-wide">
         <header class="logo-section-head">
           <div>
-            <p class="text-overline">{copy.versionsOverline}</p>
+            <p class="text-overline lg-num">01 · {copy.versionsOverline}</p>
             <h2 id="versions-title"><PhraseText text={copy.versionsTitle} /></h2>
           </div>
           <p>{copy.versionsIntro}</p>
@@ -84,7 +94,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
     <section class="logo-section row" aria-labelledby="space-title">
       <div class="container-wide logo-space">
         <div class="logo-space__copy">
-          <p class="text-overline">{copy.spaceOverline}</p>
+          <p class="text-overline lg-num">02 · {copy.spaceOverline}</p>
           <h2 id="space-title"><PhraseText text={copy.spaceTitle} /></h2>
           <p>{copy.clearSpace}</p>
           <div class="logo-minimum">
@@ -115,7 +125,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
       <div class="container-wide">
         <header class="logo-section-head logo-section-head--inverse">
           <div>
-            <p class="text-overline">{copy.colourOverline}</p>
+            <p class="text-overline lg-num">03 · {copy.colourOverline}</p>
             <h2 id="colour-title"><PhraseText text={copy.colourTitle} /></h2>
           </div>
           <p>{copy.colourIntro}</p>
@@ -137,7 +147,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
       <div class="container-wide">
         <header class="logo-section-head">
           <div>
-            <p class="text-overline">{copy.usageOverline}</p>
+            <p class="text-overline lg-num">04 · {copy.usageOverline}</p>
             <h2 id="usage-title"><PhraseText text={copy.usageTitle} /></h2>
           </div>
           <p>{copy.usageIntro}</p>
@@ -177,7 +187,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
       <div class="container-wide">
         <header class="logo-section-head">
           <div>
-            <p class="text-overline">{copy.imprintsOverline}</p>
+            <p class="text-overline lg-num">05 · {copy.imprintsOverline}</p>
             <h2 id="imprints-title"><PhraseText text={copy.imprintsTitle} /></h2>
           </div>
           <p>{copy.imprintsIntro}</p>
@@ -206,7 +216,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
       </div>
     </section>
 
-    <section class="logo-section logo-closing" aria-labelledby="logo-closing-title">
+    <section class="logo-section logo-closing lg-close" aria-labelledby="logo-closing-title">
       <div class="container-wide logo-closing__inner">
         <div>
           <p class="text-overline">{copy.closingOverline}</p>
@@ -219,8 +229,8 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
             {copy.terms.map((term) => <li>{term}</li>)}
           </ol>
           <div class="logo-closing__actions">
-            <Button href={localizePath('/about/contact/', locale)} variant="primary">{copy.contact}</Button>
-            <Button href={localizePath('/about/partnerships/', locale)} variant="secondary">{copy.partnerships}</Button>
+            <a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contact}</a>
+            <a class="rd-btn rd-btn--ghost" href={localizePath('/about/partnerships/', locale)}>{copy.partnerships}</a>
           </div>
         </div>
       </div>
@@ -229,6 +239,29 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
 </BaseLayout>
 
 <style>
+
+  .lg-hero { padding-block: clamp(3rem, 6vw, 4rem) clamp(3.5rem, 7vw, 4.5rem); background-color: var(--surface-secondary); background-image: linear-gradient(rgb(36 67 68 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(36 67 68 / 0.07) 1px, transparent 1px); background-size: 24px 24px; border-bottom: 1px solid var(--border-subtle); }
+  .lg-hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
+  .lg-hero__copy { display: flex; flex-direction: column; gap: 1.25rem; }
+  .lg-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .lg-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
+  .lg-hero__facts { display: flex; margin: 0.75rem 0 0; border-top: 1px solid var(--text-primary); }
+  .lg-hero__facts div { flex: 1; padding: 0.875rem 0.75rem 0 0; }
+  .lg-hero__facts dt { color: var(--text-muted); font: 600 0.6875rem var(--font-body); }
+  .lg-hero__facts dd { margin: 0.25rem 0 0; font: 500 0.875rem var(--font-body); }
+  .lg-hero__spec { position: relative; padding: clamp(3rem, 6vw, 4.5rem) clamp(2rem, 5vw, 4rem); background: #fff; border: 1px solid var(--border-subtle); }
+  .lg-hero__spec img { position: relative; display: block; width: 100%; height: auto; }
+  .lg-hero__zone { position: absolute; inset: 1.75rem; border: 1px dashed var(--text-accent); }
+  .lg-hero__x { position: absolute; padding: 0 0.25rem; color: var(--text-accent); font: 600 0.6875rem var(--font-body); background: #fff; }
+  .lg-hero__x--top { top: 1.25rem; left: 50%; transform: translateX(-50%); }
+  .lg-hero__x--bottom { bottom: 1.25rem; left: 50%; transform: translateX(-50%); }
+  .lg-hero__x--start { top: 50%; inset-inline-start: 1.1rem; transform: translateY(-50%) rotate(-90deg); }
+  .lg-num { color: var(--text-accent); font-variant-numeric: tabular-nums; }
+  .lg-close { color: #E5ECEA; background: var(--surface-inverse); }
+  .lg-close :is(h2, strong) { color: #fff; }
+  .lg-close .text-overline { color: var(--text-accent-inverse); }
+  .lg-close p, .lg-close li { color: #C9D5D2 !important; }
+  @media (max-width: 56rem) { .lg-hero__grid { grid-template-columns: minmax(0, 1fr); } .lg-hero__facts { flex-direction: column; } }
   .logo-page { background: var(--surface-primary); }
 
   .row { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
