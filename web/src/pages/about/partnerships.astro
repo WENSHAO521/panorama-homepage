@@ -3,7 +3,6 @@ import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import Button from '@/components/ui/Button.astro';
 import { getPartnershipsCopy } from '@/i18n/group';
 import { localizePath } from '@/i18n/utils';
 import taoistAssociationLogo from '@/assets/partners/taoist-association-korea-logo.png';
@@ -12,362 +11,223 @@ import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
 import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
 import cashlLogo from '@/assets/index-logos/library-logo.png';
 import cjwkLogo from '@/assets/index-logos/CJWK.png';
-import GroupHero from '@/components/group/GroupHero.astro';
 
 const relationshipLogos = [
-  {
-    logo: taoistAssociationLogo,
-  },
-  {
-    logo: cashlLogo,
-    href: 'https://www.cashl.edu.cn/',
-  },
-  {
-    logo: cjwkLogo,
-    inverse: true,
-    href: 'https://www.cjwk.cn',
-  },
-  {
-    logo: atriLogo,
-    href: 'https://atripress.org/',
-  },
-  {
-    logo: shiharrLogo,
-    inverse: true,
-    href: 'https://www.shiharr.cn/',
-  },
-  {
-    logo: jandlLogo,
-    href: 'https://www.jandlpress.com/',
-  },
+  { logo: taoistAssociationLogo },
+  { logo: cashlLogo, href: 'https://www.cashl.edu.cn/' },
+  { logo: cjwkLogo, inverse: true, href: 'https://www.cjwk.cn' },
+  { logo: atriLogo, href: 'https://atripress.org/' },
+  { logo: shiharrLogo, inverse: true, href: 'https://www.shiharr.cn/' },
+  { logo: jandlLogo, href: 'https://www.jandlpress.com/' },
 ];
 const locale = Astro.currentLocale ?? 'en';
 const copy = getPartnershipsCopy(locale);
+const summaryLines = copy.principlesSummary.split(/(?<=[.。！？!?])\s*/u).filter((line) => line.trim());
+
+// A quiet network drawn once at build time: a seeded scatter of nodes, each tied to its two nearest
+// neighbours, and six accent spokes from the centre (one per relationship).
+let seed = 5;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const cx = 1040;
+const cy = 330;
+const nodes = Array.from({ length: 70 }, () => {
+  const a = rand() * Math.PI * 2;
+  const r = 90 + rand() * 430;
+  return [cx + r * Math.cos(a) * 1.25, cy + r * Math.sin(a)];
+});
+const edges = nodes.flatMap(([x, y]) =>
+  [...nodes].sort((p, q) => (p[0] - x) ** 2 + (p[1] - y) ** 2 - ((q[0] - x) ** 2 + (q[1] - y) ** 2)).slice(1, 3).map(([a, b]) => [x, y, a, b]),
+);
+const spokes = relationshipLogos.map((_, i) => {
+  const a = -1.2 + i * 1.05;
+  return [cx + 250 * Math.cos(a) * 1.25, cy + 250 * Math.sin(a)];
+});
+const n = (v: number) => v.toFixed(0);
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/about/partnerships/"
-  locale={locale}
->
-  <div class="partnerships-page">
-    <SectionSubnav section="about" locale={locale} />
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/about/partnerships/" locale={locale}>
+  <SectionSubnav section="about" locale={locale} />
 
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="partnerships-title">
-      <div slot="aside" class="partnerships-hero__aside-content" aria-label={copy.principlesLabel}>
-        <p class="text-overline">{copy.principlesLabel}</p>
-        <p>{copy.principlesSummary}</p>
+  <section class="pt-hero" aria-labelledby="pt-title">
+    <svg class="pt-hero__net" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {edges.map(([x1, y1, x2, y2]) => <line x1={n(x1)} y1={n(y1)} x2={n(x2)} y2={n(y2)} stroke="#CFE0DC" stroke-opacity="0.12" />)}
+      {nodes.map(([x, y]) => <circle cx={n(x)} cy={n(y)} r="2" fill="#CFE0DC" fill-opacity="0.45" />)}
+      {spokes.map(([x, y], i) => (
+        <>
+          <line class="pt-spoke" style={`--d: ${i * 120}ms`} x1={cx} y1={cy} x2={n(x)} y2={n(y)} stroke="#F2A890" stroke-opacity="0.55" />
+          <circle cx={n(x)} cy={n(y)} r="7" fill="#13292A" stroke="#F2A890" stroke-width="1.5" />
+        </>
+      ))}
+      <circle cx={cx} cy={cy} r="40" fill="none" stroke="#F2A890" stroke-opacity="0.35" />
+      <circle cx={cx} cy={cy} r="70" fill="none" stroke="#F2A890" stroke-opacity="0.35" />
+      <circle cx={cx} cy={cy} r="14" fill="#F2A890" />
+    </svg>
+    <div class="container-wide pt-hero__inner">
+      <div class="pt-hero__copy rd-enter">
+        <p class="rd-eyebrow">{copy.overline}</p>
+        <h1 id="pt-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p>{copy.heroLede}</p>
+        <div class="rd-actions"><a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.conversation}</a></div>
       </div>
-    </GroupHero>
+    </div>
+  </section>
 
-    <section class="partnerships-intro row" aria-labelledby="partnerships-intro-title">
-      <div class="container-wide partnerships-intro__grid">
+  <!-- The three-part principle set as a stepped statement. -->
+  <section class="pt-statement" aria-label={copy.principlesLabel}>
+    <div class="container-wide">
+      <p class="rd-eyebrow">{copy.principlesLabel}</p>
+      <p class="pt-statement__lines">{summaryLines.map((line) => <span>{line}</span>)}</p>
+    </div>
+  </section>
+
+  <section class="pt-intro" aria-labelledby="pt-intro-title">
+    <div class="container-wide pt-split">
+      <div class="pt-split__head">
+        <p class="rd-eyebrow">{copy.network}</p>
+        <h2 class="rd-h2" id="pt-intro-title"><PhraseText text={copy.introTitle} /></h2>
+      </div>
+      <div class="pt-intro__text">{copy.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div>
+  </section>
+
+  <!-- Logo wall: one cell per relationship; logos sit grey until the cell is pointed at. -->
+  <section class="pt-wall" aria-labelledby="pt-wall-title">
+    <div class="container-wide">
+      <header class="pt-head">
         <div>
-            <p class="text-overline">{copy.network}</p>
-            <h2 id="partnerships-intro-title"><PhraseText text={copy.introTitle} /></h2>
-          </div>
-        <div class="partnerships-intro__copy">
-          {copy.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <p class="rd-eyebrow">{copy.connections}</p>
+          <h2 class="rd-h2" id="pt-wall-title"><PhraseText text={copy.networkTitle} /></h2>
         </div>
-      </div>
-    </section>
-
-    <section class="partnerships-network row" aria-labelledby="network-title">
-      <div class="container-wide">
-        <header class="partnerships-section-head">
-          <div>
-            <p class="text-overline">{copy.connections}</p>
-            <h2 id="network-title"><PhraseText text={copy.networkTitle} /></h2>
-          </div>
-          <p>{copy.networkIntro}</p>
-        </header>
-
-        <div class="partnerships-list">
-          {copy.relationships.map((relationship, index) => (
-            <article class="partnership-card">
-              <div class:list={["partnership-card__mark", { "partnership-card__mark--inverse": relationshipLogos[index].inverse }]}>
-                <Image
-                  src={relationshipLogos[index].logo}
-                  alt={relationship.alt}
-                  widths={[140, 200, 280]}
-                  sizes="(max-width: 639px) 52vw, 12rem"
-                  loading="lazy"
-                />
-              </div>
-              <div class="partnership-card__body">
-                <p class="text-overline">{relationship.kind}</p>
-                <h3><PhraseText text={relationship.name} /></h3>
-                <p>{relationship.description}</p>
-              </div>
-              {relationshipLogos[index].href && (
-                <a class="action-link" href={relationshipLogos[index].href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform}</a>
+        <p>{copy.networkIntro}</p>
+      </header>
+      <ul class="pt-wall__grid">
+        {copy.relationships.map((relationship, index) => {
+          const item = relationshipLogos[index];
+          return (
+            <li class="pt-cell">
+              <span class:list={['pt-cell__logo', { 'is-dark': item.inverse }]}>
+                <Image src={item.logo} alt={relationship.alt} widths={[220, 440]} sizes="14rem" loading="lazy" />
+              </span>
+              <p class="pt-cell__kind">{relationship.kind}</p>
+              <h3><PhraseText text={relationship.name} /></h3>
+              <p class="pt-cell__text">{relationship.description}</p>
+              {item.href && (
+                <a class="rd-go rd-go--out" href={item.href} target="_blank" rel="noopener noreferrer">
+                  {copy.visitPlatform}<span class="visually-hidden"> · {relationship.name}</span>
+                </a>
               )}
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
 
-    <section class="partnerships-principles row row--inverse" aria-labelledby="principles-title">
-      <div class="container-wide">
-        <header class="partnerships-section-head partnerships-section-head--inverse">
-          <div>
-            <p class="text-overline">{copy.howTogether}</p>
-            <h2 id="principles-title"><PhraseText text={copy.principlesTitle} /></h2>
-          </div>
-          <p>{copy.principlesIntro}</p>
-        </header>
+  <!-- Principles as a three-stop path on one line. -->
+  <section class="pt-path" aria-labelledby="pt-path-title">
+    <div class="container-wide">
+      <header class="pt-path__head">
+        <p class="rd-eyebrow">{copy.howTogether}</p>
+        <h2 class="rd-h2" id="pt-path-title"><PhraseText text={copy.principlesTitle} /></h2>
+        <p>{copy.principlesIntro}</p>
+      </header>
+      <ol class="pt-path__steps">
+        {copy.principles.map((principle, index) => (
+          <li>
+            <span class="pt-path__dot" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <h3><PhraseText text={principle.title} /></h3>
+            <p>{principle.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-        <div class="partnerships-principle-list">
-          {copy.principles.map((principle) => (
-            <article>
-              <span aria-hidden="true"></span>
-              <h3><PhraseText text={principle.title} /></h3>
-              <p>{principle.body}</p>
-            </article>
-          ))}
-        </div>
+  <section class="pt-close" aria-labelledby="pt-close-title">
+    <div class="container-wide pt-close__inner">
+      <div>
+        <p class="rd-eyebrow">{copy.conversation}</p>
+        <h2 class="rd-h2" id="pt-close-title"><PhraseText text={copy.closingTitle} /></h2>
+        <p>{copy.closingBody}</p>
       </div>
-    </section>
-
-    <section class="partnerships-closing row" aria-labelledby="partnerships-closing-title">
-      <div class="container-wide partnerships-closing__inner">
-        <div>
-          <p class="text-overline">{copy.conversation}</p>
-          <h2 id="partnerships-closing-title"><PhraseText text={copy.closingTitle} /></h2>
-        </div>
-        <div class="partnerships-closing__copy">
-          <p>{copy.closingBody}</p>
-          <div class="partnerships-closing__actions">
-            <Button href={localizePath('/about/contact/', locale)} variant="primary">{copy.contactGroup}</Button>
-            <Button href={localizePath('/about/', locale)} variant="secondary">{copy.aboutGroup}</Button>
-          </div>
-        </div>
+      <div class="rd-actions">
+        <a class="rd-btn" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+        <a class="rd-btn rd-btn--line" href={localizePath('/about/', locale)}>{copy.aboutGroup}</a>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .partnerships-page { background: var(--surface-primary); }
+  .pt-hero { position: relative; display: flex; align-items: center; min-height: min(40rem, calc(100vh - 8rem)); overflow: hidden; color: #F1F4F2; background: var(--surface-inverse); }
+  .pt-hero__net { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pt-hero__net:dir(rtl) { transform: scaleX(-1); }
+  .pt-spoke { stroke-dasharray: 300; stroke-dashoffset: 300; animation: pt-draw 1.4s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(400ms + var(--d)); }
+  @keyframes pt-draw { to { stroke-dashoffset: 0; } }
+  .pt-hero__inner { position: relative; width: 100%; padding-block: 4rem; }
+  .pt-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; max-width: 39rem; }
+  .pt-hero .rd-eyebrow { color: var(--text-accent-inverse); }
+  .pt-hero h1 { margin: 0; color: #fff; font-size: clamp(2.5rem, 5vw, 4.125rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .pt-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: #C9D5D2; font: 400 1.1875rem/1.65 var(--font-display); }
 
-  .row { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
+  .pt-statement { padding-block: clamp(4rem, 8vw, 6.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .pt-statement__lines { margin: 1.125rem 0 0; font: 400 clamp(1.875rem, 4vw, 3.25rem)/1.15 var(--font-display); letter-spacing: -0.018em; }
+  .pt-statement__lines span { display: block; }
+  .pt-statement__lines span:nth-child(2) { padding-inline-start: 1.2em; color: var(--text-muted); }
+  .pt-statement__lines span:nth-child(3) { padding-inline-start: 2.4em; color: var(--brand-primary); }
 
-  .partnerships-intro,
-  .partnerships-network,
-  .partnerships-closing { padding-block: clamp(4rem, 8vw, 7rem); }
+  .pt-intro { padding-block: clamp(4rem, 8vw, 6.5rem); }
+  .pt-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); }
+  .pt-split__head { display: flex; flex-direction: column; gap: 0.875rem; }
+  .pt-intro__text { display: flex; flex-direction: column; gap: 1.125rem; padding-top: 1.75rem; }
+  .pt-intro__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
 
-  .partnerships-intro__grid,
-  .partnerships-closing__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 9vw, 9rem);
-    align-items: start;
+  .pt-wall { padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .pt-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
+  .pt-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+  .pt-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .pt-wall__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-inline-start: 1px solid var(--border-subtle); }
+  .pt-cell { display: flex; flex-direction: column; gap: 0.875rem; min-height: 21rem; padding: 2.25rem 2rem; border-inline-end: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); transition: background var(--p-duration-base); }
+  .pt-cell:hover { background: var(--surface-raised); }
+  .pt-cell__logo { display: flex; align-items: center; height: 6.875rem; }
+  .pt-cell__logo :global(img) { width: auto; height: auto; max-width: 13.75rem; max-height: 5.25rem; object-fit: contain; filter: grayscale(1); opacity: 0.85; transition: filter var(--p-duration-slow, 0.3s), opacity var(--p-duration-slow, 0.3s); }
+  .pt-cell:hover .pt-cell__logo :global(img) { filter: none; opacity: 1; }
+  .pt-cell__logo.is-dark { width: fit-content; padding-inline: 1.125rem; background: var(--surface-inverse); border-radius: 2px; }
+  .pt-cell__logo.is-dark :global(img) { filter: none; opacity: 1; }
+  .pt-cell__kind { margin: 0; color: var(--text-accent); font: 600 0.75rem var(--font-body); }
+  .pt-cell h3 { margin: 0; font: 400 1.375rem/1.3 var(--font-display); }
+  .pt-cell__text { flex: 1; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+
+  .pt-path { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .pt-path__head { display: flex; flex-direction: column; gap: 0.875rem; max-width: 45rem; margin-bottom: 4rem; }
+  .pt-path__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+  .pt-path__steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .pt-path__steps::before { content: ''; position: absolute; top: 1.75rem; inset-inline: 1.75rem; height: 1px; background: var(--text-primary); }
+  .pt-path__steps li { position: relative; display: flex; flex-direction: column; gap: 0.875rem; }
+  .pt-path__dot { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; font: 500 0.9375rem var(--font-body); background: var(--surface-secondary); border: 1px solid var(--text-primary); border-radius: 50%; }
+  .pt-path__steps li:last-child .pt-path__dot { color: #fff; background: var(--surface-inverse); border-color: var(--surface-inverse); }
+  .pt-path h3 { margin: 0.75rem 0 0; font: 400 1.75rem/1.2 var(--font-display); }
+  .pt-path li p { max-width: 22em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+
+  .pt-close { padding-block: clamp(4rem, 8vw, 6.5rem); }
+  .pt-close__inner { display: flex; justify-content: space-between; align-items: end; gap: 3rem; }
+  .pt-close__inner > div:first-child { display: flex; flex-direction: column; gap: 0.875rem; max-width: 42rem; }
+  .pt-close__inner > div:first-child > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
+  .pt-close .rd-actions { flex: none; }
+
+  @media (max-width: 56rem) {
+    .pt-hero { min-height: 0; }
+    .pt-hero__net { opacity: 0.45; }
+    .pt-statement__lines span:nth-child(n) { padding: 0; }
+    .pt-split { grid-template-columns: minmax(0, 1fr); }
+    .pt-intro__text { padding-top: 0; }
+    .pt-head { display: block; }
+    .pt-head > p { margin-top: 0.75rem; }
+    .pt-wall__grid { grid-template-columns: minmax(0, 1fr); border: 0; }
+    .pt-cell { min-height: 0; padding: 1.75rem 0; border-inline: 0; }
+    .pt-path__steps { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+    .pt-path__steps::before { display: none; }
+    .pt-close__inner { flex-direction: column; align-items: flex-start; }
   }
-
-  .partnerships-intro h2,
-  .partnerships-closing h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .partnerships-intro__copy { padding-top: 0.25rem; }
-
-  .partnerships-intro__copy p,
-  .partnerships-closing__copy > p {
-    max-width: 38rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.55vw, 1.2rem);
-    line-height: 1.5;
-  }
-
-  .partnerships-intro__copy p + p {
-    margin-top: 1.25rem;
-    color: var(--text-muted);
-    font-size: 0.92rem;
-  }
-
-  .partnerships-section-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: end;
-  }
-
-  .partnerships-section-head h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .partnerships-section-head > p {
-    max-width: 30rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .partnerships-list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .partnership-card {
-    display: grid;
-    grid-template-rows: 7rem minmax(0, 1fr) auto;
-    gap: 1rem;
-    min-height: 20rem;
-    padding: 1.25rem 1.25rem 1.5rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .partnership-card__mark {
-    display: flex;
-    width: min(100%, 11rem);
-    height: 6rem;
-    align-items: center;
-  }
-
-  /* Two marks are drawn in white for dark backgrounds; on paper they sit on
-     an ink tile so they stay legible. */
-  .partnership-card__mark--inverse {
-    padding: 0.75rem 1rem;
-    background: var(--surface-inverse);
-    border-radius: var(--p-radius-button);
-  }
-  .partnership-card__mark--inverse img { object-position: center; }
-
-  .partnership-card__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .partnership-card__body .text-overline { color: var(--interactive-default); }
-
-  .partnership-card h3 {
-    max-width: 18ch;
-    margin-top: 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.15;
-  }
-
-  .partnership-card__body > p:last-child {
-    margin-top: 0.5rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-
-  .partnership-card > a {
-    justify-self: start;
-    border-bottom: var(--p-border-hairline) solid var(--brand-accent);
-    color: var(--text-primary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.8;
-    text-decoration: none;
-  }
-
-  .partnership-card > a:hover,
-  .partnership-card > a:focus-visible { color: var(--interactive-default); }
-
-  .partnerships-principles {
-    border-bottom: 0;
-    padding-block: clamp(4rem, 8vw, 7rem);
-  }
-
-  .partnerships-section-head--inverse .text-overline { color: var(--text-accent-inverse); }
-  .partnerships-section-head--inverse h2 { color: var(--text-inverse); }
-  .partnerships-section-head--inverse > p { color: var(--text-inverse-muted); }
-
-  .partnerships-principle-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .partnerships-principle-list article {
-    min-height: 12rem;
-    padding: 1.25rem 1.25rem 1.25rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .partnerships-principle-list article:first-child { padding-inline-start: 0; }
-  .partnerships-principle-list article:last-child { border-inline-end: 0; }
-
-  /* Principles, not steps: a short gold rule instead of 01–03. */
-  .partnerships-principle-list span {
-    display: block;
-    width: 1.5rem;
-    height: 2px;
-    background: var(--brand-accent);
-  }
-
-  .partnerships-principle-list h3 {
-    margin-top: 2.25rem;
-    color: var(--text-inverse);
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .partnerships-principle-list p {
-    max-width: 18rem;
-    margin-top: 0.5rem;
-    color: var(--text-inverse-muted);
-    font-family: var(--font-display);
-    font-size: 0.88rem;
-    line-height: 1.45;
-  }
-
-  .partnerships-closing__inner { align-items: end; }
-
-  .partnerships-closing__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  @media (max-width: 900px) {
-    .partnerships-section-head { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .partnerships-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (max-width: 639px) {
-    .partnerships-intro__grid,
-    .partnerships-closing__inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .partnerships-intro h2,
-    .partnerships-closing h2,
-    .partnerships-section-head h2 { max-width: 16ch; font-size: clamp(2rem, 4vw, 2.75rem); }
-    .partnerships-list,
-    .partnerships-principle-list { grid-template-columns: minmax(0, 1fr); }
-    .partnership-card { min-height: 0; }
-    .partnerships-principle-list article,
-    .partnerships-principle-list article:first-child { min-height: 0; padding: 1.25rem 0; border-inline-end: 0; border-bottom: var(--p-border-hairline) solid var(--border-inverse); }
-    .partnerships-principle-list article:last-child { border-bottom: 0; }
-    .partnerships-principle-list h3 { margin-top: 1.25rem; }
-  }
+  @media (prefers-reduced-motion: reduce) { .pt-spoke { animation: none; stroke-dashoffset: 0; } }
 </style>
