@@ -3,11 +3,13 @@ import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import Button from '@/components/ui/Button.astro';
 import { corporateStructure } from '@/data/site';
+import imprintsData from '@/data/imprints.json';
+import type { Imprint } from '@/types';
+import { getLocalizedImprints } from '@/i18n/catalog';
 import { getAboutCopy } from '@/i18n/group';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
+import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
 import taoistAssociationLogo from '@/assets/partners/taoist-association-korea-logo.png';
 import atriLogo from '@/assets/partners/asia-technology-research-institute-logo.png';
 import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
@@ -16,466 +18,314 @@ import cashlLogo from '@/assets/index-logos/library-logo.png';
 import cjwkLogo from '@/assets/index-logos/CJWK.png';
 
 const relationshipLogos = [
-  {
-    logo: taoistAssociationLogo,
-  },
-  {
-    logo: cashlLogo,
-    href: 'https://www.cashl.edu.cn/',
-  },
-  {
-    logo: cjwkLogo,
-    inverse: true,
-    href: 'https://www.cjwk.cn',
-  },
-  {
-    logo: atriLogo,
-    href: 'https://atripress.org/',
-  },
-  {
-    logo: shiharrLogo,
-    inverse: true,
-    href: 'https://www.shiharr.cn/',
-  },
-  {
-    logo: jandlLogo,
-    href: 'https://www.jandlpress.com/',
-  },
+  { logo: taoistAssociationLogo },
+  { logo: cashlLogo, href: 'https://www.cashl.edu.cn/' },
+  { logo: cjwkLogo, inverse: true, href: 'https://www.cjwk.cn' },
+  { logo: atriLogo, href: 'https://atripress.org/' },
+  { logo: shiharrLogo, inverse: true, href: 'https://www.shiharr.cn/' },
+  { logo: jandlLogo, href: 'https://www.jandlpress.com/' },
 ];
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getAboutCopy(locale);
+const imprints = getLocalizedImprints(imprintsData as Imprint[], locale);
+
+// Each division tile gets its own picture: the newest book covers, a drawn
+// globe for the institute, POSI and the archives for infrastructure, and the
+// partners' own logos.
+const infraLogos = ['/indexes/Crossref.svg', '/indexes/OpenAIRE.svg', '/indexes/Zenodo.svg', '/indexes/PKP.svg']
+  .flatMap((path) => { const src = getIndexLogoAsset(path); return src ? [src] : []; });
+const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/bk4.jpg'];
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/about/"
-  locale={locale}
->
-  <div class="about-page">
-    <SectionSubnav section="about" locale={locale} />
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/about/" locale={locale}>
+  <SectionSubnav section="about" locale={locale} />
 
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="about-title">
-      <div slot="actions">
-        <Button href={localizePath('/publishing/', locale)} variant="primary">{copy.exploreGroup}</Button>
-        <Button href={localizePath('/about/contact/', locale)} variant="secondary">{copy.contactGroup}</Button>
+  <section class="ab-hero" aria-labelledby="about-title">
+    <div class="container-wide ab-hero__top">
+      <div class="ab-hero__head">
+        <p class="ab-eyebrow">{copy.overline}</p>
+        <h1 id="about-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
       </div>
-
-      <div slot="aside" class="about-hero__aside-content group-hero__aside-content" aria-label="About the group at a glance">
-        <p class="text-overline">{copy.atGlance}</p>
-        <dl>
-          {copy.facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-        </dl>
+      <div class="ab-hero__side">
+        <p>{copy.heroLede}</p>
+        <div class="ab-actions">
+          <a class="ab-btn" href={localizePath('/publishing/', locale)}>{copy.exploreGroup}</a>
+          <a class="ab-btn ab-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+        </div>
       </div>
-    </GroupHero>
+    </div>
+    <nav class="ab-paths" aria-label={copy.facts[0]?.value}>
+      {imprints.map((imprint, index) => (
+        <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug}); --i: ${index}`}>
+          <img src={`/images/art/a${index + 1}.svg`} alt="" loading="eager" />
+          <span class="ab-paths__text">
+            <strong>{imprint.name}</strong>
+            <span>{imprint.scope}</span>
+          </span>
+        </a>
+      ))}
+    </nav>
+  </section>
 
-    <section class="about-statement row" aria-labelledby="about-statement-title">
-      <div class="container-wide about-statement__grid">
+  <section class="ab-statement" aria-labelledby="about-statement-title">
+    <div class="container-wide ab-split">
+      <div class="ab-split__key">
+        <p class="ab-eyebrow">{copy.howWorks}</p>
+        <h2 id="about-statement-title"><PhraseText text={copy.statementTitle} locale={locale} /></h2>
+      </div>
+      <div class="ab-split__text">
+        {copy.statementParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ab-divisions" aria-labelledby="divisions-title">
+    <div class="container-wide">
+      <header class="ab-head">
         <div>
-          <p class="text-overline">{copy.howWorks}</p>
-          <h2 id="about-statement-title"><PhraseText text={copy.statementTitle} /></h2>
+          <p class="ab-eyebrow">{copy.organisation}</p>
+          <h2 id="divisions-title"><PhraseText text={copy.divisionsTitle} locale={locale} /></h2>
         </div>
-        <div class="about-statement__copy">
-          {copy.statementParagraphs.map((paragraph) => <p>{paragraph}</p>)}
-        </div>
+        <p>{copy.divisionsIntro}</p>
+      </header>
+      <div class="ab-divisions__grid">
+        {corporateStructure.divisions.map((division, index) => (
+          <a class="ab-tile" href={localizePath(division.path, locale)}>
+            {division.id === 'publishing' && (
+              <div class="ab-tile__pic ab-tile__pic--books" aria-hidden="true">
+                {books.map((src) => <img src={src} alt="" loading="lazy" />)}
+              </div>
+            )}
+            {division.id === 'research' && (
+              <div class="ab-tile__pic ab-tile__pic--globe" aria-hidden="true"><img src="/images/art/b1.svg" alt="" loading="lazy" /></div>
+            )}
+            {division.id === 'infrastructure' && (
+              <div class="ab-tile__pic ab-tile__pic--infra" aria-hidden="true">
+                <img class="ab-tile__posi" src="/brand/psg/platforms/posi-logo.svg" alt="" loading="lazy" />
+                <span>{infraLogos.map((src) => <Image src={src} alt="" height={60} loading="lazy" />)}</span>
+              </div>
+            )}
+            {division.id === 'partnerships' && (
+              <div class="ab-tile__pic ab-tile__pic--partners" aria-hidden="true">
+                {[atriLogo, taoistAssociationLogo, jandlLogo, cashlLogo].map((logo) => <Image src={logo} alt="" widths={[200, 400]} sizes="12rem" loading="lazy" />)}
+              </div>
+            )}
+            <div class="ab-tile__text">
+              <h3><PhraseText text={copy.divisions[index].name} locale={locale} /></h3>
+              <span class="ab-go">{copy.visitDivision}</span>
+              <p>{copy.divisions[index].description}</p>
+            </div>
+          </a>
+        ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="about-divisions row" aria-labelledby="divisions-title">
-      <div class="container-wide">
-        <header class="about-section-head">
-          <div>
-            <p class="text-overline">{copy.organisation}</p>
-            <h2 id="divisions-title"><PhraseText text={copy.divisionsTitle} /></h2>
-          </div>
-          <p>{copy.divisionsIntro}</p>
-        </header>
+  <section class="ab-common" aria-labelledby="commitments-title">
+    <div class="ab-common__art" aria-hidden="true"><img src="/images/art/c1.svg" alt="" loading="lazy" /></div>
+    <div class="ab-common__body">
+      <p class="ab-eyebrow">{copy.common}</p>
+      <h2 id="commitments-title"><PhraseText text={copy.commitmentsTitle} locale={locale} /></h2>
+      <p class="ab-common__intro">{copy.commitmentsIntro}</p>
+      <ol role="list">
+        {copy.commitments.map((commitment, index) => (
+          <li>
+            <span class="ab-common__n">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{commitment.title}</h3>
+            <p>{commitment.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-        <ol class="about-division-list">
-          {corporateStructure.divisions.map((division, index) => (
+  <section class="ab-connections" aria-labelledby="connections-title">
+    <div class="container-wide">
+      <header class="ab-head">
+        <div>
+          <p class="ab-eyebrow">{copy.connections}</p>
+          <h2 id="connections-title"><PhraseText text={copy.connectionsTitle} locale={locale} /></h2>
+        </div>
+        <p>{copy.connectionsIntro}</p>
+      </header>
+      <ul class="ab-rel" role="list">
+        {copy.relationships.map((relationship, index) => {
+          const logo = relationshipLogos[index];
+          return (
             <li>
-              <span class="about-division-list__mark" aria-hidden="true"></span>
-              <div>
-                <h3><PhraseText text={copy.divisions[index].name} /></h3>
-                <p>{copy.divisions[index].description}</p>
-              </div>
-              <a class="action-link" href={localizePath(division.path, locale)}>{copy.visitDivision}</a>
+              <span class:list={['ab-rel__logo', { 'ab-rel__logo--dark': logo.inverse }]}>
+                <Image src={logo.logo} alt={relationship.alt} widths={[160, 320]} sizes="10rem" loading="lazy" />
+              </span>
+              <span class="ab-rel__name"><span>{relationship.kind}</span><strong><PhraseText text={relationship.name} locale={locale} /></strong></span>
+              <p>{relationship.description}</p>
+              {logo.href ? <a class="ab-go ab-go--out" href={logo.href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform}<span class="visually-hidden"> (opens in a new tab)</span></a> : <span></span>}
             </li>
-          ))}
-        </ol>
+          );
+        })}
+      </ul>
+      <p class="ab-note">{copy.connectionsNote}</p>
+    </div>
+  </section>
+
+  <section class="ab-close" aria-labelledby="about-closing-title">
+    <img class="ab-close__art" src="/images/art/d1.svg" alt="" loading="lazy" />
+    <div class="container-wide">
+      <div class="ab-close__body">
+        <p class="ab-eyebrow">{copy.continue}</p>
+        <h2 id="about-closing-title"><PhraseText text={copy.closingTitle} locale={locale} /></h2>
+        <p>{copy.closingBody}</p>
+        <nav class="ab-close__links" aria-label={copy.continue}>
+          <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true">→</span></a>
+          <a href={localizePath('/research/', locale)}>{copy.visitInstitute} <span aria-hidden="true">→</span></a>
+          <a href={localizePath('/standards/editorial/', locale)}>{copy.readStandards} <span aria-hidden="true">→</span></a>
+        </nav>
       </div>
-    </section>
-
-    <section class="about-commitments row row--inverse" aria-labelledby="commitments-title">
-      <div class="container-wide">
-        <header class="about-section-head about-section-head--inverse">
-          <div>
-            <p class="text-overline">{copy.common}</p>
-            <h2 id="commitments-title"><PhraseText text={copy.commitmentsTitle} /></h2>
-          </div>
-          <p>{copy.commitmentsIntro}</p>
-        </header>
-
-        <div class="about-commitment-list">
-          {copy.commitments.map((commitment, index) => (
-            <article>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <h3><PhraseText text={commitment.title} /></h3>
-              <p>{commitment.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section id="partnerships" class="about-connections row" aria-labelledby="connections-title">
-      <div class="container-wide">
-        <header class="about-section-head">
-          <div>
-            <p class="text-overline">{copy.connections}</p>
-            <h2 id="connections-title"><PhraseText text={copy.connectionsTitle} /></h2>
-          </div>
-          <p>{copy.connectionsIntro}</p>
-        </header>
-
-        <div class="about-connection-list">
-          {copy.relationships.map((relationship, index) => (
-            <article class="about-connection">
-              <div class:list={["about-connection__mark", { "about-connection__mark--inverse": relationshipLogos[index].inverse }]}>
-                <Image
-                  src={relationshipLogos[index].logo}
-                  alt={relationship.alt}
-                  widths={[120, 180, 240]}
-                  sizes="(max-width: 639px) 48vw, 10rem"
-                  loading="lazy"
-                />
-              </div>
-              <div class="about-connection__body">
-                <p class="text-overline">{relationship.kind}</p>
-                <h3><PhraseText text={relationship.name} /></h3>
-                <p>{relationship.description}</p>
-              </div>
-              {relationshipLogos[index].href && (
-                <a class="action-link" href={relationshipLogos[index].href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform}</a>
-              )}
-            </article>
-          ))}
-        </div>
-
-        <p class="about-connections__note">
-          {copy.connectionsNote}
-        </p>
-      </div>
-    </section>
-
-    <section class="about-closing row" aria-labelledby="about-closing-title">
-      <div class="container-wide about-closing__inner">
-        <div>
-          <p class="text-overline">{copy.continue}</p>
-          <h2 id="about-closing-title"><PhraseText text={copy.closingTitle} /></h2>
-        </div>
-        <div class="about-closing__copy">
-          <p>{copy.closingBody}</p>
-          <div class="about-closing__links">
-            <a href={localizePath('/journals/', locale)}>{copy.browseJournals}</a>
-            <a href={localizePath('/research/', locale)}>{copy.visitInstitute}</a>
-            <a href={localizePath('/standards/editorial/', locale)}>{copy.readStandards}</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .about-page { background: var(--surface-primary); }
+  .ab-eyebrow { margin: 0; color: var(--text-accent); font: 600 0.8125rem/1.4 var(--font-body); }
+  h2 { margin: 0; font-weight: var(--fw-regular); letter-spacing: -0.015em; }
+  .ab-btn { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 1.4rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); text-decoration: none; background: var(--brand-primary); border: 1px solid var(--brand-primary); border-radius: var(--p-radius-button); transition: background var(--p-duration-base), border-color var(--p-duration-base), transform var(--p-duration-fast); }
+  .ab-btn:hover { background: var(--brand-primary-hover); }
+  .ab-btn:active { transform: translateY(1px); }
+  .ab-btn--line { color: var(--text-primary); background: transparent; border-color: var(--border-strong); }
+  .ab-btn--line:hover { background: transparent; border-color: var(--text-primary); }
+  .ab-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .ab-go { color: var(--text-accent); font: 500 0.875rem var(--font-body); white-space: nowrap; text-decoration: none; }
+  .ab-go::after { content: '→'; display: inline-block; margin-inline-start: 0.4rem; transition: transform var(--p-duration-base); }
+  .ab-go--out::after { content: '↗'; }
+  .ab-go:dir(rtl)::after { transform: scaleX(-1); }
+  a:hover > .ab-tile__text .ab-go::after, .ab-go:hover::after { transform: translateX(3px); }
 
-  .row { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
-
-  .about-statement,
-  .about-divisions,
-  .about-connections,
-  .about-closing { padding-block: clamp(4rem, 8vw, 7rem); }
-
-  .about-statement__grid,
-  .about-closing__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 9vw, 9rem);
-    align-items: start;
+  /* Hero: title and lede over five drawn imprint panels that widen on hover. */
+  .ab-hero { display: flex; flex-direction: column; }
+  .ab-hero__top { display: grid; gap: 1.5rem 1.5rem; padding-block: clamp(2.25rem, 5vw, 3.5rem) clamp(2rem, 4vw, 3rem); align-items: end; }
+  .ab-hero__head { display: flex; flex-direction: column; gap: 1.25rem; }
+  .ab-hero h1 { margin: 0; max-width: 12em; font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .ab-hero__side { display: flex; flex-direction: column; gap: 1.5rem; }
+  .ab-hero__side p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
+  .ab-paths { display: flex; gap: 3px; height: clamp(18rem, 42vh, 26rem); }
+  .ab-paths a { position: relative; flex: 1 1 0; overflow: hidden; color: #fff; text-decoration: none; transition: flex-grow 0.6s cubic-bezier(.2, .7, .2, 1); }
+  .ab-paths img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2, .7, .2, 1); }
+  .ab-paths a::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(10 18 18 / 0.78), rgb(10 18 18 / 0.3) 40%, transparent 65%); }
+  .ab-paths a::after { content: ''; position: absolute; inset: 0 0 auto; z-index: 2; height: 4px; background: var(--imprint); }
+  .ab-paths__text { position: absolute; inset: auto 1.5rem 1.5rem; z-index: 2; display: flex; flex-direction: column; gap: 0.35rem; }
+  .ab-paths strong { font: 400 1.625rem/1.15 var(--font-display); }
+  .ab-paths__text span { color: #dde5e2; font-size: 0.8125rem; line-height: 1.4; }
+  .ab-paths a:focus-visible { outline: 3px solid var(--text-accent-inverse); outline-offset: -3px; }
+  @media (hover: hover) {
+    .ab-paths:hover a { flex-grow: 0.85; }
+    .ab-paths a:hover { flex-grow: 1.9; }
+    .ab-paths a:hover img { transform: scale(1.03); }
   }
-
-  .about-statement h2,
-  .about-closing h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
+  @media (prefers-reduced-motion: no-preference) {
+    .ab-paths a { animation: ab-reveal 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(300ms + var(--i) * 90ms); }
   }
+  @keyframes ab-reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-  .about-statement__copy { padding-top: 0.25rem; }
+  .ab-statement { padding-block: clamp(4.5rem, 9vw, 8rem) clamp(4rem, 8vw, 7rem); }
+  .ab-split { display: grid; gap: 1.5rem; }
+  .ab-split__key { display: flex; flex-direction: column; gap: 0.9rem; }
+  .ab-split h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
+  .ab-split__text { display: flex; flex-direction: column; gap: 1.35rem; }
+  .ab-split__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
+  .ab-split__text p:first-child { color: var(--text-primary); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.5; }
 
-  .about-statement__copy p,
-  .about-closing__copy > p {
-    max-width: 38rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.55vw, 1.22rem);
-    line-height: 1.5;
+  .ab-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2.5rem; padding-bottom: 1.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--text-primary); }
+  .ab-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+  .ab-head h2 { font-size: clamp(1.875rem, 3.2vw, 2.5rem); line-height: 1.15; }
+  .ab-head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.6; }
+
+  .ab-divisions { padding-bottom: clamp(4.5rem, 9vw, 8rem); }
+  .ab-divisions__grid { display: grid; gap: 2.5rem 1.5rem; }
+  .ab-tile { display: flex; flex-direction: column; gap: 1.4rem; color: var(--text-primary); text-decoration: none; transition: transform var(--p-duration-base); }
+  .ab-tile:hover { transform: translateY(-2px); }
+  .ab-tile__pic { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 8.4; overflow: hidden; border-radius: 2px; }
+  .ab-tile__pic--books { display: flex; align-items: center; justify-content: center; gap: 4%; background: var(--surface-secondary); }
+  .ab-tile__pic--books img { width: 24%; height: auto; aspect-ratio: 600 / 844; object-fit: cover; box-shadow: 0 1px 2px rgb(20 25 24 / 0.18), 0 14px 28px -12px rgb(20 25 24 / 0.4); transition: transform 0.45s cubic-bezier(.2, .7, .2, 1); }
+  .ab-tile:hover .ab-tile__pic--books img { transform: translateY(-6px); }
+  .ab-tile:hover .ab-tile__pic--books img:nth-child(2) { transition-delay: 50ms; }
+  .ab-tile:hover .ab-tile__pic--books img:nth-child(3) { transition-delay: 100ms; }
+  .ab-tile__pic--globe { background: var(--surface-inverse); }
+  .ab-tile__pic--globe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2, .7, .2, 1); }
+  .ab-tile:hover .ab-tile__pic--globe img { transform: scale(1.03); }
+  .ab-tile__pic--infra, .ab-tile__pic--partners { background: var(--surface-primary); border: 1px solid var(--border-subtle); }
+  .ab-tile__pic--infra { align-content: center; gap: 2rem; }
+  .ab-tile__posi { height: 3.4rem; width: auto; max-width: 80%; }
+  .ab-tile__pic--infra span { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem 2.75rem; padding-inline: 2rem; }
+  .ab-tile__pic--infra span :global(img) { height: 1.9rem; width: auto; max-width: 7rem; object-fit: contain; filter: grayscale(1); opacity: 0.7; transition: filter 0.3s, opacity 0.3s; }
+  .ab-tile:hover .ab-tile__pic--infra span :global(img) { filter: none; opacity: 1; }
+  .ab-tile__pic--partners { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; align-content: center; justify-items: center; padding: 1.5rem; }
+  .ab-tile__pic--partners :global(img) { height: 3.5rem; width: auto; max-width: 100%; object-fit: contain; }
+  .ab-tile__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1.5rem; align-items: baseline; }
+  .ab-tile h3 { margin: 0; font: 400 1.75rem/1.2 var(--font-display); }
+  .ab-tile p { grid-column: 1; margin: 0; max-width: 34em; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.65; }
+
+  .ab-common { display: grid; color: var(--text-inverse); background: var(--surface-inverse); }
+  .ab-common__art { position: relative; min-height: 15rem; overflow: hidden; }
+  .ab-common__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ab-common__body { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: clamp(4rem, 8vw, 7.5rem) var(--p-gutter-mobile); }
+  .ab-common .ab-eyebrow { color: var(--text-accent-inverse); }
+  .ab-common h2 { max-width: 13em; color: #fff; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
+  .ab-common__intro { max-width: 32em; margin: 0; color: #c9d5d2; font: 400 1.125rem/1.7 var(--font-display); }
+  .ab-common ol { margin: 2.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid #2f4a4a; }
+  .ab-common li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid #2f4a4a; }
+  .ab-common__n { color: var(--text-accent-inverse); font-size: 0.9375rem; line-height: 1.9; font-variant-numeric: tabular-nums; }
+  .ab-common h3 { margin: 0; color: #fff; font: 400 1.625rem/1.25 var(--font-display); }
+  .ab-common li p { grid-column: 2; margin: 0.4rem 0 0; color: #c9d5d2; font-size: 1rem; line-height: 1.65; }
+
+  .ab-connections { padding-block: clamp(4.5rem, 9vw, 8rem); }
+  .ab-rel { margin: 0; padding: 0; list-style: none; }
+  .ab-rel li { display: grid; grid-template-columns: 11.5rem minmax(0, 4fr) minmax(0, 5fr) auto; column-gap: 2.5rem; align-items: center; padding-block: 1.75rem; border-bottom: 1px solid var(--border-subtle); }
+  .ab-rel__logo { display: grid; place-items: center; width: 11.5rem; height: 6rem; background: var(--surface-primary); border: 1px solid var(--border-subtle); border-radius: 2px; }
+  .ab-rel__logo--dark { background: var(--surface-inverse); border-color: var(--surface-inverse); }
+  .ab-rel__logo :global(img) { max-width: 9.5rem; max-height: 3.75rem; width: auto; height: auto; object-fit: contain; }
+  .ab-rel__name > span { color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
+  .ab-rel__name strong { display: block; margin-top: 0.25rem; font: 400 1.5rem/1.25 var(--font-display); }
+  .ab-rel p { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.65; }
+  .ab-rel .ab-go:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .ab-note { max-width: 56em; margin: 0; padding-top: 1.25rem; color: var(--text-muted); font-size: 0.8125rem; line-height: 1.6; }
+
+  .ab-close { position: relative; overflow: hidden; padding-block: clamp(4.5rem, 9vw, 8.5rem); background: var(--surface-secondary); }
+  .ab-close__art { position: absolute; inset-block: 0; inset-inline-end: 0; width: 58%; height: 100%; object-fit: cover; object-position: 100% 50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .ab-close__art:dir(rtl) { transform: scaleX(-1); }
+  .ab-close .container-wide { position: relative; z-index: 1; }
+  .ab-close__body { display: flex; flex-direction: column; gap: 1.1rem; max-width: 35rem; }
+  .ab-close h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
+  .ab-close__body > p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
+  .ab-close__links { display: flex; flex-direction: column; margin-top: 1.1rem; }
+  .ab-close__links a { display: flex; justify-content: space-between; padding-block: 1rem; color: var(--text-primary); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--border-strong); transition: color var(--p-duration-base), padding var(--p-duration-base); }
+  .ab-close__links a:first-child { border-top: 1px solid var(--border-strong); }
+  .ab-close__links a:hover { color: var(--text-accent); padding-inline-start: 0.4rem; }
+  .ab-close__links span:dir(rtl) { transform: scaleX(-1); }
+
+  @media (min-width: 900px) {
+    .ab-hero__top { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .ab-hero__head { grid-column: 1 / span 8; }
+    .ab-hero__side { grid-column: 9 / span 4; }
+    .ab-split { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .ab-split__key { grid-column: 1 / span 5; }
+    .ab-split__text { grid-column: 7 / span 6; padding-top: 1.9rem; }
+    .ab-divisions__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ab-common { grid-template-columns: 5fr 7fr; }
+    .ab-common__body { padding-inline: clamp(3rem, 6vw, 5rem) max(var(--p-gutter-tablet), calc((100vw - var(--p-container-max)) / 2 + 3.5rem)); }
   }
-
-  .about-statement__copy p + p {
-    margin-top: 1.25rem;
-    color: var(--text-muted);
-    font-size: 0.92rem;
+  @media (max-width: 899px) {
+    .ab-paths { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .ab-paths a { flex: 0 0 72vw; scroll-snap-align: start; }
+    .ab-actions .ab-btn { flex: 1; justify-content: center; }
+    .ab-tile__text { grid-template-columns: minmax(0, 1fr); }
+    .ab-tile__text .ab-go { order: 3; }
+    .ab-tile__pic--partners :global(img) { height: 2.25rem; }
+    .ab-tile__pic--infra span :global(img) { height: 1.25rem; }
+    .ab-rel li { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; }
+    .ab-rel__logo { width: 100%; }
+    .ab-close__art { opacity: 0.25; width: 100%; }
   }
-
-  .about-section-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: end;
-  }
-
-  .about-section-head h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .about-section-head > p {
-    max-width: 30rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .about-division-list {
-    margin: 3.25rem 0 0;
-    padding: 0;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    list-style: none;
-  }
-
-  .about-division-list li {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1.25fr) minmax(11rem, 0.75fr) auto;
-    gap: clamp(1rem, 3vw, 3rem);
-    align-items: center;
-    padding-block: 1.5rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  /* The divisions are parallel, not ranked, so a gold mark replaces 01–04. */
-  .about-division-list__mark {
-    width: 1.5rem;
-    height: 2px;
-    background: var(--brand-accent);
-  }
-
-  .about-division-list h3 {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .about-division-list p {
-    margin-top: 0.25rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.88rem;
-    line-height: 1.4;
-  }
-
-  .about-division-list a,
-  .about-connection > a,
-  .about-closing__links a {
-    color: var(--text-primary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-decoration: none;
-  }
-
-  .about-division-list a,
-  .about-connection > a {
-    justify-self: end;
-    border-bottom: var(--p-border-hairline) solid var(--brand-accent);
-    line-height: 1.8;
-  }
-
-  .about-division-list a:hover,
-  .about-division-list a:focus-visible,
-  .about-connection > a:hover,
-  .about-connection > a:focus-visible,
-  .about-closing__links a:hover,
-  .about-closing__links a:focus-visible { color: var(--interactive-default); }
-
-  .about-commitments {
-    border-bottom: 0;
-    padding-block: clamp(4rem, 8vw, 7rem);
-  }
-
-  .about-section-head--inverse > p { color: var(--text-inverse-muted); }
-  .about-section-head--inverse .text-overline { color: var(--text-accent-inverse); }
-  .about-section-head--inverse h2 { color: var(--text-inverse); }
-
-  .about-commitment-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .about-commitment-list article {
-    min-height: 13rem;
-    padding: 1.25rem 1.25rem 1.25rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .about-commitment-list article:first-child { padding-inline-start: 0; }
-  .about-commitment-list article:last-child { border-inline-end: 0; }
-
-  .about-commitment-list span {
-    color: var(--text-accent-inverse);
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-  }
-
-  .about-commitment-list h3 {
-    margin-top: 2.5rem;
-    color: var(--text-inverse);
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .about-commitment-list p {
-    max-width: 18rem;
-    margin-top: 0.5rem;
-    color: var(--text-inverse-muted);
-    font-family: var(--font-display);
-    font-size: 0.88rem;
-    line-height: 1.45;
-  }
-
-  .about-connection-list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .about-connection {
-    display: grid;
-    grid-template-rows: 7rem minmax(0, 1fr) auto;
-    gap: 1rem;
-    min-height: 20rem;
-    padding: 1.25rem 1.25rem 1.5rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .about-connection__mark {
-    display: flex;
-    width: min(100%, 10rem);
-    height: 6rem;
-    align-items: center;
-  }
-
-  /* Two marks are drawn in white for dark backgrounds; on paper they sit on
-     an ink tile so they stay legible. */
-  .about-connection__mark--inverse {
-    padding: 0.75rem 1rem;
-    background: var(--surface-inverse);
-    border-radius: var(--p-radius-button);
-  }
-  .about-connection__mark--inverse img { object-position: center; }
-
-  .about-connection__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .about-connection__body .text-overline { color: var(--interactive-default); }
-
-  .about-connection h3 {
-    max-width: 18ch;
-    margin-top: 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.15;
-  }
-
-  .about-connection__body > p:last-child {
-    margin-top: 0.5rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-
-  .about-connection > a { justify-self: start; }
-
-  .about-connections__note {
-    max-width: 42rem;
-    margin-top: 1.25rem;
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    line-height: 1.45;
-  }
-
-  .about-closing__inner { align-items: end; }
-
-  .about-closing__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    margin-top: 1.5rem;
-  }
-
-  .about-closing__links a {
-    border-bottom: var(--p-border-hairline) solid var(--brand-accent);
-    line-height: 1.8;
-  }
-
-  @media (max-width: 900px) {
-    .about-section-head { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .about-division-list li { grid-template-columns: 3rem minmax(0, 1fr) auto; }
-    .about-division-list li > p { grid-column: 2; }
-    .about-division-list li > a { grid-column: 3; grid-row: 1 / span 2; }
-    .about-connection-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (max-width: 639px) {
-    .about-statement__grid,
-    .about-closing__inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .about-statement h2,
-    .about-closing h2,
-    .about-section-head h2 { max-width: 16ch; font-size: clamp(2rem, 4vw, 2.75rem); }
-    .about-division-list li,
-    .about-division-list li > p,
-    .about-division-list li > a { grid-column: auto; grid-row: auto; }
-    .about-division-list li { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem 1rem; }
-    .about-division-list li > a { grid-column: 2; justify-self: start; margin-top: 0.25rem; }
-    .about-commitment-list,
-    .about-connection-list { grid-template-columns: minmax(0, 1fr); }
-    .about-commitment-list article,
-    .about-commitment-list article:first-child { min-height: 0; padding: 1.25rem 0; border-inline-end: 0; border-bottom: var(--p-border-hairline) solid var(--border-inverse); }
-    .about-commitment-list article:last-child { border-bottom: 0; }
-    .about-commitment-list h3 { margin-top: 1.25rem; }
-    .about-connection { min-height: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-paths a, .ab-paths img, .ab-tile, .ab-tile img { transition: none; }
   }
 </style>
