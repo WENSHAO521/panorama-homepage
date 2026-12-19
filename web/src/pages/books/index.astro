@@ -1,422 +1,158 @@
 ---
-import PhraseText from '@/components/ui/PhraseText.astro';
-import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import bookHeroStillLife from '@/assets/books/books-hero-still-life.png';
 import { getBooksCopy } from '@/i18n/sections';
 import { getContent } from '@/i18n/content';
-import GroupHero from '@/components/group/GroupHero.astro';
 
 const bookPlatform = 'https://books.panorama-sg.com/';
 const locale = Astro.currentLocale ?? 'en';
 const copy = getBooksCopy(locale);
 const t = getContent(locale);
+const newTab = ` (${t('common.opensNewTab')})`;
+
+// Current covers from books.panorama-sg.com, stood on one shelf.
+const shelf = [
+  { src: '/images/books/bk1.jpg', title: '禪宗與佛教中國化論集' },
+  { src: '/images/books/bk2.jpg', title: 'The Weight of Institutions' },
+  { src: '/images/books/bk3.jpg', title: '中國發展戰略與政策實踐' },
+  { src: '/images/books/bk4.jpg', title: '中國官僚政治研究' },
+  { src: '/images/books/bk5.jpg', title: '近代中國的百年改革史 1912–2022' },
+];
+// Each format becomes a book spine in a stack; widths vary like real spines.
+const spineColours = ['#13292A', '#AE4329', 'var(--imprint-ridgeline)', 'var(--imprint-charter)', 'var(--imprint-verdant-science)'];
+const spineWidths = [92, 84, 96, 78, 88];
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/books/"
-  locale={locale}
->
-  <div class="books-page">
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="books-title" variant="image">
-      <div slot="actions" class="books-actions" aria-label={copy.actionsAria}>
-        <a class="books-button" data-action="primary" href={bookPlatform} target="_blank" rel="noopener noreferrer">
-          {copy.browseBooks}
-          <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
-        </a>
-        <a class="books-link" data-action="secondary" href={bookPlatform} target="_blank" rel="noopener noreferrer">
-          {copy.submitProposal}
-          <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
-        </a>
-      </div>
-
-      <figure slot="aside" class="books-hero__visual">
-        <div class="books-hero__image">
-          <Image
-            src={bookHeroStillLife}
-            alt={copy.heroAlt}
-            widths={[720, 1080, 1440, 1920]}
-            sizes="(max-width: 899px) 80vw, 42vw"
-            loading="eager"
-          />
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/books/" locale={locale}>
+  <!-- Hero: centred title over a shelf of the current books. -->
+  <section class="bk-hero" aria-labelledby="bk-title">
+    <div class="container-wide bk-hero__inner">
+      <div class="bk-hero__copy rd-enter">
+        <p class="rd-eyebrow">{copy.overline}</p>
+        <h1 id="bk-title">{copy.heroTitle}</h1>
+        <p>{copy.heroLede}</p>
+        <div class="rd-actions" aria-label={copy.actionsAria}>
+          <a class="rd-btn" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.browseBooks} ↗<span class="visually-hidden">{newTab}</span></a>
+          <a class="rd-btn rd-btn--line" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.submitProposal}<span class="visually-hidden">{newTab}</span></a>
         </div>
-        <figcaption class="visually-hidden">The first publication from Panorama Scholarly Books.</figcaption>
-      </figure>
-    </GroupHero>
-
-    <section class="books-paths row" aria-labelledby="paths-title">
-      <h2 id="paths-title" class="visually-hidden"><PhraseText text={copy.pathsTitle} /></h2>
-      <div class="container-wide books-paths__grid">
-        <article class="books-path">
-          <span class="books-path__rule" aria-hidden="true"></span>
-          <h2><PhraseText text={copy.readersTitle} /></h2>
-          <p>{copy.readersBody}</p>
-          <a class="books-link" href={bookPlatform} target="_blank" rel="noopener noreferrer">
-            {copy.visitPlatform}
-            <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
-          </a>
-        </article>
-
-        <article class="books-path">
-          <span class="books-path__rule" aria-hidden="true"></span>
-          <h2><PhraseText text={copy.authorsTitle} /></h2>
-          <p>{copy.authorsBody}</p>
-          <a class="books-link" href={bookPlatform} target="_blank" rel="noopener noreferrer">
-            {copy.submitProposal}
-            <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
-          </a>
-        </article>
       </div>
-    </section>
-
-    <section class="books-programme row row--inverse ink-scope" aria-labelledby="programme-title">
-      <div class="container-wide">
-        <div class="books-programme__head">
-          <div>
-            <p class="text-overline">{copy.programmeOverline}</p>
-            <h2 id="programme-title"><PhraseText text={copy.programmeTitle} /></h2>
-          </div>
-          <p>{copy.programmeIntro}</p>
-        </div>
-
-        <ul class="books-format-list" role="list">
-          {copy.formats.map((format) => (
-            <li>
-              <span class="books-format__rule" aria-hidden="true"></span>
-              <h3><PhraseText text={format.name} /></h3>
-              <p>{format.description}</p>
+      <div class="bk-shelf">
+        <ul>
+          {shelf.map((book, i) => (
+            <li style={`--i: ${i}`}>
+              <a href={bookPlatform} target="_blank" rel="noopener noreferrer"><img src={book.src} alt={book.title} width="400" height="560" /></a>
             </li>
           ))}
         </ul>
+        <span class="bk-shelf__board" aria-hidden="true"></span>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="books-cta row" aria-labelledby="books-cta-title">
-      <div class="container-wide books-cta__inner">
-        <div>
-          <p class="text-overline">{copy.overline}</p>
-          <h2 id="books-cta-title"><PhraseText text={copy.ctaTitle} /></h2>
-        </div>
-        <a class="books-link" href={bookPlatform} target="_blank" rel="noopener noreferrer">
-          {copy.exploreBooks}
-          <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
-        </a>
+  <!-- Two doors: a light card for readers, a dark one for authors. -->
+  <section class="bk-paths" aria-labelledby="bk-paths-title">
+    <h2 class="visually-hidden" id="bk-paths-title">{copy.pathsTitle}</h2>
+    <div class="container-wide bk-paths__grid">
+      <a class="bk-door bk-door--readers" href={bookPlatform} target="_blank" rel="noopener noreferrer">
+        <span class="bk-door__n">01</span>
+        <h3>{copy.readersTitle}</h3>
+        <p>{copy.readersBody}</p>
+        <span class="bk-door__link">{copy.visitPlatform} <b aria-hidden="true">↗</b><span class="visually-hidden">{newTab}</span></span>
+      </a>
+      <a class="bk-door bk-door--authors" href={bookPlatform} target="_blank" rel="noopener noreferrer">
+        <span class="bk-door__n">02</span>
+        <h3>{copy.authorsTitle}</h3>
+        <p>{copy.authorsBody}</p>
+        <span class="bk-door__link">{copy.submitProposal} <b aria-hidden="true">→</b><span class="visually-hidden">{newTab}</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="bk-forms" aria-labelledby="bk-forms-title">
+    <div class="container-wide bk-forms__grid">
+      <div class="bk-forms__head">
+        <p class="rd-eyebrow">{copy.programmeOverline}</p>
+        <h2 class="rd-h2" id="bk-forms-title">{copy.programmeTitle}</h2>
+        <p>{copy.programmeIntro}</p>
       </div>
-    </section>
-  </div>
+      <ol class="bk-stack">
+        {copy.formats.map((format, i) => (
+          <li style={`--c: ${spineColours[i % spineColours.length]}; --w: ${spineWidths[i % spineWidths.length]}%`}>
+            <span class="bk-stack__n">{String(i + 1).padStart(2, '0')}</span>
+            <strong>{format.name}</strong>
+            <span class="bk-stack__desc">{format.description}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bk-cta" aria-labelledby="bk-cta-title">
+    <div class="container-wide bk-cta__inner">
+      <h2 id="bk-cta-title">{copy.ctaTitle}</h2>
+      <div class="rd-actions">
+        <a class="rd-btn" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.exploreBooks} ↗<span class="visually-hidden">{newTab}</span></a>
+        <a class="rd-btn rd-btn--line" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.submitProposal}<span class="visually-hidden">{newTab}</span></a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .books-page {
-    overflow: hidden;
+  .bk-hero { padding-top: clamp(3rem, 6vw, 5.5rem); background: linear-gradient(var(--surface-primary) 0 72%, var(--surface-secondary) 72%); }
+  .bk-hero__inner { display: flex; flex-direction: column; align-items: center; gap: 3.5rem; text-align: center; }
+  .bk-hero__copy { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; max-width: 49rem; }
+  .bk-hero h1 { margin: 0; font-size: clamp(2.625rem, 5.4vw, 4.25rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.026em; }
+  .bk-hero__copy > p:not(.rd-eyebrow) { max-width: 34em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .bk-hero .rd-actions { justify-content: center; margin-top: 0.5rem; }
+  .bk-shelf { width: 100%; max-width: 69rem; }
+  .bk-shelf ul { display: flex; justify-content: center; align-items: end; gap: 1.75rem; margin: 0; padding: 0 1.25rem; list-style: none; }
+  .bk-shelf li { flex: 1 1 0; max-width: 12.5rem; animation: bk-up 0.9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--i) * 90ms); }
+  .bk-shelf li:nth-child(odd) { max-width: 13.125rem; }
+  .bk-shelf a { display: block; transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
+  .bk-shelf a:hover { transform: translateY(-14px); }
+  .bk-shelf img { display: block; width: 100%; height: auto; box-shadow: 0 2px 3px rgb(0 0 0 / 0.12), 0 16px 32px rgb(0 0 0 / 0.16); }
+  .bk-shelf__board { display: block; height: 0.875rem; background: #151918; border-radius: 1px; box-shadow: 0 10px 24px rgb(0 0 0 / 0.18); }
+  @keyframes bk-up { from { opacity: 0; transform: translateY(40px); } }
+
+  .bk-paths { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); }
+  .bk-paths__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .bk-door { display: flex; flex-direction: column; gap: 0.875rem; padding: clamp(1.75rem, 4vw, 2.75rem); color: inherit; text-decoration: none; border-radius: 4px; transition: transform var(--p-duration-base); }
+  .bk-door:hover { transform: translateY(-2px); }
+  .bk-door--readers { background: var(--surface-primary); border: 1px solid var(--border-subtle); }
+  .bk-door--authors { color: #F1F4F2; background: var(--surface-inverse); }
+  .bk-door__n { color: var(--text-accent); font: 600 0.8125rem var(--font-body); }
+  .bk-door--authors .bk-door__n { color: var(--text-accent-inverse); }
+  .bk-door h3 { margin: 0; font: 400 2.125rem/1.15 var(--font-display); }
+  .bk-door p { margin: 0; font: 400 1.0625rem/1.65 var(--font-display); opacity: 0.85; }
+  .bk-door__link { margin-top: auto; padding-top: 0.75rem; font: 600 0.9375rem var(--font-body); }
+  .bk-door__link b { display: inline-block; transition: transform var(--p-duration-base); }
+  .bk-door:hover .bk-door__link b { transform: translate(3px, -2px); }
+
+  .bk-forms { padding-block: clamp(4rem, 8vw, 7rem); }
+  .bk-forms__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; }
+  .bk-forms__head { position: sticky; top: 7.5rem; align-self: start; display: flex; flex-direction: column; gap: 0.875rem; }
+  .bk-forms__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+  .bk-stack { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0; list-style: none; border-bottom: 0.875rem solid #151918; }
+  .bk-stack li { display: grid; grid-template-columns: 3rem 13.75rem minmax(0, 1fr); gap: 1rem; align-items: center; width: var(--w); margin-inline-start: auto; padding: 1.375rem 1.75rem; color: #F6F2EA; background: var(--c); border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 6px 0 0 rgb(255 255 255 / 0.08); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
+  .bk-stack li:hover { transform: translateX(-24px); }
+  .bk-stack li:dir(rtl):hover { transform: translateX(24px); }
+  .bk-stack__n { font: 500 0.8125rem var(--font-body); opacity: 0.7; }
+  .bk-stack strong { font: 400 1.5rem/1.15 var(--font-display); }
+  .bk-stack__desc { font: 400 0.875rem/1.5 var(--font-body); opacity: 0.82; }
+
+  .bk-cta { padding-block: clamp(4rem, 8vw, 6.5rem); text-align: center; background: var(--surface-secondary); }
+  .bk-cta__inner { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .bk-cta h2 { margin: 0; font: italic 400 clamp(2.125rem, 4.6vw, 3.5rem)/1.05 var(--font-display); letter-spacing: -0.02em; }
+  .bk-cta .rd-actions { justify-content: center; }
+
+  @media (max-width: 56rem) {
+    .bk-shelf ul { gap: 0.625rem; padding: 0; }
+    .bk-shelf li:nth-child(n + 4) { display: none; }
+    .bk-paths__grid, .bk-forms__grid { grid-template-columns: minmax(0, 1fr); }
+    .bk-forms__head { position: static; }
+    .bk-stack li { width: 100%; grid-template-columns: 2rem minmax(0, 1fr); padding: 1.125rem; }
+    .bk-stack__desc { grid-column: 2; }
+    .bk-stack li:hover, .bk-stack li:dir(rtl):hover { transform: none; }
   }
-
-  .books-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    margin-top: 2.25rem;
-  }
-
-  .books-button,
-  .books-link {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    font-size: var(--fs-body-sm);
-    font-weight: var(--fw-semibold);
-    line-height: 1.25;
-    text-decoration: none;
-    transition: color var(--p-duration-base) var(--p-ease-standard),
-      background-color var(--p-duration-base) var(--p-ease-standard),
-      border-color var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .books-button {
-    padding: 0.75rem 1.25rem;
-    border-radius: var(--p-radius-button);
-    background: var(--brand-primary);
-    color: var(--text-inverse);
-  }
-
-  .books-button:hover {
-    background: var(--brand-primary-hover);
-    color: var(--text-inverse);
-  }
-
-  .books-link {
-    border-bottom: var(--p-border-hairline) solid currentColor;
-    color: var(--text-link);
-  }
-
-  .books-link:hover {
-    border-bottom-color: var(--text-link-hover);
-    color: var(--text-link-hover);
-  }
-
-  .books-hero__visual {
-    display: flex;
-    min-height: min(35rem, calc(100vh - 5.25rem));
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    overflow: hidden;
-    background: transparent;
-  }
-
-  @media (min-width: 900px) {
-
-    .books-hero__visual {
-      align-self: start;
-      height: auto;
-      min-height: 0;
-      min-width: 0;
-      /*
-       * Extend the visual to the viewport edge, but calculate the bleed
-       * from the page container rather than from the grid track itself.
-       * Using `100vw - 100%` here made the track grow by roughly half of
-       * the viewport, which hid the rear book beyond the clipped viewport.
-       */
-      width: calc(
-        100% + var(--p-gutter-desktop) +
-          max(0px, (100vw - var(--p-container-max)) / 2)
-      );
-      margin-inline-end: calc(
-        -1 * (var(--p-gutter-desktop) +
-          max(0px, (100vw - var(--p-container-max)) / 2))
-      );
-    }
-
-    .books-actions {
-      margin-top: 2rem;
-    }
-  }
-
-  .books-hero__image {
-    display: flex;
-    width: 100%;
-    height: auto;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .books-hero__image :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 100%;
-    object-fit: contain;
-  }
-
-  .books-paths,
-  .books-programme {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .books-paths__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .books-path {
-    display: flex;
-    flex-direction: column;
-    min-height: 21rem;
-    padding-block: 0.5rem 0.75rem;
-  }
-
-  .books-path:not(:last-child) {
-    padding-inline-end: clamp(1.5rem, 4vw, 4rem);
-  }
-
-  .books-path + .books-path {
-    padding-inline-start: clamp(2rem, 5vw, 5rem);
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .books-path__rule,
-  .books-format__rule {
-    display: block;
-    width: 2.5rem;
-    height: 0.25rem;
-  }
-
-  .books-path__rule,
-  .books-format__rule {
-    background: var(--brand-accent);
-  }
-
-  .books-path h2 {
-    margin-top: 1.25rem;
-    font-size: clamp(2rem, 3vw, 2.75rem);
-  }
-
-  .books-path p {
-    max-width: 34rem;
-    margin-top: 1rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: var(--fs-body-lg);
-    line-height: 1.45;
-  }
-
-  .books-path .books-link {
-    align-self: flex-start;
-    margin-top: auto;
-  }
-
-  .books-programme__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 9rem);
-    align-items: end;
-  }
-
-  .books-programme__head .text-overline {
-    color: var(--text-accent);
-  }
-
-  .books-programme__head h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-  }
-
-  .books-programme__head > p {
-    max-width: 29rem;
-    margin: 0 0 0.25rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: var(--fs-body-lg);
-    line-height: 1.45;
-  }
-
-  .books-format-list {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2rem clamp(1.25rem, 2.5vw, 2.25rem);
-    margin: 3rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .books-format-list li {
-    min-width: 0;
-  }
-
-  .books-format-list h3 {
-    margin-top: 1.25rem;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.22;
-  }
-
-  .books-format-list p {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    line-height: 1.42;
-  }
-
-  .books-cta {
-    border-bottom: 0;
-    background: var(--surface-secondary);
-  }
-
-  .books-cta__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2rem;
-    align-items: end;
-  }
-
-  .books-cta .text-overline {
-    color: var(--text-accent);
-  }
-
-  .books-cta h2 {
-    max-width: 18ch;
-    margin-top: 0.75rem;
-  }
-
-  .books-button:focus-visible,
-  .books-link:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: 0.35rem;
-  }
-
-  @media (max-width: 1100px) {
-    .books-format-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 899px) {
-
-    .books-hero__visual {
-      min-height: 27rem;
-      height: 27rem;
-      justify-content: flex-start;
-    }
-
-    .books-hero__image :global(img) {
-      width: 100%;
-    }
-
-    .books-programme__head {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
-    }
-
-    .books-cta__inner {
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .books-paths__grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .books-path:not(:last-child) {
-      padding-inline-end: 0;
-    }
-
-    .books-path {
-      min-height: 0;
-      padding-block: 0.5rem 3.5rem;
-    }
-
-    .books-path + .books-path {
-      padding-inline-start: 0;
-      padding-block: 3.5rem 0.5rem;
-      border-inline-start: 0;
-      border-top: var(--p-border-hairline) solid var(--border-strong);
-    }
-
-    .books-path h2,
-    .books-programme__head h2,
-    .books-cta h2 {
-      max-width: 16ch;
-      font-size: clamp(2rem, 4vw, 2.75rem);
-    }
-
-    .books-format-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-  }
-
-  @media (max-width: 430px) {
-    .books-format-list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  @media (prefers-reduced-motion: reduce) { .bk-shelf li { animation: none; } }
 </style>

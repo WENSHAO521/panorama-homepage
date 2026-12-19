@@ -2,706 +2,173 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAllImprints } from '@/lib/content/imprints';
-import { getJournalsForImprint } from '@/lib/content/imprints';
+import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import { getNavigationLabels } from '@/i18n/navigation';
 import { getStandardsCopy } from '@/i18n/standards';
 import { getPublishingCopy } from '@/i18n/sections';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
-
-const imprintGroups = getLocalizedImprints(getAllImprints(), locale).map((imprint, index) => {
-  const journals = getJournalsForImprint(imprint.slug, locale);
-
-  return {
-    imprint,
-    journals,
-    previewJournals: journals.slice(0, 3),
-    index: String(index + 1).padStart(2, '0'),
-  };
-});
-
-// The shared-standards band reuses the Standards page's own commitments, so
-// the two pages can never describe the framework differently.
+const imprintGroups = getLocalizedImprints(getAllImprints(), locale).map((imprint, index) => ({
+  imprint,
+  journals: getJournalsForImprint(imprint.slug, locale),
+  index: String(index + 1).padStart(2, '0'),
+}));
 const standards = getStandardsCopy(locale);
 const readStandards = getPublishingCopy(locale).routes[2].label;
-const navLabels = getNavigationLabels(locale);
-
 const totalJournals = imprintGroups.reduce((total, group) => total + group.journals.length, 0);
+const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journal') : t('common.journals')}`;
 ---
 
-<BaseLayout
-  title={t('imprints.editorialImprints')}
-  description={t('imprints.metaDescription')}
-  path="/imprints/"
-  locale={locale}
->
+<BaseLayout title={t('imprints.editorialImprints')} description={t('imprints.metaDescription')} path="/imprints/" locale={locale}>
   <SectionSubnav section="publishing" locale={locale} />
-  <div class="imprints-directory">
-    <GroupHero
-      eyebrow={t('imprints.overline')}
-      title={`${t('imprints.titleOne')} ${t('imprints.titleTwo')}`}
-      lede={t('imprints.lede')}
-      titleId="imprints-title"
-      variant="catalogue"
-    >
-      <div slot="aside" class="imprints-directory__stats" aria-label="Imprint directory summary">
-        <div>
-          <strong>{imprintGroups.length}</strong>
-          <span>{t('imprints.editorialImprints')}</span>
-        </div>
-        <div>
-          <strong>{totalJournals}</strong>
-          <span>{t('journals.active')}</span>
-        </div>
+
+  <!-- Hero: a two-line title beside an index of the five imprints, like a book's contents page. -->
+  <section class="im-hero" aria-labelledby="im-title">
+    <div class="container-wide im-hero__grid">
+      <div class="im-hero__copy rd-enter">
+        <p class="rd-eyebrow">{t('imprints.overline')}</p>
+        <h1 id="im-title"><span>{t('imprints.titleOne')}</span> <span class="im-hero__second">{t('imprints.titleTwo')}</span></h1>
+        <p>{t('imprints.lede')}</p>
       </div>
-    </GroupHero>
-
-    <nav class="container-wide imprints-directory__index" aria-label={t('imprints.editorialImprints')}>
-      {imprintGroups.map(({ imprint, journals, index }) => (
-        <a href={`#imprint-${imprint.slug}`} style={`--chip-accent: ${imprint.accent};`}>
-          <span>{index}</span>
-          <strong>{imprint.name}</strong>
-          <small>{journals.length}{countJoin}{journals.length === 1 ? t('common.journal') : t('common.journals')}</small>
-        </a>
-      ))}
-    </nav>
-
-    <section class="container-wide imprints-directory__system" aria-labelledby="system-title">
-      <header class="imprints-directory__section-heading">
-        <div>
-        <p class="imprints-directory__overline">{t('imprints.systemOverline')}</p>
-          <h2 id="system-title"><PhraseText text={t('imprints.systemTitle')} /></h2>
-        </div>
-        <p>
-          {t('imprints.systemText')}
-        </p>
-      </header>
-
-      <div class="imprints-directory__list">
-        {imprintGroups.map(({ imprint, journals, previewJournals, index }) => (
-          <article
-            id={`imprint-${imprint.slug}`}
-            class="imprint-row"
-            style={`--imprint-accent: ${imprint.accent ?? 'var(--text-link)'}`}
-            aria-labelledby={`imprint-title-${imprint.slug}`}
-          >
-            <div class="imprint-row__meta">
-              <span class="imprint-row__number">{index}</span>
-              <span>{imprint.scope}</span>
-            </div>
-
-            <div class="imprint-row__identity">
-              <h3 id={`imprint-title-${imprint.slug}`}>
-                  <a class="imprint-row__logo" href={localizePath(`/imprints/${imprint.slug}/`, locale)} aria-label={`${imprint.name} home`}>
-                  {imprint.logo && <img src={imprint.logo} alt={imprint.name} width="260" height="64" loading="lazy" />}
-                </a>
-              </h3>
-              <p>{imprint.description}</p>
-              <ul class="imprint-row__disciplines" role="list">
-                {imprint.disciplines?.map((discipline) => <li>{discipline}</li>)}
-              </ul>
-            </div>
-
-            <div class="imprint-row__journals">
-              <div class="imprint-row__journals-header">
-                <span>{journals.length}{countJoin}{journals.length === 1 ? t('common.journal') : t('common.journals')}</span>
-                <a href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')}</a>
-              </div>
-
-              <ul class="imprint-row__preview" role="list">
-                {previewJournals.map((journal) => {
-                  const coverAsset = getJournalCoverAsset(journal.cover);
-                  return (
-                    <li>
-                      <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${journal.title} website`}>
-                        {coverAsset ? (
-                          <Image
-                            src={coverAsset}
-                            alt=""
-                            width={94}
-                            height={132}
-                            widths={[94, 188]}
-                            sizes="(max-width: 639px) 4.75rem, 5.875rem"
-                            loading="lazy"
-                          />
-                        ) : journal.cover ? (
-                          <Image src={journal.cover} alt="" width={94} height={132} loading="lazy" />
-                        ) : null}
-                        <span>{journal.shortTitle ?? journal.title}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-                {journals.length > previewJournals.length && (
-                  <li class="imprint-row__more">
-                    <strong>+{journals.length - previewJournals.length}</strong>
-                    <span>{t('common.moreJournals')}</span>
-                  </li>
-                )}
-              </ul>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="imprints-standards row--inverse ink-scope" aria-labelledby="imprints-standards-title">
-      <div class="container-wide">
-        <div class="imprints-standards__head">
-          <div>
-            <p class="imprints-directory__overline">{navLabels.standards}</p>
-            <h2 id="imprints-standards-title"><PhraseText text={standards.frameworkTitle} /></h2>
-          </div>
-          <div class="imprints-standards__intro">
-            <p>{standards.frameworkBody}</p>
-            <a class="action-link" href={localizePath('/standards/', locale)}>{readStandards}</a>
-          </div>
-        </div>
-        <ul class="imprints-standards__list" role="list">
-          {standards.commitments.map((commitment) => (
+      <nav class="im-index" aria-label={t('imprints.editorialImprints')}>
+        <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{t('journals.active')}</span></p>
+        <ol>
+          {imprintGroups.map(({ imprint, journals, index }) => (
             <li>
-              <h3><PhraseText text={commitment.title} /></h3>
-              <p>{commitment.body}</p>
+              <a href={`#imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug})`}>
+                <span class="im-index__n">{index}</span>
+                <span class="im-index__name">{imprint.name}</span>
+                <span class="im-index__scope">{imprint.scope}</span>
+                <span class="im-index__count">{journals.length}</span>
+              </a>
             </li>
           ))}
-        </ul>
-      </div>
-    </section>
+        </ol>
+        <p class="im-index__total"><span aria-hidden="true">Σ</span><span>{totalJournals}</span></p>
+      </nav>
+    </div>
+  </section>
 
-    <section class="imprints-directory__closing" aria-labelledby="closing-title">
-      <div class="container-wide imprints-directory__closing-inner">
-        <div>
-          <p class="imprints-directory__overline">{t('common.onePublishingGroup')}</p>
-          <h2 id="closing-title"><PhraseText text={t('common.manyPaths')} /></h2>
+  <h2 class="visually-hidden">{t('imprints.systemTitle')}</h2>
+  {imprintGroups.map(({ imprint, journals, index }) => (
+    <section class="im-band" id={`imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug})`} aria-labelledby={`im-band-${imprint.slug}`}>
+      <div class="im-band__grid">
+        <div class="im-band__side">
+          <span class="im-band__n">{index} / {String(imprintGroups.length).padStart(2, '0')}</span>
+          <h3 id={`im-band-${imprint.slug}`} class="im-band__logo">
+            {imprint.logoLight ? <img src={imprint.logoLight} alt={imprint.name} width="260" height="64" loading="lazy" /> : imprint.name}
+          </h3>
+          <p class="im-band__scope">{imprint.scope}</p>
+          <p class="im-band__desc">{imprint.description}</p>
+          <ul class="im-band__tags">{imprint.disciplines?.map((discipline) => <li>{discipline}</li>)}</ul>
+          <a class="im-band__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <b aria-hidden="true">→</b></a>
         </div>
-        <a class="imprints-directory__closing-link" href={localizePath('/journals/', locale)}>{t('common.viewAllJournals')}</a>
+        <div class="im-band__covers-wrap">
+          <p class="im-band__count">{journalWord(journals.length)}</p>
+          <ul class="im-band__covers" data-n={journals.length}>
+            {journals.map((journal) => {
+              const cover = getJournalCoverAsset(journal.cover);
+              return (
+                <li>
+                  <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
+                    {cover ? <Image src={cover} alt="" widths={[160, 320]} sizes="(max-width: 56rem) 45vw, 11rem" loading="lazy" /> : <span class="im-band__nocover">{journal.title}</span>}
+                    <span class="im-band__title">{journal.shortTitle ?? journal.title}</span>
+                    <span class="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
-  </div>
+  ))}
+
+  <!-- Shared standards: one numbered list, the same commitments the Standards page states. -->
+  <section class="im-system" aria-labelledby="im-system-title">
+    <div class="container-wide im-system__grid">
+      <div class="im-system__head">
+        <p class="rd-eyebrow">{t('imprints.systemOverline')}</p>
+        <h2 class="rd-h2" id="im-system-title"><PhraseText text={standards.frameworkTitle} /></h2>
+        <p>{t('imprints.systemText')}</p>
+      </div>
+      <div>
+        <ol class="im-system__list">{standards.commitments.map((commitment) => <li><span>{commitment.title}</span></li>)}</ol>
+        <div class="rd-actions">
+          <a class="rd-btn" href={localizePath('/standards/', locale)}>{readStandards}</a>
+          <a class="rd-btn rd-btn--line" href={localizePath('/journals/', locale)}>{t('common.viewAllJournals')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .imprints-directory {
-    background: var(--surface-primary);
-    color: var(--text-primary);
-  }
-
-  .imprints-directory__overline,
-  .imprint-row__meta,
-  .imprint-row__journals-header,
-  .imprint-row__disciplines,
-  .imprint-row__preview span,
-  .imprints-directory__index,
-  .imprints-directory__stats span {
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .imprints-directory__overline {
-    margin: 0;
-    color: var(--text-secondary);
-  }
-
-  .imprints-directory h1,
-  .imprints-directory h2,
-  .imprints-directory h3 {
-    font-family: var(--font-display);
-    font-weight: var(--fw-regular);
-    letter-spacing: var(--ls-tight);
-  }
-
-  .imprints-directory h1 {
-    max-width: 16ch;
-    margin: 0;
-    font-size: clamp(3.6rem, 7.5vw, 7.2rem);
-    line-height: 0.92;
-  }
-
-  .imprints-directory__stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    padding: 0 0 0.25rem 1.5rem;
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .imprints-directory__stats strong {
-    display: block;
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 5vw, 4.6rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: var(--ls-tight);
-    line-height: 0.9;
-  }
-
-  .imprints-directory__stats span {
-    display: block;
-    margin-top: 0.75rem;
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-  }
-
-  /* Jump chips: one per imprint, topped with its colour, sitting directly
-     under the hero. */
-  .imprints-directory__index {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.75rem;
-    padding-top: 0.5rem;
-  }
-
-  .imprints-directory__index a {
-    display: grid;
-    min-width: 0;
-    gap: 0.25rem;
-    padding: 0.75rem 1rem 1rem;
-    color: var(--text-primary);
-    text-decoration: none;
-    background: var(--surface-raised);
-    border-top: 3px solid var(--chip-accent);
-    border-radius: 0 0 var(--p-radius-button) var(--p-radius-button);
-    transition: transform var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .imprints-directory__index span,
-  .imprints-directory__index small {
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    letter-spacing: 0.04em;
-    text-transform: none;
-  }
-  .imprints-directory__index span { font-variant-numeric: tabular-nums; }
-
-  .imprints-directory__index strong {
-    overflow: hidden;
-    color: var(--chip-accent);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0;
-    text-overflow: ellipsis;
-    text-transform: none;
-    white-space: nowrap;
-  }
-
-  .imprints-directory__index a:hover,
-  .imprints-directory__index a:focus-visible { transform: translateY(-2px); }
-
-  .imprints-directory__system {
-    padding-block: clamp(3rem, 5vw, 4.5rem) clamp(5rem, 9vw, 8rem);
-  }
-
-  .imprints-directory__section-heading {
-    display: grid;
-    align-items: end;
-    gap: 2rem;
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.65fr);
-    padding-bottom: 2.25rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .imprints-directory h2 {
-    max-width: 16ch;
-    margin: 1rem 0 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 0.98;
-  }
-
-  .imprints-directory__section-heading > p {
-    max-width: 28rem;
-    margin: 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .imprints-directory__list {
-    margin-top: 0;
-  }
-
-  .imprint-row {
-    display: grid;
-    align-items: start;
-    gap: clamp(1.5rem, 4vw, 4rem);
-    grid-template-columns: minmax(6rem, 0.35fr) minmax(15rem, 0.95fr) minmax(22rem, 1.4fr);
-    padding-block: clamp(2.25rem, 4vw, 3.75rem);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .imprint-row__meta {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    color: var(--text-muted);
-  }
-
-  .imprint-row__number {
-    color: var(--imprint-accent);
-    font-family: var(--font-display);
-    font-size: 2.1rem;
-    font-weight: var(--fw-regular);
-    letter-spacing: var(--ls-tight);
-    line-height: 0.9;
-  }
-
-  .imprint-row__meta > span:last-child {
-    max-width: 8rem;
-    font-size: var(--fs-caption);
-    line-height: 1.45;
-  }
-
-  .imprint-row__identity {
-    min-width: 0;
-  }
-
-  .imprint-row__logo {
-    display: flex;
-    width: min(100%, 15rem);
-    height: 4rem;
-    align-items: center;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .imprint-row__logo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .imprint-row__identity h3 {
-    margin: 0;
-    line-height: 1;
-  }
-
-  .imprint-row__identity > p {
-    max-width: 25rem;
-    margin: 1rem 0 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    line-height: 1.4;
-  }
-
-  .imprint-row__disciplines {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-    color: var(--imprint-accent);
-    font-size: var(--fs-caption);
-  }
-
-  .imprint-row__disciplines li + li::before {
-    margin-right: 0.75rem;
-    color: var(--border-strong);
-    content: '/';
-  }
-
-  .imprint-row__journals {
-    min-width: 0;
-  }
-
-  .imprint-row__journals-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 4rem;
-    padding-bottom: 0.75rem;
-    border-bottom: var(--p-border-hairline) solid color-mix(in srgb, var(--imprint-accent) 50%, transparent);
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-  }
-
-  .imprint-row__journals-header a {
-    color: var(--text-link);
-    font-size: var(--fs-caption);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .imprint-row__journals-header a:hover,
-  .imprint-row__journals-header a:focus-visible {
-    color: var(--interactive-hover);
-  }
-
-  .imprint-row__preview {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(4.25rem, 0.7fr);
-    gap: 1rem;
-    margin: 1.25rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .imprint-row__preview li {
-    min-width: 0;
-  }
-
-  .imprint-row__preview a {
-    display: block;
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .imprint-row__preview img {
-    display: block;
-    width: 100%;
-    max-width: 5.875rem;
-    height: auto;
-    aspect-ratio: 94 / 132;
-    object-fit: cover;
-    box-shadow: var(--p-shadow-sm);
-    transition: transform var(--p-duration-base) var(--p-ease-standard), box-shadow var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .imprint-row__preview a:hover img,
-  .imprint-row__preview a:focus-visible img {
-    transform: translateY(-0.125rem);
-    box-shadow: var(--p-shadow-md);
-  }
-
-  .imprint-row__preview span {
-    display: block;
-    max-width: 6.5rem;
-    margin-top: 0.5rem;
-    overflow: hidden;
-    color: var(--text-secondary);
-    font-size: var(--fs-caption);
-    letter-spacing: 0.04em;
-    line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .imprint-row__more {
-    display: flex;
-    min-height: 8.25rem;
-    flex-direction: column;
-    justify-content: center;
-    border-inline-start: var(--p-border-hairline) solid var(--border-subtle);
-    padding-inline-start: 1rem;
-    color: var(--text-muted);
-  }
-
-  .imprint-row__more strong {
-    color: var(--imprint-accent);
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    font-weight: var(--fw-regular);
-    letter-spacing: var(--ls-tight);
-    line-height: 0.95;
-  }
-
-  .imprint-row__more span {
-    max-width: 6.5rem;
-    margin-top: 0.5rem;
-    font-size: var(--fs-label);
-    overflow: visible;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .imprints-standards {
-    padding-block: clamp(4rem, 8vw, 6.5rem);
-  }
-
-  .imprints-standards .imprints-directory__overline {
-    color: var(--text-accent);
-  }
-
-  .imprints-standards__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
-    align-items: end;
-    gap: clamp(2rem, 6vw, 6rem);
-  }
-
-  .imprints-standards h2 {
-    max-width: 22ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-  }
-
-  .imprints-standards__intro p {
-    max-width: 34rem;
-    margin: 0 0 1.25rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: var(--fs-body-lg);
-    line-height: 1.5;
-  }
-
-  .imprints-standards__list {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2rem clamp(1.5rem, 3vw, 2.75rem);
-    margin: clamp(2.75rem, 5vw, 4rem) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .imprints-standards__list li {
-    min-width: 0;
-    padding-top: 1rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .imprints-standards__list h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.2;
-  }
-
-  .imprints-standards__list p {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  @media (max-width: 1023px) {
-    .imprints-standards__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 767px) {
-    .imprints-standards__head,
-    .imprints-standards__list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .imprints-directory__closing {
-    background: var(--surface-secondary);
-  }
-
-  .imprints-directory__closing-inner {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-block: clamp(3rem, 6vw, 5.5rem);
-  }
-
-  .imprints-directory__closing .imprints-directory__overline {
-    color: var(--text-accent);
-  }
-
-  .imprints-directory__closing h2 {
-    max-width: 16ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-  }
-
-  .imprints-directory__closing-link {
-    flex: 0 0 auto;
-    padding-bottom: 0.5rem;
-    border-bottom: var(--p-border-hairline) solid var(--text-accent);
-    color: var(--text-primary);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
-  }
-
-  .imprints-directory__closing-link:hover,
-  .imprints-directory__closing-link:focus-visible {
-    color: var(--text-accent);
-  }
-
-  @media (max-width: 1099px) {
-    .imprint-row {
-      grid-template-columns: minmax(5.5rem, 0.3fr) minmax(14rem, 0.9fr) minmax(18rem, 1.3fr);
-      gap: 1.5rem;
-    }
-
-    .imprint-row__preview {
-      gap: 0.75rem;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .imprints-directory__section-heading,
-    .imprint-row {
-      grid-template-columns: 1fr;
-    }
-
-    .imprints-directory h1 {
-      max-width: 16ch;
-      font-size: clamp(3.35rem, 15vw, 5.2rem);
-    }
-
-    .imprints-directory__stats {
-      max-width: 24rem;
-      padding-block: 0.25rem;
-    }
-
-    .imprints-directory__index {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-
-    .imprint-row__meta {
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: space-between;
-      padding-bottom: 0.75rem;
-      border-bottom: var(--p-border-hairline) solid color-mix(in srgb, var(--imprint-accent) 50%, transparent);
-    }
-
-    .imprint-row__meta > span:last-child {
-      max-width: 14rem;
-      text-align: right;
-    }
-
-    .imprint-row__journals-header {
-      margin-top: 1.75rem;
-    }
-
-    .imprint-row__preview {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(4.25rem, 0.8fr);
-    }
-
-    .imprints-directory__closing-inner {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-  }
-
-  @media (max-width: 419px) {
-    .imprint-row__preview {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .imprint-row__more {
-      min-height: auto;
-      border-inline-start: 0;
-      border-top: var(--p-border-hairline) solid var(--border-subtle);
-      padding: 0.75rem 0 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .imprint-row__preview img { transition: none; }
+  .im-hero { padding-block: clamp(3rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
+  .im-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
+  .im-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; }
+  .im-hero h1 { display: flex; flex-direction: column; margin: 0; font-size: clamp(2.75rem, 5.6vw, 4.75rem); font-weight: var(--fw-regular); line-height: 1; letter-spacing: -0.03em; }
+  .im-hero__second { color: var(--text-muted); font-style: italic; }
+  .im-hero__copy > p:last-child { max-width: 28em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+
+  .im-index__head, .im-index__total { display: flex; justify-content: space-between; margin: 0; padding-bottom: 0.625rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); border-bottom: 1px solid var(--text-primary); }
+  .im-index__total { padding: 0.75rem 0 0; color: var(--text-primary); font-size: 0.875rem; border-top: 1px solid var(--text-primary); border-bottom: 0; }
+  .im-index ol { margin: 0; padding: 0; list-style: none; }
+  .im-index a { position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; column-gap: 0.75rem; padding: 0.875rem 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-subtle); transition: padding var(--p-duration-base); }
+  .im-index a::before { content: ''; position: absolute; inset-block: 0 -1px; inset-inline-start: 0; width: 0; background: var(--c); transition: width var(--p-duration-base); }
+  .im-index a:hover { padding-inline-start: 0.875rem; }
+  .im-index a:hover::before { width: 4px; }
+  .im-index__n { grid-row: span 2; padding-top: 0.375rem; color: var(--text-muted); font: 500 0.8125rem var(--font-body); }
+  .im-index__name { font: 400 1.5rem var(--font-display); }
+  .im-index__scope { grid-column: 2; color: var(--text-muted); font: 400 0.8125rem var(--font-body); }
+  .im-index__count { grid-row: 1 / span 2; grid-column: 3; align-self: center; color: var(--c); font: 400 1.75rem var(--font-display); font-variant-numeric: tabular-nums; }
+
+  .im-band { border-top: 1px solid var(--border-subtle); }
+  .im-band__grid { display: grid; grid-template-columns: minmax(18rem, 4fr) minmax(0, 8fr); max-width: var(--p-container-max, 90rem); margin-inline: auto; }
+  .im-band__side { display: flex; flex-direction: column; gap: 1rem; min-height: 30rem; padding: 3rem clamp(1.5rem, 3vw, 2.5rem); color: #fff; background: var(--c); }
+  .im-band__n { font: 500 0.8125rem var(--font-body); opacity: 0.7; }
+  .im-band__logo { display: flex; align-items: center; min-height: 4rem; margin: 0.75rem 0 0.25rem; font: 400 2rem var(--font-display); }
+  .im-band__logo img { width: auto; max-width: 15rem; height: 3.5rem; object-fit: contain; object-position: left center; }
+  .im-band__logo img:dir(rtl) { object-position: right center; }
+  .im-band__scope { margin: 0; font: 600 0.9375rem var(--font-body); }
+  .im-band__desc { margin: 0; font: 400 1.0625rem/1.6 var(--font-display); opacity: 0.88; }
+  .im-band__tags { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+  .im-band__tags li { padding: 0.25rem 0.625rem; font: 500 0.75rem var(--font-body); border: 1px solid rgb(255 255 255 / 0.4); border-radius: 999px; }
+  .im-band__visit { margin-top: auto; padding-top: 1rem; color: #fff; font: 600 0.9375rem var(--font-body); text-decoration: none; }
+  .im-band__visit b { display: inline-block; transition: transform var(--p-duration-base); }
+  .im-band__visit:hover b { transform: translateX(4px); }
+  .im-band__visit:dir(rtl) b { transform: scaleX(-1); }
+  .im-band__covers-wrap { padding: 3rem clamp(1.5rem, 3vw, 2.5rem); }
+  .im-band__count { margin: 0 0 1.5rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); }
+  .im-band__covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .im-band__covers[data-n='9'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .im-band__covers li { min-width: 0; }
+  .im-band__covers a { display: flex; flex-direction: column; gap: 0.625rem; color: var(--text-secondary); text-decoration: none; }
+  .im-band__covers :global(img), .im-band__nocover { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 10px 24px rgb(0 0 0 / 0.08); transition: transform 0.3s cubic-bezier(.2, .7, .2, 1), box-shadow 0.3s; }
+  .im-band__covers a:hover :global(img), .im-band__covers a:hover .im-band__nocover { transform: translateY(-4px); box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 18px 36px rgb(0 0 0 / 0.14); }
+  .im-band__nocover { display: flex; align-items: end; padding: 1rem; color: #fff; font: 400 1.0625rem/1.25 var(--font-display); background: var(--c); }
+  .im-band__title { font: 400 0.875rem/1.35 var(--font-body); overflow-wrap: anywhere; }
+  .im-band__covers a:hover .im-band__title { color: var(--text-primary); }
+
+  .im-system { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); border-top: 1px solid var(--text-primary); }
+  .im-system__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); }
+  .im-system__head { display: flex; flex-direction: column; gap: 0.875rem; }
+  .im-system__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+  .im-system__list { margin: 0 0 2rem; padding: 0; list-style: none; counter-reset: c; }
+  .im-system__list li { display: flex; gap: 1.25rem; align-items: baseline; padding: 1.125rem 0; font: 400 1.5rem var(--font-display); border-bottom: 1px solid var(--border-strong); counter-increment: c; }
+  .im-system__list li::before { content: counter(c, decimal-leading-zero); color: var(--text-accent); font: 500 0.8125rem var(--font-body); }
+
+  @media (max-width: 56rem) {
+    .im-hero__grid, .im-system__grid { grid-template-columns: minmax(0, 1fr); }
+    .im-band__grid { grid-template-columns: minmax(0, 1fr); }
+    .im-band__side { min-height: 0; padding: 2rem 1.5rem; }
+    .im-band__covers, .im-band__covers[data-n='9'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .im-band__covers-wrap { padding: 2rem 1.5rem 3rem; }
   }
 </style>
