@@ -1,343 +1,184 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@/components/ui/Button.astro';
 import { externalSystems } from '@/data/site';
 import { getResearchCopy } from '@/i18n/pages';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getResearchCopy(locale);
+const facts = [0, 2, 4].map((i) => ({ label: copy.facts[i], value: copy.facts[i + 1] }));
+
+// Hero drawing: a loose field of dots (open questions) with one red path stepping up through it,
+// a line of reasoning worked out point by point. Seeded so every build draws the same field.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const dots: { x: number; y: number; r: number; o: number }[] = [];
+for (let gx = 0; gx < 14; gx++) {
+  for (let gy = 0; gy < 12; gy++) {
+    dots.push({ x: 22 + gx * 44 + (rand() - 0.5) * 18, y: 22 + gy * 44 + (rand() - 0.5) * 18, r: [1.6, 1.6, 2.2, 3][Math.floor(rand() * 4)], o: 0.25 + rand() * 0.35 });
+  }
+}
+const cells = [[0, 9], [1, 9], [2, 9], [2, 7], [3, 7], [4, 7], [4, 8], [5, 8], [6, 8], [6, 5], [7, 5], [8, 5], [8, 6], [9, 6], [9, 3], [10, 3], [11, 3], [11, 4], [12, 4], [12, 1], [13, 1]];
+const path = cells.map(([x, y]) => dots[x * 12 + y]);
+const d = `M${path.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L')}`;
+const last = path[path.length - 1];
+
+const areaIcons = [
+  '<circle cx="24" cy="32" r="16"/><circle cx="40" cy="32" r="16"/>',
+  '<rect x="14" y="10" width="30" height="40"/><rect x="20" y="16" width="30" height="40"/><path d="M26 28h18M26 34h18M26 40h12"/>',
+  '<path d="M10 52h44M16 52V30M28 52V20M40 52V34M52 52V14"/><path d="M16 30l12-10 12 14 12-20"/>',
+  '<circle cx="32" cy="32" r="6"/><circle cx="12" cy="14" r="4"/><circle cx="52" cy="14" r="4"/><circle cx="12" cy="50" r="4"/><circle cx="52" cy="50" r="4"/><path d="M27 28L15 17M37 28l12-11M27 36L15 47M37 36l12 11"/>',
+];
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/research/"
-  locale={locale}
->
-  <div class="research-page">
-    <GroupHero
-      eyebrow="Panorama Research Institute"
-      title={copy.heroTitle}
-      lede={copy.lede}
-      titleId="research-title"
-      variant="feature"
-    >
-      <div slot="actions">
-        <Button href={externalSystems.research} external>{copy.visit}</Button>
-        <Button href={localizePath('/infrastructure/', locale)} variant="secondary">{copy.infrastructure}</Button>
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/research/" locale={locale}>
+  <section class="rs-hero" aria-labelledby="rs-title">
+    <div class="container-wide rs-hero__grid">
+      <div class="rs-hero__copy rd-enter">
+        <p class="rd-eyebrow">Panorama Research Institute</p>
+        <h1 id="rs-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p>{copy.lede}</p>
+        <div class="rd-actions">
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.infrastructure}</a>
+        </div>
       </div>
+      <svg class="rs-field" viewBox="0 0 620 520" aria-hidden="true">
+        {dots.map((dot) => <circle cx={dot.x.toFixed(1)} cy={dot.y.toFixed(1)} r={dot.r} fill="#244344" fill-opacity={dot.o.toFixed(2)} />)}
+        <path class="rs-field__path" d={d} fill="none" stroke="#AE4329" stroke-width="2" pathLength="1" />
+        {path.map((p, i) => <circle class="rs-field__node" style={`--d: ${i * 120}ms`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="6" fill="#FAF8F4" stroke="#AE4329" stroke-width="2" />)}
+        <circle cx={last.x.toFixed(1)} cy={last.y.toFixed(1)} r="22" fill="none" stroke="#AE4329" stroke-opacity="0.4" />
+      </svg>
+    </div>
+  </section>
 
-      <div slot="aside" class="research-hero__aside-content" aria-label={copy.independentOverline}>
-        <p class="text-overline">{copy.independentOverline}</p>
-        <p class="research-hero__statement">{copy.statement}</p>
-        <dl class="research-hero__facts">
-          {[0, 2, 4].map((index) => (
-            <div>
-              <dt>{copy.facts[index]}</dt>
-              <dd>{copy.facts[index + 1]}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </GroupHero>
+  <!-- The institute's one-line statement set large on the dark field, with its three facts beneath. -->
+  <section class="rs-statement" aria-label={copy.independentOverline}>
+    <div class="container-wide">
+      <p class="rd-eyebrow">{copy.independentOverline}</p>
+      <blockquote><p>{copy.statement}</p></blockquote>
+      <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+    </div>
+  </section>
 
-    <section class="research-areas row" aria-labelledby="research-areas-title">
-      <div class="container-wide">
-        <header class="research-section-head">
-          <div>
-            <p class="text-overline">{copy.areasOverline}</p>
-            <h2 id="research-areas-title"><PhraseText text={copy.areasTitle} /></h2>
-          </div>
-          <p>{copy.areasIntro}</p>
-        </header>
-
-        <ul class="research-area-list" role="list">
-          {copy.areas.map((area) => (
-            <li>
-              <h3><PhraseText text={area.title} /></h3>
-              <p>{area.description}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="research-principles row row--inverse" aria-labelledby="research-principles-title">
-      <div class="container-wide">
-        <header class="research-section-head research-section-head--inverse">
-          <div>
-            <p class="text-overline">{copy.principlesOverline}</p>
-            <h2 id="research-principles-title"><PhraseText text={copy.principlesTitle} /></h2>
-          </div>
-          <p>{copy.principlesIntro}</p>
-        </header>
-
-        <ol class="research-principle-list" role="list">
-          {copy.principles.map(([number, title, description]) => (
-            <li>
-              <span aria-hidden="true">{number}</span>
-              <h3><PhraseText text={title} /></h3>
-              <p>{description}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section class="research-closing row" aria-labelledby="research-closing-title">
-      <div class="container-wide research-closing__grid">
+  <section class="rs-areas" aria-labelledby="rs-areas-title">
+    <div class="container-wide">
+      <header class="rs-head">
         <div>
-          <p class="text-overline">{copy.closingOverline}</p>
-          <h2 id="research-closing-title"><PhraseText text={copy.closingTitle} /></h2>
+          <p class="rd-eyebrow">{copy.areasOverline}</p>
+          <h2 class="rd-h2" id="rs-areas-title"><PhraseText text={copy.areasTitle} /></h2>
         </div>
-        <div class="research-closing__body">
-          <p>{copy.closingBody}</p>
-          <div class="research-closing__links">
-            <a href={externalSystems.research} target="_blank" rel="noopener noreferrer">
-              {copy.visit}
-              <span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-            <a href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
-          </div>
+        <p>{copy.areasIntro}</p>
+      </header>
+      <div class="rs-areas__grid">
+        {copy.areas.map((area, index) => (
+          <article class="rs-area">
+            <svg viewBox="0 0 64 64" aria-hidden="true" set:html={areaIcons[index % areaIcons.length]} />
+            <span class="rs-area__n">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{area.title}</h3>
+            <p>{area.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="rs-principles" aria-labelledby="rs-principles-title">
+    <div class="container-wide rs-principles__grid">
+      <div class="rs-principles__head">
+        <p class="rd-eyebrow">{copy.principlesOverline}</p>
+        <h2 class="rd-h2" id="rs-principles-title"><PhraseText text={copy.principlesTitle} /></h2>
+        <p>{copy.principlesIntro}</p>
+      </div>
+      <ol>
+        {copy.principles.map(([number, title, body]) => (
+          <li><span class="rs-principles__n" aria-hidden="true">{number}</span><div><h3>{title}</h3><p>{body}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="rs-close" aria-labelledby="rs-close-title">
+    <div class="container-wide rs-close__grid">
+      <div class="rs-close__head">
+        <p class="rd-eyebrow">{copy.closingOverline}</p>
+        <h2 class="rd-h2" id="rs-close-title"><PhraseText text={copy.closingTitle} /></h2>
+      </div>
+      <div class="rs-close__text">
+        <p>{copy.closingBody}</p>
+        <div class="rd-actions">
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
         </div>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .research-page {
-    overflow: hidden;
-    background: var(--surface-primary);
-    color: var(--text-primary);
+  .rs-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); }
+  .rs-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
+  .rs-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .rs-hero h1 { margin: 0; font-size: clamp(2.625rem, 5vw, 4rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.025em; }
+  .rs-hero__copy > p:not(.rd-eyebrow) { max-width: 30em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .rs-field { display: block; width: 100%; height: auto; }
+  .rs-field:dir(rtl) { transform: scaleX(-1); }
+  .rs-field__path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rs-draw 2.4s 0.3s cubic-bezier(.5, 0, .2, 1) forwards; }
+  @keyframes rs-draw { to { stroke-dashoffset: 0; } }
+  .rs-field__node { transform-box: fill-box; transform-origin: center; animation: rs-pop 0.5s both; animation-delay: calc(400ms + var(--d)); }
+  @keyframes rs-pop { from { transform: scale(0); } }
+
+  .rs-statement { padding-block: clamp(4rem, 8vw, 6.5rem); color: #F1F4F2; background: var(--surface-inverse); }
+  .rs-statement .rd-eyebrow { color: var(--text-accent-inverse); }
+  .rs-statement blockquote { margin: 1.25rem 0 3.5rem; }
+  .rs-statement blockquote p { max-width: 18em; margin: 0; font: italic 400 clamp(2rem, 4.6vw, 3.625rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
+  .rs-statement dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid rgb(241 244 242 / 0.25); }
+  .rs-statement dl div { padding: 1.5rem 1.5rem 0 0; }
+  .rs-statement dt { color: rgb(241 244 242 / 0.6); font: 600 0.75rem var(--font-body); }
+  .rs-statement dd { margin: 0.5rem 0 0; font: 400 1.25rem/1.35 var(--font-display); }
+
+  .rs-areas { padding-block: clamp(4rem, 8vw, 7rem); }
+  .rs-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 3rem; }
+  .rs-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+  .rs-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
+  .rs-areas__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-inline-start: 1px solid var(--border-subtle); }
+  .rs-area { position: relative; display: flex; flex-direction: column; gap: 0.875rem; min-height: 23.75rem; padding: 0.5rem 1.75rem 2rem; border-inline-end: 1px solid var(--border-subtle); transition: background var(--p-duration-slow, 0.3s); }
+  .rs-area::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--text-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
+  .rs-area:hover { background: var(--surface-secondary); }
+  .rs-area:hover::before { transform: scaleX(1); }
+  .rs-area svg { width: 4rem; height: 4rem; margin-top: 1.5rem; fill: none; stroke: var(--brand-primary); stroke-width: 1.5; transition: transform 0.4s; }
+  .rs-area:hover svg { transform: scale(1.08); }
+  .rs-area__n { margin-top: auto; color: var(--text-muted); font: 500 0.8125rem var(--font-body); }
+  .rs-area h3 { margin: 0; font: 400 1.625rem/1.2 var(--font-display); }
+  .rs-area p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+
+  .rs-principles { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .rs-principles__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); }
+  .rs-principles__head { position: sticky; top: 7.5rem; align-self: start; display: flex; flex-direction: column; gap: 0.875rem; }
+  .rs-principles__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+  .rs-principles ol { margin: 0; padding: 0; list-style: none; }
+  .rs-principles li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); gap: 1.5rem; padding: 2.5rem 0; border-top: 1px solid var(--text-primary); }
+  .rs-principles__n { color: var(--text-accent); font: 300 6rem/0.85 var(--font-display); }
+  .rs-principles h3 { margin: 0; font: 400 2.125rem/1.15 var(--font-display); }
+  .rs-principles li p { margin: 0.75rem 0 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+
+  .rs-close { padding-block: clamp(4rem, 8vw, 6.5rem); }
+  .rs-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
+  .rs-close__head { display: flex; flex-direction: column; gap: 0.75rem; }
+  .rs-close__text { display: flex; flex-direction: column; gap: 1.25rem; }
+  .rs-close__text p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+
+  @media (max-width: 64rem) { .rs-areas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-area { border-bottom: 1px solid var(--border-subtle); } }
+  @media (max-width: 56rem) {
+    .rs-hero__grid, .rs-principles__grid, .rs-close__grid { grid-template-columns: minmax(0, 1fr); }
+    .rs-statement dl { grid-template-columns: minmax(0, 1fr); }
+    .rs-head { flex-direction: column; align-items: flex-start; }
+    .rs-areas__grid { grid-template-columns: minmax(0, 1fr); }
+    .rs-area { min-height: 0; padding: 0.5rem 1rem 1.5rem; }
+    .rs-principles__head { position: static; }
+    .rs-principles li { grid-template-columns: 4rem minmax(0, 1fr); }
+    .rs-principles__n { font-size: 3.25rem; }
   }
-
-  .research-section-head,
-  .research-closing__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
-    gap: clamp(3rem, 9vw, 10rem);
-    align-items: end;
-  }
-
-  .research-section-head h2,
-  .research-closing h2 {
-    max-width: 20ch;
-    margin-top: 1rem;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.055em;
-    line-height: 0.96;
-  }
-
-  .research-section-head > p,
-  .research-closing__body > p {
-    max-width: 35rem;
-    margin-top: 1.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 1.2vw, 1.2rem);
-    line-height: 1.48;
-  }
-
-  .research-hero__statement {
-    max-width: 28rem;
-    margin-top: 1.25rem;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 2vw, 2rem);
-    line-height: 1.08;
-  }
-
-  .research-hero__facts {
-    margin: 2rem 0 0;
-  }
-
-  .research-hero__facts > div {
-    display: grid;
-    grid-template-columns: minmax(7rem, 0.75fr) minmax(0, 1.25fr);
-    gap: 1rem;
-    padding-block: 0.75rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .research-hero__facts dt {
-    color: var(--text-muted);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .research-hero__facts dd {
-    margin: 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    line-height: 1.35;
-  }
-
-  .research-section-head {
-    align-items: end;
-    margin-bottom: clamp(2.75rem, 5vw, 4.5rem);
-  }
-
-  .research-section-head h2,
-  .research-closing h2 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-  }
-
-  .research-section-head > p {
-    margin-top: 0;
-  }
-
-  .research-area-list,
-  .research-principle-list {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* Research areas are parallel, not a sequence: hairline rows, no numbers. */
-  .research-area-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 clamp(2rem, 5vw, 5rem);
-  }
-
-  .research-area-list li {
-    padding-block: 1.25rem 1.75rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .research-principle-list > li > span {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-  }
-
-  .research-principle-list > li > span { color: var(--text-accent-inverse); }
-
-  .research-area-list h3,
-  .research-principle-list h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1.7vw, 1.7rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.1;
-  }
-
-  .research-area-list p,
-  .research-principle-list p {
-    max-width: 26rem;
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    line-height: 1.45;
-  }
-
-  .research-principles {
-    background: var(--surface-inverse);
-    color: var(--text-inverse);
-  }
-
-  .research-section-head--inverse > p,
-  .research-principle-list p {
-    color: var(--text-inverse-muted);
-  }
-
-  .research-section-head--inverse .text-overline {
-    color: var(--text-accent-inverse);
-  }
-
-  .research-section-head--inverse h2 {
-    color: var(--text-inverse);
-  }
-
-  .research-principle-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: var(--p-border-hairline) solid color-mix(in srgb, var(--text-inverse) 26%, transparent);
-  }
-
-  .research-principle-list > li {
-    min-height: 14rem;
-    padding: 1.25rem 1.5rem 0 0;
-    border-inline-end: var(--p-border-hairline) solid color-mix(in srgb, var(--text-inverse) 26%, transparent);
-  }
-
-  .research-principle-list > li + li {
-    padding-inline-start: 1.5rem;
-  }
-
-  .research-principle-list > li:last-child {
-    border-inline-end: 0;
-  }
-
-  .research-principle-list h3 {
-    margin-top: 2.5rem;
-    color: var(--text-inverse);
-  }
-
-  .research-closing {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .research-closing__grid {
-    align-items: start;
-  }
-
-  .research-closing h2 {
-    margin-top: 0.75rem;
-  }
-
-  .research-closing__body > p {
-    margin-top: 0;
-  }
-
-  .research-closing__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem 2rem;
-    margin-top: 2rem;
-  }
-
-  .research-closing__links a {
-    border-bottom: var(--p-border-hairline) solid currentColor;
-    color: var(--text-link);
-    font-size: var(--fs-body-sm);
-    font-weight: var(--fw-semibold);
-    line-height: 1.8;
-    text-decoration: none;
-  }
-
-  .research-closing__links a:hover {
-    color: var(--text-link-hover);
-  }
-
-  @media (max-width: 767px) {
-    .research-section-head,
-    .research-closing__grid {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-
-    .research-area-list,
-    .research-principle-list {
-      grid-template-columns: 1fr;
-    }
-
-    .research-principle-list > li,
-    .research-principle-list > li + li {
-      min-height: 0;
-      padding: 1.25rem 0;
-      border-inline-end: 0;
-      border-bottom: var(--p-border-hairline) solid color-mix(in srgb, var(--text-inverse) 26%, transparent);
-    }
-
-    .research-principle-list > li:last-child {
-      border-bottom: 0;
-    }
-  }
+  @media (prefers-reduced-motion: reduce) { .rs-field__path { animation: none; stroke-dashoffset: 0; } .rs-field__node { animation: none; } }
 </style>

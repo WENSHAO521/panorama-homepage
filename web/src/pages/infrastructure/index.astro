@@ -8,7 +8,6 @@ import type { Partner } from '@/types';
 import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
 import { getInfrastructureCopy } from '@/i18n/infrastructure';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import { getDoiPolicyCopy } from '@/i18n/doi-policy';
 
@@ -16,6 +15,8 @@ const locale = Astro.currentLocale ?? 'en';
 const copy = getInfrastructureCopy(locale);
 const doiPolicy = getDoiPolicyCopy(locale);
 const partners = partnersData as Partner[];
+// The three destinations drawn in the hero, named by the page's own summary labels.
+const pipeOutputs = [copy.summary[2][0], copy.summary[3][0], copy.summary[1][0]];
 const partnerById = new Map(partners.map((partner) => [partner.id, partner]));
 
 function getPartners(ids: string[]) {
@@ -50,16 +51,43 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
   locale={locale}
 >
   <SectionSubnav section="infrastructure" locale={locale} />
-  <GroupHero eyebrow={copy.heroOverline} title={copy.heroTitle} lede={copy.heroLede} titleId="infrastructure-title">
-    <div slot="aside" class="infra-hero__aside-content group-hero__aside-content">
-      <p class="text-overline">{copy.summaryOverline}</p>
-      <dl>
-        {copy.summary.map(([label, value]) => (
-          <div><dt>{label}</dt><dd>{value}</dd></div>
+  <!-- Hero: an animated route map. An article gets its DOI, then travels three ways at once. -->
+  <section class="if-hero" aria-labelledby="infrastructure-title">
+    <div class="container-wide if-hero__grid">
+      <div class="if-hero__copy rd-enter">
+        <p class="rd-eyebrow">{copy.heroOverline}</p>
+        <h1 id="infrastructure-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p>{copy.heroLede}</p>
+        <nav class="if-toc" aria-label={copy.onThisPage}>
+          <span>{copy.onThisPage}</span>
+          <a href="#doi">{copy.doi}</a><a href="#discovery">{copy.discovery}</a><a href="#preservation">{copy.preservation}</a><a href="#identifiers">{copy.identifiers}</a>
+        </nav>
+      </div>
+      <svg class="if-pipe" viewBox="0 0 620 440" aria-hidden="true">
+        <rect x="30" y="170" width="120" height="100" rx="3" fill="#13292A" />
+        <path d="M66 192h48M66 206h48M66 220h48M66 234h30" stroke="#F1F4F2" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" />
+        <circle cx="270" cy="220" r="56" fill="#FAF8F4" stroke="#AE4329" stroke-width="2" />
+        <text x="270" y="216" text-anchor="middle" class="if-pipe__doi">10.63802</text>
+        <text x="270" y="238" text-anchor="middle" class="if-pipe__tag">DOI</text>
+        <path id="if-p0" d="M150 220H214" class="if-pipe__ln" />
+        {pipeOutputs.map((label, i) => (
+          <>
+            <path id={`if-p${i + 1}`} d={`M326 220C400 220 400 ${70 + i * 150} 460 ${70 + i * 150}`} class="if-pipe__ln" />
+            <rect x="460" y={44 + i * 150} width="140" height="52" rx="3" fill="#F0ECE4" stroke="#151918" />
+            <text x="530" y={75 + i * 150} text-anchor="middle" class="if-pipe__out">{label}</text>
+          </>
         ))}
-      </dl>
+        {[0, 1, 2, 3].map((i) => (
+          <circle class="if-pipe__dot" r="4" fill="#AE4329"><animateMotion dur={i ? '2.6s' : '1.4s'} begin={`${i * 0.4}s`} repeatCount="indefinite"><mpath href={`#if-p${i}`} /></animateMotion></circle>
+        ))}
+      </svg>
     </div>
-  </GroupHero>
+  </section>
+  <dl class="if-glance" aria-label={copy.summaryOverline}>
+    <div class="container-wide if-glance__grid">
+      {copy.summary.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </div>
+  </dl>
 
   <section class="infra-intro row">
     <div class="container-wide infra-intro__grid">
@@ -304,6 +332,34 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
 </BaseLayout>
 
 <style>
+
+  .if-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 5rem); }
+  .if-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .if-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .if-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.625rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .if-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .if-toc { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+  .if-toc span { margin-inline-end: 0.375rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); }
+  .if-toc a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.875rem; color: var(--text-primary); font: 500 0.875rem var(--font-body); text-decoration: none; border: 1px solid var(--border-strong); border-radius: 999px; transition: border-color var(--p-duration-fast), background var(--p-duration-fast); }
+  .if-toc a:hover { background: var(--surface-raised); border-color: var(--text-primary); }
+  .if-pipe { display: block; width: 100%; height: auto; }
+  .if-pipe__ln { fill: none; stroke: #151918; stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .if-pipe text { font-family: var(--font-body); }
+  .if-pipe__doi { fill: #151918; font: 600 17px ui-monospace, Menlo, monospace; }
+  .if-pipe__tag { fill: #AE4329; font-size: 12px; font-weight: 600; }
+  .if-pipe__out { fill: #151918; font-size: 15px; font-weight: 500; }
+  .if-glance { margin: 0; color: #F1F4F2; background: var(--surface-inverse); }
+  .if-glance__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .if-glance__grid div { padding: 1.75rem 1.5rem 1.75rem 0; }
+  .if-glance__grid div + div { padding-inline-start: 1.5rem; border-inline-start: 1px solid rgb(241 244 242 / 0.2); }
+  .if-glance dt { color: var(--text-accent-inverse); font: 600 0.75rem var(--font-body); }
+  .if-glance dd { margin: 0.5rem 0 0; font: 400 1.125rem/1.4 var(--font-display); }
+  @media (max-width: 56rem) {
+    .if-hero__grid { grid-template-columns: minmax(0, 1fr); }
+    .if-glance__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .if-glance__grid div, .if-glance__grid div + div { padding: 1.125rem 0.75rem 1.125rem 0; border: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .if-pipe__dot { display: none; } }
   .infra-inline-links a::after {
     display: block;
     width: 100%;
