@@ -2,7 +2,6 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@/components/ui/Button.astro';
 import { externalSystems } from '@/data/site';
 import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
 import { getActiveJournals, getFeaturedJournals } from '@/lib/content/journals';
@@ -10,525 +9,219 @@ import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getPublishingCopy } from '@/i18n/sections';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
-import SectionHead from '@/components/homepage/SectionHead.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 const copy = getPublishingCopy(locale);
 const activeJournals = getActiveJournals();
-const imprintGroups = getLocalizedImprints(getAllImprints(), locale).map((imprint, index) => ({
+const imprints = getLocalizedImprints(getAllImprints(), locale).map((imprint) => ({
   imprint,
-  index: String(index + 1).padStart(2, '0'),
-  journals: getJournalsForImprint(imprint.slug, locale),
+  count: getJournalsForImprint(imprint.slug, locale).length,
 }));
 
-// Hero fan: the curated featured title of four imprints (Charter's sits on
-// the homepage wall), shown as overlapping covers.
-const heroCovers = getFeaturedJournals()
-  .filter((j) => j.imprint !== 'charter')
-  .flatMap((j) => { const cover = getJournalCoverAsset(j.cover); return cover ? [{ journal: j, cover }] : []; })
+// Route pictures: a fan of four journal covers, a shelf of current books, a drawn seal for standards.
+const fanCovers = getFeaturedJournals()
+  .flatMap((j) => { const cover = getJournalCoverAsset(j.cover); return cover ? [cover] : []; })
   .slice(0, 4);
+const books = ['/images/books/bk2.jpg', '/images/books/bk1.jpg', '/images/books/bk5.jpg'];
 
-const programmeRoutes = copy.routes.map((route, index) => ({
-  number: String(index + 1).padStart(2, '0'),
+const routes = copy.routes.map((route, index) => ({
   ...route,
+  number: String(index + 1).padStart(2, '0'),
   href: index === 0 ? localizePath('/journals/', locale) : index === 1 ? externalSystems.books : localizePath('/standards/', locale),
   external: index === 1,
 }));
 ---
 
-<BaseLayout
-  title={copy.title}
-  description={copy.metaDescription}
-  path="/publishing/"
-  locale={locale}
->
+<BaseLayout title={copy.title} description={copy.metaDescription} path="/publishing/" locale={locale}>
   <SectionSubnav section="publishing" locale={locale} />
-  <div class="publishing-page">
-    <GroupHero
-      eyebrow={copy.overline}
-      title={copy.heroTitle}
-      lede={copy.heroLede}
-      titleId="publishing-title"
-      variant="catalogue"
-    >
-      <div slot="actions">
-        <Button href={localizePath('/journals/', locale)}>{copy.exploreJournals}</Button>
-        <Button href="#imprints" variant="secondary">{copy.meetImprints}</Button>
-      </div>
 
-      <div slot="aside" class="group-hero__visual publishing-hero__visual" aria-label={copy.visualAria}>
-        <ul class="publishing-hero__fan" role="list" aria-hidden="true">
-          {heroCovers.map(({ cover }) => (
-            <li><Image src={cover} alt="" widths={[200, 360]} sizes="(min-width: 768px) 13rem, 40vw" loading="eager" /></li>
-          ))}
-        </ul>
-        <div class="publishing-hero__note">
-          <span class="publishing-hero__note-rule" aria-hidden="true"></span>
-          <p>{copy.visualLineOne}<br />{copy.visualLineTwo}</p>
+  <!-- Hero: five imprint circles overlap on one line, the programme drawn as a Venn of identities. -->
+  <section class="pb-hero" aria-labelledby="pb-title">
+    <div class="container-wide pb-hero__grid">
+      <div class="pb-hero__copy rd-enter">
+        <p class="rd-eyebrow">{copy.overline}</p>
+        <h1 id="pb-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
+        <p class="pb-hero__lede">{copy.heroLede}</p>
+        <div class="rd-actions">
+          <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.exploreJournals}</a>
+          <a class="rd-btn rd-btn--line" href="#imprints">{copy.meetImprints}</a>
         </div>
       </div>
-    </GroupHero>
+      <figure class="pb-circles">
+        <svg viewBox="0 0 640 400" role="img" aria-label={copy.visualAria}>
+          {imprints.map(({ imprint }, i) => (
+            <circle class="pb-circles__c" style={`--d: ${i * 120}ms`} cx={150 + i * 85} cy="190" r="120" fill={`var(--imprint-${imprint.slug})`} stroke="#FAF8F4" stroke-width="3" />
+          ))}
+          <line x1="10" y1="190" x2="630" y2="190" stroke="#F0ECE4" stroke-width="1.5" stroke-dasharray="2 6" />
+          {imprints.map(({ imprint }, i) => (
+            <>
+              <line x1={150 + i * 85} y1="316" x2={150 + i * 85} y2={i % 2 === 0 ? 324 : 352} stroke="#C2BBAD" />
+              <text x={150 + i * 85} y={i % 2 === 0 ? 340 : 368} text-anchor="middle">{imprint.name}</text>
+            </>
+          ))}
+        </svg>
+        <figcaption>{copy.visualLineOne}<br />{copy.visualLineTwo}</figcaption>
+      </figure>
+    </div>
+  </section>
 
-    <section class="publishing-pathways row--inverse ink-scope" aria-labelledby="pathways-title">
-      <div class="container-wide">
-        <p class="text-overline publishing-section__overline">{copy.pathwaysOverline}</p>
-        <SectionHead id="pathways-title" title={copy.pathwaysTitle} locale={locale} />
-
-        <ol class="publishing-pathways__list" role="list">
-          {programmeRoutes.map((route) => (
-            <li class="publishing-pathway">
-              <span class="publishing-pathway__number" aria-hidden="true">{route.number}</span>
-              <h3><PhraseText text={route.title} locale={locale} /></h3>
+  <!-- Routes: three full-width rows, each with its own picture on the far side. -->
+  <section class="pb-routes" aria-labelledby="pb-routes-title">
+    <div class="container-wide">
+      <header class="pb-routes__head">
+        <p class="rd-eyebrow">{copy.pathwaysOverline}</p>
+        <h2 class="rd-h2" id="pb-routes-title"><PhraseText text={copy.pathwaysTitle} locale={locale} /></h2>
+      </header>
+      <div class="pb-routes__rows">
+        {routes.map((route, index) => (
+          <a class="pb-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
+            <span class="pb-route__n" aria-hidden="true">{route.number}</span>
+            <span class="pb-route__text">
+              <h3>{route.title}</h3>
               <p>{route.description}</p>
-              <a href={route.href} class="action-link" target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
-                {route.label}
-                {route.external && <span class="visually-hidden"> (opens in a new tab)</span>}
-              </a>
-            </li>
-          ))}
-        </ol>
+              <span class="pb-route__link">{route.label} <b aria-hidden="true">{route.external ? '↗' : '→'}</b></span>
+              {route.external && <span class="visually-hidden"> (opens in a new tab)</span>}
+            </span>
+            <span class="pb-route__art" aria-hidden="true">
+              {index === 0 && (
+                <span class="pb-fan">{fanCovers.map((cover, i) => <Image src={cover} alt="" widths={[120, 240]} sizes="7.5rem" loading="lazy" style={`--i: ${i}`} />)}</span>
+              )}
+              {index === 1 && (
+                <span class="pb-shelf">{books.map((src, i) => <img src={src} alt="" loading="lazy" style={`--i: ${i}`} />)}</span>
+              )}
+              {index === 2 && (
+                <svg class="pb-seal" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#AE4329" /><circle cx="60" cy="60" r="44" fill="none" stroke="#AE4329" stroke-dasharray="2 4" /><path d="M40 61l14 14 27-30" fill="none" stroke="#AE4329" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              )}
+            </span>
+          </a>
+        ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="imprints" class="publishing-imprints" aria-labelledby="imprints-title">
-      <div class="container-wide">
-        <p class="text-overline publishing-section__overline">{copy.imprintsOverline}</p>
-        <SectionHead
-          id="imprints-title"
-          title={copy.imprintsTitle}
-          lede={copy.imprintsLede}
-          href={localizePath('/imprints/', locale)}
-          linkLabel={copy.exploreAllImprints}
-          locale={locale}
-        />
-
-        <div class="publishing-imprints__table" role="table" aria-label={copy.tableAria}>
-          <div class="publishing-imprints__table-head" role="row">
-            <span role="columnheader">{copy.imprintHeader}</span>
-            <span role="columnheader">{copy.scopeHeader}</span>
-            <span role="columnheader">{copy.programmeHeader}</span>
-          </div>
-
-          {imprintGroups.map(({ imprint, index, journals }) => (
-            <a
-              class="publishing-imprint"
-              href={`/imprints/${imprint.slug}/`}
-              style={`--imprint-accent: ${imprint.accent};`}
-              role="row"
-            >
-              <div class="publishing-imprint__brand" role="cell">
-                <span class="publishing-imprint__index" aria-hidden="true">{index}</span>
-                <div>
-                  <Image
-                    class="publishing-imprint__logo"
-                    src={imprint.logo ?? ''}
-                    alt={imprint.name}
-                    width={240}
-                    height={80}
-                    loading="lazy"
-                  />
-                  <p>{imprint.scope}</p>
-                </div>
-              </div>
-              <div class="publishing-imprint__description" role="cell">
-                <p>{imprint.description}</p>
-                <ul role="list">
-                  {imprint.disciplines?.map((discipline) => <li>{discipline}</li>)}
-                </ul>
-              </div>
-              <div class="publishing-imprint__programme" role="cell">
-                <strong>{journals.length}</strong>
-                <span>{copy.activeJournalsLabel}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-
-        <p class="publishing-imprints__footer"><strong>{activeJournals.length}</strong>{countJoin}{copy.activeJournals} — {copy.imprintsClosing}</p>
-      </div>
-    </section>
-
-    <section class="publishing-next" aria-labelledby="publishing-next-title">
-      <div class="container-wide publishing-next__grid">
+  <!-- Imprints as a ledger table. -->
+  <section id="imprints" class="pb-ledger" aria-labelledby="pb-imprints-title">
+    <div class="container-wide">
+      <header class="pb-ledger__head">
         <div>
-          <p class="text-overline">{copy.nextOverline}</p>
-          <h2 id="publishing-next-title"><PhraseText text={copy.nextTitle} locale={locale} /></h2>
-          <p>{copy.nextBody}</p>
+          <p class="rd-eyebrow">{copy.imprintsOverline}</p>
+          <h2 class="rd-h2" id="pb-imprints-title"><PhraseText text={copy.imprintsTitle} locale={locale} /></h2>
         </div>
-        <div class="publishing-next__actions">
-          <Button href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</Button>
-          <Button href={localizePath('/about/contact/', locale)} variant="secondary">{copy.contactGroup}</Button>
-        </div>
+        <p>{copy.imprintsLede}</p>
+      </header>
+      <table aria-label={copy.tableAria}>
+        <thead>
+          <tr><th scope="col">{copy.imprintHeader}</th><th scope="col">{copy.scopeHeader}</th><th scope="col">{copy.programmeHeader}</th><th scope="col" class="is-num">{copy.activeJournalsLabel}</th></tr>
+        </thead>
+        <tbody>
+          {imprints.map(({ imprint, count }) => (
+            <tr style={`--c: var(--imprint-${imprint.slug})`}>
+              <th scope="row"><a href={localizePath(`/imprints/${imprint.slug}/`, locale)}><span class="pb-dot" aria-hidden="true"></span>{imprint.name}</a></th>
+              <td>{imprint.scope}</td>
+              <td class="pb-ledger__desc">{imprint.description}</td>
+              <td class="is-num pb-ledger__count">{count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="pb-ledger__foot">
+        <p><strong>{activeJournals.length}</strong>{countJoin}{copy.activeJournals}. {copy.imprintsClosing}</p>
+        <a class="rd-btn rd-btn--line" href={localizePath('/imprints/', locale)}>{copy.exploreAllImprints}</a>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <section class="pb-next" aria-labelledby="pb-next-title">
+    <div class="container-wide pb-next__inner">
+      <p class="rd-eyebrow">{copy.nextOverline}</p>
+      <h2 id="pb-next-title"><PhraseText text={copy.nextTitle} locale={locale} /></h2>
+      <p>{copy.nextBody}</p>
+      <div class="rd-actions">
+        <a class="rd-btn rd-btn--light" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
+        <a class="rd-btn rd-btn--ghost" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .publishing-page {
-    background: var(--surface-primary);
-    color: var(--text-primary);
+  .pb-hero { padding-block: clamp(3rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
+  .pb-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .pb-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .pb-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .pb-hero__lede { max-width: 30em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .pb-circles { margin: 0; }
+  .pb-circles svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .pb-circles__c { transform-box: fill-box; transform-origin: center; animation: pb-pop 1.1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(200ms + var(--d)); }
+  @keyframes pb-pop { from { opacity: 0; transform: scale(0.2); } }
+  .pb-circles text { fill: var(--text-secondary); font: 500 0.9375rem var(--font-body); }
+  .pb-circles figcaption { margin-top: 0.5rem; text-align: center; font: italic 400 1.25rem/1.4 var(--font-display); }
+
+  .pb-routes { padding-block: clamp(4rem, 8vw, 6.5rem); border-top: 1px solid var(--border-subtle); }
+  .pb-routes__head { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2.5rem; }
+  .pb-routes__head h2 { max-width: 16em; }
+  .pb-routes__rows { border-top: 1px solid var(--text-primary); }
+  .pb-route { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 18.75rem; gap: 2rem; align-items: center; padding-block: 2.25rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-subtle); transition: background var(--p-duration-base); }
+  .pb-route:hover { background: var(--surface-secondary); }
+  .pb-route__n { padding-inline-start: 0.5rem; color: var(--border-strong); font: 300 4rem/1 var(--font-display); transition: color var(--p-duration-base); }
+  .pb-route:hover .pb-route__n { color: var(--text-accent); }
+  .pb-route h3 { margin: 0; font: 400 2.125rem/1.15 var(--font-display); }
+  .pb-route p { max-width: 34em; margin: 0.5rem 0 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
+  .pb-route__link { display: inline-block; margin-top: 0.875rem; font: 600 0.875rem var(--font-body); }
+  .pb-route__link b { display: inline-block; transition: transform var(--p-duration-base); }
+  .pb-route:hover .pb-route__link b { transform: translateX(4px); }
+  .pb-route__art { position: relative; display: block; height: 9.5rem; overflow: hidden; }
+  .pb-fan :global(img), .pb-shelf img { position: absolute; bottom: 0; width: auto; height: 8.75rem; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
+  .pb-fan :global(img) { inset-inline-start: calc(var(--i) * 3.6rem); }
+  .pb-route:hover .pb-fan :global(img) { transform: translateX(calc(var(--i) * 8px)); }
+  .pb-shelf img { inset-inline-start: calc(var(--i) * 5rem + 0.625rem); height: 9.375rem; }
+  .pb-route:hover .pb-shelf img { transform: translateY(-6px); }
+  .pb-seal { display: block; width: 7.5rem; height: 7.5rem; margin: 1rem auto 0; transition: transform 0.5s; }
+  .pb-route:hover .pb-seal { transform: rotate(-12deg); }
+
+  .pb-ledger { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); }
+  .pb-ledger__head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 2.25rem; }
+  .pb-ledger__head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+  .pb-ledger__head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
+  .pb-ledger table { width: 100%; border-collapse: collapse; }
+  .pb-ledger thead th { padding: 0 1rem 0.75rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); text-align: start; border-bottom: 1px solid var(--text-primary); }
+  .pb-ledger tbody tr { border-bottom: 1px solid var(--border-strong); transition: background var(--p-duration-base); }
+  .pb-ledger tbody tr:hover { background: rgb(255 255 255 / 0.6); }
+  .pb-ledger tbody :is(th, td) { padding: 1.5rem 1rem; text-align: start; vertical-align: middle; }
+  .pb-ledger tbody th { font: 400 1.625rem var(--font-display); white-space: nowrap; }
+  .pb-ledger tbody th a { color: inherit; text-decoration: none; }
+  .pb-ledger tbody th a:hover { color: var(--c); }
+  .pb-dot { display: inline-block; width: 0.875rem; height: 0.875rem; margin-inline-end: 0.875rem; vertical-align: 0.15em; background: var(--c); border-radius: 50%; }
+  .pb-ledger tbody td { color: var(--text-secondary); font: 400 0.9375rem/1.5 var(--font-body); }
+  .pb-ledger__desc { max-width: 28em; }
+  .pb-ledger .is-num { text-align: end; }
+  .pb-ledger__count { color: var(--text-primary) !important; font: 400 1.875rem var(--font-display) !important; font-variant-numeric: tabular-nums; }
+  .pb-ledger__foot { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-top: 2rem; }
+  .pb-ledger__foot p { max-width: 36em; margin: 0; font: italic 400 1.125rem/1.5 var(--font-display); }
+  .pb-ledger__foot strong { font-style: normal; font-weight: 600; }
+
+  .pb-next { padding-block: clamp(4.5rem, 8vw, 7rem); color: #F1F4F2; text-align: center; background: var(--surface-inverse); }
+  .pb-next__inner { display: flex; flex-direction: column; align-items: center; gap: 1.125rem; }
+  .pb-next .rd-eyebrow { color: var(--text-accent-inverse); }
+  .pb-next h2 { max-width: 14em; margin: 0; color: #fff; font-size: clamp(2.25rem, 4.4vw, 3.25rem); font-weight: var(--fw-regular); line-height: 1.08; letter-spacing: -0.02em; }
+  .pb-next p:not(.rd-eyebrow) { max-width: 36em; margin: 0; color: rgb(241 244 242 / 0.78); font: 400 1.125rem/1.65 var(--font-display); }
+  .pb-next .rd-actions { justify-content: center; }
+
+  @media (max-width: 56rem) {
+    .pb-hero__grid { grid-template-columns: minmax(0, 1fr); }
+    .pb-route { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem 1.25rem; }
+    .pb-route__n { font-size: 2.5rem; padding: 0; }
+    .pb-route__art { grid-column: 1 / -1; height: 8.125rem; }
+    .pb-ledger__head, .pb-ledger__foot { flex-direction: column; align-items: flex-start; }
+    .pb-ledger thead { display: none; }
+    .pb-ledger tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 1rem; }
+    .pb-ledger tbody :is(th, td) { padding: 0.25rem 0; }
+    .pb-ledger tbody th { white-space: normal; }
+    .pb-ledger__desc { display: none; }
+    .pb-ledger tbody td:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+    .pb-ledger__count { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   }
-
-  .publishing-hero__visual {
-    position: relative;
-    min-height: clamp(20rem, 34vw, 31rem);
-  }
-
-  /* Four covers fanned like a hand of cards, the third on top. */
-  .publishing-hero__fan {
-    position: absolute;
-    inset: 4% 0 24% 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .publishing-hero__fan li {
-    position: absolute;
-    top: 6%;
-    width: 38%;
-    max-width: 12.5rem;
-    box-shadow: 0 2px 4px rgb(31 27 25 / 0.12), 0 24px 40px -18px rgb(31 27 25 / 0.5);
-  }
-  .publishing-hero__fan :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; }
-  .publishing-hero__fan li:nth-child(1) { inset-inline-start: 0; top: 14%; transform: rotate(-9deg); z-index: 1; }
-  .publishing-hero__fan li:nth-child(2) { inset-inline-start: 21%; transform: rotate(-3deg); z-index: 2; }
-  .publishing-hero__fan li:nth-child(3) { inset-inline-start: 42%; top: 10%; transform: rotate(4deg); z-index: 3; }
-  .publishing-hero__fan li:nth-child(4) { inset-inline-start: 62%; top: 18%; transform: rotate(10deg); z-index: 2; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .publishing-hero__fan li { animation: publishing-fan-in 480ms var(--p-ease-decelerate) backwards; }
-    .publishing-hero__fan li:nth-child(2) { animation-delay: 80ms; }
-    .publishing-hero__fan li:nth-child(3) { animation-delay: 160ms; }
-    .publishing-hero__fan li:nth-child(4) { animation-delay: 240ms; }
-  }
-  @keyframes publishing-fan-in {
-    from { opacity: 0; translate: 0 0.75rem; }
-    to { opacity: 1; translate: 0 0; }
-  }
-
-  .publishing-hero__note {
-    position: absolute;
-    right: 0;
-    bottom: 4%;
-    display: grid;
-    justify-items: start;
-    gap: 0.75rem;
-    color: var(--text-secondary);
-  }
-
-  .publishing-hero__note-rule {
-    display: block;
-    width: 2.5rem;
-    border-top: var(--p-border-strong) solid var(--brand-accent);
-  }
-
-  .publishing-hero__note p {
-    margin: 0;
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.5;
-  }
-
-  /* ── Below the hero: same rhythm as the homepage sections ─────────── */
-  .publishing-section__overline { margin: 0 0 1rem; color: var(--text-accent); }
-
-  .publishing-pathways { padding-block: clamp(3rem, 6vw, 5rem); }
-
-  .publishing-pathways__list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.5rem, 3vw, 2.75rem);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .publishing-pathway {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-top: 1rem;
-    border-top: var(--p-border-strong) solid var(--text-primary);
-  }
-
-  .publishing-pathway__number {
-    color: var(--text-accent);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.02em;
-    line-height: 1.4;
-  }
-
-  .publishing-pathway h3 {
-    margin: 0.75rem 0 0;
-    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.015em;
-    line-height: 1.12;
-    text-wrap: balance;
-  }
-
-  .publishing-pathway p {
-    max-width: 34ch;
-    margin: 0.75rem 0 1.25rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .publishing-pathway .action-link { margin-top: auto; }
-
-  .publishing-imprints {
-    padding-block: clamp(3rem, 6vw, 5rem);
-    border-block: var(--p-border-hairline) solid var(--border-subtle);
-    background: var(--surface-secondary);
-  }
-
-  .publishing-imprints__table {
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .publishing-imprints__table-head,
-  .publishing-imprint {
-    display: grid;
-    grid-template-columns: minmax(14rem, 0.85fr) minmax(20rem, 1.55fr) minmax(8rem, 0.45fr);
-    column-gap: clamp(1rem, 3vw, 3.25rem);
-  }
-
-  .publishing-imprints__table-head {
-    padding-block: 0.75rem;
-    color: var(--text-secondary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .publishing-imprint {
-    position: relative;
-    align-items: center;
-    min-width: 0;
-    padding-block: clamp(1.25rem, 2.4vw, 2rem);
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-    color: inherit;
-    text-decoration: none;
-    transition: background-color var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .publishing-imprint:hover,
-  .publishing-imprint:focus-visible { background: var(--surface-raised); }
-
-  .publishing-imprint__brand {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    align-items: start;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .publishing-imprint__index {
-    padding-top: 0.25rem;
-    color: var(--imprint-accent);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.02em;
-  }
-
-  .publishing-imprint__logo {
-    display: block;
-    width: min(100%, 12.5rem);
-    height: 3.25rem;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .publishing-imprint__brand p {
-    max-width: 15rem;
-    margin: 0.75rem 0 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.45;
-  }
-
-  .publishing-imprint__description p {
-    max-width: 34rem;
-    margin: 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .publishing-imprint__description ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-    list-style: none;
-  }
-
-  .publishing-imprint__description li + li::before {
-    margin-inline-end: 1rem;
-    color: var(--imprint-accent);
-    content: '/';
-  }
-
-  .publishing-imprint__programme {
-    display: grid;
-    justify-items: start;
-    gap: 0.25rem;
-    padding-inline-start: clamp(0.75rem, 2vw, 1.5rem);
-    border-inline-start: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .publishing-imprint__programme strong {
-    font-size: clamp(1.9rem, 3vw, 2.6rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-
-  .publishing-imprint__programme span {
-    color: var(--text-secondary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.4;
-  }
-
-  .publishing-imprints__footer {
-    max-width: 48ch;
-    margin: 1.25rem 0 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-  .publishing-imprints__footer strong { color: var(--text-primary); font-weight: var(--fw-semibold); }
-
-  .publishing-next { padding-block: clamp(3rem, 6vw, 5rem); }
-
-  .publishing-next__grid {
-    display: grid;
-    align-items: end;
-    gap: 2rem;
-  }
-
-  .publishing-next h2 {
-    max-width: 20ch;
-    margin: 1rem 0 0;
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.015em;
-    line-height: 1.12;
-    text-wrap: balance;
-  }
-
-  .publishing-next p:not(.text-overline) {
-    max-width: 44ch;
-    margin: 1rem 0 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .publishing-next .text-overline { color: var(--text-accent); }
-
-  .publishing-next__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: flex-start;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  @media (min-width: 768px) {
-    .publishing-next__grid { grid-template-columns: minmax(0, 1.3fr) minmax(20rem, 0.7fr); }
-    .publishing-next__actions { justify-content: flex-end; }
-  }
-
-  @media (max-width: 1023px) {
-    .publishing-imprints__table-head,
-    .publishing-imprint {
-      grid-template-columns: minmax(12rem, 0.8fr) minmax(14rem, 1.35fr) minmax(7rem, 0.4fr);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .publishing-hero__visual {
-      min-height: 19rem;
-      margin-top: 0.5rem;
-    }
-
-
-    .publishing-hero__note { bottom: 0; }
-
-    .publishing-pathways__list { grid-template-columns: 1fr; gap: 2rem; }
-
-    .publishing-imprints__table-head { display: none; }
-
-    .publishing-imprint {
-      grid-template-columns: 2rem minmax(0, 1fr);
-      gap: 1rem;
-      padding-block: 1.5rem;
-    }
-
-    .publishing-imprint__brand { display: contents; }
-
-    .publishing-imprint__index {
-      grid-column: 1;
-      grid-row: 1 / span 3;
-    }
-
-    .publishing-imprint__brand > div { grid-column: 2; }
-
-    .publishing-imprint__description {
-      grid-column: 2;
-      margin-top: 0.25rem;
-    }
-
-    .publishing-imprint__programme {
-      grid-column: 2;
-      justify-items: start;
-      margin-top: 0.75rem;
-      padding-block-start: 0.75rem;
-      padding-inline-start: 0;
-      border-block-start: var(--p-border-hairline) solid var(--border-subtle);
-      border-inline-start: 0;
-    }
-
-    .publishing-next__actions { display: grid; justify-items: start; }
-  }
-
-  @media (max-width: 479px) {
-    .publishing-hero__visual { min-height: 16rem; }
-    .publishing-hero__note p { font-size: var(--fs-caption); }
-  }
+  @media (prefers-reduced-motion: reduce) { .pb-circles__c { animation: none; } }
 </style>
