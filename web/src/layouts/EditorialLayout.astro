@@ -1,7 +1,10 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
-// Shared detail shell for long-form group editorial content.
+// Shared detail shell for group announcements: title, a wide drawing, one reading column, then more notices.
 import BaseLayout from './BaseLayout.astro';
+import { getAnnouncements } from '@/data/announcements';
+import { getNewsCopy } from '@/i18n/utility';
+import { localizePath } from '@/i18n/utils';
 
 interface Props {
   title: string;
@@ -12,22 +15,74 @@ interface Props {
 }
 
 const { title, description, path, locale = 'en', publishDate } = Astro.props;
+const news = getNewsCopy(locale);
+const dateLocale = locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
+const formatDate = (date: Date) => date.toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const more = getAnnouncements(locale)
+  .filter((post) => !post.href.includes(path))
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 3);
 ---
 
 <BaseLayout title={title} description={description} path={path} locale={locale}>
-  <article class="group-detail group-detail--editorial group-detail--announcement">
-    <header class="group-detail__hero" aria-labelledby="group-detail-title">
-      <div class="container-wide group-detail__hero-inner">
-        <h1 id="group-detail-title"><PhraseText text={title} /></h1>
-      {publishDate && (
-        <time class="group-detail__date" datetime={publishDate.toISOString()}>
-          {publishDate.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
-      )}
-      </div>
+  <article class="ann rp">
+    <header class="container-wide ann-head rd-enter">
+      <a class="ann-back" href={localizePath('/news/', locale)}>{news.title}</a>
+      <h1><PhraseText text={title} /></h1>
+      <p class="ann-lede">{description}</p>
+      <p class="ann-by"><span>Panorama Scholarly Group</span>{publishDate && <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>}</p>
     </header>
-    <div class="container-reading group-detail__body">
-      <slot />
-    </div>
+    {Astro.slots.has('art') && <div class="container-wide ann-art" aria-hidden="true"><slot name="art" /></div>}
+    <div class="ann-body"><slot /></div>
   </article>
+  {more.length > 0 && (
+    <aside class="ann-more rp" aria-labelledby="more-title">
+      <div class="container-wide">
+        <div class="ann-more__head"><h2 id="more-title">{news.recentUpdates}</h2><a class="rd-go" href={localizePath('/news/', locale)}>{news.title}</a></div>
+        <ul role="list">
+          {more.map((post) => {
+            const external = /^https?:/i.test(post.href);
+            return (
+              <li><a href={external ? post.href : localizePath(post.href, locale)} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                <time datetime={post.date}>{formatDate(new Date(`${post.date}T00:00:00Z`))}</time>
+                <h3><PhraseText text={post.title} /></h3>
+                <span>{post.sourceLabel.replace(/[—–]/g, ' / ')}</span>
+              </a></li>
+            );
+          })}
+        </ul>
+      </div>
+    </aside>
+  )}
 </BaseLayout>
+
+<style>
+  .ann-head { max-width: 60rem; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  .ann-back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); text-decoration: none; }
+  .ann-back::before { content: '←'; }
+  .ann-back:dir(rtl)::before { transform: scaleX(-1); }
+  .ann-back:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .ann-head h1 { margin: 0.75rem 0 0; font: 400 clamp(2.5rem, 5.8vw, 5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .ann-head h1:lang(zh), .ann-head h1:lang(ja), .ann-head h1:lang(ko) { line-height: 1.3; }
+  .ann-head h1:lang(ar) { line-height: 1.45; }
+  .ann-lede { margin: 1.5rem 0 0; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
+  .ann-by { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; max-width: none; margin: 2rem 0 0; padding-top: 1rem; font: 500 0.9375rem/1.5 var(--font-body); border-top: 1px solid var(--text-primary); }
+  .ann-by time { color: var(--text-secondary); }
+  .ann-art :global(img), .ann-art :global(svg) { display: block; width: 100%; height: auto; }
+  .ann-body { width: min(100% - 2.5rem, 42rem); margin-inline: auto; padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
+  .ann-body :global(p) { margin: 0 0 1.375rem; font: 400 1.1875rem/1.75 var(--font-display); }
+  .ann-body > :global(p:first-child) { font-size: 1.5rem; line-height: 1.55; }
+  .ann-body :global(h2) { margin: 3.5rem 0 0; padding-bottom: 1rem; font-size: clamp(1.625rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--text-primary); }
+  .ann-body :global(ul) { margin: 0 0 2.5rem; padding: 0; counter-reset: n; list-style: none; }
+  .ann-body :global(li) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: 1.125rem; font: 400 1.0625rem/1.6 var(--font-display); border-bottom: 1px solid var(--border-subtle); counter-increment: n; }
+  .ann-body :global(li)::before { color: var(--text-accent); content: counter(n); }
+  .ann-body :global(a) { color: var(--text-link); text-underline-offset: 0.2em; }
+  .ann-more { padding-block: clamp(3.5rem, 7vw, 6rem); background: var(--surface-secondary); }
+  .ann-more__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem 2rem; }
+  .ann-more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .ann-more li a { display: flex; flex-direction: column; gap: 0.75rem; height: 100%; padding-top: 1.25rem; color: inherit; text-decoration: none; border-top: 1px solid var(--text-primary); }
+  .ann-more li a:hover h3 { color: var(--interactive-default); }
+  .ann-more time { color: var(--text-secondary); font: 400 0.875rem/1.5 var(--font-body); }
+  .ann-more span { color: var(--text-accent); font: 500 0.875rem/1.5 var(--font-body); }
+  @media (max-width: 56rem) { .ann-more ul { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; } }
+</style>

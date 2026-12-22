@@ -32,6 +32,13 @@ const FALLBACK_COPY: SearchClientCopy = {
   opensNewTab: 'opens in a new tab',
 };
 
+// Marks the query words in a title. Splitting the raw text first keeps the markup safe.
+function highlight(text: string, query: string) {
+  const words = query.trim().split(/\s+/).filter(Boolean).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!words.length) return escapeHtml(text);
+  return text.split(new RegExp(`(${words.join('|')})`, 'gi')).map((part, i) => i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)).join('');
+}
+
 function escapeHtml(value: string): string {
   const span = document.createElement('span');
   span.textContent = value;
@@ -207,7 +214,7 @@ async function main() {
                   ${record.meta ? `<span class="search-result__meta">${escapeHtml(record.meta)}</span>` : ''}
                 </span>
                 <span class="search-result__body">
-                  <span class="search-result__title">${escapeHtml(record.title)}</span>
+                  <span class="search-result__title">${highlight(record.title, query)}</span>
                   <span class="search-result__desc text-body-sm u-text-muted">${escapeHtml(record.description)}</span>
                   ${record.external ? `<span class="visually-hidden"> (${copy.opensNewTab})</span>` : ''}
                 </span>
