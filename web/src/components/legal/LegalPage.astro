@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { site } from '@/data/site';
 import { localizePath } from '@/i18n/utils';
 import { getLegalChromeCopy } from '@/i18n/legal';
+import { getContent } from '@/i18n/content';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import { getSectionNav, type SectionKey } from '@/data/navigation';
 
@@ -31,6 +32,8 @@ interface Props {
   railText?: string;
   /** Show that section's sub-nav strip above the hero (the standards policies). */
   section?: SectionKey;
+  /** Hero treatment, so each policy reads as its own page: ledger, pages, doi, shield, document, keys. */
+  variant?: 'ledger' | 'pages' | 'doi' | 'shield' | 'document' | 'keys';
 }
 
 const {
@@ -50,7 +53,9 @@ const {
   railTitle = 'A clear record',
   railText = 'These pages explain the standards and responsibilities that accompany the group’s public website.',
   section,
+  variant = 'ledger',
 } = Astro.props;
+const darkHero = variant === 'doi' || variant === 'shield';
 const locale = requestedLocale ?? Astro.currentLocale ?? 'en';
 const ui = getLegalChromeCopy(locale);
 // Policies inside a section carry that section's name rather than the generic legal eyebrow.
@@ -70,237 +75,133 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
 
 <BaseLayout title={title} description={description} path={path} locale={locale}>
   {section && <SectionSubnav section={section} locale={locale} />}
-  <div class="legal-page">
-    <header class="legal-hero">
+  <div class:list={['legal-page', `legal-page--${variant}`]}>
+    <div class="legal-progress" aria-hidden="true"><span></span></div>
+    <header class:list={['legal-hero', { 'legal-hero--dark': darkHero }]}>
       <div class="container-wide legal-hero__inner">
-        <div class="legal-hero__copy">
-          <p class="text-overline">{localizedEyebrow}</p>
+        <div class="legal-hero__copy rd-enter">
+          <p class="rd-eyebrow">{localizedEyebrow}</p>
           <h1><PhraseText text={title} /></h1>
           <p class="legal-hero__lede">{lede}</p>
+          {variant === 'document' && (
+            <button class="legal-print rd-btn rd-btn--line" type="button" data-print>{getContent(locale)('legal.print')}</button>
+          )}
         </div>
-
-        <aside class="legal-hero__meta" aria-label={ui.documentInformation}>
-          <p class="text-overline">{ui.documentInformation}</p>
-          <dl>
-            <div>
-              <dt>{ui.publishedBy}</dt>
-              <dd>{site.legalName}</dd>
-            </div>
-            <div>
-              <dt>{ui.lastUpdated}</dt>
-              <dd>{localizedUpdated}</dd>
-            </div>
-            <div>
-              <dt>{ui.questions}</dt>
-              <dd><a href={localizePath('/about/contact/', locale)}>{ui.contactGroup}</a></dd>
-            </div>
-          </dl>
-        </aside>
+        <div class="legal-hero__art" aria-hidden="true"><slot name="art" /></div>
+      </div>
+      <div class="container-wide">
+        <dl class="legal-hero__meta" aria-label={ui.documentInformation}>
+          <div><dt>{ui.publishedBy}</dt><dd>{site.legalName}</dd></div>
+          <div><dt>{ui.lastUpdated}</dt><dd>{localizedUpdated}</dd></div>
+          <div><dt>{ui.questions}</dt><dd><a href={localizePath('/about/contact/', locale)}>{ui.contactGroup}</a></dd></div>
+        </dl>
       </div>
     </header>
 
-    <nav class="legal-index" aria-label={`${ui.onThisPage}: ${title}`}>
-      <div class="container-wide legal-index__inner">
-        <p class="text-overline">{ui.onThisPage}</p>
+    <div class="container-wide legal-body">
+      <nav class="legal-toc" aria-label={`${ui.onThisPage}: ${title}`}>
+        <p class="legal-toc__title">{ui.onThisPage}</p>
         <ol>
-          {sections.map((section, index) => (
-            <li>
-              <a href={`#${section.id}`}>
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                {section.label}
-              </a>
-            </li>
+          {sections.map((item, index) => (
+            <li><a href={`#${item.id}`} data-toc={item.id}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{item.label}</a></li>
           ))}
         </ol>
-      </div>
-    </nav>
-
-    <div class="container-wide legal-body">
-      <aside class="legal-rail">
-        <p class="text-overline">{localizedRailTitle}</p>
-        <p>{localizedRailText}</p>
-        <a class="legal-rail__link" href={localizePath('/about/contact/', locale)}>{ui.questionsAboutPage}</a>
-      </aside>
+      </nav>
 
       <article class="legal-content">
         <slot />
-
-        <div class="legal-related">
-          <p class="text-overline">{ui.relatedPages}</p>
-          <div class="legal-related__links">
-            {localizedRelatedLinks.map((link) => <a href={localizedHref(link.href)}>{link.label}</a>)}
-          </div>
-        </div>
       </article>
+
+      <aside class="legal-rail">
+        <div class="legal-rail__card">
+          <p class="legal-rail__title">{localizedRailTitle}</p>
+          <p>{localizedRailText}</p>
+          <a class="rd-go" href={localizePath('/about/contact/', locale)}>{ui.questionsAboutPage}</a>
+        </div>
+        <div class="legal-related">
+          <p class="legal-rail__title">{ui.relatedPages}</p>
+          <ul>
+            {localizedRelatedLinks.map((link) => <li><a href={localizedHref(link.href)}>{link.label}</a></li>)}
+          </ul>
+        </div>
+      </aside>
     </div>
   </div>
 </BaseLayout>
 
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  // Reading progress and the table of contents marking the section in view.
+  const bar = document.querySelector<HTMLElement>('.legal-progress span');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc, a]));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      links.get(entry.target.id)?.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('.legal-content .legal-section[id]').forEach((el) => observer.observe(el));
+</script>
+
 <style>
-  .legal-page {
-    background: var(--surface-primary);
-  }
+  .legal-page { background: var(--surface-primary); }
+  .legal-progress { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; pointer-events: none; }
+  .legal-progress span { display: block; height: 100%; background: var(--text-accent); transform: scaleX(0); transform-origin: left; }
+  .legal-progress span:dir(rtl) { transform-origin: right; }
 
-  .legal-hero {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
+  .legal-hero { padding-block: clamp(2.5rem, 5vw, 4rem) 0; border-bottom: 1px solid var(--border-subtle); }
+  .legal-hero__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-bottom: clamp(2rem, 4vw, 3rem); }
+  .legal-hero__copy { display: flex; flex-direction: column; gap: 1.25rem; }
+  .legal-hero__copy h1 { max-width: 18ch; margin: 0; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.024em; }
+  .legal-hero__lede { max-width: 36em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .legal-hero__art :global(svg) { display: block; width: 100%; height: auto; }
+  .legal-hero__art:empty { display: none; }
+  .legal-hero__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--border-subtle); }
+  .legal-hero__meta div { padding: 1rem 1rem 1.125rem 0; }
+  .legal-hero__meta dt { color: var(--text-muted); font: 600 0.75rem var(--font-body); }
+  .legal-hero__meta dd { margin: 0.25rem 0 0; font: 400 0.9375rem var(--font-body); }
+  .legal-hero__meta a { color: inherit; }
+  .legal-print { width: fit-content; cursor: pointer; }
 
-  .legal-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
-    gap: clamp(3rem, 10vw, 10rem);
-    align-items: end;
-    padding-block: clamp(4rem, 8vw, 7rem) clamp(3.5rem, 7vw, 6rem);
-  }
+  .legal-hero--dark { color: #F1F4F2; background: var(--surface-inverse); border-bottom: 0; }
+  .legal-hero--dark .rd-eyebrow { color: var(--text-accent-inverse); }
+  .legal-hero--dark .legal-hero__lede { color: #C9D5D2; }
+  .legal-hero--dark h1, .legal-hero--dark .legal-hero__meta a { color: #fff; }
+  .legal-hero--dark .legal-hero__meta { border-color: rgb(241 244 242 / 0.2); }
+  .legal-hero--dark .legal-hero__meta dt { color: rgb(241 244 242 / 0.6); }
 
-  .legal-hero__copy h1 {
-    max-width: 16ch;
-    margin-top: 0.75rem;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 5.6vw, 3.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.06em;
-    line-height: 0.94;
-  }
+  /* Variant touches: each policy keeps the same reading body under its own opening. */
+  .legal-page--pages .legal-hero { background: var(--surface-secondary); }
+  .legal-page--document .legal-hero__copy h1 { font-variant: small-caps; letter-spacing: 0.01em; }
+  .legal-page--document .legal-hero { border-bottom: 3px double var(--text-primary); }
+  .legal-page--keys .legal-hero__copy h1 { font-size: clamp(2.75rem, 6vw, 4.75rem); }
+  .legal-page--keys .legal-content { font-size: 1.0625rem; }
 
-  .legal-hero__lede {
-    max-width: 39rem;
-    margin-top: 1.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.7vw, 1.3rem);
-    line-height: 1.45;
-  }
+  .legal-body { display: grid; grid-template-columns: minmax(12rem, 3fr) minmax(0, 6fr) minmax(13rem, 3fr); gap: clamp(1.5rem, 4vw, 3.5rem); padding-block: clamp(2.5rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem); }
+  .legal-toc { position: sticky; top: 6.5rem; align-self: start; }
+  .legal-toc__title, .legal-rail__title { margin: 0 0 0.75rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); }
+  .legal-toc ol { margin: 0; padding: 0; list-style: none; border-inline-start: 1px solid var(--border-subtle); }
+  .legal-toc a { display: flex; gap: 0.625rem; min-height: 2.75rem; align-items: center; margin-inline-start: -1px; padding-inline-start: 0.875rem; color: var(--text-secondary); font: 400 0.875rem/1.35 var(--font-body); text-decoration: none; border-inline-start: 2px solid transparent; transition: color var(--p-duration-fast), border-color var(--p-duration-fast); }
+  .legal-toc a span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .legal-toc a:hover { color: var(--text-primary); }
+  .legal-toc a[aria-current] { color: var(--text-primary); border-inline-start-color: var(--text-accent); }
+  .legal-rail { position: sticky; top: 6.5rem; align-self: start; display: flex; flex-direction: column; gap: 1.5rem; }
+  .legal-rail__card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem; background: var(--surface-secondary); border-radius: 2px; }
+  .legal-rail__card p:not(.legal-rail__title) { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .legal-rail__card .legal-rail__title { margin: 0; color: var(--text-accent); }
+  .legal-related ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border-subtle); }
+  .legal-related a { display: flex; align-items: center; min-height: 2.75rem; color: var(--text-primary); font: 400 1rem var(--font-display); text-decoration: none; border-bottom: 1px solid var(--border-subtle); }
+  .legal-related a:hover { color: var(--text-accent); }
 
-  .legal-hero__meta {
-    align-self: stretch;
-    border-top: var(--p-border-strong) solid var(--brand-accent);
-    padding-top: 1rem;
-  }
-
-  .legal-hero__meta .text-overline {
-    color: var(--interactive-default);
-  }
-
-  .legal-hero__meta dl {
-    margin-top: 1.5rem;
-  }
-
-  .legal-hero__meta dl > div {
-    display: grid;
-    grid-template-columns: minmax(6rem, 0.65fr) minmax(0, 1.35fr);
-    gap: var(--p-space-4);
-    padding-block: 0.75rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .legal-hero__meta dt {
-    color: var(--text-muted);
-    font-size: var(--fs-body-sm);
-  }
-
-  .legal-hero__meta dd {
-    color: var(--text-secondary);
-    font-size: var(--fs-body-sm);
-  }
-
-  .legal-hero__meta a,
-  .legal-rail__link,
-  .legal-content a {
-    color: var(--text-link);
-    text-decoration-thickness: 0.08em;
-    text-underline-offset: 0.18em;
-  }
-
-  .legal-hero__meta a:hover,
-  .legal-hero__meta a:focus-visible,
-  .legal-rail__link:hover,
-  .legal-rail__link:focus-visible,
-  .legal-content a:hover,
-  .legal-content a:focus-visible {
-    color: var(--text-link-hover);
-  }
-
-  .legal-index {
-    background: var(--surface-secondary);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .legal-index__inner {
-    display: grid;
-    grid-template-columns: minmax(9rem, 0.65fr) minmax(0, 2.35fr);
-    gap: clamp(1.5rem, 5vw, 5rem);
-    align-items: center;
-    padding-block: 1.25rem;
-  }
-
-  .legal-index__inner > .text-overline {
-    color: var(--text-accent);
-  }
-
-  .legal-index ol {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .legal-index a {
-    display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
-    color: var(--text-secondary);
-    font-size: var(--fs-body-sm);
-    text-decoration: none;
-  }
-
-  .legal-index a:hover,
-  .legal-index a:focus-visible {
-    color: var(--interactive-default);
-  }
-
-  .legal-index a span {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-  }
-
-  .legal-body {
-    display: grid;
-    grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 2fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 7rem) clamp(5rem, 10vw, 9rem);
-  }
-
-  .legal-rail {
-    position: sticky;
-    top: 6.5rem;
-    border-top: var(--p-border-strong) solid var(--brand-accent);
-    padding-top: 1rem;
-  }
-
-  .legal-rail .text-overline {
-    color: var(--interactive-default);
-  }
-
-  .legal-rail > p:not(.text-overline) {
-    max-width: 20rem;
-    margin-top: 1rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .legal-rail__link {
-    display: inline-block;
-    margin-top: 1.5rem;
-    font-size: var(--fs-body-sm);
-  }
+  .legal-content a { color: var(--text-primary); text-decoration-color: var(--text-accent); text-underline-offset: 0.18em; }
+  .legal-content a:hover { color: var(--text-accent); }
 
   .legal-content {
     min-width: 0;
@@ -380,76 +281,20 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
     font-size: var(--fs-body-sm);
   }
 
-  .legal-related {
-    margin-top: clamp(3.5rem, 7vw, 6rem);
-    padding-top: 1.25rem;
-    border-top: var(--p-border-strong) solid var(--brand-accent);
+  @media (max-width: 72rem) {
+    .legal-body { grid-template-columns: minmax(11rem, 3fr) minmax(0, 7fr); }
+    .legal-rail { grid-column: 2; position: static; }
   }
-
-  .legal-related > .text-overline {
-    color: var(--text-accent);
+  @media (max-width: 56rem) {
+    .legal-hero__inner, .legal-body { grid-template-columns: minmax(0, 1fr); }
+    .legal-hero__art { max-width: 22rem; }
+    .legal-hero__meta { grid-template-columns: minmax(0, 1fr); }
+    .legal-toc, .legal-rail { position: static; grid-column: auto; }
+    .legal-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 0; }
+    .legal-toc a { padding-inline-start: 0; border: 0; }
   }
-
-  .legal-related__links {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-
-  .legal-related__links a {
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    text-decoration: none;
-  }
-
-  .legal-related__links a:hover,
-  .legal-related__links a:focus-visible {
-    color: var(--interactive-default);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  @media (max-width: 767px) {
-    .legal-hero__inner,
-    .legal-body {
-      grid-template-columns: 1fr;
-    }
-
-    .legal-hero__inner {
-      gap: 3rem;
-    }
-
-    .legal-hero__copy h1 {
-      max-width: 16ch;
-      font-size: clamp(2.2rem, 10vw, 3rem);
-    }
-
-    .legal-hero__meta {
-      align-self: auto;
-    }
-
-    .legal-index__inner {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    .legal-index ol,
-    .legal-related__links {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .legal-rail {
-      position: static;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .legal-index a,
-    .legal-content a,
-    .legal-rail__link {
-      transition: none;
-    }
+  @media print {
+    .legal-progress, .legal-toc, .legal-rail, .legal-print, .legal-hero__art { display: none !important; }
+    .legal-body { display: block; }
   }
 </style>

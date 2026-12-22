@@ -28,7 +28,9 @@ const sections = [
   sections={sections}
   railTitle={policy.railTitle}
   railText={policy.railText}
+  variant="shield"
 >
+  <Fragment slot="art"><Fragment set:html={`<svg viewBox="0 0 300 300" fill="none" stroke="#D5E3DF"><path d="M150 30 L250 70 V150 C250 210 205 250 150 272 C95 250 50 210 50 150 V70 Z" stroke-opacity=".8" stroke-width="1.5"/><path d="M150 58 L228 90 V152 C228 200 193 232 150 250 C107 232 72 200 72 152 V90 Z" stroke-opacity=".35"/><path d="M150 86 L206 110 V154 C206 190 181 212 150 226 C119 212 94 190 94 154 V110 Z" stroke-opacity=".2"/><rect x="128" y="146" width="44" height="36" rx="3" stroke="#F2A890" stroke-width="1.5"/><path d="M136 146v-12a14 14 0 0 1 28 0v12" stroke="#F2A890" stroke-width="1.5"/></svg>`} /></Fragment>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
       <h2><span>{String(index + 1).padStart(2, '0')}</span>{section.label}</h2>

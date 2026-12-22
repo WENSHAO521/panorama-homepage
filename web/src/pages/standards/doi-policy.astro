@@ -23,7 +23,9 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
     { href: '/standards/open-access/', label: labels.openAccess },
     { href: '/about/contact/', label: labels.contact },
   ]}
+  variant="doi"
 >
+  <Fragment slot="art"><Fragment set:html={`<svg viewBox="0 0 480 220" fill="none"><text x="0" y="110" fill="#C9D5D2" font-family="ui-monospace,Menlo,monospace" font-size="26">doi.org/</text><text x="138" y="110" fill="#F2A890" font-family="ui-monospace,Menlo,monospace" font-size="26" font-weight="600">10.63802</text><text x="282" y="110" fill="#F1F4F2" font-family="ui-monospace,Menlo,monospace" font-size="26">/suffix</text><path d="M0 130v14h128v-14M138 130v14h132v-14M282 130v14h110v-14" stroke="#C9D5D2" stroke-opacity=".5"/><path d="M64 144v30M204 144v50M337 144v30" stroke="#C9D5D2" stroke-opacity=".5"/><circle cx="64" cy="178" r="3" fill="#C9D5D2"/><circle cx="204" cy="198" r="4" fill="#F2A890"/><circle cx="337" cy="178" r="3" fill="#C9D5D2"/></svg>`} /></Fragment>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
       <h2><span>{String(index + 1).padStart(2, '0')}</span>{section.label}</h2>

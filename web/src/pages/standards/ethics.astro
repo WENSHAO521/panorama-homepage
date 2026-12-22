@@ -39,7 +39,9 @@ const sections = [
   ]}
   railTitle={policy.railTitle}
   railText={policy.railText}
+  variant="ledger"
 >
+  <Fragment slot="art"><Fragment set:html={`<img src="/images/art/e1.svg" alt="" width="640" height="520" style="display:block;width:100%;height:auto;border-radius:2px" />`} /></Fragment>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
       <h2><span>{String(index + 1).padStart(2, '0')}</span>{section.label}</h2>

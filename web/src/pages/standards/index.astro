@@ -5,7 +5,6 @@ import Button from '@/components/ui/Button.astro';
 import { localizePath } from '@/i18n/utils';
 import { getStandardsCopy } from '@/i18n/standards';
 import { getSdgReferenceCopy, sdgAgendaUrl, sdgGuidelinesUrl, sdgSiteUrl } from '@/i18n/sdg';
-import GroupHero from '@/components/group/GroupHero.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 
 const locale = Astro.currentLocale ?? 'en';
@@ -20,29 +19,44 @@ const sdgCopy = getSdgReferenceCopy(locale);
 >
   <SectionSubnav section="standards" locale={locale} />
   <article class="standards-page">
-    <GroupHero
-      eyebrow={copy.heroEyebrow}
-      title={copy.heroTitle}
-      lede={copy.heroLede}
-      titleId="standards-title"
-      variant="document"
-    >
-      <div slot="actions" class="standards-hero__actions">
-        <Button href={localizePath('/standards/editorial/', locale)}>{copy.readEditorial}</Button>
-        <a class="standards-text-link" href="#standards-framework">{copy.exploreFramework}</a>
+    <!-- Hero: the policies drawn as an orbit around the scholarly record; the outer ring turns slowly. -->
+    <header class="sx-hero">
+      <div class="container-wide sx-hero__grid">
+        <div class="sx-hero__copy rd-enter">
+          <p class="rd-eyebrow">{copy.heroEyebrow}</p>
+          <h1 id="standards-title"><PhraseText text={copy.heroTitle} /></h1>
+          <p class="sx-hero__lede">{copy.heroLede}</p>
+          <div class="rd-actions">
+            <a class="rd-btn" href={localizePath('/standards/editorial/', locale)}>{copy.readEditorial}</a>
+            <a class="rd-btn rd-btn--line" href="#standards-framework">{copy.exploreFramework}</a>
+          </div>
+        </div>
+        <figure class="sx-orbit" aria-label={copy.asideAria}>
+          <svg viewBox="0 0 440 440" aria-hidden="true">
+            <g class="sx-orbit__spin"><circle cx="220" cy="220" r="200" fill="none" stroke="#C2BBAD" stroke-dasharray="2 8" /></g>
+            <circle cx="220" cy="220" r="150" fill="none" stroke="#151918" stroke-opacity="0.25" />
+            {copy.standards.map((_, i) => {
+              const a = (-90 + i * (360 / copy.standards.length)) * Math.PI / 180;
+              const x = 220 + 150 * Math.cos(a);
+              const y = 220 + 150 * Math.sin(a);
+              return (
+                <>
+                  <line x1="220" y1="220" x2={x.toFixed(1)} y2={y.toFixed(1)} stroke="#151918" stroke-opacity="0.15" />
+                  <circle class="sx-orbit__node" style={`--d: ${i * 110}ms`} cx={x.toFixed(1)} cy={y.toFixed(1)} r="26" fill="#FAF8F4" stroke="#244344" />
+                  <text x={x.toFixed(1)} y={(y + 5).toFixed(1)} text-anchor="middle" class="sx-orbit__n">{String(i + 1).padStart(2, '0')}</text>
+                </>
+              );
+            })}
+            <circle cx="220" cy="220" r="62" fill="#13292A" />
+            <circle cx="220" cy="220" r="8" fill="#AE4329" />
+          </svg>
+          <figcaption>
+            <span>{copy.asideLabel}</span>
+            <strong>{copy.asideStatement}</strong>
+          </figcaption>
+        </figure>
       </div>
-
-      <div slot="aside" class="standards-hero__aside-content" aria-label={copy.asideAria}>
-        <p class="standards-hero__note-label">{copy.asideLabel}</p>
-        <p class="standards-hero__note-statement">
-          {copy.asideStatement}
-        </p>
-        <span class="standards-hero__note-rule" aria-hidden="true"></span>
-        <p class="standards-hero__note-meta">
-          {copy.asideMeta}
-        </p>
-      </div>
-    </GroupHero>
+    </header>
 
 
     <section id="standards-framework" class="standards-framework" aria-labelledby="framework-title">
@@ -145,6 +159,25 @@ const sdgCopy = getSdgReferenceCopy(locale);
 </BaseLayout>
 
 <style>
+
+  .standards-page h2 { font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
+  .sx-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .sx-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .sx-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .sx-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.8vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .sx-hero__lede { max-width: 32em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .sx-orbit { position: relative; margin: 0; }
+  .sx-orbit svg { display: block; width: 100%; max-width: 28rem; height: auto; margin-inline: auto; }
+  .sx-orbit__spin { transform-origin: 220px 220px; animation: sx-spin 60s linear infinite; }
+  @keyframes sx-spin { to { transform: rotate(360deg); } }
+  .sx-orbit__node { transform-box: fill-box; transform-origin: center; animation: sx-pop 0.6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--d)); transition: fill var(--p-duration-base); }
+  @keyframes sx-pop { from { transform: scale(0); } }
+  .sx-orbit__n { fill: #244344; font: 600 13px var(--font-body); }
+  .sx-orbit figcaption { display: flex; flex-direction: column; gap: 0.25rem; max-width: 24rem; margin: 1rem auto 0; text-align: center; }
+  .sx-orbit figcaption span { color: var(--text-accent); font: 600 0.75rem var(--font-body); }
+  .sx-orbit figcaption strong { font: italic 400 1.125rem/1.4 var(--font-display); }
+  @media (max-width: 56rem) { .sx-hero__grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .sx-orbit__spin, .sx-orbit__node { animation: none; } }
   .standards-page {
     background: var(--surface-primary);
   }
