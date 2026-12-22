@@ -178,9 +178,9 @@ export const footerGroups: FooterGroup[] = [
 // Credentials has no approved logo asset (see docs/ASSET-AUDIT.md), so it
 // appears in the footer as a text link only.
 export const footerPlatformLogos: { label: string; path: string; logo: string; wide?: boolean }[] = [
-  { label: 'Research Institute', path: externalSystems.research, logo: '/brand/psg/platforms/research-institute-logo.svg' },
+  { label: 'Research Institute', path: externalSystems.research, logo: '/brand/psg/platforms/research-institute-logo-tight.svg', wide: true },
   { label: 'POSI', path: externalSystems.posi, logo: '/brand/psg/platforms/posi-logo.svg', wide: true },
-  { label: 'Profiles', path: externalSystems.profiles, logo: '/brand/psg/platforms/editorial-directory-logo-transparent.png' },
+  { label: 'Profiles', path: externalSystems.profiles, logo: '/brand/psg/platforms/editorial-directory-logo-tight.png' },
 ];
 
 export const legalNav: NavItem[] = [

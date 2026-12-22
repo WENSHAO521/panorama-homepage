@@ -35,7 +35,7 @@ function flattenChildren(item: NavItem): NavItem[] {
 
 <dialog id="mobile-nav" class="mobile-nav" aria-label={t.menu}>
   <div class="mobile-nav__header">
-    <Logo href={localizePath('/', currentLocale)} />
+    <Logo href={localizePath('/', currentLocale)} inverse />
     <button type="button" class="mobile-nav__close" data-close-mobile-nav aria-label={t.close}>
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
         <path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
@@ -56,7 +56,7 @@ function flattenChildren(item: NavItem): NavItem[] {
                     {link.external ? (
                       <ExternalLink href={link.path!} class="mobile-nav__sublink">{link.label}</ExternalLink>
                     ) : (
-                      <a href={link.path} class="mobile-nav__sublink">{link.label}</a>
+                      <a href={link.path} class="mobile-nav__sublink">{link.accent && <i style={`background: ${link.accent}`} aria-hidden="true"></i>}{link.label}</a>
                     )}
                   </li>
                 ))}
@@ -86,9 +86,9 @@ function flattenChildren(item: NavItem): NavItem[] {
     width: 100%;
     height: 100%;
     border: none;
-    border-top: var(--p-border-strong) solid var(--brand-primary);
-    background: var(--surface-primary);
-    color: var(--text-primary);
+    background: var(--surface-inverse);
+    color: #F1F4F2;
+    --focus-ring: #fff;
   }
   /* Scoped to [open] only -- see header comment. */
   dialog.mobile-nav[open] {
@@ -104,7 +104,7 @@ function flattenChildren(item: NavItem): NavItem[] {
     align-items: center;
     justify-content: space-between;
     padding: var(--p-space-4) var(--p-gutter-mobile);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
+    border-bottom: var(--p-border-hairline) solid var(--border-inverse);
   }
   .mobile-nav__close {
     display: inline-flex;
@@ -115,10 +115,10 @@ function flattenChildren(item: NavItem): NavItem[] {
     border-radius: var(--p-radius-button);
     background: transparent;
     border: none;
-    color: var(--text-primary);
+    color: inherit;
     cursor: pointer;
   }
-  .mobile-nav__close:hover { background: var(--surface-secondary); }
+  .mobile-nav__close:hover { background: rgb(255 255 255 / 0.1); }
 
   .mobile-nav__nav {
     flex: 1;
@@ -137,28 +137,28 @@ function flattenChildren(item: NavItem): NavItem[] {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--p-space-4) var(--p-space-2);
-    font-size: var(--fs-body-lg);
-    font-weight: var(--fw-medium);
-    color: var(--text-primary);
+    min-height: 3.75rem;
+    padding-block: 0.75rem;
+    font: 400 1.625rem/1.2 var(--font-display);
+    color: inherit;
     text-decoration: none;
     cursor: pointer;
     list-style: none;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
+    border-bottom: var(--p-border-hairline) solid var(--border-inverse);
   }
   .mobile-nav__accordion-trigger::-webkit-details-marker { display: none; }
   .mobile-nav__accordion-trigger::after {
     content: '+';
-    font-size: 1.2em;
-    color: var(--text-muted);
+    color: var(--text-accent-inverse);
+    font: 300 1.5rem/1 var(--font-body);
   }
   details[open] > .mobile-nav__accordion-trigger {
-    color: var(--brand-primary);
+    color: var(--text-accent-inverse);
   }
 
   details[open] > .mobile-nav__accordion-trigger::after {
     content: '−';
-    color: var(--brand-primary);
+    color: var(--text-accent-inverse);
   }
   .mobile-nav__sublist {
     list-style: none;
@@ -168,26 +168,36 @@ function flattenChildren(item: NavItem): NavItem[] {
     gap: var(--p-space-1);
   }
   .mobile-nav__sublink {
-    display: block;
-    padding: var(--p-space-3) var(--p-space-2);
-    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    color: #C9D5D2;
+    font: 400 1rem/1.35 var(--font-body);
     text-decoration: none;
   }
+  .mobile-nav__sublink i { flex: none; width: 0.5rem; height: 1.25rem; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
 
   .mobile-nav__link:hover,
   .mobile-nav__link:focus-visible,
   .mobile-nav__sublink:hover,
   .mobile-nav__sublink:focus-visible {
-    color: var(--interactive-default);
+    color: #fff;
   }
 
   .mobile-nav__footer {
+    --lang-switcher-panel-bg: transparent;
+    --lang-switcher-ink: #F1F4F2;
+    --lang-switcher-accent: #F2A890;
+    --lang-switcher-hover-bg: rgb(255 255 255 / 0.08);
     padding: var(--p-space-4) var(--p-gutter-mobile);
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
+    border-top: var(--p-border-hairline) solid var(--border-inverse);
   }
 
   /* This panel is a full-viewport sheet; the language switcher's own
      absolute-positioned dropdown still works, just anchored inside it. */
+  .mobile-nav__footer :global(.lang-switcher__trigger) { min-height: 2.75rem; color: #F1F4F2; }
+  .mobile-nav__footer :global(.lang-switcher__list) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mobile-nav__footer :global(.lang-switcher__panel) {
     position: static;
     width: auto;

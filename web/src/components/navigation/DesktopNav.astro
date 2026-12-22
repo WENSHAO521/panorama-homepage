@@ -27,7 +27,7 @@ const isCurrent = (item: NavItem): boolean =>
       <li class="desktop-nav__item" data-current={isCurrent(item) ? '' : undefined}>
         {item.children ? (
           <details class="js-dismissible desktop-nav__dropdown">
-            <summary class="desktop-nav__trigger">{item.label}</summary>
+            <summary class="desktop-nav__trigger">{item.label}<svg class="desktop-nav__chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
             <div class="desktop-nav__panel">
               <MegaMenu item={item} />
             </div>
@@ -41,124 +41,88 @@ const isCurrent = (item: NavItem): boolean =>
 </nav>
 
 <style>
-  .desktop-nav {
-    display: none;
-  }
+  .desktop-nav { display: none; }
+  @media (min-width: 1024px) { .desktop-nav { display: block; } }
 
-  @media (min-width: 1024px) {
-    .desktop-nav { display: block; }
-  }
+  .desktop-nav__list { display: flex; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+  /* Not positioned: the panel spans the whole header, so .site-header is its
+     containing block. */
+  .desktop-nav__item { display: flex; }
 
-  .desktop-nav__list {
-    display: flex;
-    align-items: stretch;
-    gap: var(--p-space-1);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .desktop-nav__item {
-    position: relative;
-    display: flex;
-  }
-
+  /* Each item is as tall as the header, so its marker sits on the header's own
+     bottom edge. Horizontal padding is tight on purpose: every primary item
+     must fit at 1024px (measured by tests/browser-check.mjs). */
   .desktop-nav__link,
   .desktop-nav__trigger {
+    position: relative;
     display: flex;
     align-items: center;
-    /* Tight horizontal padding is deliberate: 8 primary items must fit
-       at the 1024px reference width (project brief §8/§30) -- a wider
-       padding here was measured (tests/browser-check.mjs) to overflow
-       at exactly 1024px. */
-    padding: var(--p-space-3) var(--p-space-2);
+    gap: 0.375rem;
+    min-height: var(--header-height, 4.75rem);
+    padding-inline: 0.625rem;
     color: var(--text-primary);
+    font: 500 var(--fs-body-sm) / 1 var(--font-body);
     text-decoration: none;
-    font-size: var(--fs-body-sm);
-    font-weight: var(--fw-medium);
-    border-radius: var(--p-radius-button);
-    cursor: pointer;
-    list-style: none;
     white-space: nowrap;
+    list-style: none;
+    cursor: pointer;
+    transition: color var(--p-duration-fast) var(--p-ease-standard);
   }
   .desktop-nav__trigger::-webkit-details-marker { display: none; }
-  .desktop-nav__link:hover,
-  .desktop-nav__trigger:hover {
-    color: var(--interactive-default);
-  }
-
-  /* Open state: the label turns brand colour and a 2px rule sits under it,
-     tying the trigger to its panel. No filled pill. */
-  .desktop-nav__trigger,
-  .desktop-nav__link { position: relative; }
   .desktop-nav__trigger::after,
   .desktop-nav__link::after {
     content: '';
     position: absolute;
-    inset-inline: var(--p-space-2);
-    bottom: 0.25rem;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--brand-primary);
+    inset-inline: 0.625rem;
+    bottom: -1px;
+    height: 3px;
+    background: var(--text-accent);
     transform: scaleX(0);
-    transition: transform var(--p-duration-fast) var(--p-ease-standard);
+    transform-origin: left;
+    transition: transform var(--p-duration-base) var(--p-ease-standard);
   }
-  .desktop-nav__dropdown[open] > .desktop-nav__trigger {
-    color: var(--brand-primary);
-  }
+  .desktop-nav__link:hover,
+  .desktop-nav__trigger:hover,
+  .desktop-nav__dropdown[open] > .desktop-nav__trigger { color: var(--text-accent); }
+  .desktop-nav__link:hover::after,
+  .desktop-nav__trigger:hover::after,
   .desktop-nav__dropdown[open] > .desktop-nav__trigger::after,
   .desktop-nav__item[data-current] .desktop-nav__trigger::after,
-  .desktop-nav__item[data-current] > .desktop-nav__link::after {
-    transform: scaleX(1);
-  }
+  .desktop-nav__item[data-current] > .desktop-nav__link::after { transform: scaleX(1); }
   .desktop-nav__trigger:focus-visible,
-  .desktop-nav__link:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-  }
+  .desktop-nav__link:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -4px; }
 
+  .desktop-nav__chevron { display: none; opacity: 0.6; transition: transform var(--p-duration-fast) var(--p-ease-standard); }
+  .desktop-nav__dropdown[open] .desktop-nav__chevron { transform: rotate(180deg); }
+  @media (min-width: 1440px) {
+    .desktop-nav__chevron { display: block; }
+    .desktop-nav__link, .desktop-nav__trigger { padding-inline: 0.8rem; }
+    .desktop-nav__trigger::after, .desktop-nav__link::after { inset-inline: 0.8rem; }
+  }
   @media (min-width: 1024px) and (max-width: 1100px) {
-    .desktop-nav__list { gap: 0; }
-    /* German labels leave no slack at 1024px; a newer Chromium's text
-       metrics tipped the header 2px past the viewport. */
-    :global(html:lang(de)) .desktop-nav__link,
-    :global(html:lang(de)) .desktop-nav__trigger { padding-inline: 0.5rem; }
+    .desktop-nav__link, .desktop-nav__trigger { padding-inline: 0.4rem; }
+    .desktop-nav__trigger::after, .desktop-nav__link::after { inset-inline: 0.4rem; }
   }
 
   /* Visibility comes ONLY from the [open] attribute -- never a class --
      to avoid the [hidden]/display conflict class of bug (see
      web/src/scripts/nav-behavior.ts header comment / docs/NAVIGATION.md). */
-  details[open] > .desktop-nav__panel {
-    display: block;
-  }
   .desktop-nav__panel {
     display: none;
     position: absolute;
+    inset-inline: 0;
     top: 100%;
-    inset-inline-start: 0;
     z-index: var(--p-z-dropdown);
-    min-width: 20rem;
-    margin-top: 0.25rem;
+    max-height: calc(100vh - var(--header-height, 4.75rem));
+    overflow: hidden auto;
     background: var(--surface-raised);
-    border: var(--p-border-hairline) solid var(--border-subtle);
-    border-radius: var(--p-radius-surface);
-    box-shadow: var(--shadow-overlay);
+    border-block: 1px solid var(--border-subtle);
+    box-shadow: 0 40px 60px -40px rgb(19 41 42 / 0.45);
   }
-
-  /* The last dropdown (About) sits near the viewport edge at 1024px, so it
-     opens towards the start instead of running off-screen. */
-  .desktop-nav__item:last-child .desktop-nav__panel {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-  }
+  details[open] > .desktop-nav__panel { display: block; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .desktop-nav__panel {
-      animation: mega-in 120ms var(--p-ease-decelerate);
-    }
+    .desktop-nav__panel { animation: mega-in 220ms var(--p-ease-decelerate); }
   }
-  @keyframes mega-in {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes mega-in { from { opacity: 0; transform: translateY(-8px); } }
 </style>
