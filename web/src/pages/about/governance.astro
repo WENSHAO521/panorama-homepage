@@ -134,12 +134,12 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-diagram__group { padding: 1.25rem 2rem; color: #fff; font: 500 1rem var(--font-display); background: var(--surface-inverse); border-radius: 2px; }
   .gv-diagram__stem { width: 1px; height: 2.5rem; background: var(--text-primary); }
   .gv-diagram__band { width: 100%; padding: 0.95rem 1rem; text-align: center; font: 400 0.875rem var(--font-body); background: var(--surface-secondary); border: 1px solid var(--text-primary); }
-  .gv-diagram__field { position: relative; width: 100%; margin-top: 2rem; padding: 2.5rem 1.25rem 1.25rem; border: 1px dashed var(--text-accent); background: repeating-linear-gradient(45deg, transparent 0 7px, rgb(174 67 41 / 0.12) 7px 8px); }
-  .gv-diagram__field-label { position: absolute; top: 0.7rem; inset-inline-start: 1rem; color: var(--text-accent); font: 600 0.75rem var(--font-body); }
+  .gv-diagram__field { position: relative; width: 100%; margin-top: 2rem; padding: 1.75rem 1.25rem 2.5rem; border: 1px dashed var(--text-accent); background: repeating-linear-gradient(45deg, transparent 0 7px, rgb(174 67 41 / 0.12) 7px 8px); }
+  .gv-diagram__field-label { position: absolute; bottom: 0.7rem; inset-inline-start: 1rem; color: var(--text-accent); font: 600 0.75rem var(--font-body); }
   .gv-diagram__imprints { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
   .gv-diagram__imprints span { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 9rem; padding: 0.5rem 0.25rem; background: var(--c); transform-origin: bottom; animation: gv-grow 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(300ms + var(--d)); }
   .gv-diagram__imprints span::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 1px; height: 3.75rem; background: rgb(21 25 24 / 0.45); }
-  .gv-diagram__imprints em { color: #fff; font: 600 0.6875rem/1.25 var(--font-body); font-style: normal; text-align: center; }
+  .gv-diagram__imprints em { color: #fff; font: 600 0.75rem/1.25 var(--font-body); font-style: normal; text-align: center; }
   @keyframes gv-grow { from { transform: scaleY(0); } }
 
   .gv-brief { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--border-subtle); }
@@ -191,8 +191,10 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   @media (max-width: 56rem) {
     .gv-hero__grid, .gv-split { grid-template-columns: minmax(0, 1fr); }
     .gv-diagram__imprints { gap: 0.4rem; }
-    .gv-diagram__imprints span { height: 7rem; }
-    .gv-diagram__imprints em { font-size: 0.5625rem; }
+    .gv-diagram__imprints span { height: 8.5rem; }
+    /* Five narrow columns: the names run up the bars at full label size. */
+    .gv-diagram__imprints span { align-items: center; }
+    .gv-diagram__imprints em { writing-mode: vertical-rl; rotate: 180deg; white-space: nowrap; }
     .gv-brief { grid-template-columns: minmax(0, 1fr); }
     .gv-brief div, .gv-brief div + div { padding: 1.25rem 0; border-inline-start: 0; border-top: 1px solid var(--border-subtle); }
     .gv-intro__text { padding-top: 0; }

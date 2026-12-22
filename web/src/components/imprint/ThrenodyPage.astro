@@ -99,7 +99,10 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
   :global(.td-top__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 100%; }
   .td-top__copy { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(8rem, 22vw, 20rem); align-items: center; min-height: clamp(36rem, 54vw, 50rem); padding-block: 4rem; }
   .td-top__copy .im-lede { margin-bottom: 2rem; color: rgb(255 255 255 / 0.88); }
-  .td-shelf { display: grid; grid-template-columns: repeat(6, minmax(10.5rem, 1fr)); gap: 1.5rem; width: 100%; max-width: 100rem; margin: clamp(2.5rem, 5vw, 4rem) auto 2rem; padding: 0.75rem max(1.25rem, 2.5vw) 1rem; overflow-x: auto; list-style: none; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.3) transparent; }
+  .td-shelf { display: grid; grid-template-columns: repeat(6, minmax(10.5rem, 1fr)); gap: 1.5rem; width: 100%; max-width: var(--p-container-max); margin: clamp(2.5rem, 5vw, 4rem) auto 2rem; padding: 0.75rem var(--td-gutter) 1rem; scroll-padding-inline: var(--td-gutter); overflow-x: auto; list-style: none; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.3) transparent; }
+  .td-shelf { --td-gutter: var(--p-gutter-mobile); }
+  @media (min-width: 768px) { .td-shelf { --td-gutter: var(--p-gutter-tablet); } }
+  @media (min-width: 1024px) { .td-shelf { --td-gutter: var(--p-gutter-desktop); } }
   .td-shelf a { display: block; color: inherit; text-decoration: none; }
   .td-shelf a:hover .im-cover { transform: translateY(-6px); }
   .td-title { display: block; margin-top: 1.125rem; font: 400 1.125rem/1.3 var(--font-display); }

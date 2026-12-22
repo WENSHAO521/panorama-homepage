@@ -95,7 +95,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
           <div class="ct-office">
             <svg viewBox="0 0 300 90" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" set:html={cityLines[office.id] ?? cityLines['hong-kong']} />
             <p class="ct-office__label">{office.label}</p>
-            <p class="ct-office__city">{office.addressLocality}</p>
+            <p class="ct-office__city display-prose">{office.addressLocality}</p>
             <address>{office.streetAddress}</address>
           </div>
         ))}

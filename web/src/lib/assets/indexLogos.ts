@@ -18,6 +18,7 @@ import LOCKSS from '@/assets/index-logos/LOCKSS.png';
 import OpenAIRE from '@/assets/index-logos/OpenAIRE.svg';
 import OpenAlex from '@/assets/index-logos/OpenAlex.png';
 import PKP from '@/assets/index-logos/PKP.svg';
+import PKPInverse from '@/assets/index-logos/PKP-inverse.svg';
 import PhilPapers from '@/assets/index-logos/PhilPapers.svg';
 import SemanticScholar from '@/assets/index-logos/Semantic_Scholar.png';
 import OUCI from '@/assets/index-logos/OUCI.webp';
@@ -43,6 +44,7 @@ const indexLogoAssets: Record<string, ImageMetadata> = {
   '/indexes/OpenAIRE.svg': OpenAIRE,
   '/indexes/OpenAlex.png': OpenAlex,
   '/indexes/PKP.svg': PKP,
+  '/indexes/PKP-inverse.svg': PKPInverse,
   '/indexes/PhilPapers.svg': PhilPapers,
   '/indexes/Semantic_Scholar.png': SemanticScholar,
   '/indexes/OUCI.webp': OUCI,

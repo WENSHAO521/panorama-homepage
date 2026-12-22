@@ -96,7 +96,8 @@ export const imprintContent: Record<ImprintSlug, ImprintContent> = {
     research: {
       hero: { title: ['section.research.title'], lede: 'section.research.lede' },
       position: { kicker: 'section.research.positionKicker', title: 'section.research.positionTitle', bodies: ['section.research.positionBodyOne', 'section.research.positionBodyTwo'] },
-      fields: { kicker: 'section.research.fieldsKicker', meta: 'section.research.fieldsMeta', prefix: 'field.', body: 'note', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'] },
+      fields: { kicker: 'section.research.fieldsKicker', meta: 'section.research.fieldsMeta', prefix: 'field.', body: 'note', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'],
+        journals: { law: ['jlpcs'], psychology: ['jlpcs', 'jscc'], communication: ['jscc', 'jlpcs'], political: ['cropt'], global: ['ggsr'], policy: ['pemr'], oversight: ['jpoii'], computational: ['cssr'], education: ['irels'], society: ['jscc'] } },
       principles: { kicker: 'section.research.assessKicker', title: 'section.research.assessTitle', lede: 'section.research.assessBody', prefix: 'section.principle.', keys: ['question', 'method', 'context', 'interdisciplinary'] },
     },
     authors: { hero: { title: ['section.for-authors.title'], lede: 'section.for-authors.lede' }, steps: ['find', 'argument', 'submit', 'review'], standards: 'section.authors.expectations' },
@@ -116,7 +117,8 @@ export const imprintContent: Record<ImprintSlug, ImprintContent> = {
     research: {
       hero: { title: ['section.research.title'], lede: 'section.research.lede' },
       position: { kicker: 'section.research.positionKicker', title: 'section.research.positionTitle', bodies: ['section.research.positionBodyOne', 'section.research.positionBodyTwo'] },
-      fields: { kicker: 'section.research.fieldsKicker', meta: 'section.research.fieldsMeta', prefix: 'section.field.', keys: ['history', 'arts', 'belief', 'sound'] },
+      fields: { kicker: 'section.research.fieldsKicker', meta: 'section.research.fieldsMeta', prefix: 'section.field.', keys: ['history', 'arts', 'belief', 'sound'],
+        journals: { history: ['grhas'], arts: ['jdes', 'resonance'], belief: ['tts', 'cprt'], sound: ['silence', 'resonance'] } },
       principles: { title: 'section.research.principlesTitle', lede: 'section.research.principlesBody', prefix: 'section.principle.', keys: ['evidence', 'context', 'interdisciplinarity', 'record'] },
     },
     authors: { hero: { title: ['section.for-authors.title'], lede: 'section.for-authors.lede' }, steps: ['journal', 'argument', 'submit', 'review'], standards: 'section.authors.expectations' },

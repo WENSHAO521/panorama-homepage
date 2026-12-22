@@ -40,7 +40,10 @@ function words(clause: string, ja: boolean): string[] {
 }
 
 export function phraseHtml(text: string, locale: string): string {
-  if (!isPhraseLocale(locale)) return escapeHtml(text);
+  // Short compounds such as "real-world" stay on one line.
+  if (!isPhraseLocale(locale)) {
+    return escapeHtml(text).replace(/[\p{L}]+(?:-[\p{L}]+)+/gu, (word) => (word.length <= 12 ? `<span class="compound">${word}</span>` : word));
+  }
   const ja = locale.startsWith('ja');
   const clauses: string[] = [];
   let current = '';
