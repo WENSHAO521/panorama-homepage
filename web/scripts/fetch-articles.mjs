@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { containsRetractionMarker, isRetractedArticle } from '../src/lib/articleFilter.mjs';
 import { normalizeAuthorName } from '../src/lib/authorName.mjs';
+import { correctArticleTitle } from '../src/lib/articleTitle.mjs';
 import { botHeadersFor, reportProblem, sameContent } from './lib/site-data-bot.mjs';
 
 const WEB_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -173,7 +174,7 @@ function parseOaiRecords(xml, journal) {
     records.push({
       id: doi || url,
       doi,
-      title: compactText(title, 220),
+      title: correctArticleTitle(doi || url, compactText(title, 220)),
       authors: creators.slice(0, 12).map(normalizeAuthorName),
       journal: journal.title,
       journalSlug: journal.slug,

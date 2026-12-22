@@ -283,10 +283,18 @@ p + p {
 
 :root[lang] body:is(.group-site, .standalone-site) main :is(p, li, blockquote, figcaption):not(.text-overline, .text-caption, [class*='kicker'], [class*='eyebrow'], [class*='label'], [class*='meta']) {
   letter-spacing: normal;
-  line-height: var(--lh-body);
+  line-height: var(--lh-display-prose, var(--lh-body));
   hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
   text-wrap: pretty;
 }
+/* English columns here are wide enough to break only the longest words. */
+:root[lang='en'] body:is(.group-site, .standalone-site) main :is(p, li, blockquote, figcaption):not(.text-overline, .text-caption, [class*='kicker'], [class*='eyebrow'], [class*='label'], [class*='meta']) { hyphenate-limit-chars: 16 6 6; }
+
+/* Paragraphs set at heading size: body leading is too open for them. */
+.display-prose { --lh-display-prose: 1.32; }
+.display-prose:lang(zh), .display-prose:lang(ja), .display-prose:lang(ko) { --lh-display-prose: 1.35; }
+.display-prose:lang(ar) { --lh-display-prose: 1.5; }
 
 /* Headlines break between words, never inside one. German keeps automatic
    hyphenation: its compounds outgrow narrow heading columns. */
@@ -345,7 +353,7 @@ p + p {
 }
 
 :root[lang='ar'] body:is(.group-site, .standalone-site) main :is(p, li, blockquote, figcaption):not(.text-overline, .text-caption, [class*='kicker'], [class*='eyebrow'], [class*='label'], [class*='meta']) {
-  line-height: 1.8;
+  line-height: var(--lh-display-prose, 1.8);
   hyphens: none;
   word-break: normal;
   line-break: normal;
@@ -378,3 +386,6 @@ p + p {
 :root:is([lang^='zh'], [lang^='ja'], [lang^='ko']) [data-imprint-theme] main :is([class*='kicker'], [class*='eyebrow']):has(+ :is(h1, h2, h3)) {
   margin-block-end: 0.5rem;
 }
+
+/* See lib/text/phrases.ts. */
+.compound { white-space: nowrap; }

@@ -75,7 +75,7 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
             <circle class="nf-ring" cx="370" cy="180" r="78" /><circle class="nf-ring nf-ring--outer" cx="370" cy="180" r="92" />
             <g class="nf-type"><text x="370" y="178" text-anchor="middle">10.63802</text><text class="nf-type__tag" x="370" y="206" text-anchor="middle">DOI</text></g>
             {[0, 1, 2, 3].map((i) => (
-              <circle class="nf-dot" r="5"><animateMotion dur={i ? '2.8s' : '1.6s'} begin={`${i * 0.45}s`} repeatCount="indefinite"><mpath href={`#nf-p${i}`} /></animateMotion></circle>
+              <circle class="nf-dot" r="5"><animateMotion dur={i ? '2.8s' : '1.6s'} begin={`${i * -0.45}s`} repeatCount="indefinite"><mpath href={`#nf-p${i}`} /></animateMotion></circle>
             ))}
           </svg>
           <nav class="nf-route__ends" aria-label={copy.onThisPage}>
@@ -151,7 +151,7 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
             <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
               <h3>{partner.name}</h3>
               <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
-              <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
+              <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.id === 'pkp' ? '/indexes/PKP-inverse.svg' : partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
             </a></li>
           ))}
         </ul>
