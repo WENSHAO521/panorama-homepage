@@ -1,5 +1,4 @@
 ---
-import { bylineAuthors } from '@/lib/authorName.mjs';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import articleData from '@/data/articles.json';
 import { isRetractedArticle } from '@/lib/articleFilter.mjs';
@@ -28,8 +27,7 @@ function formatDate(value: string) {
 }
 // Long consortium author lists crowd out the title; show the first three.
 const others: Record<string, string> = { 'zh-hans': ' 等', 'zh-hant': ' 等', ja: ' ほか', ko: ' 외' };
-function formatAuthors(list: string[]) {
-  const authors = bylineAuthors(list);
+function formatAuthors(authors: string[]) {
   return authors.length > 3 ? `${authors.slice(0, 3).join(', ')}${others[locale] ?? ' et al.'}` : authors.join(', ');
 }
 const isExternal = (value: string) => /^https?:\/\//i.test(value);

@@ -11,10 +11,3 @@ export function normalizeAuthorName(name) {
   if (!surname || !given) return value;
   return CJK.test(value) ? surname + given : given + ' ' + surname;
 }
-
-// Some records list each author twice, in Latin letters and again in Chinese.
-// Bylines show the Latin set only; the full list stays in the search index.
-export function bylineAuthors(authors) {
-  const latin = authors.filter((name) => !CJK.test(name));
-  return latin.length > 0 && authors.length - latin.length <= latin.length ? latin : authors;
-}
