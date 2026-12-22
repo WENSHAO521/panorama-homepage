@@ -64,26 +64,22 @@ const t = getUiStrings(locale);
     color: var(--header-tools-hover, var(--interactive-default));
   }
 
-  .header-tools__lang {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    margin-inline-start: 0;
-    padding-inline-start: var(--p-space-4);
-    border-inline-start: 1px solid var(--header-tools-line, color-mix(in srgb, currentColor 28%, transparent));
-  }
+  .header-tools__lang { display: inline-flex; align-items: center; }
 
   .header-tools__lang :global(.lang-switcher__trigger) {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
+    padding: 0.5rem 0.875rem;
     color: inherit;
     font-size: var(--fs-caption);
     font-weight: 500;
-    letter-spacing: 0.03em;
     line-height: 1;
-    padding: 0.5rem 0.25rem;
+    border: 1px solid var(--header-tools-line, var(--border-strong));
+    border-radius: 999px;
+    transition: border-color var(--p-duration-fast), color var(--p-duration-fast);
   }
+  .header-tools__lang :global(.lang-switcher__trigger:hover) { border-color: currentColor; }
 
   .header-tools__lang :global(.lang-switcher__trigger:hover),
   .header-tools__lang :global(.lang-switcher__trigger:focus-visible) {

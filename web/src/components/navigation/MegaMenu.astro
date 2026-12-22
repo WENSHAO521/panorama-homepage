@@ -11,31 +11,33 @@ import { Image } from 'astro:assets';
 import type { NavItem } from '@/types';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
+import { getNavigationLabels } from '@/i18n/navigation';
 
 interface Props { item: NavItem }
 const { item } = Astro.props;
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
+const labels = getNavigationLabels(locale);
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 
 const isMultiColumn = (item.children ?? []).some((c) => (c.children && c.children.length > 0) || c.covers);
 const columns: NavItem[] = isMultiColumn ? item.children! : [{ label: item.label, children: item.children }];
 ---
 
-<div class="mega-panel" style={`--mega-cols: ${columns.length}`}>
-  {item.path && (
-    <a class="mega-panel__overview" href={item.path}>
-      <span>{item.label}</span>
-      <svg class="mega-panel__arrow" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-    </a>
-  )}
+<div class:list={['mega-panel', { 'mega-panel--single': !isMultiColumn }]}>
+  <div class="container-wide mega-panel__inner">
+  <!-- Dark lead: the section's name set large, linking to its landing page. -->
+  <div class="mega-panel__lead">
+    <p>{item.label}</p>
+    {item.path && <a class="mega-panel__overview" href={item.path}>{labels.overview} <span aria-hidden="true">→</span></a>}
+  </div>
   <div class="mega-panel__columns">
     {columns.map((col) => col.covers ? (
       <a class="mega-panel__covers" href={col.path}>
         <span class="mega-panel__cover-stack" aria-hidden="true">
           {col.covers.map((cover) => {
             const asset = getJournalCoverAsset(cover);
-            return asset && <Image src={asset} alt="" widths={[96, 192]} sizes="5.5rem" loading="lazy" />;
+            return asset && <Image src={asset} alt="" widths={[160, 320]} sizes="10rem" loading="lazy" />;
           })}
         </span>
         <span class="mega-panel__covers-label">{t('common.viewAllJournals')}</span>
@@ -69,193 +71,57 @@ const columns: NavItem[] = isMultiColumn ? item.children! : [{ label: item.label
       </div>
     ))}
   </div>
+  </div>
 </div>
 
 <style>
-  .mega-panel {
-    padding: 0.5rem;
-  }
+  .mega-panel { overflow: hidden; }
+  .mega-panel__inner { display: grid; grid-template-columns: minmax(14rem, 3fr) minmax(0, 9fr); }
 
-  /* Section overview link: the dropdown's own label, doubling as the way
-     to the section landing page (/infrastructure/, /standards/...). */
-  .mega-panel__overview {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin: 0 0 0.25rem;
-    padding: 0.75rem 0.75rem 0.75rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-    color: var(--text-secondary);
-    font-size: 0.8125rem;
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
-  }
-  .mega-panel__overview:hover,
-  .mega-panel__overview:focus-visible { color: var(--interactive-default); }
-  .mega-panel__overview .mega-panel__arrow { opacity: 1; transform: none; }
+  .mega-panel__lead { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding-block: 2.25rem; padding-inline-end: 2rem; color: #F1F4F2; background: var(--surface-inverse); }
+  /* The dark field runs on to the edge of the window. */
+  .mega-panel__lead::before { content: ''; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 100vw; background: inherit; }
+  .mega-panel__lead p { margin: 0; font: 400 clamp(1.75rem, 2.6vw, 2.375rem) / 1.1 var(--font-display); letter-spacing: -0.018em; overflow-wrap: anywhere; }
+  .mega-panel__overview { display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content; min-height: 2.75rem; color: var(--text-accent-inverse); font: 600 0.875rem var(--font-body); text-decoration: none; }
+  .mega-panel__overview span { transition: transform var(--p-duration-base); }
+  .mega-panel__overview:hover { color: #fff; }
+  .mega-panel__overview:hover span { transform: translateX(4px); }
+  .mega-panel__overview:dir(rtl) span { scale: -1 1; }
+  .mega-panel__overview:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-  .mega-panel__columns {
-    display: grid;
-    grid-template-columns: repeat(var(--mega-cols, 1), minmax(15rem, 18rem));
-    gap: 0.5rem;
-  }
+  .mega-panel__columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 1.75rem 2.25rem; padding-inline-start: 2.5rem; }
+  .mega-panel__column-title { margin: 0; padding-bottom: 0.625rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); border-bottom: 1px solid var(--text-primary); }
+  .mega-panel__list { margin: 0; padding: 0; list-style: none; }
+  .mega-panel--single .mega-panel__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
 
-  .mega-panel__column-title {
-    margin: 0.5rem 0 0.25rem;
-    padding-inline: 0.75rem;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-weight: var(--fw-semibold);
-  }
+  .mega-panel__link { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; align-content: center; min-height: 3.25rem; padding-block: 0.75rem; color: var(--text-primary); text-decoration: none; border-bottom: 1px solid var(--border-subtle); transition: padding var(--p-duration-base) var(--p-ease-standard); }
+  .mega-panel__link:hover { padding-inline-start: 0.5rem; }
+  .mega-panel__link:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -2px; }
+  .mega-panel__label { font: 400 1.1875rem/1.25 var(--font-display); }
+  .mega-panel__link:hover .mega-panel__label { color: var(--text-accent); }
+  .mega-panel__desc { grid-column: 1; color: var(--text-secondary); font: 400 0.8125rem/1.45 var(--font-body); }
+  .mega-panel__count { grid-column: 2; grid-row: 1; align-self: center; color: var(--text-muted); font: 400 0.75rem var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  .mega-panel__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.125rem;
-  }
+  @media (max-width: 1279px) { .mega-panel__count { display: none; } }
 
-  .mega-panel__link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.75rem;
-    row-gap: 0.25rem;
-    padding: 0.75rem 0.75rem;
-    border-radius: var(--p-radius-button);
-    color: var(--text-primary);
-    text-decoration: none;
-    transition: background-color var(--p-duration-fast) var(--p-ease-standard);
-  }
-  .mega-panel__link:hover,
-  .mega-panel__link:focus-visible {
-    background: var(--surface-secondary);
-  }
-  .mega-panel__link:focus-visible,
-  .mega-panel__overview:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: -2px;
-  }
-
-  .mega-panel__label {
-    font-size: 0.9375rem;
-    font-weight: var(--fw-semibold);
-    line-height: 1.3;
-  }
-  .mega-panel__link:hover .mega-panel__label,
-  .mega-panel__link:focus-visible .mega-panel__label {
-    color: var(--interactive-default);
-  }
-
-  /* Imprint rows: a colour bar and the name in the imprint's own hue. */
-  .mega-panel__link--imprint {
-    grid-template-columns: 3px minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .mega-panel__link--imprint::before {
-    grid-row: 1 / span 2;
-    align-self: stretch;
-    border-radius: 2px;
-    background: var(--row-accent);
-    content: '';
-  }
-  .mega-panel__link--imprint .mega-panel__label,
-  .mega-panel__link--imprint:hover .mega-panel__label,
-  .mega-panel__link--imprint:focus-visible .mega-panel__label {
-    grid-column: 2;
-    color: var(--row-accent);
-  }
-  .mega-panel__link--imprint .mega-panel__desc { grid-column: 2; }
-  .mega-panel__count {
-    grid-column: 3;
-    grid-row: 1;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
+  .mega-panel__link--imprint { padding-inline-start: 1.125rem; }
+  .mega-panel__link--imprint::before { content: ''; position: absolute; inset-block: 0.625rem; inset-inline-start: 0; width: 5px; background: var(--row-accent); transition: width var(--p-duration-base); }
+  .mega-panel__link--imprint:hover { padding-inline-start: 1.5rem; }
+  .mega-panel__link--imprint:hover::before { width: 10px; }
+  .mega-panel__link--imprint:hover .mega-panel__label { color: var(--row-accent); }
   .mega-panel__link--imprint .mega-panel__arrow { display: none; }
 
-  .mega-panel__covers {
-    display: flex;
-    align-self: start;
-    flex-direction: column;
-    gap: 1rem;
-    margin: 0.5rem 0 0.25rem;
-    padding: 1rem;
-    border-radius: var(--p-radius-card, 6px);
-    background: var(--surface-secondary);
-    color: var(--text-secondary);
-    font-size: 0.8125rem;
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
-  }
-  .mega-panel__covers:hover,
-  .mega-panel__covers:focus-visible { color: var(--interactive-default); }
-  .mega-panel__covers:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: -2px;
-  }
-  .mega-panel__cover-stack {
-    display: flex;
-    justify-content: center;
-    padding-block: 0.5rem 0.25rem;
-  }
-  .mega-panel__cover-stack :global(img) {
-    width: 31%;
-    height: auto;
-    aspect-ratio: 2480 / 3508;
-    object-fit: cover;
-    border-radius: 2px;
-    box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.55);
-  }
-  .mega-panel__cover-stack :global(img:nth-child(1)) { transform: rotate(-6deg) translateX(14%); }
-  .mega-panel__cover-stack :global(img:nth-child(2)) { position: relative; z-index: 1; transform: translateY(-6%); }
-  .mega-panel__cover-stack :global(img:nth-child(3)) { transform: rotate(6deg) translateX(-14%); }
-  .mega-panel__covers-label::after { content: ' →'; }
-  :global([dir='rtl']) .mega-panel__covers-label::after { content: ' ←'; }
-
-  .mega-panel__desc {
-    grid-column: 1;
-    color: var(--text-secondary);
-    font-size: 0.8125rem;
-    line-height: 1.45;
-  }
-
-  /* Arrow sits in the right gutter and only appears on hover/focus, as
-     feedback on the row under the pointer. */
-  .mega-panel__arrow {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    width: 0.9rem;
-    height: 1rem;
-    color: var(--interactive-default);
-    opacity: 0;
-    transform: translateX(-0.25rem);
-    transition: opacity var(--p-duration-fast) var(--p-ease-standard), transform var(--p-duration-fast) var(--p-ease-standard);
-  }
-  .mega-panel__link:hover .mega-panel__arrow,
-  .mega-panel__link:focus-visible .mega-panel__arrow {
-    opacity: 1;
-    transform: none;
-  }
+  .mega-panel__arrow { grid-column: 2; grid-row: 1; align-self: center; color: var(--text-accent); opacity: 0; transition: opacity var(--p-duration-fast); }
+  .mega-panel__link:hover .mega-panel__arrow, .mega-panel__link:focus-visible .mega-panel__arrow { opacity: 1; }
   :global([dir='rtl']) .mega-panel__arrow { scale: -1 1; }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mega-panel__arrow { transition: none; transform: none; }
-  }
+  .mega-panel__covers { align-self: start; display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; padding: 1.5rem; color: var(--text-primary); font: 600 0.875rem var(--font-body); text-decoration: none; background: var(--surface-secondary); }
+  .mega-panel__covers:hover { color: var(--text-accent); }
+  .mega-panel__covers:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -2px; }
+  .mega-panel__cover-stack { display: grid; grid-template-columns: 2.07fr 1fr; gap: 0.75rem; align-items: start; }
+  .mega-panel__cover-stack :global(img:first-child) { grid-row: span 2; }
+  .mega-panel__cover-stack :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.55); transition: transform 0.3s cubic-bezier(.2, .7, .2, 1); }
+  .mega-panel__covers:hover :global(img) { transform: translateY(-4px); }
+  .mega-panel__covers-label::after { content: ' →'; }
+  :global([dir='rtl']) .mega-panel__covers-label::after { content: ' ←'; }
 </style>
