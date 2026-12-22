@@ -146,29 +146,44 @@ export const utilityNav: NavItem[] = [
 
 export interface FooterGroup {
   title: string;
-  items: NavItem[];
+  /** The section's landing page; the group title links there. */
+  path?: string;
+  items: (NavItem & { accent?: string })[];
 }
 
+const footerItems = (section: keyof typeof sectionNav, except: string[] = []) =>
+  sectionNav[section].items.filter((item) => item.label !== 'Overview' && item.path !== '/about/' && !except.includes(item.label));
+
+// Every destination appears once: a group's title is its overview link, the
+// legal row carries Accessibility, and the platform logos carry the platforms.
 export const footerGroups: FooterGroup[] = [
   {
     title: 'Publishing',
-    items: [...sectionNav.publishing.items, { label: 'Books', path: '/books/' }],
+    path: '/publishing/',
+    items: [...footerItems('publishing', ['Imprints']), { label: 'Books', path: '/books/' }],
   },
   {
     title: 'Research & infrastructure',
     items: [
-      { label: 'Research Institute', path: '/research/' },
+      { label: 'Research', path: '/research/' },
       { label: 'Infrastructure', path: '/infrastructure/' },
-      ...independentPlatforms.map(({ description, ...item }) => item),
+      { label: 'Credentials', path: externalSystems.credentials, external: true },
     ],
   },
   {
+    title: 'Imprints',
+    path: '/imprints/',
+    items: (imprintsData as Imprint[]).map((imprint) => ({ label: imprint.name, path: `/imprints/${imprint.slug}/`, accent: imprint.accent })),
+  },
+  {
     title: 'Standards',
-    items: sectionNav.standards.items,
+    path: '/standards/',
+    items: footerItems('standards', ['Accessibility']),
   },
   {
     title: 'Group',
-    items: [...sectionNav.about.items, { label: 'Announcements', path: '/news/' }],
+    path: '/about/',
+    items: [...footerItems('about'), { label: 'Announcements', path: '/news/' }],
   },
 ];
 
@@ -261,7 +276,8 @@ export function getFooterGroups(locale = 'en'): FooterGroup[] {
   return footerGroups.map((group) => ({
     ...group,
     title: group.title === 'Research & infrastructure' ? labels.footerResearchInfrastructure : group.title === 'Group' ? labels.footerGroup : localizeItem({ label: group.title }, locale).label,
-    items: group.items.map((item) => localizeItem(item, locale)),
+    path: group.path && localizePath(group.path, locale),
+    items: group.items.map((item) => ({ ...localizeItem(item, locale), accent: item.accent })),
   }));
 }
 
