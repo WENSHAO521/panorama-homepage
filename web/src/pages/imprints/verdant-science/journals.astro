@@ -1,10 +1,4 @@
 ---
-import VerdantScienceSectionPage from '@/components/imprint/VerdantScienceSectionPage.astro';
-import { getImprintBySlug, getJournalsForImprint } from '@/lib/content/imprints';
-
-const imprint = getImprintBySlug('verdant-science');
-if (!imprint) throw new Error('Verdant Science imprint data is missing.');
-const journals = getJournalsForImprint('verdant-science', Astro.currentLocale ?? 'en');
+import ImprintSectionPage from '@/components/imprint/ImprintSectionPage.astro';
 ---
-
-<VerdantScienceSectionPage imprint={imprint} journals={journals} section="journals" />
+<ImprintSectionPage slug="verdant-science" section="journals" />

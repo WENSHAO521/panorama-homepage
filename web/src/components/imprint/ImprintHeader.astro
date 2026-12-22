@@ -18,7 +18,6 @@ interface Props {
   links: NavLink[];
   locale?: string;
   currentPath?: string;
-  theme?: 'light' | 'dark';
 }
 
 const {
@@ -26,7 +25,6 @@ const {
   links,
   locale = 'en',
   currentPath = Astro.url.pathname,
-  theme = 'light',
 } = Astro.props;
 
 const mobileNavId = `imprint-mobile-nav-${imprint.slug}`;
@@ -37,22 +35,17 @@ const searchLabel = ui.search;
 const menuLabel = ui.menu;
 ---
 
-<header class:list={['imprint-header', `imprint-header--${theme}`]} data-imprint-header={imprint.slug}>
-  <div class="imprint-shell imprint-header__inner">
+<header class="imprint-header" data-imprint-header={imprint.slug}>
+  <div class="im-wrap imprint-header__inner">
     <div class="imprint-header__brands">
-      <Logo href={localizePath('/', locale)} inverse={theme === 'dark'} />
-      <span class="imprint-header__divider" aria-hidden="true"></span>
-      <a class="imprint-header__brand" href={brandHome} aria-label={`${imprint.name} — ${labels.home}`}>
-        <img
-          src={theme === 'dark' ? imprint.logoLight : imprint.logo}
-          alt={imprint.name}
-          width="260"
-          height="50"
-        />
+      <a class="imprint-header__brand" href={brandHome} aria-label={`${imprint.name}: ${labels.home}`}>
+        <img src={imprint.logoLight} alt="" width="260" height="50" />
       </a>
+      <span class="imprint-header__divider" aria-hidden="true"></span>
+      <Logo href={localizePath('/', locale)} inverse />
     </div>
 
-    <nav class="imprint-header__nav" aria-label={`${imprint.name} — ${ui.menu}`}>
+    <nav class="imprint-header__nav" aria-label={`${imprint.name}: ${ui.menu}`}>
       {links.map((link) => (
         <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
       ))}
@@ -68,13 +61,15 @@ const menuLabel = ui.menu;
     </div>
   </div>
 
-  <nav id={mobileNavId} class="imprint-header__mobile-nav" aria-label={`${imprint.name} — ${ui.menu}`} hidden>
-    {links.map((link) => (
-      <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
-    ))}
-    <a href={localizePath('/search/', locale)}>{searchLabel}</a>
-    <div class="imprint-header__mobile-language">
-      <LanguageSwitcher currentLocale={locale} currentPath={currentPath} />
+  <nav id={mobileNavId} class="imprint-header__mobile-nav" aria-label={`${imprint.name}: ${ui.menu}`} hidden>
+    <div class="im-wrap">
+      {links.map((link) => (
+        <a class="imprint-header__mobile-link" href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
+      ))}
+      <a class="imprint-header__mobile-link" href={localizePath('/search/', locale)}>{searchLabel}</a>
+      <div class="imprint-header__mobile-language">
+        <LanguageSwitcher currentLocale={locale} currentPath={currentPath} />
+      </div>
     </div>
   </nav>
 </header>
@@ -100,152 +95,69 @@ const menuLabel = ui.menu;
 </script>
 
 <style>
-  .imprint-header {
-    /* Theme tokens come from src/styles/imprint-themes.css; fallbacks keep
-       the shell usable outside a [data-imprint-theme] root. */
-    --imprint-header-bg: var(--imprint-paper, var(--p-paper-50));
-    --imprint-header-ink: var(--imprint-text, var(--p-ink-900));
-    --imprint-header-line: var(--imprint-line, var(--p-stone-300));
-    --imprint-header-hover: var(--imprint-primary, var(--imprint-accent, var(--brand-primary)));
-    position: relative;
-    z-index: var(--p-z-sticky);
-    border-bottom: 1px solid color-mix(in srgb, var(--imprint-header-ink) 15%, transparent);
-    background: var(--imprint-header-bg);
-    color: var(--imprint-header-ink);
+  /* The bar wears the imprint's own dark field; its pages are tabs that sit
+     on the bottom edge, as on the Group site. */
+  .imprint-header { --bar: 4.75rem; position: sticky; top: 0; z-index: var(--p-z-sticky); color: var(--imprint-on-deep); background: var(--imprint-deep); border-bottom: 1px solid rgb(255 255 255 / 0.14); --focus-ring: #fff; }
+  .imprint-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: var(--bar); }
+  .imprint-header__brands { display: flex; flex: none; align-items: center; gap: 1.125rem; }
+  .imprint-header__divider { width: 1px; height: 1.875rem; background: rgb(255 255 255 / 0.3); }
+  .imprint-header__brand { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .imprint-header__brand img { display: block; width: auto; height: 1.875rem; }
+  [data-imprint-header='verdant-science'] .imprint-header__brand img,
+  [data-imprint-header='charter'] .imprint-header__brand img,
+  [data-imprint-header='threnody'] .imprint-header__brand img { height: 2.5rem; }
+
+  /* The logo files leave blank canvas after the name; show only the name. */
+  .imprint-header__brand img { object-fit: cover; object-position: left; }
+  [data-imprint-header='ridgeline'] .imprint-header__brand img { aspect-ratio: 139 / 50; }
+  [data-imprint-header='health-nexus'] .imprint-header__brand img { aspect-ratio: 226 / 44; }
+  [data-imprint-header='verdant-science'] .imprint-header__brand img { aspect-ratio: 80 / 56; }
+  [data-imprint-header='charter'] .imprint-header__brand img { aspect-ratio: 157 / 50; }
+  [data-imprint-header='threnody'] .imprint-header__brand img { aspect-ratio: 128 / 60; }
+
+  .imprint-header__nav { display: flex; align-self: stretch; gap: clamp(1rem, 2vw, 1.875rem); margin-inline-start: auto; }
+  .imprint-header__nav a { position: relative; display: flex; align-items: center; color: rgb(255 255 255 / 0.82); font: 500 0.9375rem/1 var(--font-body); text-decoration: none; white-space: nowrap; transition: color var(--p-duration-base); }
+  .imprint-header__nav a::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--imprint-secondary-light); transform: scaleX(0); transition: transform var(--p-duration-base) var(--p-ease-standard); }
+  .imprint-header__nav a:hover, .imprint-header__nav a[aria-current='page'] { color: #fff; }
+  .imprint-header__nav a:hover::after, .imprint-header__nav a[aria-current='page']::after { transform: scaleX(1); }
+
+  .imprint-header__tools { display: flex; align-items: center; }
+  .imprint-header__tools :global(.header-tools),
+  .imprint-header__mobile-language {
+    --header-tools-hover: #fff;
+    --header-tools-line: rgb(255 255 255 / 0.35);
+    --lang-switcher-accent: var(--imprint-secondary-light);
+    --lang-switcher-panel-bg: var(--imprint-deeper);
+    --lang-switcher-panel-line: rgb(255 255 255 / 0.18);
+    --lang-switcher-ink: var(--imprint-on-deep);
+    --lang-switcher-hover-bg: rgb(255 255 255 / 0.1);
   }
 
-  .imprint-header--dark {
-    --imprint-header-bg: var(--imprint-deeper, var(--p-ink-900));
-    --imprint-header-ink: var(--imprint-on-deep, var(--p-paper-50));
-    --imprint-header-line: color-mix(in srgb, var(--imprint-header-ink) 24%, transparent);
-    --imprint-header-hover: var(--imprint-accent-light, var(--text-accent-inverse));
-  }
+  .imprint-header__menu, .imprint-header__mobile-nav { display: none; }
 
-  .imprint-shell {
-    width: min(100% - 7rem, 1480px);
-    margin-inline: auto;
-  }
-
-  .imprint-header__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: clamp(4rem, 6.5vw, 5.25rem);
-    gap: 2rem;
-  }
-
-  .imprint-header__brands,
-  .imprint-header__tools,
-  .imprint-header__nav {
-    display: flex;
-    align-items: center;
-  }
-
-  .imprint-header__brands { flex: 0 0 auto; gap: 1rem; }
-  .imprint-header__divider { width: 1px; height: 2.25rem; background: var(--imprint-header-line); }
-
-  .imprint-header__brand {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    max-width: 10rem;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .imprint-header__brand img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 2.15rem;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .imprint-header__nav {
-    gap: clamp(1rem, 1.8vw, 2rem);
-    margin-inline-start: auto;
-  }
-
-  .imprint-header__nav a {
-    color: inherit;
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .imprint-header__nav a:hover,
-  .imprint-header__nav a:focus-visible,
-  .imprint-header__nav a[aria-current='page'] { color: var(--imprint-header-hover); }
-
-  .imprint-header__tools { margin-inline-start: 0.25rem; }
-  .imprint-header__tools :global(.header-tools) {
-    --header-tools-hover: var(--imprint-header-hover);
-    --header-tools-line: var(--imprint-header-line);
-    --lang-switcher-accent: var(--imprint-header-hover);
-    /* The dropdown follows the header's own palette, so dark imprints get a
-       dark panel instead of cream with light text. */
-    --lang-switcher-panel-bg: var(--imprint-header-bg);
-    --lang-switcher-panel-line: var(--imprint-header-line);
-    --lang-switcher-ink: var(--imprint-header-ink);
-    --lang-switcher-hover-bg: color-mix(in srgb, var(--imprint-header-ink) 8%, transparent);
-  }
-  .imprint-header__menu,
-  .imprint-header__mobile-nav { display: none; }
-
-  @media (max-width: 1080px) {
+  @media (max-width: 1200px) {
     .imprint-header__nav { display: none; }
-    .imprint-header__menu {
-      display: grid;
-      gap: 0.25rem;
-      width: 2.6rem;
-      height: 2.5rem;
-      padding: 0.75rem 0.5rem;
-      border: 1px solid currentColor;
-      border-radius: var(--p-radius-button);
-      background: transparent;
-      color: inherit;
-      cursor: pointer;
-    }
-
-    .imprint-header__menu-line { display: block; width: 100%; height: 1px; background: currentColor; }
-    .imprint-header__mobile-nav {
-      position: absolute;
-      inset: 100% 0 auto;
-      z-index: var(--p-z-overlay);
-      gap: 0;
-      background: var(--imprint-header-bg);
-      border-bottom: 1px solid var(--imprint-header-line);
-      box-shadow: var(--p-shadow-md);
-      color: var(--imprint-header-ink);
-    }
-
-    .imprint-header__mobile-nav:not([hidden]) { display: grid; }
-    .imprint-header__mobile-nav > a { padding: 1rem; border-top: 1px solid var(--imprint-header-line); color: inherit; font-size: 0.7rem; font-weight: var(--fw-semibold); letter-spacing: 0.01em; text-decoration: none; }
-    .imprint-header__mobile-language { --lang-switcher-accent: var(--imprint-header-hover); --lang-switcher-ink: var(--imprint-header-ink); --lang-switcher-hover-bg: color-mix(in srgb, var(--imprint-header-ink) 8%, transparent); padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--imprint-header-line); }
-    .imprint-header__mobile-language :global(.lang-switcher__trigger) { color: inherit; }
-    .imprint-header__mobile-language :global(.lang-switcher__trigger:hover),
-    .imprint-header__mobile-language :global(.lang-switcher__trigger:focus-visible) { color: var(--imprint-header-hover); }
-    .imprint-header__mobile-language :global(.lang-switcher__panel) { position: static; width: auto; max-width: none; max-height: none; overflow: visible; padding: 0.75rem 0 0; border: 0; box-shadow: none; background: transparent; }
-    .imprint-header__mobile-language :global(.lang-switcher__link) { padding: 0.75rem 0.5rem; }
+    .imprint-header__menu { display: grid; align-content: center; gap: 0.4375rem; width: 2.75rem; height: 2.75rem; padding: 0 0.625rem; color: inherit; background: none; border: 0; cursor: pointer; }
+    .imprint-header__menu-line { display: block; height: 2px; background: currentColor; transition: transform var(--p-duration-base); }
+    .imprint-header__menu[aria-expanded='true'] .imprint-header__menu-line:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
+    .imprint-header__menu[aria-expanded='true'] .imprint-header__menu-line:nth-child(2) { transform: translateY(-4.5px) rotate(-45deg); }
+    .imprint-header__mobile-nav { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - var(--bar)); padding-block: 0.5rem 1.5rem; overflow-y: auto; background: var(--imprint-deeper); }
+    .imprint-header__mobile-nav:not([hidden]) { display: block; }
+    .imprint-header__mobile-link { display: flex; align-items: center; min-height: 3.75rem; color: inherit; font: 400 1.5rem/1.2 var(--font-display); text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+    .imprint-header__mobile-link[aria-current='page'] { color: var(--imprint-secondary-light); }
+    .imprint-header__mobile-language { padding-top: 0.75rem; }
+    .imprint-header__mobile-language :global(.lang-switcher__trigger) { min-height: 2.75rem; color: inherit; }
+    .imprint-header__mobile-language :global(.lang-switcher__panel) { position: static; width: auto; max-width: none; max-height: none; padding: 0.5rem 0 0; overflow: visible; background: transparent; border: 0; box-shadow: none; }
+    .imprint-header__mobile-language :global(.lang-switcher__list) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  @media (max-width: 900px) {
-    .imprint-shell { width: min(calc(100% - (2 * var(--p-gutter-tablet))), 44rem); }
-    .imprint-header__inner { gap: 1rem; }
-    .imprint-header__nav { gap: 1rem; }
-    .imprint-header__nav a { font-size: var(--fs-caption); }
-  }
-
   @media (max-width: 639px) {
-    .imprint-shell { width: calc(100% - (2 * var(--p-gutter-mobile))); }
-    .imprint-header__inner { min-height: 4.25rem; }
-    .imprint-header__brands { gap: 0.5rem; }
-    .imprint-header__brand { max-width: 6rem; }
-    .imprint-header__tools { margin-inline-start: auto; }
+    .imprint-header { --bar: 4rem; }
+    .imprint-header__inner { gap: 0.5rem; }
+    .imprint-header__brands { gap: 0.75rem; }
+    .imprint-header__brand img { height: 1.5rem; }
+    [data-imprint-header='verdant-science'] .imprint-header__brand img,
+    [data-imprint-header='charter'] .imprint-header__brand img,
+    [data-imprint-header='threnody'] .imprint-header__brand img { height: 2.125rem; }
     .imprint-header__tools :global(.header-tools) { display: none; }
   }
 </style>

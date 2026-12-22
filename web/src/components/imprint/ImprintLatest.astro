@@ -1,0 +1,49 @@
+---
+import PhraseText from '@/components/ui/PhraseText.astro';
+import articleData from '@/data/articles.json';
+import { isRetractedArticle } from '@/lib/articleFilter.mjs';
+import { getContent } from '@/i18n/content';
+import type { Journal } from '@/types';
+
+interface Props { journals: Journal[] }
+const { journals } = Astro.props;
+const locale = Astro.currentLocale ?? 'en';
+const t = getContent(locale);
+const slugs = new Set(journals.map((journal) => journal.slug));
+const articles = articleData.articles
+  .filter((article) => slugs.has(article.journalSlug) && !isRetractedArticle(article))
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  .slice(0, 5);
+const date = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const authors = (list: string[]) => (list.length > 3 ? `${list.slice(0, 3).join(', ')} et al.` : list.join(', '));
+---
+{articles.length > 0 && (
+  <section class="im-sec latest" aria-labelledby="latest-title">
+    <div class="im-wrap latest__grid">
+      <h2 class="im-h2" id="latest-title"><PhraseText text={t('home.selectedArticles')} /></h2>
+      <ol role="list">
+        {articles.map((article) => (
+          <li>
+            <a href={article.url} target="_blank" rel="noopener noreferrer">
+              <span class="latest__meta"><time datetime={article.publishedAt}>{date.format(new Date(`${article.publishedAt}T00:00:00Z`))}</time><span>{article.journal}</span></span>
+              <span class="latest__title" dir="auto">{article.title}</span>
+              <span class="latest__authors">{authors(article.authors)}</span>
+              <span class="visually-hidden">({t('common.opensNewTab')})</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+<style>
+  .latest__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem; align-items: start; }
+  .latest ol { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--im-rule, var(--imprint-line)); }
+  .latest li a { display: grid; gap: 0.375rem; padding-block: 1.375rem; color: inherit; text-decoration: none; border-top: 1px solid var(--im-rule, var(--imprint-line)); }
+  .latest__meta { display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--im-accent); font: 600 0.8125rem/1.5 var(--font-body); }
+  .latest__meta time { opacity: 0.85; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .latest__title { font: 400 1.25rem/1.35 var(--font-display); }
+  .latest li a:hover .latest__title { text-decoration: underline; text-decoration-color: var(--im-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .latest__authors { font: 400 0.875rem/1.5 var(--font-body); opacity: 0.8; }
+  @media (max-width: 56rem) { .latest__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

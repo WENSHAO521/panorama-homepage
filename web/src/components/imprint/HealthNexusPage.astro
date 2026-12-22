@@ -1,788 +1,143 @@
 ---
-import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import ImprintFooter from '@/components/imprint/ImprintFooter.astro';
-import ImprintHeader from '@/components/imprint/ImprintHeader.astro';
+import PhraseText from '@/components/ui/PhraseText.astro';
+import ImprintShell from '@/components/imprint/ImprintShell.astro';
+import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
+import { getImprintCopy, sortImprintJournals } from '@/lib/content/imprint-routes';
 import type { Imprint, Journal } from '@/types';
-import { getNavigationLabels } from '@/i18n/navigation';
-import { localizePath } from '@/i18n/utils';
-import { imprintText } from '@/i18n/imprints';
 
-interface Props {
-  imprint: Imprint;
-  journals: Journal[];
-}
 
-const { imprint, journals } = Astro.props;
-const journalOrder = ['healthnexus', 'hndh', 'hncbt'];
-const activeJournals = journalOrder
-  .map((slug) => journals.find((journal) => journal.slug === slug && journal.status === 'active' && journal.cover))
-  .filter((journal): journal is Journal => Boolean(journal));
-const heroJournal = activeJournals.find((journal) => journal.slug === 'healthnexus') ?? activeJournals[0];
-const heroCoverAsset = getJournalCoverAsset(heroJournal?.cover);
-
-const journalMeta = new Map([
-  ['healthnexus', {
-    label: 'Interdisciplinary medical research journal',
-    summary: 'Integrating clinical research, population health and health systems.',
-  }],
-  ['hndh', {
-    label: 'Digital health and medical AI',
-    summary: 'Advancing human-centred technology for healthier lives.',
-  }],
-  ['hncbt', {
-    label: 'Cancer biology and therapeutics',
-    summary: 'From mechanisms to meaningful therapies.',
-  }],
-]);
-
-const fields = [
-  { key: 'clinical', title: 'Clinical Medicine', body: 'From evidence to better care.', accent: 'teal' },
-  { key: 'public', title: 'Public Health', body: 'Healthier populations, stronger societies.', accent: 'blue' },
-  { key: 'digital', title: 'Digital Health', body: 'Technology for human impact.', accent: 'aqua' },
-  { key: 'ai', title: 'Medical AI', body: 'Augmenting insight, improving outcomes.', accent: 'coral' },
-  { key: 'cancer', title: 'Cancer Biology', body: 'From discovery to new possibilities.', accent: 'deep' },
-  { key: 'translational', title: 'Translational Research', body: 'Bridging science and real-world change.', accent: 'aqua' },
-];
-
+interface Props { imprint: Imprint; journals: Journal[] }
+const { imprint } = Astro.props;
+const journals = sortImprintJournals('health-nexus', Astro.props.journals);
+const { tx, join, items, href } = getImprintCopy('health-nexus', Astro.currentLocale ?? 'en');
+const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital', 'ai', 'cancer', 'translational'] });
 const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
-const currentPath = Astro.url.pathname;
-const locale = Astro.currentLocale ?? 'en';
-const tx = (key: string, fallback: string) => imprintText('health-nexus', locale, key, fallback);
-const pageDescription = tx('pageDescription', 'Health Nexus is Panorama Scholarly Group’s imprint for interdisciplinary medical, public health, and health sciences research.');
-const labels = getNavigationLabels(locale);
-const localizedBasePath = localizePath('/imprints/health-nexus/', locale);
-const imprintNav = [
-  { label: labels.home, href: localizedBasePath, current: true },
-  { label: labels.journals, href: localizePath('/imprints/health-nexus/journals/', locale) },
-  { label: labels.research, href: localizePath('/imprints/health-nexus/research/', locale) },
-  { label: labels.forAuthors, href: localizePath('/imprints/health-nexus/for-authors/', locale) },
-  { label: labels.about, href: localizePath('/imprints/health-nexus/about/', locale) },
-];
-const footerNav = imprintNav.map(({ label, href }) => ({ label, href }));
 ---
-
-<BaseLayout
-  title="Health Nexus"
-  description={pageDescription}
-  path="/imprints/health-nexus/"
-  locale={locale}
-  showChrome={false}
->
-  <div class="health-nexus-page" data-imprint-theme="health-nexus">
-    <ImprintHeader imprint={imprint} links={imprintNav} locale={locale} currentPath={currentPath} />
-
-    <main>
-      <section class="health-nexus-hero" aria-labelledby="health-nexus-hero-title">
-        <Image
-          class="health-nexus-hero__wallpaper"
-          src={wallpaper}
-          alt=""
-          width={3840}
-          height={2160}
-          widths={[960, 1440, 1920, 2880, 3840]}
-          sizes="100vw"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <div class="health-nexus-hero__shade" aria-hidden="true"></div>
-
-        <div class="health-nexus-shell health-nexus-hero__inner">
-          <div class="health-nexus-hero__copy">
-            <p class="health-nexus-kicker">{tx('heroKicker', 'Research for a healthier tomorrow')}</p>
-            <h1 id="health-nexus-hero-title"><PhraseText text={tx('heroTitleOne', 'Where evidence')} /><br /><PhraseText text={tx('heroTitleTwo', 'meets lived health')} /></h1>
-            <p class="health-nexus-hero__lede"><PhraseText text={tx('heroLede', 'An interdisciplinary home for research at the intersection of medicine, public health and the health sciences.')} /></p>
-            <div class="health-nexus-actions">
-              <a class="health-nexus-button health-nexus-button--primary" data-action="primary" href={localizePath('/imprints/health-nexus/journals/', locale)}>{tx('exploreJournals', 'Explore the journals')}</a>
-              <a class="health-nexus-link health-nexus-link--inverse" data-action="secondary" href={localizePath('/imprints/health-nexus/for-authors/', locale)}>{tx('submitResearch', 'Submit your research')}</a>
-            </div>
-            <div class="health-nexus-hero__keywords" aria-label="Health Nexus themes">
-              <span>{tx('keywordPeople', 'People')}</span><span aria-hidden="true">|</span><span>{tx('keywordEvidence', 'Evidence')}</span><span aria-hidden="true">|</span><span>{tx('keywordSystems', 'Systems')}</span><span aria-hidden="true">|</span><span>{tx('keywordHealth', 'Better health')}</span>
-            </div>
-          </div>
-
-          {heroJournal && (
-            <a class="health-nexus-hero__cover-link" href={heroJournal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${heroJournal.title} website`}>
-              {heroCoverAsset ? (
-                <Image
-                  class="health-nexus-hero__cover"
-                  src={heroCoverAsset}
-                  alt={`${heroJournal.title} cover`}
-                  width={495}
-                  height={700}
-                  widths={[240, 320, 495, 640]}
-                  sizes="(max-width: 639px) 14rem, (max-width: 1023px) 17rem, 22rem"
-                  loading="eager"
-                />
-              ) : (
-                <Image class="health-nexus-hero__cover" src={heroJournal.cover!} alt={`${heroJournal.title} cover`} width={495} height={700} loading="eager" />
-              )}
-            </a>
-          )}
-
-          <aside class="health-nexus-hero__side-note" aria-label="Health Nexus principles">
-            <span>{tx('principleDiscovery', 'Discovery')}</span>
-            <span>{tx('principleConnection', 'Connection')}</span>
-            <span>{tx('principleImpact', 'Real-world impact')}</span>
-            <span class="health-nexus-hero__quote">{tx('quoteOne', 'A more connected')}<br />{tx('quoteTwo', 'healthier tomorrow.')}</span>
-          </aside>
-        </div>
-      </section>
-
-      <section id="journals" class="health-nexus-journals" aria-labelledby="health-nexus-journals-title">
-        <div class="health-nexus-shell">
-          <div class="health-nexus-section-bar">
-            <p class="health-nexus-kicker">{tx('journalsKicker', 'Our journal family')}</p>
-            <span class="health-nexus-section-bar__line" aria-hidden="true"></span>
-          </div>
-
-          <div class="health-nexus-journals__layout">
-            <div class="health-nexus-journals__intro">
-              <h2 id="health-nexus-journals-title">{tx('journalsTitleOne', 'Distinct perspectives.')}<br />{tx('journalsTitleTwo', 'A shared purpose.')}</h2>
-              <span class="health-nexus-rule" aria-hidden="true"></span>
-              <p>{tx('journalsBody', 'Health Nexus advances rigorous, interdisciplinary research across the full spectrum of human health and society.')}</p>
-              <a class="health-nexus-link" href={localizePath('/imprints/health-nexus/journals/', locale)}>{tx('viewAllJournals', 'View all Health Nexus journals')}</a>
-            </div>
-
-            <div class="health-nexus-journal-rail">
-              {activeJournals.map((journal, index) => {
-                const meta = journalMeta.get(journal.slug);
-                const coverAsset = getJournalCoverAsset(journal.cover);
-                return (
-                  <article class="health-nexus-journal-entry">
-                    <div class="health-nexus-journal-entry__marker" aria-hidden="true">
-                      <span>{String(index + 1).padStart(2, '0')}</span>
-                    </div>
-                    <a class="health-nexus-journal-entry__cover-link" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${journal.title} website`}>
-                      {coverAsset ? (
-                        <Image
-                          class="health-nexus-journal-entry__cover"
-                          src={coverAsset}
-                          alt={`${journal.title} cover`}
-                          width={495}
-                          height={700}
-                          widths={[160, 240, 320, 495]}
-                          sizes="(max-width: 639px) 11rem, (max-width: 1023px) 14rem, 13rem"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <Image class="health-nexus-journal-entry__cover" src={journal.cover!} alt={`${journal.title} cover`} width={495} height={700} loading="lazy" />
-                      )}
-                    </a>
-                    <p class="health-nexus-journal-entry__label">{tx(`journal.${journal.slug}.label`, meta?.label ?? journal.disciplines.join(' · '))}</p>
-                    <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
-                    <p class="health-nexus-journal-entry__summary">{tx(`journal.${journal.slug}.summary`, meta?.summary ?? journal.description ?? 'Rigorous research for healthier lives and stronger communities.')}</p>
-                    <a class="health-nexus-link" href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{tx('viewJournal', 'View journal')}</a>
-                  </article>
-                );
-              })}
-            </div>
+<ImprintShell imprint={imprint} title="Health Nexus" description={tx('pageDescription')}>
+  <main>
+    <section class="hx-top">
+      <Image class="hx-top__img" src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
+      <div class="im-wrap hx-top__grid">
+        <div class="hx-top__copy">
+          <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
+          <p class="im-lede"><PhraseText text={tx('heroLede')} /></p>
+          <div class="im-actions">
+            <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
+            <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="research" class="health-nexus-purpose" aria-labelledby="health-nexus-purpose-title">
-        <Image class="health-nexus-purpose__wallpaper" src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880, 3840]} sizes="100vw" loading="lazy" />
-        <div class="health-nexus-purpose__shade" aria-hidden="true"></div>
-        <div class="health-nexus-shell health-nexus-purpose__inner">
-          <div>
-            <p class="health-nexus-kicker">{tx('purposeKicker', 'Our purpose')}</p>
-            <h2 id="health-nexus-purpose-title"><PhraseText text={tx('purposeTitle', 'Health is a system, not a silo')} /></h2>
-          </div>
-          <div class="health-nexus-purpose__body">
-            <p>{tx('purposeBody', 'We publish research that connects clinical care, population health, data and society — because real progress happens at the intersections.')}</p>
-            <div class="health-nexus-purpose__signals" aria-label="Health Nexus commitments">
-              <span>{tx('signalBroad', 'Broad perspectives')}</span>
-              <span>{tx('signalRigorous', 'Rigorous scholarship')}</span>
-              <span>{tx('signalImpact', 'Greater impact')}</span>
-            </div>
-          </div>
+    <section class="im-sec">
+      <div class="im-wrap">
+        <div class="hx-head">
+          <h2 class="im-h2">{tx('journalsTitleOne')}<br />{tx('journalsTitleTwo')}</h2>
+          <p class="im-text">{tx('journalsBody')}</p>
         </div>
-      </section>
+        <ul class="hx-journals" role="list">
+          {journals.map((journal) => {
+            const cover = getJournalCoverAsset(journal.cover);
+            return (
+              <li>
+                <a class="im-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 48rem) 40vw, 380px" loading="lazy" />}</a>
+                <div>
+                  <p class="im-label">{tx(`journal.${journal.slug}.label`)}</p>
+                  <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
+                  <p class="hx-sum">{tx(`journal.${journal.slug}.summary`)}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
 
-      <section class="health-nexus-fields" aria-labelledby="health-nexus-fields-title">
-        <div class="health-nexus-shell">
-          <div class="health-nexus-section-bar">
-            <p id="health-nexus-fields-title" class="health-nexus-kicker">{tx('fieldsKicker', 'Fields of inquiry')}</p>
-            <p class="health-nexus-section-bar__aside">{tx('fieldsMeta', 'Interdisciplinary today. Healthier tomorrow.')}</p>
-          </div>
-          <div class="health-nexus-field-grid">
-            {fields.map((field) => (
-              <article class={`health-nexus-field health-nexus-field--${field.accent}`}>
-                <span class="health-nexus-field__marker" aria-hidden="true"></span>
-                <h3><PhraseText text={tx(`field.${field.key}.title`, field.title)} /></h3>
-                <p>{tx(`field.${field.key}.body`, field.body)}</p>
-              </article>
+    <!-- "Health is a system, not a silo": six fields joined to one centre. -->
+    <section class="im-tint im-sec">
+      <div class="im-wrap">
+        <div class="hx-system">
+          <svg viewBox="0 0 1200 660" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {[[330, 110], [330, 330], [330, 550], [870, 110], [870, 330], [870, 550]].map(([x, y]) => (
+              <path d={`M${x} ${y}C${x < 600 ? 450 : 750} ${y} ${x < 600 ? 450 : 750} 330 600 330`} fill="none" stroke="var(--imprint-primary)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
             ))}
+          </svg>
+          <div class="hx-core">
+            <h2 class="im-h2"><PhraseText text={tx('purposeTitle')} /></h2>
           </div>
+          <ul role="list">
+            {fields.map((field) => <li><h3><PhraseText text={field.title} /></h3><p>{field.body}</p></li>)}
+          </ul>
         </div>
-      </section>
+        <div class="hx-why"><p class="im-lede">{tx('purposeBody')}</p><a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a></div>
+      </div>
+    </section>
 
-      <section id="authors" class="health-nexus-authors" aria-labelledby="health-nexus-authors-title">
-        <Image class="health-nexus-authors__wallpaper" src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880, 3840]} sizes="100vw" loading="lazy" />
-        <div class="health-nexus-shell health-nexus-authors__inner">
-          <div class="health-nexus-authors__heading">
-            <p class="health-nexus-kicker">{tx('authorsKicker', 'For authors')}</p>
-            <h2 id="health-nexus-authors-title">{tx('authorsTitleOne', 'Share your research')}<br />{tx('authorsTitleTwo', 'with a broader tomorrow')}</h2>
-          </div>
-          <div class="health-nexus-authors__copy">
-            <p>{tx('authorsBody', 'We welcome original research, reviews and perspectives that advance understanding and improve health across disciplines and communities.')}</p>
-            <div class="health-nexus-actions">
-              <a class="health-nexus-button health-nexus-button--primary" data-action="primary" href={localizePath('/publishing/', locale)}>{tx('submitResearch', 'Submit your research')}</a>
-              <a class="health-nexus-link" data-action="secondary" href={localizePath('/publishing/', locale)}>{tx('authorGuidelines', 'Author guidelines')}</a>
-            </div>
-          </div>
-          <blockquote>{tx('authorsQuoteOne', 'Ideas today.')}<br />{tx('authorsQuoteTwo', 'Healthier tomorrow.')}</blockquote>
+    <ImprintLatest journals={journals} />
+
+    <section class="hx-close">
+      <div class="im-wrap hx-close__box im-dark">
+        <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
+        <p class="im-text">{tx('authorsBody')}</p>
+        <div class="im-actions">
+          <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
+          <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
         </div>
-      </section>
-    </main>
-
-    <ImprintFooter
-      imprint={imprint}
-      links={footerNav}
-      locale={locale}
-      theme="dark"
-      tagline={tx('footerTagline', 'Interdisciplinary research for healthier lives.')}
-    />
-  </div>
-</BaseLayout>
-
+      </div>
+    </section>
+  </main>
+</ImprintShell>
 <style>
-  .health-nexus-page {
-    /* Mapped onto the Health Nexus theme in src/styles/imprint-themes.css */
-    --hn-deep: var(--imprint-primary);
-    --hn-deeper: var(--imprint-deep);
-    --hn-ink: var(--imprint-deeper);
-    --hn-ink-soft: var(--imprint-text-soft);
-    --hn-paper: var(--imprint-paper);
-    --hn-paper-deep: var(--imprint-tint);
-    --hn-line: var(--imprint-line);
-    --hn-cyan: var(--imprint-primary);
-    --hn-cyan-light: var(--imprint-accent-light);
-    --hn-coral: var(--imprint-secondary);
-    --hn-field-blue: color-mix(in srgb, var(--imprint-primary) 62%, var(--imprint-paper));
-    --imprint-accent: var(--hn-deep);
-    --hn-shell: min(100% - 7rem, 1480px);
-    background: var(--hn-paper);
-    color: var(--hn-ink);
-    overflow: hidden;
+  h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; }
+  .hx-top { position: relative; overflow: hidden; background: #F4F7F5; }
+  :global(.hx-top__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 60%; }
+  :global([dir='rtl'] .hx-top__img) { transform: scaleX(-1); }
+  .hx-top__grid { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: clamp(36rem, 54vw, 48rem); padding-block: clamp(3rem, 6vw, 5rem); }
+  .hx-top__copy { grid-column: 2; color: var(--imprint-deeper); }
+  .hx-top__copy .im-lede { max-width: 34rem; margin-block: 1.5rem 2rem; }
+  .hx-top__copy .im-btn--line { background: rgb(255 255 255 / 0.75); }
+  .hx-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
+  .hx-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+  /* The flagship title at full height, its two companions beside it. */
+  .hx-journals { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 6vw, 5rem); margin: 0; padding: 0; list-style: none; }
+  .hx-journals li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+  .hx-journals li:first-child { grid-row: span 2; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: end; }
+  .hx-journals li:first-child h3 { font-size: 2.25rem; line-height: 1.22; }
+  .hx-journals li h3:lang(ar) { line-height: 1.45; }
+  .hx-journals .im-label { margin-bottom: 0.5rem; }
+  .hx-journals h3 a { color: inherit; text-decoration: none; }
+  .hx-journals h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .hx-sum { margin: 0.5rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.6 var(--font-body); }
+  .hx-system { position: relative; }
+  .hx-system svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hx-core { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: clamp(15rem, 25vw, 20rem); aspect-ratio: 1; padding: 2rem; color: #fff; text-align: center; background: var(--imprint-primary); border-radius: 50%; box-shadow: 0 0 0 14px var(--imprint-tint), 0 0 0 15px var(--imprint-primary); transform: translate(-50%, -50%); }
+  .hx-core .im-h2 { font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.25; }
+  .hx-core .im-h2:lang(ar) { line-height: 1.45; }
+  .hx-system ul { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 27.5%)); grid-template-rows: repeat(3, 13.75rem); grid-auto-flow: column; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
+  .hx-system li { align-self: center; padding: 1.25rem 1.375rem; background: var(--imprint-paper); border: 1px solid var(--imprint-line); }
+  .hx-system li p { margin: 0.375rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.55 var(--font-body); }
+  .hx-why { max-width: 44rem; margin: 2.5rem auto 0; text-align: center; }
+  .hx-why .im-go { margin-top: 0.75rem; }
+  .hx-close { padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .hx-close__box { width: min(100% - 2 * var(--p-gutter-mobile), 76rem); padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 6vw, 5rem); text-align: center; }
+  .hx-close__box .im-text { max-width: 40rem; margin: 1.25rem auto 2rem; color: rgb(255 255 255 / 0.86); }
+  .hx-close__box .im-actions { justify-content: center; }
+  @media (max-width: 56rem) {
+    .hx-head, .hx-journals { grid-template-columns: minmax(0, 1fr); }
+    .hx-journals li:first-child { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; }
+    .hx-journals li:first-child h3 { font-size: 1.75rem; }
+    .hx-system svg { display: none; }
+    .hx-core { position: static; width: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; transform: none; }
+    .hx-system ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; gap: 1px; background: var(--imprint-line); }
+    .hx-system li { align-self: stretch; border: 0; }
+    .hx-top__grid { grid-template-columns: minmax(0, 1fr); min-height: 50rem; }
+    .hx-top__copy { grid-column: 1; }
+    :global(.hx-top__img) { object-position: 78% 100%; }
   }
-
-  .health-nexus-shell { width: var(--hn-shell); margin-inline: auto; }
-
-  .health-nexus-hero {
-    position: relative;
-    isolation: isolate;
-    min-height: clamp(32rem, 38vw, 40rem);
-    overflow: hidden;
-    color: var(--hn-paper);
-    background: var(--hn-deeper);
-  }
-
-  .health-nexus-hero__wallpaper,
-  .health-nexus-purpose__wallpaper,
-  .health-nexus-authors__wallpaper {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .health-nexus-hero__wallpaper { object-position: center; opacity: 0.96; }
-
-  .health-nexus-hero__shade {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    z-index: -1;
-    width: 54%;
-    background: color-mix(in srgb, var(--hn-deeper) 91%, transparent);
-  }
-
-  .health-nexus-hero__inner {
-    position: relative;
-    min-height: clamp(32rem, 38vw, 40rem);
-  }
-
-  .health-nexus-hero__copy {
-    position: relative;
-    z-index: 2;
-    width: min(54%, 47rem);
-    padding-block: clamp(2.5rem, 4vw, 4rem) 2.5rem;
-  }
-
-  .health-nexus-kicker {
-    margin: 0;
-    color: var(--hn-deep);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1.4;
-  }
-
-  .health-nexus-hero .health-nexus-kicker,
-  .health-nexus-purpose .health-nexus-kicker { color: var(--hn-cyan-light); }
-
-  .health-nexus-hero h1 {
-    max-width: 17ch;
-    margin: 1.25rem 0 1.5rem;
-    color: var(--hn-paper);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 5.2vw, 3.75rem);
-    font-weight: 500;
-    letter-spacing: var(--ls-tight);
-    line-height: 0.9;
-  }
-
-  .health-nexus-hero__lede {
-    max-width: 31rem;
-    margin: 0;
-    color: color-mix(in srgb, var(--hn-paper) 88%, transparent);
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.45vw, 1.35rem);
-    line-height: 1.38;
-  }
-
-  .health-nexus-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--p-action-row-gap);
-    margin-top: 2rem;
-  }
-
-  .health-nexus-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: var(--p-action-height);
-    padding: var(--p-action-pad-y) var(--p-action-pad-x);
-    border: 1px solid var(--hn-cyan);
-    border-radius: var(--p-radius-button);
-    color: var(--hn-ink);
-    font-size: var(--p-action-font-size);
-    font-weight: var(--p-action-font-weight);
-    letter-spacing: var(--p-action-letter-spacing);
-    line-height: 1.2;
-    text-decoration: none;
-    transition: background-color var(--p-duration-base) var(--p-ease-standard), color var(--p-duration-base) var(--p-ease-standard), border-color var(--p-duration-base) var(--p-ease-standard), transform var(--p-duration-fast) var(--p-ease-decelerate);
-  }
-
-  .health-nexus-button:hover,
-  .health-nexus-button:focus-visible { transform: translateY(-1px); }
-
-  .health-nexus-button--primary { background: var(--hn-deep); color: var(--imprint-on-primary); }
-  .health-nexus-button--primary:hover,
-  .health-nexus-button--primary:focus-visible { background: var(--imprint-primary-hover); border-color: var(--imprint-primary-hover); color: var(--imprint-on-primary); }
-  .health-nexus-hero .health-nexus-button--primary { border-color: var(--hn-cyan-light); background: var(--hn-cyan-light); color: var(--hn-ink); }
-  .health-nexus-hero .health-nexus-button--primary:hover,
-  .health-nexus-hero .health-nexus-button--primary:focus-visible { border-color: var(--hn-paper); background: var(--hn-paper); color: var(--hn-ink); }
-
-  .health-nexus-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: fit-content;
-    border-bottom: 1px solid var(--hn-deep);
-    color: var(--hn-deep);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    line-height: 1.8;
-    text-decoration: none;
-    transition: color var(--p-duration-base) var(--p-ease-standard), border-color var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .health-nexus-link:hover,
-  .health-nexus-link:focus-visible { border-color: var(--hn-coral); color: var(--hn-coral); }
-
-  .health-nexus-link--inverse { border-color: var(--hn-paper); color: var(--hn-paper); }
-  .health-nexus-link--inverse:hover,
-  .health-nexus-link--inverse:focus-visible { border-color: var(--hn-cyan-light); color: var(--hn-cyan-light); }
-
-  .health-nexus-actions .health-nexus-link {
-    min-height: var(--p-action-height);
-    padding-block: 0;
-    font-size: var(--p-action-font-size);
-    font-weight: var(--p-action-font-weight);
-    letter-spacing: var(--p-action-letter-spacing);
-    line-height: 1.2;
-  }
-
-  .health-nexus-hero__keywords {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: clamp(2rem, 4vw, 4rem);
-    color: color-mix(in srgb, var(--hn-paper) 75%, transparent);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1.4;
-  }
-
-  .health-nexus-hero__cover-link {
-    position: absolute;
-    inset-block-start: 7%;
-    inset-inline-start: 57%;
-    z-index: 1;
-    width: clamp(13rem, 22vw, 19rem);
-    transition: transform var(--p-duration-slow) var(--p-ease-decelerate);
-  }
-
-  .health-nexus-hero__cover-link:hover,
-  .health-nexus-hero__cover-link:focus-visible { transform: translateY(-0.125rem) rotate(0.6deg); }
-
-  .health-nexus-hero__cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 495 / 700;
-    object-fit: cover;
-    box-shadow: 1.2rem 1.6rem 2.2rem color-mix(in srgb, var(--hn-ink) 28%, transparent), 0.1rem 0.1rem 0 color-mix(in srgb, var(--hn-ink) 24%, transparent);
-  }
-
-  .health-nexus-hero__side-note {
-    position: absolute;
-    inset-block-start: 18%;
-    inset-inline-end: 0;
-    display: grid;
-    gap: 0.5rem;
-    width: 9.5rem;
-    /* The wallpaper is pale on this side, so the note reads in ink. */
-    color: var(--hn-ink);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1.45;
-  }
-
-  .health-nexus-hero__side-note::after {
-    width: 2.2rem;
-    height: 1px;
-    margin-top: 0.75rem;
-    background: var(--hn-cyan);
-    content: '';
-  }
-
-  .health-nexus-hero__quote {
-    margin-top: 4rem;
-    color: var(--hn-deep);
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: var(--ls-tight);
-    line-height: 1.2;
-    text-transform: none;
-  }
-
-  .health-nexus-journals,
-  .health-nexus-fields { background: var(--hn-paper); }
-
-  .health-nexus-journals { padding-block: clamp(2.25rem, 3.5vw, 3.5rem) clamp(2.5rem, 4vw, 4rem); }
-
-  .health-nexus-section-bar {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--hn-line);
-  }
-
-  .health-nexus-section-bar__line {
-    display: block;
-    width: 2.6rem;
-    height: 1px;
-    background: var(--hn-deep);
-  }
-
-  .health-nexus-section-bar__aside {
-    margin: 0 0 0 auto;
-    color: var(--hn-ink-soft);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-
-  .health-nexus-journals__layout {
-    display: grid;
-    grid-template-columns: minmax(14rem, 0.78fr) minmax(0, 2.22fr);
-    gap: clamp(2.5rem, 5vw, 5.5rem);
-    padding-top: 1.25rem;
-  }
-
-  .health-nexus-journals__intro h2 {
-    max-width: 20ch;
-    margin: 0;
-    color: var(--hn-ink);
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: 500;
-    letter-spacing: var(--ls-tight);
-    line-height: 0.92;
-    overflow-wrap: normal;
-    word-break: normal;
-  }
-
-  .health-nexus-rule {
-    display: block;
-    width: 2.8rem;
-    height: 2px;
-    margin-block: 2rem 1.25rem;
-    background: var(--hn-cyan);
-  }
-
-  .health-nexus-journals__intro > p {
-    max-width: 17rem;
-    margin: 0;
-    color: var(--hn-ink-soft);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .health-nexus-journal-rail {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    position: relative;
-  }
-
-  .health-nexus-journal-entry {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding-inline: clamp(1rem, 1.7vw, 1.5rem);
-  }
-
-  .health-nexus-journal-entry__marker {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    height: 1rem;
-    margin-bottom: 1rem;
-    color: var(--hn-ink-soft);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .health-nexus-journal-entry__marker::before {
-    width: 0.6rem;
-    height: 0.5rem;
-    border: 2px solid var(--hn-cyan);
-    border-radius: 50%;
-    background: var(--hn-paper);
-    content: '';
-  }
-
-  .health-nexus-journal-entry:nth-child(1) .health-nexus-journal-entry__marker::before { border-color: var(--hn-deep); }
-  .health-nexus-journal-entry:nth-child(3) .health-nexus-journal-entry__marker::before { border-color: var(--hn-coral); }
-
-  .health-nexus-journal-entry__cover-link {
-    display: block;
-    width: min(100%, 11.75rem);
-    margin-bottom: 1rem;
-    transition: transform var(--p-duration-base) var(--p-ease-decelerate);
-  }
-
-  .health-nexus-journal-entry__cover-link:hover,
-  .health-nexus-journal-entry__cover-link:focus-visible { transform: translateY(-0.125rem); }
-
-  .health-nexus-journal-entry__cover { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; box-shadow: 0 0.55rem 1rem color-mix(in srgb, var(--hn-ink) 16%, transparent); }
-
-  .health-nexus-journal-entry__label {
-    max-width: 17rem;
-    margin: 0 0 0.5rem;
-    color: var(--hn-deep);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1.4;
-  }
-
-  .health-nexus-journal-entry h3 {
-    max-width: 16rem;
-    margin: 0;
-    color: var(--hn-ink);
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1.55vw, 1.55rem);
-    font-weight: 500;
-    letter-spacing: var(--ls-tight);
-    line-height: 1.05;
-  }
-
-  .health-nexus-journal-entry h3 a { color: inherit; text-decoration: none; }
-  .health-nexus-journal-entry h3 a:hover { color: var(--hn-deep); }
-
-  .health-nexus-journal-entry__summary {
-    max-width: 17rem;
-    margin: 0.75rem 0 0;
-    color: var(--hn-ink-soft);
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    line-height: 1.35;
-  }
-
-  .health-nexus-journal-entry > .health-nexus-link {
-    margin-top: auto;
-    padding-top: 1.25rem;
-  }
-
-  .health-nexus-purpose {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: var(--hn-deeper);
-    color: var(--hn-paper);
-  }
-
-  .health-nexus-purpose__wallpaper { opacity: 0.24; mix-blend-mode: screen; object-position: left center; }
-  .health-nexus-purpose__shade { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--hn-deeper) 76%, transparent); }
-
-  .health-nexus-purpose__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 0.65fr);
-    gap: clamp(3rem, 7vw, 8rem);
-    align-items: center;
-    min-height: clamp(12.5rem, 14vw, 17rem);
-    padding-block: clamp(2rem, 3.2vw, 3.25rem);
-  }
-
-  .health-nexus-purpose h2 {
-    max-width: none;
-    margin: 1rem 0 0;
-    color: var(--hn-paper);
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 3.15vw, 2.75rem);
-    font-weight: 500;
-    letter-spacing: var(--ls-tight);
-    line-height: 0.92;
-  }
-
-  .health-nexus-purpose__body { padding-inline-start: clamp(1.5rem, 3vw, 3rem); border-inline-start: 1px solid color-mix(in srgb, var(--hn-paper) 35%, transparent); }
-
-  .health-nexus-purpose__body > p {
-    max-width: 32rem;
-    margin: 0;
-    color: color-mix(in srgb, var(--hn-paper) 88%, transparent);
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 1.35vw, 1.25rem);
-    line-height: 1.35;
-  }
-
-  .health-nexus-purpose__signals {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    color: var(--hn-cyan-light);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .health-nexus-purpose__signals span::before { display: inline-block; width: 1.8rem; height: 1px; margin: 0 0.75rem 0.25rem 0; background: var(--hn-cyan-light); content: ''; }
-
-  .health-nexus-fields { padding-block: clamp(1.75rem, 2.8vw, 2.75rem); }
-
-  .health-nexus-field-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-top: 1rem;
-  }
-
-  .health-nexus-field { position: relative; min-width: 0; padding: 0.75rem clamp(0.75rem, 1.4vw, 1.25rem); border-inline-start: 1px solid var(--hn-line); }
-  .health-nexus-field:first-child { padding-inline-start: 0; border-inline-start: 0; }
-  .health-nexus-field:last-child { border-inline-end: 1px solid var(--hn-line); }
-
-  .health-nexus-field__marker { display: block; width: 0.62rem; height: 2.25rem; margin-bottom: 0.75rem; border-inline-start: 2px solid var(--hn-cyan); border-block-start: 2px solid var(--hn-cyan); }
-  .health-nexus-field__marker::before { display: block; width: 0.58rem; height: 0.5rem; margin: -0.25rem 0 0 -0.5rem; border-radius: 50%; background: var(--hn-cyan); content: ''; }
-  .health-nexus-field--blue .health-nexus-field__marker { border-color: var(--hn-field-blue); }
-  .health-nexus-field--blue .health-nexus-field__marker::before { background: var(--hn-field-blue); }
-  .health-nexus-field--coral .health-nexus-field__marker { border-color: var(--hn-coral); }
-  .health-nexus-field--coral .health-nexus-field__marker::before { background: var(--hn-coral); }
-  .health-nexus-field--deep .health-nexus-field__marker { border-color: var(--hn-deeper); }
-  .health-nexus-field--deep .health-nexus-field__marker::before { background: var(--hn-deeper); }
-
-  .health-nexus-field h3 { max-width: 9rem; margin: 0; color: var(--hn-ink); font-family: var(--font-display); font-size: clamp(0.98rem, 1.25vw, 1.2rem); font-weight: 600; letter-spacing: var(--ls-tight); line-height: 1.05; }
-  .health-nexus-field p { max-width: 10rem; margin: 0.75rem 0 0; color: var(--hn-ink-soft); font-family: var(--font-display); font-size: var(--fs-caption); line-height: 1.35; }
-
-  .health-nexus-authors { position: relative; isolation: isolate; overflow: hidden; background: var(--hn-paper-deep); }
-  .health-nexus-authors__wallpaper { z-index: -1; opacity: 0.22; object-position: right bottom; mix-blend-mode: multiply; }
-
-  .health-nexus-authors__inner {
-    display: grid;
-    grid-template-columns: minmax(15rem, 1fr) minmax(20rem, 1.15fr) minmax(8rem, 0.45fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    align-items: center;
-    padding-block: clamp(2rem, 3.2vw, 3.25rem);
-  }
-
-  .health-nexus-authors__heading { padding-inline-end: clamp(1.5rem, 3vw, 3rem); border-inline-end: 1px solid var(--hn-line); }
-  .health-nexus-authors h2 { max-width: 20ch; margin: 1rem 0 0; color: var(--hn-ink); font-family: var(--font-display); font-size: clamp(1.8rem, 2.4vw, 2.75rem); font-weight: 500; letter-spacing: var(--ls-tight); line-height: 0.95; }
-  .health-nexus-authors__copy { max-width: 33rem; }
-  .health-nexus-authors__copy > p { margin: 0; color: var(--hn-ink-soft); font-family: var(--font-display); font-size: 1rem; line-height: 1.4; }
-  .health-nexus-authors blockquote { margin: 0; color: var(--hn-deep); font-family: var(--font-display); font-size: clamp(1.35rem, 2vw, 2rem); font-style: italic; line-height: 1.1; }
-
-  @media (max-width: 1080px) {
-    .health-nexus-page { --hn-shell: min(100% - 4rem, 1480px); }
-    .health-nexus-hero__side-note { inset-inline-end: 1rem; width: 7rem; }
-    .health-nexus-field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 2rem; }
-    .health-nexus-field:nth-child(4) { padding-inline-start: 0; border-inline-start: 0; }
-    .health-nexus-field:nth-child(3) { border-inline-end: 1px solid var(--hn-line); }
-    .health-nexus-field:nth-child(4), .health-nexus-field:nth-child(5), .health-nexus-field:nth-child(6) { padding-top: 1rem; }
-  }
-
-  @media (max-width: 760px) {
-    .health-nexus-page { --hn-shell: min(100% - 2.5rem, 42rem); }
-    .health-nexus-hero { min-height: 0; }
-    .health-nexus-hero__wallpaper { object-position: 68% center; }
-    .health-nexus-hero__shade { width: 100%; background: color-mix(in srgb, var(--hn-deeper) 87%, transparent); }
-    .health-nexus-hero__inner { min-height: 0; padding-block: 3.5rem 2.5rem; }
-    .health-nexus-hero__copy { width: 100%; padding: 0; }
-    .health-nexus-hero h1 { max-width: 16ch; font-size: clamp(2.2rem, 10vw, 3rem); }
-    .health-nexus-hero__lede { max-width: 30rem; }
-    .health-nexus-hero__keywords { margin-top: 2.75rem; }
-    .health-nexus-hero__cover-link { position: relative; inset: auto; display: block; width: min(15rem, 64vw); margin: 3rem auto 0; }
-    .health-nexus-hero__side-note { display: none; }
-    .health-nexus-journals__layout { grid-template-columns: 1fr; gap: 2.5rem; }
-    .health-nexus-journals__intro h2 { max-width: 16ch; }
-    .health-nexus-journal-rail { grid-template-columns: 1fr; gap: 2.5rem; }
-    .health-nexus-journal-entry { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: 1rem; padding: 0 0 2.5rem; border: 0; border-bottom: 1px solid var(--hn-line); }
-    .health-nexus-journal-entry:last-child { border-inline-end: 0; }
-    .health-nexus-journal-entry__marker { grid-column: 1 / -1; }
-    .health-nexus-journal-entry__cover-link { grid-row: 2 / span 4; margin: 0; }
-    .health-nexus-journal-entry__label { align-self: end; }
-    .health-nexus-journal-entry h3 { align-self: start; }
-    .health-nexus-journal-entry__summary { align-self: start; }
-    .health-nexus-journal-entry > .health-nexus-link { align-self: start; margin-top: 0.75rem; }
-    .health-nexus-purpose__inner { grid-template-columns: 1fr; gap: 2rem; }
-    .health-nexus-purpose__body { padding-inline-start: 1rem; }
-    .health-nexus-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .health-nexus-field:nth-child(3) { border-inline-end: 0; }
-    .health-nexus-field:nth-child(5) { padding-inline-start: 0; border-inline-start: 0; }
-    .health-nexus-field:nth-child(4) { border-inline-end: 1px solid var(--hn-line); }
-    .health-nexus-field:last-child { border-inline-end: 0; }
-    .health-nexus-authors__inner { grid-template-columns: 1fr; gap: 2rem; }
-    .health-nexus-authors__heading { padding: 0 0 1.5rem; border-inline-end: 0; border-bottom: 1px solid var(--hn-line); }
-    .health-nexus-authors blockquote { padding-top: 1.5rem; border-top: 1px solid var(--hn-line); }
-  }
-
-  @media (max-width: 460px) {
-    .health-nexus-page { --hn-shell: min(100% - 2rem, 42rem); }
-    .health-nexus-actions { align-items: flex-start; flex-direction: column; gap: 1rem; }
-    .health-nexus-section-bar { align-items: flex-start; flex-direction: column; gap: 0.75rem; }
-    .health-nexus-section-bar__aside { margin: 0; }
-    .health-nexus-field-grid { grid-template-columns: 1fr; }
-    .health-nexus-field, .health-nexus-field:nth-child(4), .health-nexus-field:nth-child(5) { padding-inline: 0; border-inline-start: 0; border-inline-end: 0; border-bottom: 1px solid var(--hn-line); }
-    .health-nexus-field:last-child { border-bottom: 0; }
-    .health-nexus-field__marker { margin-bottom: 0.75rem; }
+  @media (max-width: 40rem) {
+    .hx-journals li, .hx-journals li:first-child { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 1.25rem; }
+    .hx-system ul { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

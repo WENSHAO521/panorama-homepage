@@ -1,0 +1,8 @@
+---
+import { imprintArt } from '@/lib/art/imprint-art';
+import type { ImprintSlug } from '@/i18n/imprints';
+
+interface Props { slug: ImprintSlug; seed: number; class?: string; fit?: 'slice' | 'meet' }
+const { slug, seed, class: className, fit = 'slice' } = Astro.props;
+---
+<svg class={className} viewBox="0 0 800 600" preserveAspectRatio={`xMidYMid ${fit}`} fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false" set:html={imprintArt(slug, seed)} />

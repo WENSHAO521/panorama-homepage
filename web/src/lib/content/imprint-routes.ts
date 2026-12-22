@@ -1,84 +1,156 @@
 import { getNavigationLabels } from '@/i18n/navigation';
+import { imprintText, type ImprintSlug } from '@/i18n/imprints';
 import { localizePath } from '@/i18n/utils';
 
-/** Imprints whose Research and For-authors pages use ImprintRouteSectionPage. */
-export type RouteImprint = 'ridgeline' | 'verdant-science';
-type Copy = [key: string, fallback: string];
+export type ImprintSection = 'journals' | 'research' | 'for-authors' | 'about';
 
-interface RouteArea {
-  titleKey: string;
-  title: string;
-  bodyKey: string;
-  body: string;
-  /** Journal slugs that publish in this area. */
-  journals: string[];
+/*
+  Which copy keys (src/i18n/imprints.ts) fill each imprint page. The page
+  components own the layout; the imprints differ only in what they have to say.
+  A title given as several keys is one sentence broken over lines.
+*/
+interface Items { prefix: string; keys: string[]; body?: string }
+interface Closing { kicker?: string; title: string[]; body?: string; links: { key: string; path: string }[] }
+interface ImprintContent {
+  /** Shown first wherever the imprint's journals are listed. */
+  journalOrder: string[];
+  submit: string;
+  journals: { intro?: { title: string; body: string }; closing: Closing };
+  research: {
+    hero: { title: string[]; lede: string };
+    position?: { kicker: string; title: string; bodies: string[] };
+    fields: Items & { kicker: string; meta: string; journals?: Record<string, string[]> };
+    principles?: Items & { kicker?: string; title: string; lede?: string };
+  };
+  authors: { hero: { title: string[]; lede: string }; steps: string[]; standards: string };
+  about: {
+    statement: { kicker: string; title: string; bodies: string[] };
+    items: Items & { kicker: string; lead: string };
+    closing: Closing;
+  };
 }
 
-interface RouteContent {
-  wallpaper: string;
-  research: { title: Copy[]; lede: Copy };
-  authors: { title: Copy[]; lede: Copy };
-  areasKicker: Copy;
-  areasMeta: Copy;
-  areas: RouteArea[];
-  exploreKey: string;
-  submitKey: string;
-  footerTagline: string;
-}
+const journals = (key: string) => ({ key, path: 'journals/' });
+const authors = (key: string) => ({ key, path: 'for-authors/' });
+const research = (key: string) => ({ key, path: 'research/' });
+const editorial = (key: string) => ({ key, path: '/standards/editorial/' });
 
-// Hero copy reuses each landing page's purpose and author blocks, which are
-// already translated for every locale.
-export const routeSectionContent: Record<RouteImprint, RouteContent> = {
+export const imprintContent: Record<ImprintSlug, ImprintContent> = {
   ridgeline: {
-    wallpaper: '/images/publishing/ridgeline-wallpaper-1920.webp',
+    journalOrder: ['afs', 'jesa', 'pfr'],
+    submit: 'submitResearch',
+    journals: { closing: { kicker: 'authorsKicker', title: ['authorsTitleOne', 'authorsTitleTwo'], body: 'authorsBody', links: [authors('submitResearch')] } },
     research: {
-      title: [['purposeTitleOne', 'Knowledge'], ['purposeTitleTwo', 'across disciplines'], ['purposeTitleThree', 'for real-world progress']],
-      lede: ['purposeBody', 'Ridgeline publishes rigorous, independent research at the intersection of technology, engineering and society. The challenges we face require more than single-discipline answers.'],
+      hero: { title: ['purposeTitleOne', 'purposeTitleTwo', 'purposeTitleThree'], lede: 'purposeBody' },
+      fields: {
+        kicker: 'areasKicker', meta: 'areasMeta', prefix: 'section.area.', keys: ['ai', 'engineering', 'sustainability', 'society', 'frontiers'],
+        journals: { ai: ['afs'], engineering: ['jesa'], sustainability: ['pfr'], society: ['afs'], frontiers: ['pfr'] },
+      },
     },
-    authors: {
-      title: [['authorsTitleOne', 'Help shape a more'], ['authorsTitleTwo', 'livable tomorrow']],
-      lede: ['authorsBody', 'We welcome original research, reviews and perspectives from around the world.'],
+    authors: { hero: { title: ['authorsTitleOne', 'authorsTitleTwo'], lede: 'authorsBody' }, steps: ['choose', 'prepare', 'submit'], standards: 'section.authors.standards' },
+    about: {
+      statement: { kicker: 'section.about.purposeKicker', title: 'section.about.purposeTitle', bodies: ['section.about.purposeBodyOne', 'section.about.purposeBodyTwo'] },
+      items: { kicker: 'section.about.principlesKicker', lead: 'section.about.principlesMeta', prefix: 'section.principle.', keys: ['rigour', 'responsibility', 'relevance'] },
+      closing: { kicker: 'section.about.ctaKicker', title: ['section.about.ctaTitle'], links: [journals('exploreJournals'), authors('forAuthors')] },
     },
-    areasKicker: ['areasKicker', 'What we publish'],
-    areasMeta: ['areasMeta', 'Disciplines for a brighter tomorrow.'],
-    areas: [
-      { titleKey: 'section.area.ai.title', title: 'Artificial Intelligence', bodyKey: 'section.area.ai.body', body: 'Methods, systems and social consequences.', journals: ['afs'] },
-      { titleKey: 'section.area.engineering.title', title: 'Engineering Systems', bodyKey: 'section.area.engineering.body', body: 'Design, operation and performance in context.', journals: ['jesa'] },
-      { titleKey: 'section.area.sustainability.title', title: 'Sustainability', bodyKey: 'section.area.sustainability.body', body: 'Evidence for resilient people, institutions and environments.', journals: ['pfr'] },
-      { titleKey: 'section.area.society.title', title: 'Society & Governance', bodyKey: 'section.area.society.body', body: 'Policy, ethics and institutions in practice.', journals: ['afs'] },
-      { titleKey: 'section.area.frontiers.title', title: 'Interdisciplinary Frontiers', bodyKey: 'section.area.frontiers.body', body: 'Research at boundaries where disciplines meet.', journals: ['pfr'] },
-    ],
-    exploreKey: 'exploreJournals',
-    submitKey: 'submitResearch',
-    footerTagline: 'Ideas for a more livable tomorrow.',
+  },
+  'health-nexus': {
+    journalOrder: ['healthnexus', 'hndh', 'hncbt'],
+    submit: 'submitResearch',
+    journals: { closing: { kicker: 'section.journals.closingKicker', title: ['section.journals.closingTitle'], body: 'section.journals.closingBody', links: [authors('submitResearch')] } },
+    research: {
+      hero: { title: ['section.research.title'], lede: 'section.research.lede' },
+      position: { kicker: 'section.research.positionKicker', title: 'section.research.positionTitle', bodies: ['section.research.positionBodyOne', 'section.research.positionBodyTwo'] },
+      fields: { kicker: 'fieldsKicker', meta: 'fieldsMeta', prefix: 'field.', keys: ['clinical', 'public', 'digital', 'ai', 'cancer', 'translational'], journals: { clinical: ['healthnexus'], public: ['healthnexus'], digital: ['hndh'], ai: ['hndh'], cancer: ['hncbt'], translational: ['hncbt'] } },
+      principles: { kicker: 'section.research.approachKicker', title: 'section.research.approachTitle', prefix: 'section.commitment.', keys: ['evidence', 'context', 'responsibility'] },
+    },
+    authors: { hero: { title: ['section.for-authors.title'], lede: 'section.for-authors.lede' }, steps: ['choose', 'prepare', 'submit'], standards: 'section.authors.standards' },
+    about: {
+      statement: { kicker: 'section.about.remitKicker', title: 'section.about.remitTitle', bodies: ['section.about.remitBodyOne', 'section.about.remitBodyTwo'] },
+      items: { kicker: 'section.about.guidesKicker', lead: 'section.about.guidesMeta', prefix: 'section.principle.', keys: ['connected', 'open', 'durable', 'human'] },
+      closing: { kicker: 'section.about.groupKicker', title: ['section.about.groupTitle'], body: 'section.about.groupBody', links: [editorial('section.about.groupLink'), journals('section.about.remitLink')] },
+    },
   },
   'verdant-science': {
-    wallpaper: '/images/publishing/verdant-science-wallpaper-1600.webp',
+    journalOrder: ['csgs', 'fsss', 'rggd', 'ses'],
+    submit: 'submitManuscript',
+    journals: { closing: { kicker: 'section.journals.closingKicker', title: ['section.journals.closingTitle'], body: 'section.journals.closingBody', links: [authors('submitManuscript')] } },
     research: {
-      title: [['researchTitle', 'Research today for a more resilient tomorrow']],
-      lede: ['researchBody', 'Verdant Science publishes rigorous, solution-oriented research that bridges environmental systems, human communities, and long-term planetary wellbeing.'],
+      hero: { title: ['researchTitle'], lede: 'researchBody' },
+      fields: {
+        kicker: 'section.about.fieldsKicker', meta: 'section.about.fieldsMeta', prefix: 'section.field.', keys: ['climate', 'food', 'land', 'rural', 'health'],
+        journals: { climate: ['csgs'], food: ['fsss'], land: ['csgs', 'rggd'], rural: ['rggd'], health: ['ses'] },
+      },
     },
-    authors: {
-      title: [['authorsTitle', 'A trusted home for impactful research']],
-      lede: ['authorsBody', 'We welcome original research, reviews, and perspectives that make complex environmental and life-science questions clearer, more useful, and more open to the communities they affect.'],
+    authors: { hero: { title: ['authorsTitle'], lede: 'authorsBody' }, steps: ['choose', 'prepare', 'submit'], standards: 'section.authors.standards' },
+    about: {
+      statement: { kicker: 'section.about.positionKicker', title: 'section.about.positionTitle', bodies: ['section.about.positionBodyOne', 'section.about.positionBodyTwo'] },
+      items: { kicker: 'section.about.principlesKicker', lead: 'section.about.principlesTitle', prefix: 'section.principle.', keys: ['scope', 'evidence', 'relevance'] },
+      closing: { kicker: 'section.about.authorsKicker', title: ['section.about.authorsTitle'], body: 'section.about.authorsBody', links: [authors('submitManuscript'), editorial('editorialStandards')] },
     },
-    areasKicker: ['section.about.fieldsKicker', 'Fields of inquiry'],
-    areasMeta: ['section.about.fieldsMeta', 'Connected questions across a living planet.'],
-    areas: [
-      { titleKey: 'section.field.climate.title', title: 'Climate and Earth systems', bodyKey: 'section.field.climate.body', body: 'Climate dynamics, sustainability transitions, environmental data, and planetary change.', journals: ['csgs'] },
-      { titleKey: 'section.field.food.title', title: 'Food and agriculture', bodyKey: 'section.field.food.body', body: 'Food safety, resilient supply chains, nutrition, and the future of sustainable production.', journals: ['fsss'] },
-      { titleKey: 'section.field.land.title', title: 'Land and biodiversity', bodyKey: 'section.field.land.body', body: 'Landscapes, ecosystems, conservation, and the relationships that sustain living systems.', journals: ['csgs', 'rggd'] },
-      { titleKey: 'section.field.rural.title', title: 'Rural governance', bodyKey: 'section.field.rural.body', body: 'Institutions, communities, policy, and practical routes to inclusive green development.', journals: ['rggd'] },
-      { titleKey: 'section.field.health.title', title: 'Health and activity', bodyKey: 'section.field.health.body', body: 'Movement, wellbeing, public life, and the social conditions of healthier communities.', journals: ['ses'] },
-    ],
-    exploreKey: 'exploreJournals',
-    submitKey: 'submitManuscript',
-    footerTagline: 'Research for a more resilient world',
+  },
+  charter: {
+    journalOrder: ['jlpcs', 'cropt', 'ggsr', 'jpoii'],
+    submit: 'submitManuscript',
+    journals: { closing: { kicker: 'section.journals.closingKicker', title: ['section.journals.closingTitleOne', 'section.journals.closingTitleTwo'], body: 'section.journals.closingBody', links: [research('section.journals.closingLink')] } },
+    research: {
+      hero: { title: ['section.research.title'], lede: 'section.research.lede' },
+      position: { kicker: 'section.research.positionKicker', title: 'section.research.positionTitle', bodies: ['section.research.positionBodyOne', 'section.research.positionBodyTwo'] },
+      fields: { kicker: 'section.research.fieldsKicker', meta: 'section.research.fieldsMeta', prefix: 'field.', body: 'note', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'] },
+      principles: { kicker: 'section.research.assessKicker', title: 'section.research.assessTitle', lede: 'section.research.assessBody', prefix: 'section.principle.', keys: ['question', 'method', 'context', 'interdisciplinary'] },
+    },
+    authors: { hero: { title: ['section.for-authors.title'], lede: 'section.for-authors.lede' }, steps: ['find', 'argument', 'submit', 'review'], standards: 'section.authors.expectations' },
+    about: {
+      statement: { kicker: 'section.about.remitKicker', title: 'section.about.remitTitle', bodies: ['section.about.remitBodyOne', 'section.about.remitBodyTwo'] },
+      items: { kicker: 'section.about.guidesKicker', lead: 'section.about.guidesMeta', prefix: 'section.commitment.', keys: ['independence', 'responsible', 'publicValue', 'durable'] },
+      closing: { kicker: 'section.about.groupKicker', title: ['section.about.groupTitle'], body: 'section.about.groupBody', links: [editorial('section.about.groupLink'), authors('section.about.contactLink')] },
+    },
+  },
+  threnody: {
+    journalOrder: ['silence', 'resonance', 'tts', 'cprt', 'grhas', 'jdes'],
+    submit: 'submitManuscript',
+    journals: {
+      intro: { title: 'section.journals.programmeTitle', body: 'section.journals.programmeBody' },
+      closing: { kicker: 'section.journals.recordKicker', title: ['section.journals.recordTitleOne', 'section.journals.recordTitleTwo'], body: 'section.journals.recordBody', links: [research('section.journals.recordLink')] },
+    },
+    research: {
+      hero: { title: ['section.research.title'], lede: 'section.research.lede' },
+      position: { kicker: 'section.research.positionKicker', title: 'section.research.positionTitle', bodies: ['section.research.positionBodyOne', 'section.research.positionBodyTwo'] },
+      fields: { kicker: 'section.research.fieldsKicker', meta: 'section.research.fieldsMeta', prefix: 'section.field.', keys: ['history', 'arts', 'belief', 'sound'] },
+      principles: { title: 'section.research.principlesTitle', lede: 'section.research.principlesBody', prefix: 'section.principle.', keys: ['evidence', 'context', 'interdisciplinarity', 'record'] },
+    },
+    authors: { hero: { title: ['section.for-authors.title'], lede: 'section.for-authors.lede' }, steps: ['journal', 'argument', 'submit', 'review'], standards: 'section.authors.expectations' },
+    about: {
+      statement: { kicker: 'section.about.remitKicker', title: 'section.about.remitTitle', bodies: ['section.about.remitBodyOne', 'section.about.remitBodyTwo'] },
+      items: { kicker: 'section.about.guidesKicker', lead: 'section.about.guidesMeta', prefix: 'section.commitment.', keys: ['independence', 'peerReview', 'correction', 'access'] },
+      closing: { kicker: 'section.about.groupKicker', title: ['section.about.groupTitle'], body: 'section.about.groupBody', links: [editorial('section.about.groupLink'), journals('section.about.remitLink')] },
+    },
   },
 };
 
+/** Copy lookups for one imprint in one locale. */
+export function getImprintCopy(slug: ImprintSlug, locale: string) {
+  const joiner = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
+  const tx = (key: string) => imprintText(slug, locale, key, '');
+  return {
+    tx,
+    joiner,
+    join: (keys: string[]) => keys.map(tx).filter(Boolean).join(joiner),
+    count: (n: number, key: string) => `${n}${joiner}${tx(key)}`,
+    items: ({ prefix, keys, body = 'body' }: Items) => keys.map((key) => ({ key, title: tx(`${prefix}${key}.title`), body: tx(`${prefix}${key}.${body}`) })),
+    /** Paths starting with a slash are site paths; others sit under the imprint. */
+    href: (path = '') => localizePath(path.startsWith('/') ? path : `/imprints/${slug}/${path}`, locale),
+  };
+}
+
+export function sortImprintJournals<T extends { slug: string }>(slug: ImprintSlug, list: T[]): T[] {
+  const order = imprintContent[slug].journalOrder;
+  const rank = (item: T) => (order.includes(item.slug) ? order.indexOf(item.slug) : order.length);
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
 /** The five-item imprint menu, pointing at real pages for every item. */
-export function getImprintNavigation(slug: RouteImprint, locale: string) {
+export function getImprintNavigation(slug: ImprintSlug, locale: string) {
   const labels = getNavigationLabels(locale);
   const base = `/imprints/${slug}/`;
   return [

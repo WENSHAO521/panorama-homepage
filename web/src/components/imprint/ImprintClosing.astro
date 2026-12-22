@@ -1,0 +1,31 @@
+---
+import PhraseText from '@/components/ui/PhraseText.astro';
+import type { ImprintSlug } from '@/i18n/imprints';
+import { getImprintCopy } from '@/lib/content/imprint-routes';
+
+interface Props {
+  slug: ImprintSlug;
+  closing: { kicker?: string; title: string[]; body?: string; links: { key: string; path: string }[] };
+}
+const { slug, closing } = Astro.props;
+const { tx, join, href } = getImprintCopy(slug, Astro.currentLocale ?? 'en');
+---
+<section class="im-dark im-sec closing">
+  <div class="im-wrap closing__grid">
+    <div>
+      {closing.kicker && <p class="im-label">{tx(closing.kicker)}</p>}
+      <h2 class="im-h2"><PhraseText text={join(closing.title)} /></h2>
+    </div>
+    <div>
+      {closing.body && <p class="im-text">{tx(closing.body)}</p>}
+      <div class="im-actions">
+        {closing.links.map((link, i) => <a class:list={['im-btn', i > 0 && 'im-btn--line']} href={href(link.path)}>{tx(link.key)}</a>)}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .closing__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .closing .im-text { margin-bottom: 1.75rem; color: rgb(255 255 255 / 0.85); }
+  @media (max-width: 56rem) { .closing__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
