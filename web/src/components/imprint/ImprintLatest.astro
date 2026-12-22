@@ -1,5 +1,4 @@
 ---
-import { bylineAuthors } from '@/lib/authorName.mjs';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import articleData from '@/data/articles.json';
 import { isRetractedArticle } from '@/lib/articleFilter.mjs';
@@ -29,7 +28,7 @@ const authors = (list: string[]) => (list.length > 3 ? `${list.slice(0, 3).join(
             <a href={article.url} target="_blank" rel="noopener noreferrer">
               <span class="latest__meta"><time datetime={article.publishedAt}>{date.format(new Date(`${article.publishedAt}T00:00:00Z`))}</time><span>{article.journal}</span></span>
               <span class="latest__title" dir="auto">{article.title}</span>
-              <span class="latest__authors">{authors(bylineAuthors(article.authors))}</span>
+              <span class="latest__authors">{authors(article.authors)}</span>
               <span class="visually-hidden">({t('common.opensNewTab')})</span>
             </a>
           </li>
