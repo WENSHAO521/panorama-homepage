@@ -26,10 +26,21 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
   variant="doi"
 >
   <Fragment slot="art"><Fragment set:html={`<svg viewBox="0 0 480 220" fill="none"><text x="0" y="110" fill="#C9D5D2" font-family="ui-monospace,Menlo,monospace" font-size="26">doi.org/</text><text x="138" y="110" fill="#F2A890" font-family="ui-monospace,Menlo,monospace" font-size="26" font-weight="600">10.63802</text><text x="282" y="110" fill="#F1F4F2" font-family="ui-monospace,Menlo,monospace" font-size="26">/suffix</text><path d="M0 130v14h128v-14M138 130v14h132v-14M282 130v14h110v-14" stroke="#C9D5D2" stroke-opacity=".5"/><path d="M64 144v30M204 144v50M337 144v30" stroke="#C9D5D2" stroke-opacity=".5"/><circle cx="64" cy="178" r="3" fill="#C9D5D2"/><circle cx="204" cy="198" r="4" fill="#F2A890"/><circle cx="337" cy="178" r="3" fill="#C9D5D2"/></svg>`} /></Fragment>
+  <!-- Two registration routes, drawn as a fork: the publisher DOI and the repository DOI. -->
+  <div slot="feature" class="doi-fork">
+    <div class="container-wide">
+      <p class="doi-fork__root"><span>DOI</span></p>
+      <div class="doi-fork__routes">
+        <a href={`#${sections[1].id}`}><em>Crossref</em><strong>{sections[1].label}</strong><code dir="ltr">10.63802/…</code></a>
+        <a href={`#${sections[2].id}`}><em>Zenodo · DataCite</em><strong>{sections[2].label}</strong><code dir="ltr">10.5281/zenodo.…</code></a>
+      </div>
+      <p class="doi-fork__note">{copy.resolution}</p>
+    </div>
+  </div>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
-      <h2><span>{String(index + 1).padStart(2, '0')}</span>{section.label}</h2>
-      <p>{copy.paragraphs[index]}</p>
+      <h2><span>§{index + 1}</span>{section.label}</h2>
+      <div class="legal-section__body"><p>{copy.paragraphs[index]}</p></div>
     </section>
   ))}
   <aside class="legal-note">
@@ -40,3 +51,20 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
     <a href="https://datacite.org" target="_blank" rel="noopener noreferrer">DataCite</a>
   </aside>
 </LegalPage>
+
+<style>
+  .doi-fork { padding-block: clamp(3rem, 6vw, 5rem); background: var(--surface-secondary); }
+  .doi-fork__root { display: flex; flex-direction: column; align-items: center; margin: 0; }
+  .doi-fork__root span { padding: 0.75rem 2.25rem; color: #F1F4F2; font: 600 1.25rem/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--surface-inverse); }
+  .doi-fork__root::after { width: 1px; height: 2.25rem; background: var(--text-primary); content: ''; }
+  .doi-fork__routes { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; padding-top: 2.25rem; }
+  .doi-fork__routes::before { position: absolute; inset-block-start: 0; inset-inline: calc(25% - 0.5rem); height: 2.25rem; border: solid var(--text-primary); border-width: 1px 1px 0; content: ''; }
+  .doi-fork__routes a { display: flex; flex-direction: column; gap: 0.875rem; padding: clamp(1.5rem, 3vw, 2.5rem); color: inherit; text-decoration: none; background: var(--surface-primary); border: 1px solid var(--border-strong); transition: border-color var(--p-duration-base); }
+  .doi-fork__routes a:hover { border-color: var(--text-primary); }
+  .doi-fork__routes em { color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); }
+  .doi-fork__routes strong { font: 400 clamp(1.375rem, 2.4vw, 2rem)/1.3 var(--font-display); }
+  .doi-fork__routes code { overflow-wrap: anywhere; color: var(--text-secondary); font: 400 1rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  .doi-fork__routes a:dir(rtl) code { text-align: right; }
+  .doi-fork__note { max-width: 44rem; margin: 2rem auto 0; color: var(--text-secondary); font: 400 1.0625rem/1.6 var(--font-display); text-align: center; }
+  @media (max-width: 40rem) { .doi-fork__routes { gap: 0.75rem; } .doi-fork__routes a { padding: 1rem; } }
+</style>
