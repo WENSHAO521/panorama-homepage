@@ -20,3 +20,18 @@
 @keyframes rd-rise { from { opacity: 0; transform: translateY(14px); } }
 @media (max-width: 40rem) { .rd-actions { flex-direction: column; } .rd-actions .rd-btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .rd-enter { animation: none; } }
+
+/* Shared page typography for rebuilt group pages: headings, leading per script, reading text. */
+.rp h2, .rp h3 { margin: 0; color: inherit; font-family: var(--font-display); font-weight: 400; letter-spacing: 0; text-wrap: balance; }
+.rp h2 { font-size: clamp(1.875rem, 3.5vw, 3rem); line-height: 1.15; }
+.rp h3 { font-size: 1.375rem; line-height: 1.25; }
+.rp h2:lang(zh), .rp h2:lang(ja), .rp h2:lang(ko), .rp h3:lang(zh), .rp h3:lang(ja), .rp h3:lang(ko) { line-height: 1.35; }
+.rp h2:lang(ar), .rp h3:lang(ar) { line-height: 1.5; }
+.rp section[id] { scroll-margin-top: 8rem; }
+.rp-sec { padding-block: clamp(4rem, 8vw, 7rem); }
+.rp-sec--tint { background: var(--surface-secondary); }
+.rp-sec--dark { color: #F1F4F2; background: var(--surface-inverse); }
+.rp-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem 5rem; align-items: end; }
+.rp-head > p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+.rp-sec--dark .rp-head > p { color: rgb(241 244 242 / 0.8); }
+@media (max-width: 56rem) { .rp-head { grid-template-columns: minmax(0, 1fr); } }
