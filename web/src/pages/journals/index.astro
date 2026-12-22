@@ -8,341 +8,154 @@ import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { imprintText, type ImprintSlug } from '@/i18n/imprints';
 import { getLocalizedImprints } from '@/i18n/catalog';
-import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 
-const activeJournals = getActiveJournals();
-const imprintGroups = getLocalizedImprints(getAllImprints(), locale)
-  .map((imprint) => ({
-    imprint,
-    journals: getJournalsForImprint(imprint.slug, locale),
-  }))
+const total = getActiveJournals().length;
+const groups = getLocalizedImprints(getAllImprints(), locale)
+  .map((imprint) => ({ imprint, journals: getJournalsForImprint(imprint.slug, locale) }))
   .filter(({ journals }) => journals.length > 0);
 
-function compactDescription(description?: string) {
-  const fallback = 'Independent research across disciplines, communities, and changing worlds.';
-  const text = description?.trim() || fallback;
-  const firstSentence = text.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() || text;
-  return firstSentence.length > 132
-    ? firstSentence.slice(0, 129).replace(/\s+\S*$/, '') + '…'
-    : firstSentence;
-}
+const entries = groups.flatMap(({ imprint, journals }) =>
+  journals.map((journal) => {
+    const subject = imprintText(imprint.slug as ImprintSlug, locale, `journal.${journal.slug}.label`, journal.disciplines.join(' · '));
+    return {
+      journal,
+      imprint,
+      subject,
+      search: [journal.title, journal.shortTitle, journal.issn, subject, ...journal.disciplines, imprint.name].filter(Boolean).join(' ').toLowerCase(),
+    };
+  }),
+);
 ---
 
-<BaseLayout
-  title={t('journals.overline')}
-  description={t('journals.metaDescription')}
-  path="/journals/"
-  locale={locale}
->
+<BaseLayout title={t('journals.overline')} description={t('journals.metaDescription')} path="/journals/" locale={locale}>
   <SectionSubnav section="publishing" locale={locale} />
-  <div class="journal-directory">
-    <GroupHero
-      eyebrow={t('journals.overline')}
-      title={t('journals.title')}
-      lede={`${activeJournals.length}${countJoin}${t('journals.lede')}`}
-      titleId="journals-title"
-      variant="catalogue"
-    >
-      <div slot="aside" class="group-hero__metric" aria-label={locale === 'ko' ? `${activeJournals.length}개 ${t('journals.active')}` : `${activeJournals.length} ${t('journals.active')}`}>
-        <strong>{activeJournals.length}</strong>
-        <span>{t('journals.active')}</span>
-        <p>{t('journals.statText')}</p>
+
+  <div class="jd" data-journal-directory>
+    <header class="container-wide jd-head">
+      <h1><PhraseText text={t('journals.title')} /></h1>
+      <p>{`${total}${countJoin}${t('journals.lede')}`}</p>
+    </header>
+
+    <div class="jd-bar">
+      <div class="container-wide jd-bar__row">
+        <label class="jd-search">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12.8 12.8L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          <span class="visually-hidden">{t('journals.searchPlaceholder')}</span>
+          <input type="search" placeholder={t('journals.searchPlaceholder')} data-journal-search autocomplete="off" />
+        </label>
+        <div class="jd-filters" role="group" aria-label={t('journals.filterLabel')}>
+          <button type="button" aria-pressed="true" data-journal-filter="">{t('journals.filterAll')} <span>{total}</span></button>
+          {groups.map(({ imprint, journals }) => (
+            <button type="button" aria-pressed="false" data-journal-filter={imprint.slug} style={`--c: var(--imprint-${imprint.slug})`}>
+              <i aria-hidden="true"></i>{imprint.name} <span>{journals.length}</span>
+            </button>
+          ))}
+        </div>
       </div>
-    </GroupHero>
+    </div>
 
-    <div class="container-wide journal-directory__groups">
-      {imprintGroups.map(({ imprint, journals }) => (
-        <section
-          id={`imprint-${imprint.slug}`}
-          class="journal-directory__imprint"
-          style={`--directory-accent: ${imprint.accent};`}
-          aria-labelledby={`imprint-title-${imprint.slug}`}
-        >
-          <header class="journal-directory__imprint-header">
-            <div class="journal-directory__imprint-name">
-              <h2 id={`imprint-title-${imprint.slug}`}><PhraseText text={imprint.name} /></h2>
-              <p>{imprint.scope}</p>
-            </div>
-            <div class="journal-directory__imprint-rule" aria-hidden="true"></div>
-            <a class="journal-directory__imprint-link" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>
-              {t('common.viewImprint')}
-            </a>
-          </header>
-
-          <ul class="journal-directory__journal-grid" role="list">
-            {journals.map((journal) => {
-              const coverAsset = getJournalCoverAsset(journal.cover);
-              const imprint = journal.imprint as ImprintSlug;
-              const discipline = imprintText(imprint, locale, `journal.${journal.slug}.label`, journal.disciplines.join(' · '));
-              const description = imprintText(imprint, locale, `journal.${journal.slug}.summary`, compactDescription(journal.description));
-              return (
-                <li class="journal-directory__journal">
-                  <a
-                    class="journal-directory__cover-link"
-                    href={journal.journalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${t('common.visitJournalWebsite')}: ${journal.title}`}
-                  >
-                    {coverAsset ? (
-                      <Image
-                        src={coverAsset}
-                        alt=""
-                        class="journal-directory__cover"
-                        width={160}
-                        height={220}
-                        widths={[160, 320]}
-                        sizes="(max-width: 767px) 6rem, 7.5rem"
-                        loading="lazy"
-                      />
-                    ) : journal.cover ? (
-                      <Image
-                        src={journal.cover}
-                        alt=""
-                        class="journal-directory__cover"
-                        width={160}
-                        height={220}
-                        loading="lazy"
-                      />
-                    ) : null}
-                  </a>
-
-                  <div class="journal-directory__journal-body">
-                    <p class="journal-directory__discipline">{discipline}</p>
-                    <h3>
-                      <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
-                        {journal.title}
-                      </a>
-                    </h3>
-                    <p class="journal-directory__description">{description}</p>
-                    <a class="journal-directory__visit" href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
-                      {t('common.visitJournalWebsite')}
-                    </a>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+    <div class="container-wide">
+      <ul class="jd-grid" role="list">
+        {entries.map(({ journal, imprint, subject, search }, i) => {
+          const cover = getJournalCoverAsset(journal.cover);
+          return (
+            <li class="jd-item" data-imprint={imprint.slug} data-search={search} style={`--c: var(--imprint-${imprint.slug})`}>
+              <a class="jd-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                {cover && <Image src={cover} alt="" widths={[320, 480, 640]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 290px" loading={i < 4 ? 'eager' : 'lazy'} />}
+              </a>
+              <p class="jd-meta">{imprint.name}{journal.issn && <span>ISSN {journal.issn}</span>}</p>
+              <h2><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} (${t('common.opensNewTab')})`}>{journal.title}</a></h2>
+              <p class="jd-subject">{subject}</p>
+              {journal.submissionUrl && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
+            </li>
+          );
+        })}
+      </ul>
+      <p class="jd-none" role="status" data-journal-none data-text={t('journals.noResults')}></p>
     </div>
   </div>
 </BaseLayout>
 
+<script>
+  const root = document.querySelector<HTMLElement>('[data-journal-directory]');
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>('.jd-item')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-journal-filter]')];
+    const input = root.querySelector<HTMLInputElement>('[data-journal-search]')!;
+    const none = root.querySelector<HTMLElement>('[data-journal-none]')!;
+    let imprint = '';
+    const apply = () => {
+      const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const item of items) {
+        const match = (!imprint || item.dataset.imprint === imprint) && words.every((w) => item.dataset.search!.includes(w));
+        item.toggleAttribute('data-off', !match);
+        if (match) shown += 1;
+      }
+      none.textContent = shown ? '' : none.dataset.text!;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.journalFilter === imprint));
+    };
+    for (const b of buttons) b.addEventListener('click', () => { imprint = b.dataset.journalFilter ?? ''; apply(); });
+    input.addEventListener('input', apply);
+    // A link such as /journals/#charter opens with that imprint already chosen.
+    const wanted = location.hash.slice(1);
+    if (buttons.some((b) => b.dataset.journalFilter === wanted)) imprint = wanted;
+    apply();
+  }
+</script>
+
 <style>
-  .journal-directory {
-    background: var(--surface-primary);
-    color: var(--text-primary);
+  .jd { padding-bottom: clamp(4rem, 8vw, 7rem); background: var(--surface-primary); }
+  .jd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  .jd .jd-head h1 { max-width: none; margin: 0; font: 400 clamp(2.5rem, 5vw, 4.25rem)/1.05 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  .jd-head p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.55 var(--font-body); }
+
+  .jd-bar { background: var(--surface-secondary); border-block: 1px solid var(--border-subtle); }
+  .jd-bar__row { display: flex; align-items: center; gap: 1rem 2rem; padding-block: 1rem; }
+  .jd-search { position: relative; flex: 1 1 18rem; min-width: 14rem; }
+  .jd-search svg { position: absolute; inset-inline-start: 0.875rem; top: 50%; color: var(--text-muted); transform: translateY(-50%); }
+  .jd-search input { width: 100%; min-height: 2.875rem; padding-inline: 2.75rem 0.875rem; color: var(--text-primary); font: 400 0.9375rem var(--font-body); text-overflow: ellipsis; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--p-radius-button); }
+  .jd-search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .jd-filters { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .jd-filters button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.75rem; color: var(--text-primary); font: 500 0.875rem var(--font-body); white-space: nowrap; background: none; border: 0; border-radius: var(--p-radius-button); cursor: pointer; transition: background var(--p-duration-fast), color var(--p-duration-fast); }
+  .jd-filters button span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .jd-filters i { width: 0.5rem; height: 1.125rem; background: var(--c); }
+  .jd-filters button:hover { background: rgb(19 41 42 / 0.08); }
+  .jd-filters button[aria-pressed='true'] { color: #fff; background: var(--c, var(--surface-inverse)); }
+  .jd-filters button[aria-pressed='true'] span { color: rgb(255 255 255 / 0.8); }
+  .jd-filters button[aria-pressed='true'] i { background: #fff; }
+  .jd-filters button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  .jd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 3.5rem) 1.5rem; margin: 0; padding: clamp(2.5rem, 4vw, 3.5rem) 0 0; list-style: none; }
+  .jd-item { display: flex; flex-direction: column; align-items: flex-start; }
+  .jd-item[data-off] { display: none; }
+  .jd-cover { display: block; width: 100%; aspect-ratio: 495 / 700; overflow: hidden; background: var(--c); box-shadow: 0 18px 30px -20px rgb(19 41 42 / 0.6); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1), box-shadow 0.35s; }
+  .jd-cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .jd-item:hover .jd-cover { transform: translateY(-6px); box-shadow: 0 28px 36px -22px rgb(19 41 42 / 0.7); }
+  .jd-meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 1.125rem 0 0; color: var(--c); font: 600 0.8125rem/1.5 var(--font-body); }
+  .jd-meta span { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .jd-item h2 { margin: 0.25rem 0 0; font: 400 1.25rem/1.25 var(--font-display); letter-spacing: -0.005em; }
+  .jd-item h2 a { color: var(--text-primary); text-decoration: none; }
+  .jd-item h2 a:hover { text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 0.2em; }
+  .jd-subject { margin: 0.375rem 0 0; color: var(--text-secondary); font: 400 0.875rem/1.5 var(--font-body); }
+  .jd-submit { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: auto; color: var(--text-accent); font: 600 0.875rem var(--font-body); text-decoration: none; }
+  .jd-submit:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .jd-none { margin: 0; color: var(--text-secondary); font: 400 1.25rem/1.4 var(--font-display); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 80rem) { .jd-bar__row { flex-direction: column; align-items: stretch; } .jd-search { flex: none; } .jd-filters { margin-inline: -0.75rem; } }
+  @media (max-width: 64rem) { .jd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) {
+    .jd-head { grid-template-columns: minmax(0, 1fr); }
+    .jd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; }
+    .jd-item h2 { font-size: 1.0625rem; }
+    .jd-filters { flex-wrap: nowrap; margin-inline: calc(-1 * var(--p-gutter-mobile)); padding-inline: var(--p-gutter-mobile); overflow-x: auto; scrollbar-width: none; }
+    .jd-filters button { flex: none; }
   }
-
-  .journal-directory__imprint-name p,
-  .journal-directory__discipline {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .journal-directory h1 {
-    max-width: 18ch;
-    margin: 1.25rem 0 1.5rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 5.6vw, 3.75rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.055em;
-    line-height: 0.94;
-  }
-
-  .journal-directory__groups {
-    padding-block: 1.25rem clamp(4rem, 8vw, 7rem);
-  }
-
-  .journal-directory__imprint + .journal-directory__imprint {
-    margin-top: clamp(3rem, 5vw, 5rem);
-  }
-
-  .journal-directory__imprint-header {
-    display: grid;
-    align-items: center;
-    gap: 0.75rem 1.25rem;
-    grid-template-columns: max-content minmax(2rem, 1fr) max-content;
-    padding-block: 0.75rem 1rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .journal-directory__imprint-name h2 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.4rem);
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.035em;
-    line-height: 1;
-  }
-
-  .journal-directory__imprint-name p {
-    margin-top: 0.5rem;
-    font-size: var(--fs-caption);
-  }
-
-  /* Gold hairline with a short lead in the imprint's colour. */
-  .journal-directory__imprint-rule {
-    align-self: center;
-    height: 3px;
-    background:
-      linear-gradient(var(--directory-accent), var(--directory-accent)) left center / 2.5rem 3px no-repeat,
-      linear-gradient(var(--brand-accent), var(--brand-accent)) center / 100% 1px no-repeat;
-  }
-  :global(:root[dir='rtl']) .journal-directory__imprint-rule { background-position: right center, center; }
-
-  .journal-directory__imprint-link,
-  .journal-directory__visit {
-    color: var(--text-link);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .journal-directory__imprint-link:hover,
-  .journal-directory__imprint-link:focus-visible,
-  .journal-directory__visit:hover,
-  .journal-directory__visit:focus-visible,
-  .journal-directory__journal h3 a:hover,
-  .journal-directory__journal h3 a:focus-visible {
-    color: var(--interactive-hover);
-  }
-
-  .journal-directory__journal-grid {
-    display: grid;
-    gap: 2.5rem 1.75rem;
-    grid-template-columns: 1fr;
-    margin: 0;
-    padding: 2.25rem 0 0;
-  }
-
-  .journal-directory__journal {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    align-items: start;
-    gap: 1rem;
-    --cover-width: 6rem;
-    min-width: 0;
-  }
-
-  .journal-directory__cover-link {
-    display: block;
-    width: var(--cover-width);
-    background: var(--surface-secondary);
-    box-shadow: var(--p-shadow-sm);
-    transition: transform var(--p-duration-base) var(--p-ease-standard), box-shadow var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .journal-directory__cover-link:hover,
-  .journal-directory__cover-link:focus-visible {
-    transform: translateY(-0.125rem);
-    box-shadow: var(--p-shadow-md);
-  }
-
-  .journal-directory__cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 160 / 220;
-    object-fit: cover;
-  }
-
-  .journal-directory__journal-body {
-    display: flex;
-    min-width: 0;
-    min-height: 8.25rem;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .journal-directory__discipline {
-    max-width: 100%;
-    color: var(--directory-accent);
-    font-size: var(--fs-caption);
-    letter-spacing: 0.02em;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .journal-directory__journal h3 {
-    margin: 0.5rem 0 0;
-    font-family: var(--font-display);
-    font-size: 1.08rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.08;
-  }
-
-  .journal-directory__journal h3 a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .journal-directory__description {
-    display: -webkit-box;
-    overflow: hidden;
-    margin: 0.5rem 0 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.78rem;
-    line-height: 1.35;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  .journal-directory__visit {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    border-bottom: var(--p-border-hairline) solid color-mix(in srgb, var(--text-link) 60%, transparent);
-    line-height: 1.55;
-  }
-
-  @media (min-width: 768px) {
-    .journal-directory__journal-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .journal-directory__journal { --cover-width: 7.5rem; grid-template-columns: var(--cover-width) minmax(0, 1fr); gap: 1.25rem; }
-  }
-
-  @media (min-width: 1100px) {
-    .journal-directory__journal-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 2.25rem;
-    }
-  }
-
-  @media (max-width: 639px) {
-
-    .journal-directory h1 {
-      max-width: 16ch;
-      font-size: clamp(2.2rem, 10vw, 3rem);
-    }
-
-    .journal-directory__imprint-header {
-      grid-template-columns: minmax(0, 1fr) max-content;
-    }
-
-    .journal-directory__imprint-rule {
-      display: none;
-    }
-
-    .journal-directory__imprint-link {
-      align-self: end;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .journal-directory__cover-link { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .jd-item:hover .jd-cover { transform: none; } }
 </style>
