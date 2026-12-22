@@ -6,8 +6,7 @@ import { getNavigationLabels } from '@/i18n/navigation';
 import { localizePath } from '@/i18n/utils';
 import Logo from '@/components/ui/Logo.astro';
 import { getContent } from '@/i18n/content';
-import imprintsData from '@/data/imprints.json';
-import type { Imprint } from '@/types';
+
 
 interface Props {
   locale?: string;
@@ -19,7 +18,6 @@ const footerGroups = getFooterGroups(locale);
 const legalNav = getLegalNav(locale);
 const labels = getNavigationLabels(locale);
 const t = getContent(locale);
-const imprints = imprintsData as Imprint[];
 
 const year = new Date().getFullYear();
 ---
@@ -36,7 +34,7 @@ const year = new Date().getFullYear();
     <div class="site-footer__groups">
       {footerGroups.map((group) => (
         <nav class="site-footer__group" aria-label={group.title}>
-          <h2 class="site-footer__group-title"><PhraseText text={group.title} /></h2>
+          <h2 class="site-footer__group-title">{group.path ? <a href={group.path}><PhraseText text={group.title} /></a> : <PhraseText text={group.title} />}</h2>
           <ul role="list">
             {group.items.map((item) => (
               <li>
@@ -46,7 +44,7 @@ const year = new Date().getFullYear();
                   target={item.external ? '_blank' : undefined}
                   rel={item.external ? 'noopener noreferrer' : undefined}
                   aria-label={item.external ? `${item.label} (${t('common.opensNewTab')})` : undefined}
-                >{item.label}</a>
+                >{item.accent && <i style={`--c: ${item.accent}`} aria-hidden="true"></i>}{item.label}</a>
               </li>
             ))}
           </ul>
@@ -54,15 +52,6 @@ const year = new Date().getFullYear();
       ))}
     </div>
     </div>
-
-    <nav class="site-footer__imprints" aria-label={labels.imprints}>
-      <p>{labels.imprints}</p>
-      <ul role="list">
-        {imprints.map((imprint) => (
-          <li><a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--c: ${imprint.accent}`}><i aria-hidden="true"></i>{imprint.name}</a></li>
-        ))}
-      </ul>
-    </nav>
 
     <div class="site-footer__places">
       {offices.map((office) => (
@@ -85,7 +74,7 @@ const year = new Date().getFullYear();
       <div class="site-footer__legal-end">
         <nav aria-label={labels.legal}>
           <ul class="site-footer__legal-list" role="list">
-            {legalNav.map((item) => <li><a href={item.path}>{item.label}</a></li>)}
+            {legalNav.map((item) => <li><a href={item.path}>{item.accent && <i style={`--c: ${item.accent}`} aria-hidden="true"></i>}{item.label}</a></li>)}
           </ul>
         </nav>
         <!-- Same three icons, in the same order, as the books.panorama-sg.com footer. -->
@@ -120,18 +109,18 @@ const year = new Date().getFullYear();
   .site-footer__email { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font: 500 0.9375rem var(--font-body); text-decoration: underline; text-decoration-color: var(--text-accent-inverse); text-underline-offset: 0.35em; }
   .site-footer__email:hover { color: var(--text-accent-inverse); }
 
-  .site-footer__groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
+  .site-footer__groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem 1.5rem; grid-template-rows: auto 1fr; }
   .site-footer__group-title { margin: 0 0 0.75rem; color: #fff; font: 600 0.875rem/1.4 var(--font-body); }
+  .site-footer__group-title a { color: inherit; text-decoration: none; }
+  .site-footer__group-title a:hover { color: var(--text-accent-inverse); }
   .site-footer__group ul { margin: 0; padding: 0; list-style: none; }
   .site-footer__link { display: flex; align-items: center; min-height: 2rem; color: var(--text-inverse-muted); font: 400 0.875rem/1.4 var(--font-body); text-decoration: none; transition: color var(--p-duration-fast); }
   .site-footer__link:hover { color: #fff; }
-
-  .site-footer__imprints { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem; padding-block: 0.875rem; border-top: 1px solid var(--border-inverse); }
-  .site-footer__imprints p { margin: 0; color: #fff; font: 600 0.875rem var(--font-body); }
-  .site-footer__imprints ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin: 0; padding: 0; list-style: none; }
-  .site-footer__imprints a { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--text-inverse-muted-strong); font: 400 1rem var(--font-display); text-decoration: none; }
-  .site-footer__imprints a:hover { color: #fff; }
-  .site-footer__imprints i { width: 0.375rem; height: 1rem; background: color-mix(in srgb, var(--c) 78%, #fff); }
+  .site-footer__link i { flex: none; width: 0.3125rem; height: 0.875rem; margin-inline-end: 0.625rem; background: color-mix(in srgb, var(--c) 78%, #fff); }
+  /* Publishing and Research & infrastructure are short; they share the first column. */
+  .site-footer__group:nth-child(1) { grid-column: 1; }
+  .site-footer__group:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .site-footer__group:nth-child(n + 3) { grid-row: 1 / span 2; }
 
   .site-footer__places { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)) minmax(0, 1fr); gap: 1.75rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding-block: 1.75rem; border-top: 1px solid var(--border-inverse); }
   .site-footer__office { align-self: start; }
@@ -162,7 +151,8 @@ const year = new Date().getFullYear();
     .site-footer__platforms { grid-column: 1 / -1; justify-content: flex-start; }
   }
   @media (max-width: 40rem) {
-    .site-footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .site-footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+    .site-footer__group:nth-child(n) { grid-area: auto; }
     .site-footer__link { min-height: 2.75rem; }
     .site-footer__places { grid-template-columns: minmax(0, 1fr); }
     .site-footer__platforms { flex-wrap: wrap; gap: 0.5rem 2rem; }
