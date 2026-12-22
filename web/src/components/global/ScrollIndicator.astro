@@ -1,0 +1,31 @@
+---
+/**
+ * Page scroll bar that stays out of sight: it appears while the page scrolls
+ * or the pointer nears the right edge, then fades. Mouse devices only; touch
+ * screens already hide theirs. The native bar stays when scripts are off or
+ * the visitor uses forced colours.
+ */
+---
+
+<div class="scroll-indicator" data-scroll-indicator aria-hidden="true"><i></i></div>
+
+<script>
+  import '@/scripts/scroll-indicator';
+</script>
+
+<style is:global>
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    html.has-scroll-indicator { scrollbar-width: none; }
+    html.has-scroll-indicator::-webkit-scrollbar { display: none; }
+    html.has-scroll-indicator .scroll-indicator { display: block; }
+  }
+
+  /* Physical `right`: browsers keep the page bar there in Arabic too. */
+  .scroll-indicator { display: none; position: fixed; top: 0; right: 0; z-index: 2000; width: 14px; height: 0; opacity: 0; pointer-events: none; touch-action: none; transition: opacity 250ms ease; }
+  .scroll-indicator.is-visible { opacity: 1; pointer-events: auto; }
+  .scroll-indicator i { position: absolute; inset: 3px; border-radius: 4px; background: rgb(110 114 112 / 0.75); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
+  .scroll-indicator:hover i,
+  .scroll-indicator.is-dragging i { background: rgb(80 84 82 / 0.95); }
+  @media print { .scroll-indicator { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .scroll-indicator { transition: none; } }
+</style>

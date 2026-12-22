@@ -3,6 +3,7 @@
 // on every page by default. `showChrome={false}` opts a page out (used by
 // the token/typography specimen pages, which predate the shell and are
 // meant to show raw tokens, not the production header/footer).
+import ScrollIndicator from '@/components/global/ScrollIndicator.astro';
 import { locales, getLocale } from '@/i18n/config';
 import { localizePath } from '@/i18n/utils';
 import { site } from '@/data/site';
@@ -88,6 +89,7 @@ const englishPath = localizePath(path, 'en');
   <link rel="icon" type="image/png" href="/favicon/favicon.png" />
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(organizationJsonLd())} />
+  <script is:inline>document.documentElement.classList.add('has-scroll-indicator');</script>
   <script>
     import '@/scripts/reveal';
   </script>
@@ -99,5 +101,6 @@ const englishPath = localizePath(path, 'en');
     <slot />
   </main>
   {showChrome && <Footer locale={locale} />}
+  <ScrollIndicator />
 </body>
 </html>
