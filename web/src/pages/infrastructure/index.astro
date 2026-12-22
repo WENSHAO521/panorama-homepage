@@ -2,8 +2,8 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@/components/ui/Button.astro';
 import partnersData from '@/data/partners.json';
+import articlesData from '@/data/articles.json';
 import type { Partner } from '@/types';
 import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
 import { getInfrastructureCopy } from '@/i18n/infrastructure';
@@ -15,8 +15,16 @@ const locale = Astro.currentLocale ?? 'en';
 const copy = getInfrastructureCopy(locale);
 const doiPolicy = getDoiPolicyCopy(locale);
 const partners = partnersData as Partner[];
-// The three destinations drawn in the hero, named by the page's own summary labels.
-const pipeOutputs = [copy.summary[2][0], copy.summary[3][0], copy.summary[1][0]];
+// The hero drawing ends in three destinations, taken from the page's own summary.
+const routes = [
+  { href: '#discovery', label: copy.summary[2][0], value: copy.summary[2][1] },
+  { href: '#identifiers', label: copy.summary[3][0], value: copy.summary[3][1] },
+  { href: '#preservation', label: copy.summary[1][0], value: copy.summary[1][1] },
+];
+const branches = [60, 180, 300];
+// A published article whose DOI sits under the PSG prefix, shown taken apart.
+const sampleDoi = articlesData.articles.map((article) => article.doi).find((doi) => doi?.startsWith('10.63802/')) ?? '10.63802';
+const doiSuffix = sampleDoi.split('/').slice(1).join('/');
 const partnerById = new Map(partners.map((partner) => [partner.id, partner]));
 
 function getPartners(ids: string[]) {
@@ -51,873 +59,276 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
   locale={locale}
 >
   <SectionSubnav section="infrastructure" locale={locale} />
-  <!-- Hero: an animated route map. An article gets its DOI, then travels three ways at once. -->
-  <section class="if-hero" aria-labelledby="infrastructure-title">
-    <div class="container-wide if-hero__grid">
-      <div class="if-hero__copy rd-enter">
-        <p class="rd-eyebrow">{copy.heroOverline}</p>
-        <h1 id="infrastructure-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p>{copy.heroLede}</p>
-        <nav class="if-toc" aria-label={copy.onThisPage}>
-          <span>{copy.onThisPage}</span>
-          <a href="#doi">{copy.doi}</a><a href="#discovery">{copy.discovery}</a><a href="#preservation">{copy.preservation}</a><a href="#identifiers">{copy.identifiers}</a>
-        </nav>
+  <div class="nf">
+    <!-- An article receives its DOI, then travels three ways at once. -->
+    <section class="nf-hero" aria-labelledby="infrastructure-title">
+      <div class="container-wide">
+        <div class="nf-hero__copy rd-enter">
+          <h1 id="infrastructure-title"><PhraseText text={copy.heroTitle} /></h1>
+          <p>{copy.heroLede}</p>
+        </div>
+        <div class="nf-route">
+          <svg class="nf-route__map" viewBox="0 0 760 360" aria-hidden="true">
+            <g class="nf-sheet"><path d="M2 100h104l30 30v130H2z" /><path d="M106 100v30h30" /><path d="M26 158h84M26 178h84M26 198h84M26 218h52" /></g>
+            <path id="nf-p0" class="nf-line" d="M136 180H292" />
+            {branches.map((y, i) => <path id={`nf-p${i + 1}`} class="nf-line" d={`M448 180C590 180 590 ${y} 756 ${y}`} />)}
+            <circle class="nf-ring" cx="370" cy="180" r="78" /><circle class="nf-ring nf-ring--outer" cx="370" cy="180" r="92" />
+            <g class="nf-type"><text x="370" y="178" text-anchor="middle">10.63802</text><text class="nf-type__tag" x="370" y="206" text-anchor="middle">DOI</text></g>
+            {[0, 1, 2, 3].map((i) => (
+              <circle class="nf-dot" r="5"><animateMotion dur={i ? '2.8s' : '1.6s'} begin={`${i * 0.45}s`} repeatCount="indefinite"><mpath href={`#nf-p${i}`} /></animateMotion></circle>
+            ))}
+          </svg>
+          <nav class="nf-route__ends" aria-label={copy.onThisPage}>
+            <a class="nf-end nf-end--doi" href="#doi"><strong>{copy.summary[0][0]}</strong><span>{copy.summary[0][1]}</span></a>
+            {routes.map((route) => <a class="nf-end" href={route.href}><strong>{route.label}</strong><span>{route.value}</span></a>)}
+          </nav>
+        </div>
       </div>
-      <svg class="if-pipe" viewBox="0 0 620 440" aria-hidden="true">
-        <rect x="30" y="170" width="120" height="100" rx="3" fill="#13292A" />
-        <path d="M66 192h48M66 206h48M66 220h48M66 234h30" stroke="#F1F4F2" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" />
-        <circle cx="270" cy="220" r="56" fill="#FAF8F4" stroke="#AE4329" stroke-width="2" />
-        <text x="270" y="216" text-anchor="middle" class="if-pipe__doi">10.63802</text>
-        <text x="270" y="238" text-anchor="middle" class="if-pipe__tag">DOI</text>
-        <path id="if-p0" d="M150 220H214" class="if-pipe__ln" />
-        {pipeOutputs.map((label, i) => (
-          <>
-            <path id={`if-p${i + 1}`} d={`M326 220C400 220 400 ${70 + i * 150} 460 ${70 + i * 150}`} class="if-pipe__ln" />
-            <rect x="460" y={44 + i * 150} width="140" height="52" rx="3" fill="#F0ECE4" stroke="#151918" />
-            <text x="530" y={75 + i * 150} text-anchor="middle" class="if-pipe__out">{label}</text>
-          </>
-        ))}
-        {[0, 1, 2, 3].map((i) => (
-          <circle class="if-pipe__dot" r="4" fill="#AE4329"><animateMotion dur={i ? '2.6s' : '1.4s'} begin={`${i * 0.4}s`} repeatCount="indefinite"><mpath href={`#if-p${i}`} /></animateMotion></circle>
-        ))}
-      </svg>
-    </div>
-  </section>
-  <dl class="if-glance" aria-label={copy.summaryOverline}>
-    <div class="container-wide if-glance__grid">
-      {copy.summary.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
-    </div>
-  </dl>
+    </section>
 
-  <section class="infra-intro row">
-    <div class="container-wide infra-intro__grid">
-      <div>
-          <p class="text-overline">{copy.introOverline}</p>
-          <h2><PhraseText text={copy.introTitle} /></h2>
+    <section class="nf-intro">
+      <div class="container-wide nf-intro__grid">
+        <h2><PhraseText text={copy.introTitle} /></h2>
+        <div><p>{copy.introParagraphs[0]}</p><p>{copy.introParagraphs[1]}</p></div>
       </div>
-      <div class="infra-intro__copy">
-          <p>{copy.introParagraphs[0]}</p>
-          <p>{copy.introParagraphs[1]}</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="doi" class="infra-doi row" aria-labelledby="doi-title">
-    <div class="container-wide">
-      <div class="infra-section-head infra-doi__head">
-        <div class="section-heading">
-          <p class="text-overline">{copy.doiOverline}</p>
+    <section id="doi" class="nf-doi" aria-labelledby="doi-title">
+      <div class="container-wide">
+        <div class="nf-doi__head">
           <h2 id="doi-title"><PhraseText text={copy.doiTitle} /></h2>
+          <p>{copy.doiLede}</p>
         </div>
-        <p class="infra-section-head__lede">
-          {copy.doiLede}
-        </p>
+        <a class="nf-doi__sample" dir="ltr" href={`https://doi.org/${sampleDoi}`} target="_blank" rel="noopener noreferrer"><span>doi.org/</span><b>10.63802</b>{doiSuffix && <span>/{doiSuffix}</span>}</a>
+        <ol class="nf-steps" role="list">
+          {copy.doiSteps.map((step, index) => (
+            <li><span class="nf-steps__node" aria-hidden="true">{index + 1}</span><h3><PhraseText text={step.title} /></h3><p>{step.body}</p></li>
+          ))}
+        </ol>
+        <div class="nf-links">
+          <a class="rd-go" href={localizePath('/standards/doi-policy/', locale)}>{doiPolicy.title}</a>
+          <a class="rd-go rd-go--out" href="https://www.crossref.org" target="_blank" rel="noopener noreferrer">Crossref</a>
+          <a class="rd-go rd-go--out" href="https://zenodo.org" target="_blank" rel="noopener noreferrer">Zenodo</a>
+          <a class="rd-go rd-go--out" href="https://datacite.org" target="_blank" rel="noopener noreferrer">DataCite</a>
+          <a class="rd-go rd-go--out" href="https://www.doi.org" target="_blank" rel="noopener noreferrer">DOI Foundation</a>
+        </div>
       </div>
+    </section>
 
-      <ol class="infra-steps" role="list">
-        {copy.doiSteps.map((step, index) => (
-          <li>
-            <span class="infra-step__number">{String(index + 1).padStart(2, '0')}</span>
-            <h3><PhraseText text={step.title} /></h3>
-            <p>{step.body}</p>
-          </li>
-        ))}
-      </ol>
-
-      <div class="infra-inline-links">
-        <a href={localizePath('/standards/doi-policy/', locale)}>{doiPolicy.title}</a>
-        <a href="https://www.crossref.org" target="_blank" rel="noopener noreferrer">Crossref</a>
-        <a href="https://zenodo.org" target="_blank" rel="noopener noreferrer">Zenodo</a>
-        <a href="https://datacite.org" target="_blank" rel="noopener noreferrer">DataCite</a>
-        <a href="https://www.doi.org" target="_blank" rel="noopener noreferrer">DOI Foundation</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="discovery" class="infra-discovery row" aria-labelledby="discovery-title">
-    <div class="container-wide">
-      <div class="infra-section-head">
-        <div class="section-heading">
-          <p class="text-overline">{copy.discoveryOverline}</p>
+    <section id="discovery" class="nf-disc" aria-labelledby="discovery-title">
+      <div class="container-wide nf-disc__grid">
+        <div class="nf-disc__copy">
           <h2 id="discovery-title"><PhraseText text={copy.discoveryTitle} /></h2>
+          <p>{copy.discoveryLede}</p>
         </div>
-        <p class="infra-section-head__lede">
-          {copy.discoveryLede}
-        </p>
+        <ul class="nf-wall" role="list" aria-label={copy.discoveryAria}>
+          {discoveryPartners.map((partner) => (
+            <li><a href={partner.url} target="_blank" rel="noopener noreferrer">
+              <Image src={getIndexLogoAsset(partner.logo)!} alt={partner.name} widths={[180, 260, 360]} sizes="180px" loading="lazy" />
+            </a></li>
+          ))}
+        </ul>
       </div>
-
-      <div class="infra-logo-grid" aria-label={copy.discoveryAria}>
-        {discoveryPartners.map((partner) => (
-          <a class="infra-logo-item" href={partner.url} target="_blank" rel="noopener noreferrer">
-            <span class="infra-logo-item__mark">
-              <Image
-                src={getIndexLogoAsset(partner.logo)!}
-                alt={partner.name}
-                widths={[120, 180, 240]}
-                sizes="(max-width: 767px) 36vw, 10rem"
-                loading="lazy"
-              />
-            </span>
-            <span class="infra-logo-item__name">{partner.name}</span>
+      <div class="container-wide nf-region">
+        <div class="nf-region__copy"><h3>{copy.regionalOverline}</h3><p>{copy.regionalBody}</p></div>
+        {[{ partner: cashlPartner, body: copy.cashlBody, name: 'China Academic Social Sciences and Humanities Library (CASHL)', dark: false }, { partner: cjwkPartner, body: copy.cjwkBody, name: 'Changjiang Wenku (CJWK)', dark: true }].map(({ partner, body, name, dark }) => partner && (
+          <a class:list={['nf-region__card', dark && 'nf-region__card--dark']} href={partner.url} target="_blank" rel="noopener noreferrer">
+            <Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[240, 360, 480]} sizes="240px" loading="lazy" />
+            <strong>{name}</strong><span>{body}</span>
           </a>
         ))}
       </div>
+    </section>
 
-      <div class="infra-regional-services">
-        <div class="infra-regional-services__head">
-          <p class="text-overline">{copy.regionalOverline}</p>
-          <p>{copy.regionalBody}</p>
-        </div>
-        <div class="infra-regional-services__grid">
-          {cashlPartner && (
-            <a class="infra-regional-service infra-regional-service--linked" href={cashlPartner.url} target="_blank" rel="noopener noreferrer">
-              <div class="infra-regional-service__mark infra-regional-service__mark--cashl">
-                <Image
-                  src={getIndexLogoAsset(cashlPartner.logo)!}
-                  alt={cashlPartner.name}
-                  widths={[240, 360, 480]}
-                  sizes="(max-width: 767px) 55vw, 15rem"
-                  loading="lazy"
-                />
-              </div>
-              <div>
-                <h3>China Academic Social Sciences and Humanities Library <span>(CASHL)</span></h3>
-                <p>{copy.cashlBody}</p>
-              </div>
-            </a>
-          )}
-
-          {cjwkPartner && (
-            <a class="infra-regional-service infra-regional-service--linked" href={cjwkPartner.url} target="_blank" rel="noopener noreferrer">
-              <div class="infra-regional-service__mark infra-regional-service__mark--cjwk">
-                <Image
-                  src={getIndexLogoAsset(cjwkPartner.logo)!}
-                  alt={cjwkPartner.name}
-                  widths={[180, 260, 340]}
-                  sizes="(max-width: 767px) 55vw, 15rem"
-                  loading="lazy"
-                />
-              </div>
-              <div>
-                <h3>Changjiang Wenku <span>(CJWK)</span></h3>
-                <p>{copy.cjwkBody}</p>
-              </div>
-            </a>
-          )}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="preservation" class="infra-preservation row row--inverse" aria-labelledby="preservation-title">
-    <div class="container-wide">
-      <div class="infra-preservation__head">
-        <div class="section-heading">
-          <p class="text-overline">{copy.preservationOverline}</p>
+    <section id="preservation" class="nf-vault" aria-labelledby="preservation-title">
+      <div class="container-wide">
+        <div class="nf-vault__head">
           <h2 id="preservation-title"><PhraseText text={copy.preservationTitle} /></h2>
+          <p>{copy.preservationBody}</p>
         </div>
-        <p>
-          {copy.preservationBody}
-        </p>
+        <ul class="nf-vault__stack" role="list">
+          {preservationPartners.map((partner, index) => (
+            <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
+              <h3>{partner.name}</h3>
+              <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
+              <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
+            </a></li>
+          ))}
+        </ul>
       </div>
+    </section>
 
-      <div class="infra-preservation__grid">
-        {preservationPartners.map((partner) => (
-          <a
-            class:list={['infra-preservation__item', partner.id === 'pkp' && 'infra-preservation__item--pkp']}
-            href={partner.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="infra-preservation__mark">
-              <Image
-                src={getIndexLogoAsset(partner.logo)!}
-                alt={partner.name}
-                widths={[120, 180, 240]}
-                sizes="(max-width: 767px) 38vw, 11rem"
-                loading="lazy"
-              />
-            </span>
-            <span class="infra-preservation__name">{partner.name}</span>
-            <span class="infra-preservation__description">
-              {partner.id === 'clockss' && copy.preservationDescriptions.clockss}
-              {partner.id === 'lockss' && copy.preservationDescriptions.lockss}
-              {partner.id === 'pkp' && copy.preservationDescriptions.pkp}
-              {partner.id === 'zenodo' && copy.preservationDescriptions.zenodo}
-            </span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section id="identifiers" class="infra-identifiers row" aria-labelledby="identifiers-title">
-    <div class="container-wide">
-      <div class="infra-section-head">
-        <div class="section-heading">
-          <p class="text-overline">{copy.identifiersOverline}</p>
+    <section id="identifiers" class="nf-ids" aria-labelledby="identifiers-title">
+      <div class="container-wide">
+        <div class="nf-ids__head">
           <h2 id="identifiers-title"><PhraseText text={copy.identifiersTitle} /></h2>
+          <p>{copy.identifiersLede}</p>
         </div>
-        <p class="infra-section-head__lede">
-          {copy.identifiersLede}
-        </p>
+        <ul class="nf-ids__list" role="list">
+          {identifierPartners.map((partner) => (
+            <li><a href={partner.url} target="_blank" rel="noopener noreferrer">
+              <span class="nf-ids__mark"><Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[120, 180, 240]} sizes="112px" loading="lazy" /></span>
+              <h3>{partner.name}</h3>
+              <span class="nf-ids__detail">{copy.identifierDetails[partner.id as keyof typeof copy.identifierDetails]}</span>
+              <span class="nf-ids__go" aria-hidden="true">↗</span>
+            </a></li>
+          ))}
+          {libraryPartner && (
+            <li class="nf-ids__library"><div>
+              <span class="nf-ids__mark"><Image src={getIndexLogoAsset(libraryPartner.logo)!} alt="" widths={[120, 180, 240]} sizes="112px" loading="lazy" /></span>
+              <h3>{copy.libraryOverline}</h3>
+              <span class="nf-ids__detail">{copy.libraryBody}</span>
+            </div></li>
+          )}
+        </ul>
       </div>
+    </section>
 
-      <div class="infra-identifier-list">
-        {identifierPartners.map((partner) => (
-          <a class="infra-identifier" href={partner.url} target="_blank" rel="noopener noreferrer">
-            <span class="infra-identifier__logo">
-              <Image
-                src={getIndexLogoAsset(partner.logo)!}
-                alt={partner.name}
-                widths={[120, 180, 240]}
-                sizes="(max-width: 767px) 30vw, 9rem"
-                loading="lazy"
-              />
-            </span>
-            <span>
-              <strong>{partner.name}</strong>
-              <span class="infra-identifier__detail">
-                {partner.id === 'crossref' && copy.identifierDetails.crossref}
-                {partner.id === 'doi-foundation' && copy.identifierDetails['doi-foundation']}
-                {partner.id === 'issn' && copy.identifierDetails.issn}
-                {partner.id === 'isni' && copy.identifierDetails.isni}
-                {partner.id === 'dnb' && copy.identifierDetails.dnb}
-                {partner.id === 'zdb' && copy.identifierDetails.zdb}
-              </span>
-            </span>
-          </a>
-        ))}
-      </div>
-
-      {libraryPartner && (
-        <div class="infra-library-partner">
-          <div class="infra-library-partner__mark">
-            <Image
-              src={getIndexLogoAsset(libraryPartner.logo)!}
-              alt={libraryPartner.name}
-              widths={[180, 260, 340]}
-              sizes="(max-width: 767px) 55vw, 15rem"
-              loading="lazy"
-            />
-          </div>
-          <div class="infra-library-partner__copy">
-            <p class="text-overline">{copy.libraryOverline}</p>
-            <h3><PhraseText text={libraryPartner.name} /></h3>
-            <p>{copy.libraryBody}</p>
-          </div>
-        </div>
-      )}
-    </div>
-  </section>
-
-  <section class="infra-note row">
-    <div class="container-wide infra-note__inner">
-      <div>
-        <p class="text-overline">{copy.noteOverline}</p>
+    <section class="nf-close">
+      <div class="container-wide nf-close__grid">
         <h2><PhraseText text={copy.noteTitle} /></h2>
-      </div>
-      <div class="infra-note__copy">
-        <p>
-          {copy.noteBody}
-        </p>
-        <div class="infra-note__actions">
-          <Button href={localizePath('/journals/', locale)} variant="primary">{copy.browseJournals}</Button>
-          <Button href={localizePath('/standards/open-access/', locale)} variant="secondary">{copy.openAccess}</Button>
-          <Button href={localizePath('/about/contact/', locale)} variant="secondary">{copy.contactGroup}</Button>
+        <div>
+          <p>{copy.noteBody}</p>
+          <div class="rd-actions">
+            <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.browseJournals}</a>
+            <a class="rd-btn rd-btn--line" href={localizePath('/standards/open-access/', locale)}>{copy.openAccess}</a>
+            <a class="rd-btn rd-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
+  .nf section[id] { scroll-margin-top: 8rem; }
+  .nf h2 { margin: 0; font: 400 clamp(2rem, 3.8vw, 3.25rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .nf h3 { margin: 0; font: 400 1.375rem/1.25 var(--font-display); letter-spacing: 0; }
+  .nf h2:lang(zh), .nf h2:lang(ja), .nf h2:lang(ko), .nf h3:lang(zh), .nf h3:lang(ja), .nf h3:lang(ko) { line-height: 1.35; }
+  .nf h2:lang(ar), .nf h3:lang(ar) { line-height: 1.5; }
+  .nf p { margin: 0; }
 
-  .if-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 5rem); }
-  .if-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  .if-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
-  .if-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.625rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .if-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .if-toc { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
-  .if-toc span { margin-inline-end: 0.375rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); }
-  .if-toc a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.875rem; color: var(--text-primary); font: 500 0.875rem var(--font-body); text-decoration: none; border: 1px solid var(--border-strong); border-radius: 999px; transition: border-color var(--p-duration-fast), background var(--p-duration-fast); }
-  .if-toc a:hover { background: var(--surface-raised); border-color: var(--text-primary); }
-  .if-pipe { display: block; width: 100%; height: auto; }
-  .if-pipe__ln { fill: none; stroke: #151918; stroke-width: 1.2; stroke-dasharray: 3 4; }
-  .if-pipe text { font-family: var(--font-body); }
-  .if-pipe__doi { fill: #151918; font: 600 17px ui-monospace, Menlo, monospace; }
-  .if-pipe__tag { fill: #AE4329; font-size: 12px; font-weight: 600; }
-  .if-pipe__out { fill: #151918; font-size: 15px; font-weight: 500; }
-  .if-glance { margin: 0; color: #F1F4F2; background: var(--surface-inverse); }
-  .if-glance__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .if-glance__grid div { padding: 1.75rem 1.5rem 1.75rem 0; }
-  .if-glance__grid div + div { padding-inline-start: 1.5rem; border-inline-start: 1px solid rgb(241 244 242 / 0.2); }
-  .if-glance dt { color: var(--text-accent-inverse); font: 600 0.75rem var(--font-body); }
-  .if-glance dd { margin: 0.5rem 0 0; font: 400 1.125rem/1.4 var(--font-display); }
+  .nf-hero { padding-block: clamp(3rem, 6vw, 5rem) clamp(3rem, 5vw, 4.5rem); color: #F1F4F2; background: var(--surface-inverse); }
+  .nf-hero__copy { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: end; }
+  .nf-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.5rem, 5.2vw, 4.5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .nf-hero h1:lang(zh), .nf-hero h1:lang(ja), .nf-hero h1:lang(ko) { line-height: 1.25; }
+  .nf-hero h1:lang(ar) { line-height: 1.45; }
+  .nf-hero__copy p { color: rgb(241 244 242 / 0.82); font: 400 1.125rem/1.6 var(--font-display); }
+  .nf-route { display: flex; gap: 1.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .nf-route__map { flex: none; width: 47.5rem; height: 22.5rem; }
+  .nf-sheet path, .nf-line { fill: none; stroke: rgb(241 244 242 / 0.7); stroke-width: 1.25; }
+  .nf-line { stroke: rgb(241 244 242 / 0.45); }
+  .nf-ring { fill: #F1F4F2; }
+  .nf-ring--outer { fill: none; stroke: rgb(241 244 242 / 0.35); }
+  .nf-type text { fill: #13292A; font: 600 25px ui-monospace, Menlo, Consolas, monospace; }
+  .nf-type .nf-type__tag { fill: var(--brand-accent); font: 600 15px var(--font-body); }
+  .nf-dot { fill: #E58A6F; }
+  :dir(rtl) > .nf-route__map, :dir(rtl) > .nf-route__map .nf-type { transform: scaleX(-1); }
+  :dir(rtl) > .nf-route__map .nf-type { transform-box: fill-box; transform-origin: center; }
+  .nf-route__ends { display: grid; flex: 1; grid-template-rows: repeat(3, 7.5rem); min-width: 0; }
+  .nf-end { display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; color: inherit; text-decoration: none; }
+  .nf-end strong { font: 400 1.75rem/1.25 var(--font-display); text-decoration: underline transparent 1px; text-underline-offset: 0.2em; transition: text-decoration-color var(--p-duration-base); }
+  .nf-end:hover strong { text-decoration-color: #E58A6F; }
+  .nf-end span { color: rgb(241 244 242 / 0.72); font: 400 0.875rem/1.5 var(--font-body); }
+  .nf-end--doi { display: none; }
+
+  .nf-intro { padding-block: clamp(4rem, 9vw, 8rem); }
+  .nf-intro__grid, .nf-close__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem 5rem; }
+  .nf-intro p { font: 400 1.25rem/1.6 var(--font-display); }
+  .nf-intro p + p { margin-top: 1.25rem; color: var(--text-secondary); font: 400 1rem/1.7 var(--font-body); }
+
+  .nf-doi { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .nf-doi__head, .nf-ids__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem 5rem; align-items: end; }
+  .nf-doi__head p, .nf-ids__head p, .nf-disc__copy p { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+  .nf-doi__sample { display: block; margin-block: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(1.25rem, 2.5vw, 2rem); overflow-wrap: anywhere; color: var(--text-muted); font: 400 clamp(1.25rem, 3.5vw, 3rem)/1.3 ui-monospace, Menlo, Consolas, monospace; text-decoration: none; border-block: 1px solid var(--border-strong); }
+  .nf-doi__sample b { color: var(--text-accent); font-weight: 400; }
+  .nf-doi__sample:hover { color: var(--text-primary); }
+  .nf-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .nf-steps li { position: relative; padding-inline-end: 2rem; }
+  .nf-steps li::before { position: absolute; inset-block-start: 1.25rem; inset-inline: 0; height: 1px; background: var(--border-strong); content: ''; }
+  .nf-steps li:last-child::before { inset-inline-end: 100%; }
+  .nf-steps__node { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); background: var(--brand-primary); border-radius: 50%; box-shadow: 0 0 0 0.5rem var(--surface-secondary); }
+  .nf-steps h3 { margin-top: 1.5rem; }
+  .nf-steps p { margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .nf-links { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 3rem; }
+
+  .nf-disc { padding-block: clamp(4rem, 9vw, 8rem); }
+  .nf-disc__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem 4rem; align-items: center; }
+  .nf-disc__copy p { margin-top: 1.25rem; }
+  .nf-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .nf-wall a { display: grid; place-items: center; height: 8.5rem; padding: 1rem; }
+  .nf-wall img { width: 100%; max-width: 10.5rem; height: 3.25rem; object-fit: contain; filter: grayscale(1); opacity: 0.78; transition: filter var(--p-duration-base), opacity var(--p-duration-base); }
+  .nf-wall a:hover img, .nf-wall a:focus-visible img { filter: none; opacity: 1; }
+  .nf-region { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 1.5rem; align-items: stretch; margin-top: clamp(3rem, 6vw, 5rem); }
+  .nf-region__copy p { max-width: 22rem; margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .nf-region__card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border-radius: var(--p-radius-card); }
+  .nf-region__card--dark { color: #F1F4F2; background: var(--surface-inverse); }
+  .nf-region__card img { width: 13rem; max-width: 100%; height: 3.25rem; margin-bottom: 1.25rem; object-fit: contain; object-position: left; }
+  .nf-region__card:dir(rtl) img { object-position: right; }
+  .nf-region__card strong { font: 400 1.125rem/1.35 var(--font-display); }
+  .nf-region__card span { font: 400 0.875rem/1.6 var(--font-body); opacity: 0.8; }
+
+  .nf-vault { padding-block: clamp(4rem, 8vw, 7rem); overflow: hidden; color: #F1F4F2; background: var(--brand-primary); }
+  .nf-vault h2, .nf-vault h3 { color: inherit; }
+  .nf-vault__head { max-width: 46rem; }
+  .nf-vault__head p { margin-top: 1.25rem; color: rgb(255 255 255 / 0.85); font: 400 1.125rem/1.6 var(--font-display); }
+  .nf-vault__stack { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
+  .nf-vault__stack li { margin-inline-start: calc(var(--i) * clamp(1.5rem, 5vw, 5rem)); background: color-mix(in srgb, #0B1B1C calc(18% + var(--i) * 17%), var(--brand-primary)); }
+  .nf-vault__stack a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 8.125rem; gap: 1rem 2rem; align-items: center; min-height: 6.5rem; padding: 1.25rem clamp(1.25rem, 2.5vw, 2rem); color: inherit; text-decoration: none; }
+  .nf-vault__stack h3 { font-size: clamp(1.375rem, 2vw, 1.75rem); }
+  .nf-vault__stack span { color: rgb(255 255 255 / 0.82); font: 400 0.9375rem/1.55 var(--font-body); }
+  .nf-vault__stack img { width: 8.125rem; height: 2.5rem; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.8; transition: opacity var(--p-duration-base); }
+  .nf-vault__stack img.is-colour { filter: none; opacity: 1; }
+  .nf-vault__stack a:hover img { opacity: 1; }
+  .nf-vault__stack a:hover h3 { text-decoration: underline 1px; text-underline-offset: 0.2em; }
+
+  .nf-ids { padding-block: clamp(4rem, 9vw, 8rem); }
+  .nf-ids__list { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
+  .nf-ids__list li { border-bottom: 1px solid var(--border-subtle); }
+  .nf-ids__list li > * { display: grid; grid-template-columns: 9rem minmax(0, 5fr) minmax(0, 5fr) 1.5rem; gap: 1rem 2rem; align-items: center; min-height: 5.5rem; padding-block: 0.875rem; color: inherit; text-decoration: none; }
+  .nf-ids__mark img { display: block; width: 7rem; height: 2.5rem; object-fit: contain; object-position: left; }
+  .nf-ids__mark:dir(rtl) img { object-position: right; }
+  .nf-ids__detail { color: var(--text-secondary); font: 400 0.9375rem/1.55 var(--font-body); }
+  .nf-ids__go { color: var(--text-accent); transition: transform var(--p-duration-base); }
+  .nf-ids__list a:hover h3 { color: var(--interactive-default); }
+  .nf-ids__list a:hover .nf-ids__go { transform: translate(2px, -2px); }
+
+  .nf-close { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .nf-close p { margin-bottom: 2rem; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
+
+  @media (max-width: 75rem) {
+    .nf-route { display: block; }
+    .nf-route__map { display: none; }
+    .nf-route__ends { grid-template-rows: none; gap: 0; border-inline-start: 1px dashed rgb(241 244 242 / 0.5); }
+    .nf-end { position: relative; padding: 1rem 0 1rem 1.75rem; }
+    .nf-end:dir(rtl) { padding: 1rem 1.75rem 1rem 0; }
+    .nf-end::before { position: absolute; inset-block-start: 1.75rem; inset-inline-start: -0.375rem; width: 0.6875rem; height: 0.6875rem; background: #E58A6F; border-radius: 50%; content: ''; }
+    .nf-end--doi { display: flex; }
+    .nf-end strong { font-size: 1.5rem; }
+  }
   @media (max-width: 56rem) {
-    .if-hero__grid { grid-template-columns: minmax(0, 1fr); }
-    .if-glance__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .if-glance__grid div, .if-glance__grid div + div { padding: 1.125rem 0.75rem 1.125rem 0; border: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) { .if-pipe__dot { display: none; } }
-  .infra-inline-links a::after {
-    display: block;
-    width: 100%;
-    height: var(--p-border-hairline);
-    margin-top: 0.25rem;
-    background: var(--brand-accent);
-    content: '';
-  }
-
-  /* Sub-nav anchors land below the sticky header. */
-  section[id] {
-    scroll-margin-top: 5rem;
-  }
-
-  .row {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .infra-intro {
-    padding-block: clamp(3.5rem, 8vw, 7rem);
-  }
-
-  .infra-intro__grid,
-  .infra-note__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 8vw, 9rem);
-    align-items: start;
-  }
-
-  .infra-intro h2,
-  .infra-note h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 3.25vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.02;
-  }
-
-  .infra-intro__copy {
-    padding-top: 0.25rem;
-  }
-
-  .infra-intro__copy p {
-    max-width: 38rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.08rem, 1.6vw, 1.3rem);
-    line-height: 1.5;
-  }
-
-  .infra-intro__copy p + p {
-    margin-top: 1.25rem;
-    color: var(--text-secondary);
-    font-size: 0.92rem;
-  }
-
-  .infra-doi {
-    background: var(--surface-secondary);
-    padding-block: clamp(3.5rem, 8vw, 7rem);
-  }
-
-  .infra-doi h2,
-  .infra-discovery h2,
-  .infra-preservation h2,
-  .infra-identifiers h2 {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    font-size: clamp(2rem, 3.4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.03;
-  }
-
-  .infra-steps {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 3rem 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .infra-steps li {
-    min-height: 15rem;
-    padding: 1.25rem 1.25rem 1.5rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .infra-steps li:first-child { padding-inline-start: 0; }
-  .infra-steps li:last-child { border-inline-end: 0; }
-
-  .infra-step__number {
-    color: var(--text-accent);
-    font-family: var(--font-display);
-    font-size: 2.2rem;
-    line-height: 1;
-  }
-
-  .infra-steps h3 {
-    margin-top: 1.25rem;
-    font-family: var(--font-body);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .infra-steps p {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
-  .infra-steps strong {
-    color: var(--text-primary);
-    font-weight: var(--fw-semibold);
-  }
-
-  .infra-inline-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: 1.5rem;
-  }
-
-  .infra-inline-links a {
-    color: var(--text-primary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-decoration: none;
-  }
-
-  .infra-inline-links a:hover,
-  .infra-inline-links a:focus-visible {
-    color: var(--interactive-default);
-  }
-
-  .infra-discovery,
-  .infra-identifiers,
-  .infra-note {
-    padding-block: clamp(3.5rem, 8vw, 7rem);
-  }
-
-  .infra-section-head,
-  .infra-preservation__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: end;
-  }
-
-  .infra-section-head__lede,
-  .infra-preservation__head > p {
-    max-width: 30rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .infra-logo-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .infra-logo-item {
-    display: flex;
-    min-height: 9.5rem;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem 1.25rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .infra-logo-item:hover,
-  .infra-logo-item:focus-visible,
-  .infra-identifier:hover,
-  .infra-identifier:focus-visible {
-    background: var(--surface-secondary);
-  }
-
-  .infra-logo-item__mark {
-    display: flex;
-    width: min(100%, 10rem);
-    height: 4.5rem;
-    align-items: center;
-  }
-
-  .infra-logo-item__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .infra-logo-item__name {
-    color: var(--text-secondary);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.02em;
-  }
-
-  .infra-regional-services {
-    margin-top: 2rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    padding-top: 1rem;
-  }
-
-  .infra-regional-services__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    align-items: start;
-  }
-
-  .infra-regional-services__head > p:last-child {
-    max-width: 30rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-
-  .infra-regional-services__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .infra-regional-service {
-    display: grid;
-    grid-template-columns: minmax(9.5rem, 0.85fr) minmax(0, 1.15fr);
-    gap: 1.25rem;
-    align-items: center;
-    min-height: 9.75rem;
-    padding: 1rem 1.25rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .infra-regional-service--linked {
-    color: inherit;
-    text-decoration: none;
-    transition: background-color 180ms ease;
-  }
-
-  .infra-regional-service--linked h3,
-  .infra-regional-service--linked p {
-    text-decoration: none;
-  }
-
-  .infra-regional-service--linked:hover {
-    background: color-mix(in srgb, var(--surface-primary) 84%, var(--interactive-default));
-  }
-
-  .infra-regional-service--linked:focus-visible {
-    position: relative;
-    z-index: 1;
-    outline: 2px solid var(--interactive-default);
-    outline-offset: -2px;
-  }
-
-  .infra-regional-service__mark {
-    display: flex;
-    width: 100%;
-    height: 4.5rem;
-    align-items: center;
-  }
-
-  .infra-regional-service__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .infra-regional-service__mark--cashl {
-    align-items: center;
-    padding: 0.5rem 0.5rem;
-    background: var(--surface-primary);
-  }
-
-  .infra-regional-service__mark--cjwk {
-    padding: 0.5rem 0.5rem;
-    background: var(--surface-inverse);
-  }
-
-  .infra-regional-service h3 {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.2;
-  }
-
-  .infra-regional-service h3 span {
-    color: var(--text-secondary);
-    font-size: 0.82em;
-  }
-
-  .infra-regional-service p {
-    margin-top: 0.5rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
-
-  .infra-preservation {
-    border-bottom: 0;
-    padding-block: clamp(3.5rem, 8vw, 7rem);
-  }
-
-  .infra-preservation .text-overline { color: var(--text-accent-inverse); }
-  .infra-preservation h2 { color: var(--text-inverse); }
-  .infra-preservation__head > p { color: var(--text-inverse-muted); }
-
-  .infra-preservation__grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  .infra-preservation__item {
-    display: flex;
-    min-height: 14.5rem;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.25rem 1.25rem 1.5rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-inverse);
-    border-bottom: var(--p-border-hairline) solid var(--border-inverse);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .infra-preservation__item:first-child { border-inline-start: var(--p-border-hairline) solid var(--border-inverse); }
-  .infra-preservation__item:hover,
-  .infra-preservation__item:focus-visible { background: color-mix(in srgb, var(--surface-primary) 5%, transparent); }
-
-  .infra-preservation__mark {
-    display: flex;
-    width: min(100%, 10rem);
-    height: 4.25rem;
-    align-items: center;
-  }
-
-  .infra-preservation__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-    filter: grayscale(1) brightness(0) invert(1);
-    opacity: 0.84;
-  }
-
-  .infra-preservation__item--pkp .infra-preservation__mark img {
-    filter: none;
-    opacity: 1;
-  }
-
-  .infra-preservation__name {
-    color: var(--text-inverse);
-    font-size: 0.75rem;
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .infra-preservation__description {
-    color: var(--text-inverse-muted);
-    font-family: var(--font-display);
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-
-  .infra-identifiers { background: var(--surface-secondary); }
-
-  .infra-identifier-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 3.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .infra-identifier {
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: center;
-    min-height: 7.75rem;
-    padding: 1rem 1.25rem;
-    border-inline-end: var(--p-border-hairline) solid var(--border-strong);
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .infra-identifier__logo {
-    display: flex;
-    width: 100%;
-    height: 3rem;
-    align-items: center;
-  }
-
-  .infra-identifier__logo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .infra-identifier strong {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: var(--fw-regular);
-    line-height: 1.2;
-  }
-
-  .infra-identifier__detail {
-    display: block;
-    margin-top: 0.25rem;
-    color: var(--text-secondary);
-    font-size: var(--fs-caption);
-    line-height: 1.35;
-  }
-
-  .infra-library-partner {
-    display: grid;
-    grid-template-columns: minmax(11rem, 0.4fr) minmax(0, 1fr);
-    gap: clamp(2rem, 7vw, 7rem);
-    align-items: center;
-    margin-top: 2rem;
-    padding: 1.5rem 1.5rem;
-    border: var(--p-border-hairline) solid var(--border-strong);
-    border-radius: var(--p-radius-card);
-    background: var(--surface-primary);
-  }
-
-  .infra-library-partner__mark {
-    display: flex;
-    width: min(100%, 15rem);
-    height: 4.25rem;
-    align-items: center;
-  }
-
-  .infra-library-partner__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .infra-library-partner__copy {
-    max-width: 34rem;
-  }
-
-  .infra-library-partner__copy .text-overline {
-    color: var(--interactive-default);
-  }
-
-  .infra-library-partner h3 {
-    margin-top: 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: var(--fw-regular);
-  }
-
-  .infra-library-partner__copy > p:last-child {
-    margin-top: 0.5rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-
-  .infra-note__inner {
-    align-items: end;
-  }
-
-  /* Two short sentences: wide enough that each sits on one line, not one word per line. */
-  .infra-note h2 { max-width: 22ch; text-wrap: balance; }
-
-  .infra-note__copy > p {
-    max-width: 33rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .infra-note__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  @media (max-width: 900px) {
-    .infra-intro__grid,
-    .infra-note__inner,
-    .infra-section-head,
-    .infra-preservation__head { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .infra-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .infra-steps li:nth-child(2) { border-inline-end: 0; }
-    .infra-steps li:nth-child(-n + 2) { border-bottom: var(--p-border-hairline) solid var(--border-strong); }
-    .infra-logo-grid,
-    .infra-identifier-list,
-    .infra-regional-services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .infra-preservation__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .infra-regional-services__head { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .infra-preservation__item:nth-child(2) { border-inline-end: 0; }
-    .infra-preservation__item:nth-child(-n + 2) { border-bottom: var(--p-border-hairline) solid var(--border-inverse); }
-  }
-
-  @media (max-width: 639px) {
-    .infra-intro h2,
-    .infra-note h2,
-    .infra-doi h2,
-    .infra-discovery h2,
-    .infra-preservation h2,
-    .infra-identifiers h2 { max-width: 16ch; font-size: clamp(2rem, 4vw, 2.75rem); }
-    .infra-steps,
-    .infra-logo-grid,
-    .infra-preservation__grid,
-    .infra-identifier-list,
-    .infra-regional-services__grid { grid-template-columns: minmax(0, 1fr); }
-    .infra-steps li,
-    .infra-steps li:nth-child(2),
-    .infra-steps li:nth-child(-n + 2),
-    .infra-preservation__item,
-    .infra-preservation__item:nth-child(2),
-    .infra-preservation__item:nth-child(-n + 2) {
-      border-inline-end: 0;
-      border-bottom: var(--p-border-hairline) solid var(--border-strong);
-    }
-    .infra-steps li:first-child { padding-inline-start: 1.25rem; }
-    .infra-steps li:last-child,
-    .infra-preservation__item:last-child { border-bottom: 0; }
-    .infra-preservation__item:first-child { border-inline-start: 0; }
-    .infra-identifier { grid-template-columns: 6.5rem minmax(0, 1fr); }
-    .infra-library-partner { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .infra-regional-service { grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.2fr); }
-  }
+    .nf-hero__copy, .nf-intro__grid, .nf-close__grid, .nf-doi__head, .nf-ids__head, .nf-disc__grid { grid-template-columns: minmax(0, 1fr); }
+    .nf-region { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nf-region__copy { grid-column: 1 / -1; }
+    .nf-steps { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .nf-steps li { padding-inline: 4rem 0; }
+    .nf-steps li::before { inset-block: 1.25rem -2rem; inset-inline: 1.25rem auto; width: 1px; height: auto; }
+    .nf-steps li:last-child::before { display: none; }
+    .nf-steps__node { position: absolute; inset-block-start: 0; inset-inline-start: 0; box-shadow: none; }
+    .nf-steps h3 { margin-top: 0; padding-top: 0.375rem; }
+    .nf-vault__stack a { grid-template-columns: minmax(0, 1fr) 6rem; }
+    .nf-vault__stack span { grid-row: 2; grid-column: 1 / -1; }
+    .nf-vault__stack img { width: 6rem; }
+    .nf-ids__list li > * { grid-template-columns: 5.5rem minmax(0, 1fr) 1rem; gap: 0.25rem 1.25rem; }
+    .nf-ids__mark { grid-row: span 2; }
+    .nf-ids__mark img { width: 5.5rem; }
+    .nf-ids__detail { grid-row: 2; grid-column: 2; }
+  }
+  @media (max-width: 40rem) {
+    .nf-wall a { height: 6rem; padding: 0.625rem; }
+    .nf-wall img { height: 2.5rem; }
+    .nf-region { grid-template-columns: minmax(0, 1fr); }
+    .nf-vault__stack li { margin-inline-start: calc(var(--i) * 0.625rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .nf-dot { display: none; } }
 </style>
