@@ -290,9 +290,9 @@ const { fields, position, principles } = content.research;
   .rq[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rq li { padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--imprint-paper); }
   .rq p, .as p, .bc li p { margin: 0.75rem 0 0; color: var(--imprint-text-soft); font: 400 1rem/1.6 var(--font-body); }
-  .rj__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2rem 3rem; align-items: center; min-height: 15rem; }
+  .rj__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2rem 3rem; align-items: center; padding-block: 3.5rem; }
   .rj__row > p { font-family: var(--font-display); font-size: clamp(1.625rem, 2.6vw, 2.25rem); line-height: 1.25; }
-  .rj__covers { display: flex; gap: 1rem; align-self: end; height: 11rem; overflow: hidden; }
+  .rj__covers { display: flex; align-items: center; gap: 1rem; }
   .rj__covers .im-cover { width: 8.75rem; }
 
   /* For authors */
@@ -336,7 +336,7 @@ const { fields, position, principles } = content.research;
   @media (max-width: 64rem) {
     .jl { grid-template-columns: minmax(0, 1fr); }
     .rj__covers { display: none; }
-    .rj__row { grid-template-columns: minmax(0, 1fr) auto; min-height: 11rem; }
+    .rj__row { grid-template-columns: minmax(0, 1fr) auto; }
   }
   @media (max-width: 56rem) {
     .jl-intro, .rf__head, .rh__copy, .rp, .ah__grid, .at, .bc, .bs { grid-template-columns: minmax(0, 1fr); }
