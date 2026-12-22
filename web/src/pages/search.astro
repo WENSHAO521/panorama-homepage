@@ -3,7 +3,6 @@ import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getSearchCopy } from '@/i18n/utility';
 import { localizePath } from '@/i18n/utils';
-import GroupHero from '@/components/group/GroupHero.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getSearchCopy(locale);
@@ -17,15 +16,18 @@ const copy = getSearchCopy(locale);
   locale={locale}
 >
   <div class="search-page" data-search-locale={locale} data-search-copy={JSON.stringify(copy.client)}>
-    <GroupHero eyebrow={copy.overline} title={copy.heroTitle} lede={copy.heroLede} titleId="search-title" variant="compact">
-      <div slot="aside" class="search-hero__aside-content" aria-label={copy.guidanceLabel}>
-        <p class="text-overline">{copy.catalogueLabel}</p>
-        <p>{copy.guidanceText}</p>
-      </div>
-    </GroupHero>
-
-    <section class="search-tool row" aria-labelledby="search-results-title">
-      <div class="container-wide">
+    <!-- The form sits on a field of catalogue rules that parts around it. -->
+    <section class="sr-hero" aria-labelledby="search-title">
+      <svg class="sr-hero__rules" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {Array.from({ length: 21 }, (_, i) => {
+          const y = 10 + i * 30;
+          const push = (y - 310) * 0.55 * Math.exp(-(((y - 310) / 190) ** 2)) * 1.6;
+          return <path d={`M0 ${y}C360 ${y} 420 ${(y + push).toFixed(1)} 720 ${(y + push).toFixed(1)}S1080 ${y} 1440 ${y}`} />;
+        })}
+      </svg>
+      <div class="container-wide sr-hero__inner rd-enter">
+        <h1 id="search-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p class="sr-hero__lede">{copy.heroLede}</p>
         <form class="search-form" data-search-form role="search">
           <label for="site-search-input">{copy.inputLabel}</label>
           <div class="search-form__controls">
@@ -43,27 +45,26 @@ const copy = getSearchCopy(locale);
           <p class="search-form__hint">{copy.hint}</p>
         </form>
 
+      </div>
+    </section>
+
+    <section class="search-tool" aria-labelledby="search-results-title">
+      <div class="container-wide">
         <div class="search-results-shell">
           <div class="search-results-head">
-            <div>
-              <p class="text-overline">{copy.resultsLabel}</p>
-              <h2 id="search-results-title"><PhraseText text={copy.resultsTitle} /></h2>
-            </div>
+            <h2 id="search-results-title">{copy.resultsLabel}</h2>
             <p class="search-results-status" data-search-status aria-live="polite">
               {copy.client.initialStatus}
             </p>
           </div>
 
           <div class="search-empty" data-search-empty>
-            <p class="text-overline">{copy.emptyLabel}</p>
-            <div>
-              <p>{copy.emptyText}</p>
-              <nav class="search-empty__links" aria-label={copy.browseCategoriesLabel}>
-                <a href={localizePath('/journals/', locale)}>{copy.browseJournals}</a>
-                <a href={localizePath('/imprints/', locale)}>{copy.exploreImprints}</a>
-                <a href={localizePath('/news/', locale)}>{copy.readAnnouncements}</a>
-              </nav>
-            </div>
+            <p><strong>{copy.emptyLabel}</strong> {copy.emptyText}</p>
+            <nav class="sr-browse" aria-label={copy.browseCategoriesLabel}>
+              {[{ href: '/journals/', label: copy.browseJournals }, { href: '/imprints/', label: copy.exploreImprints }, { href: '/news/', label: copy.readAnnouncements }].map((link) => (
+                <a href={localizePath(link.href, locale)}>{link.label}</a>
+              ))}
+            </nav>
           </div>
 
           <div class="search-results" data-search-results></div>
@@ -94,89 +95,51 @@ const copy = getSearchCopy(locale);
 </script>
 
 <style is:global>
+  .sr-hero { position: relative; overflow: hidden; padding-block: clamp(4rem, 9vw, 8rem); color: #F1F4F2; background: var(--surface-inverse); }
+  .sr-hero__rules { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(241 244 242 / 0.13); }
+  .sr-hero__inner { position: relative; text-align: center; }
+  .sr-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.5rem, 5.6vw, 5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .sr-hero h1:lang(zh), .sr-hero h1:lang(ja), .sr-hero h1:lang(ko) { line-height: 1.3; }
+  .sr-hero h1:lang(ar) { line-height: 1.45; }
+  .sr-hero__lede { max-width: 40rem; margin: 1.25rem auto 0; color: rgb(241 244 242 / 0.8); font: 400 1.125rem/1.6 var(--font-display); }
+  .search-form { max-width: 54rem; margin: 2.5rem auto 0; }
+  .search-form > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .search-form__controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem; background: #FAF8F4; border-radius: 6px; }
+  .search-form__controls:focus-within { outline: 3px solid #E58A6F; outline-offset: 3px; }
+  .search-form input { min-width: 0; min-height: 3.75rem; padding-inline: 1.25rem; color: var(--text-primary); font: 400 1.375rem/1.4 var(--font-display); background: transparent; border: 0; outline: 0; }
+  .search-form input::placeholder { color: var(--text-muted); opacity: 1; }
+  .search-submit { min-height: 3.75rem; padding-inline: 2rem; color: #fff; font: 600 1rem/1 var(--font-body); background: var(--brand-primary); border: 0; border-radius: 4px; cursor: pointer; transition: background var(--p-duration-base); }
+  .search-submit:hover { background: var(--brand-primary-hover); }
+  .search-form__hint { margin: 1.25rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.6 var(--font-body); }
+  .search-tool { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 9vw, 8rem); }
+  .search-results-shell { max-width: 68rem; margin-inline: auto; }
+  .search-results-head h2 { margin: 0; font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.3 var(--font-display); }
+  .search-empty { padding-top: 2rem; }
+  .search-empty > p { max-width: 44rem; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+  .search-empty > p strong { color: var(--text-primary); }
+  .sr-browse { margin-top: 2.5rem; border-top: 1px solid var(--text-primary); }
+  .sr-browse a { display: flex; align-items: center; justify-content: space-between; min-height: 6rem; color: inherit; font: 400 clamp(1.625rem, 3.2vw, 2.5rem)/1.3 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--border-strong); transition: padding var(--p-duration-base); }
+  .sr-browse a::after { color: var(--text-accent); content: '→'; }
+  .sr-browse a:dir(rtl)::after { transform: scaleX(-1); }
+  .sr-browse a:hover { padding-inline: 1rem; color: var(--interactive-default); }
+  .search-result__title { display: block; color: var(--text-primary); font: 400 clamp(1.25rem, 1.7vw, 1.5rem)/1.35 var(--font-display); }
+  .search-result__title mark { color: inherit; background: #F6D9CE; }
+  @media (max-width: 40rem) { .search-form__controls { grid-template-columns: minmax(0, 1fr); } .search-form input { font-size: 1.125rem; } }
   .search-page {
     background: var(--surface-primary);
   }
 
-  .search-tool {
-    padding-block: clamp(3rem, 5vw, 4.5rem) clamp(5rem, 10vw, 9rem);
-  }
 
-  .search-form {
-    max-width: 64rem;
-  }
 
-  .search-form > label {
-    display: block;
-    margin-bottom: 0.75rem;
-    color: var(--text-primary);
-    font-size: 0.78rem;
-    font-weight: var(--fw-semibold);
-  }
 
-  .search-form__controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem;
-  }
 
-  .search-form input {
-    min-width: 0;
-    min-height: 3.25rem;
-    padding: 0.75rem 1rem;
-    border: var(--p-border-hairline) solid var(--border-strong);
-    border-radius: var(--p-radius-surface);
-    background: var(--surface-raised);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-body);
-  }
 
-  .search-form input::placeholder {
-    color: var(--text-muted);
-    opacity: 1;
-  }
 
-  .search-form input:focus-visible {
-    border-color: var(--interactive-default);
-  }
 
-  .search-submit {
-    min-height: 3.25rem;
-    padding: 0.75rem 1.25rem;
-    border: var(--p-border-hairline) solid var(--brand-primary);
-    border-radius: var(--p-radius-button);
-    background: var(--brand-primary);
-    color: var(--text-inverse);
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: var(--fw-semibold);
-    cursor: pointer;
-    transition: background-color var(--p-duration-base) var(--p-ease-standard),
-      border-color var(--p-duration-base) var(--p-ease-standard),
-      transform var(--p-duration-fast) var(--p-ease-standard);
-  }
 
-  .search-submit:hover,
-  .search-submit:focus-visible {
-    border-color: var(--brand-primary-hover);
-    background: var(--brand-primary-hover);
-  }
 
-  .search-submit:active {
-    transform: translateY(1px);
-  }
 
-  .search-form__hint {
-    margin-top: 0.75rem;
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    line-height: 1.45;
-  }
 
-  .search-results-shell {
-    margin-top: clamp(3.5rem, 7vw, 6rem);
-  }
 
   .search-results-head {
     display: flex;
@@ -187,10 +150,6 @@ const copy = getSearchCopy(locale);
     border-bottom: var(--p-border-hairline) solid var(--border-strong);
   }
 
-  .search-results-head h2 {
-    margin-top: 0.75rem;
-    font-size: clamp(1.8rem, 2.5vw, 2.6rem);
-  }
 
   .search-results-status {
     max-width: 20rem;
@@ -201,40 +160,13 @@ const copy = getSearchCopy(locale);
     text-align: end;
   }
 
-  .search-empty {
-    display: grid;
-    grid-template-columns: minmax(10rem, 0.35fr) minmax(0, 1fr);
-    gap: clamp(2rem, 8vw, 8rem);
-    padding-block: 2.5rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
 
   .search-empty[hidden] {
     display: none;
   }
 
-  .search-empty > div > p {
-    max-width: 38rem;
-    margin: 0;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
 
-  .search-empty__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    margin-top: 1.25rem;
-  }
 
-  .search-empty__links a {
-    color: var(--text-link);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    text-underline-offset: 0.3em;
-  }
 
   .search-results__group {
     padding-top: 2.75rem;
@@ -302,13 +234,6 @@ const copy = getSearchCopy(locale);
     line-height: 1.45;
   }
 
-  .search-result__title {
-    display: block;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1.4vw, 1.45rem);
-    line-height: 1.18;
-  }
 
   .search-result__desc {
     display: block;
@@ -399,18 +324,6 @@ const copy = getSearchCopy(locale);
   }
 
   @media (max-width: 767px) {
-    .search-empty {
-      grid-template-columns: 1fr;
-    }
-
-    .search-form__controls {
-      grid-template-columns: 1fr;
-    }
-
-    .search-submit {
-      justify-self: start;
-    }
-
     .search-results-head {
       align-items: start;
       flex-direction: column;

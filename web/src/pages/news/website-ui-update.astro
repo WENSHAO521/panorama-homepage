@@ -15,6 +15,19 @@ const publishDate = new Date('2026-09-15T00:00:00Z');
   locale={locale}
   publishDate={publishDate}
 >
+  <!-- The same page redrawn three times, each clearer than the last. -->
+  <svg slot="art" viewBox="0 0 1440 560" fill="none" stroke-width="1.5">
+    <rect width="1440" height="560" fill="#E6EAE7" />
+    {[0, 1, 2].map((i) => (
+      <g transform={`translate(${190 + i * 370} ${120 - i * 20})`} stroke="#244344" stroke-opacity={0.35 + i * 0.32}>
+        <rect width="320" height={330 + i * 40} fill={i === 2 ? '#FAF8F4' : 'none'} stroke-dasharray={i === 0 ? '5 6' : undefined} />
+        <path d="M0 36H320M20 18H84M200 18H300M24 76H200M24 100H160" />
+        <rect x="24" y="136" width="272" height={110 + i * 20} fill={i === 2 ? '#13292A' : 'none'} />
+        <path d={`M24 ${280 + i * 20}h76M122 ${280 + i * 20}h76M220 ${280 + i * 20}h76M24 ${300 + i * 20}h52M122 ${300 + i * 20}h52M220 ${300 + i * 20}h52`} />
+        {i === 2 && <circle cx="238" cy="201" r="30" fill="#AE4329" stroke="none" />}
+      </g>
+    ))}
+  </svg>
   <p>{copy.intro}</p>
   {copy.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
 
