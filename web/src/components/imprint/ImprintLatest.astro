@@ -40,10 +40,11 @@ const authors = (list: string[]) => (list.length > 3 ? `${list.slice(0, 3).join(
 <style>
   .latest__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem; align-items: start; }
   .latest ol { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--im-rule, var(--imprint-line)); }
-  .latest li a { display: grid; gap: 0.375rem; padding-block: 1.375rem; color: inherit; text-decoration: none; border-top: 1px solid var(--im-rule, var(--imprint-line)); }
+  .latest li a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; padding-block: 1.375rem; color: inherit; text-decoration: none; border-top: 1px solid var(--im-rule, var(--imprint-line)); }
   .latest__meta { display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--im-accent); font: 600 0.8125rem/1.5 var(--font-body); }
   .latest__meta time { opacity: 0.85; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .latest__title { font: 400 1.25rem/1.35 var(--font-display); }
+  /* Titles keep their own language, so Korean and Japanese keep-all must not apply. */
+  .latest__title { font: 400 1.25rem/1.35 var(--font-display); word-break: normal; overflow-wrap: anywhere; }
   .latest li a:hover .latest__title { text-decoration: underline; text-decoration-color: var(--im-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .latest__authors { font: 400 0.875rem/1.5 var(--font-body); opacity: 0.8; }
   @media (max-width: 56rem) { .latest__grid { grid-template-columns: minmax(0, 1fr); } }

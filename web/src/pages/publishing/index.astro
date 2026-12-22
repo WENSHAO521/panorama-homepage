@@ -172,12 +172,11 @@ const routes = copy.routes.map((route, index) => ({
   .pb-route__link { display: inline-block; margin-top: 0.875rem; font: 600 0.875rem var(--font-body); }
   .pb-route__link b { display: inline-block; transition: transform var(--p-duration-base); }
   .pb-route:hover .pb-route__link b { transform: translateX(4px); }
-  .pb-route__art { position: relative; display: block; height: 9.5rem; overflow: hidden; }
-  .pb-fan :global(img), .pb-shelf img { position: absolute; bottom: 0; width: auto; height: 8.75rem; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
-  .pb-fan :global(img) { inset-inline-start: calc(var(--i) * 3.6rem); }
-  .pb-route:hover .pb-fan :global(img) { transform: translateX(calc(var(--i) * 8px)); }
-  .pb-shelf img { inset-inline-start: calc(var(--i) * 5rem + 0.625rem); height: 9.375rem; }
-  .pb-route:hover .pb-shelf img { transform: translateY(-6px); }
+  /* Side by side, never overlapping: every cover shows whole. */
+  .pb-fan, .pb-shelf { display: flex; align-items: flex-end; justify-content: flex-end; gap: 0.75rem; }
+  .pb-fan :global(img), .pb-shelf img { flex: 0 1 5rem; min-width: 0; width: 5rem; height: auto; box-shadow: 0 6px 18px -4px rgb(0 0 0 / 0.22); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
+  .pb-shelf img { flex-basis: 6.25rem; width: 6.25rem; }
+  .pb-route:hover .pb-fan :global(img), .pb-route:hover .pb-shelf img { transform: translateY(-6px); }
   .pb-seal { display: block; width: 7.5rem; height: 7.5rem; margin: 1rem auto 0; transition: transform 0.5s; }
   .pb-route:hover .pb-seal { transform: rotate(-12deg); }
 
@@ -213,7 +212,8 @@ const routes = copy.routes.map((route, index) => ({
     .pb-hero__grid { grid-template-columns: minmax(0, 1fr); }
     .pb-route { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem 1.25rem; }
     .pb-route__n { font-size: 2.5rem; padding: 0; }
-    .pb-route__art { grid-column: 1 / -1; height: 9.5rem; }
+    .pb-route__art { grid-column: 1 / -1; }
+    .pb-fan, .pb-shelf { justify-content: flex-start; }
     .pb-ledger__head, .pb-ledger__foot { flex-direction: column; align-items: flex-start; }
     .pb-ledger thead { display: none; }
     .pb-ledger tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 1rem; }

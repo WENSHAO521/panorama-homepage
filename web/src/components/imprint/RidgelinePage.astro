@@ -41,7 +41,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
             return (
               <li>
                 <a class="rg-panel" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                  {cover && <span class="im-cover"><Image src={cover} alt="" widths={[240, 480]} sizes="230px" loading="lazy" /></span>}
+                  {cover && <span class="im-cover"><Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 56rem) 45vw, 230px" loading="lazy" /></span>}
                 </a>
                 <h3>{journal.title}</h3>
                 <p>{tx(`journal.${journal.slug}.summary`)}</p>
