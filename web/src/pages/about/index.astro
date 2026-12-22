@@ -254,7 +254,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
   .ab-tile:hover .ab-tile__pic--globe img { transform: scale(1.03); }
   .ab-tile__pic--infra, .ab-tile__pic--partners { background: var(--surface-primary); border: 1px solid var(--border-subtle); }
   .ab-tile__pic--infra { align-content: center; gap: 2rem; }
-  .ab-tile__posi { height: 3.4rem; width: auto; max-width: 80%; }
+  .ab-tile__posi { height: auto; width: auto; max-height: 3.4rem; max-width: 80%; object-fit: contain; }
   .ab-tile__pic--infra span { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem 2.75rem; padding-inline: 2rem; }
   .ab-tile__pic--infra span :global(img) { height: 1.9rem; width: auto; max-width: 7rem; object-fit: contain; filter: grayscale(1); opacity: 0.7; transition: filter 0.3s, opacity 0.3s; }
   .ab-tile:hover .ab-tile__pic--infra span :global(img) { filter: none; opacity: 1; }
@@ -314,9 +314,11 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
     .ab-common__body { padding-inline: clamp(3rem, 6vw, 5rem) max(var(--p-gutter-tablet), calc((100vw - var(--p-container-max)) / 2 + 3.5rem)); }
   }
   @media (max-width: 899px) {
-    .ab-paths { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-    .ab-paths a { flex: 0 0 72vw; scroll-snap-align: start; }
-    .ab-actions .ab-btn { flex: 1; justify-content: center; }
+    /* Stacked bands, so every imprint shows whole. */
+    .ab-paths { flex-direction: column; height: auto; }
+    .ab-paths a { flex: none; height: 8.5rem; }
+    .ab-paths__text { inset: auto var(--p-gutter-mobile) 1.125rem; }
+    .ab-actions .ab-btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
     .ab-tile__text { grid-template-columns: minmax(0, 1fr); }
     .ab-tile__text .ab-go { order: 3; }
     .ab-tile__pic--partners :global(img) { height: 2.25rem; }

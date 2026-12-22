@@ -107,6 +107,7 @@ const copy = getSearchCopy(locale);
   .search-form__controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem; background: #FAF8F4; border-radius: 6px; }
   .search-form__controls:focus-within { outline: 3px solid #E58A6F; outline-offset: 3px; }
   .search-form input { min-width: 0; min-height: 3.75rem; padding-inline: 1.25rem; color: var(--text-primary); font: 400 1.375rem/1.4 var(--font-display); background: transparent; border: 0; outline: 0; }
+  .search-form input { text-overflow: ellipsis; }
   .search-form input::placeholder { color: var(--text-muted); opacity: 1; }
   .search-submit { min-height: 3.75rem; padding-inline: 2rem; color: #fff; font: 600 1rem/1 var(--font-body); background: var(--brand-primary); border: 0; border-radius: 4px; cursor: pointer; transition: background var(--p-duration-base); }
   .search-submit:hover { background: var(--brand-primary-hover); }
