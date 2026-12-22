@@ -4,6 +4,7 @@ import { footerPlatformLogos, getFooterGroups, getLegalNav } from '@/data/naviga
 import { getOfficeDirectory, rssFeeds, site, socialAccounts } from '@/data/site';
 import { getNavigationLabels } from '@/i18n/navigation';
 import { localizePath } from '@/i18n/utils';
+import Logo from '@/components/ui/Logo.astro';
 import { getContent } from '@/i18n/content';
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
@@ -24,20 +25,12 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <!-- Five spines across the top edge, one per imprint: the shelf from the homepage, now a set of links. -->
-  <nav class="site-footer__spines" aria-label={labels.imprints}>
-    {imprints.map((imprint) => (
-      <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--c: var(--imprint-${imprint.slug})`}><span>{imprint.name}</span></a>
-    ))}
-  </nav>
-
   <div class="container-wide">
-    <div class="site-footer__opening">
+    <div class="site-footer__top">
+    <div class="site-footer__brand">
+      <Logo href={localizePath('/', locale)} inverse />
       <p class="site-footer__tagline"><PhraseText text={labels.tagline} /></p>
-      <div class="site-footer__write">
-        <a class="site-footer__email" href={`mailto:${site.email}`}>{site.email}</a>
-        <a class="site-footer__contact" href={localizePath('/about/contact/', locale)}>{labels.contact} <span aria-hidden="true">→</span></a>
-      </div>
+      <a class="site-footer__email" href={`mailto:${site.email}`}>{site.email}</a>
     </div>
 
     <div class="site-footer__groups">
@@ -60,6 +53,16 @@ const year = new Date().getFullYear();
         </nav>
       ))}
     </div>
+    </div>
+
+    <nav class="site-footer__imprints" aria-label={labels.imprints}>
+      <p>{labels.imprints}</p>
+      <ul role="list">
+        {imprints.map((imprint) => (
+          <li><a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--c: ${imprint.accent}`}><i aria-hidden="true"></i>{imprint.name}</a></li>
+        ))}
+      </ul>
+    </nav>
 
     <div class="site-footer__places">
       {offices.map((office) => (
@@ -76,11 +79,6 @@ const year = new Date().getFullYear();
         ))}
       </nav>
     </div>
-
-    <!-- The wordmark closes the page at full width. -->
-    <a class="site-footer__wordmark" href={localizePath('/', locale)} aria-label="Panorama Scholarly Group">
-      <img src="/brand/psg/wordmark/panorama-wordmark-inverse.svg" alt="" width="618" height="148" loading="lazy" />
-    </a>
 
     <div class="site-footer__legal">
       <p>© {year} {site.legalName}. {labels.allRightsReserved}</p>
@@ -116,44 +114,35 @@ const year = new Date().getFullYear();
 <style>
   .site-footer { color: var(--text-inverse-muted); background: var(--surface-inverse); --focus-ring: var(--text-inverse); }
 
-  .site-footer__spines { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .site-footer__spines a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 3.5rem; padding-inline: 0.5rem; color: #fff; font: 400 1.0625rem/1.15 var(--font-display); text-align: center; text-decoration: none; background: var(--c); }
-  /* On hover the spine lifts out of the row, like a book pulled from the shelf. */
-  .site-footer__spines a::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: 0.75rem; background: var(--c); transform: scaleY(0); transform-origin: bottom; transition: transform 0.3s cubic-bezier(.2, .7, .2, 1); }
-  .site-footer__spines a:hover::before, .site-footer__spines a:focus-visible::before { transform: scaleY(1); }
-  .site-footer__spines a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-
-  .site-footer__opening { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3.5rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4rem); }
-  .site-footer__tagline { max-width: 16em; margin: 0; color: #fff; font: 400 clamp(2rem, 3.8vw, 3.25rem)/1.1 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
-  .site-footer__write { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
-  .site-footer__email { color: #fff; font: 400 clamp(1.125rem, 1.7vw, 1.5rem)/1.3 var(--font-display); text-decoration: underline; text-decoration-color: var(--text-accent-inverse); text-decoration-thickness: 1px; text-underline-offset: 0.35em; overflow-wrap: anywhere; }
+  .site-footer__top { display: grid; grid-template-columns: minmax(14rem, 4fr) minmax(0, 8fr); gap: 3rem clamp(2rem, 5vw, 5rem); padding-block: clamp(3rem, 5vw, 4.25rem) clamp(2.5rem, 4vw, 3.5rem); }
+  .site-footer__brand { display: flex; flex-direction: column; align-items: flex-start; }
+  .site-footer__tagline { max-width: 17em; margin: 1.5rem 0 1.25rem; color: var(--text-inverse-muted-strong); font: 400 1.0625rem/1.5 var(--font-display); }
+  .site-footer__email { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font: 500 0.9375rem var(--font-body); text-decoration: underline; text-decoration-color: var(--text-accent-inverse); text-underline-offset: 0.35em; }
   .site-footer__email:hover { color: var(--text-accent-inverse); }
-  .site-footer__contact { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; color: var(--text-accent-inverse); font: 600 0.875rem var(--font-body); text-decoration: none; }
-  .site-footer__contact:hover { color: #fff; }
-  .site-footer__contact span { transition: transform var(--p-duration-base); }
-  .site-footer__contact:hover span { transform: translateX(3px); }
-  .site-footer__contact:dir(rtl) span { scale: -1 1; }
 
-  .site-footer__groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
-  .site-footer__group { padding-top: 1rem; border-top: 1px solid rgb(241 244 242 / 0.45); }
-  .site-footer__group-title { margin: 0 0 0.75rem; color: #fff; font: 400 1.25rem/1.25 var(--font-display); }
+  .site-footer__groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
+  .site-footer__group-title { margin: 0 0 0.75rem; color: #fff; font: 600 0.875rem/1.4 var(--font-body); }
   .site-footer__group ul { margin: 0; padding: 0; list-style: none; }
-  .site-footer__link { display: flex; align-items: center; min-height: 2.25rem; color: var(--text-inverse-muted-strong); font: 400 0.9375rem/1.35 var(--font-body); text-decoration: none; transition: color var(--p-duration-fast), transform var(--p-duration-base); }
-  .site-footer__link:hover { color: #fff; transform: translateX(4px); }
-  .site-footer__link:dir(rtl):hover { transform: translateX(-4px); }
+  .site-footer__link { display: flex; align-items: center; min-height: 2rem; color: var(--text-inverse-muted); font: 400 0.875rem/1.4 var(--font-body); text-decoration: none; transition: color var(--p-duration-fast); }
+  .site-footer__link:hover { color: #fff; }
 
-  .site-footer__places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-block: 2rem; border-top: 1px solid var(--border-inverse); }
-  .site-footer__office p { margin: 0 0 0.375rem; color: var(--text-accent-inverse); font: 600 0.8125rem var(--font-body); }
-  .site-footer__office address { max-width: 19rem; font: 400 0.875rem/1.55 var(--font-body); }
-  .site-footer__platforms { grid-column: span 2; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
-  .site-footer__platforms a { display: inline-flex; align-items: center; min-height: 3.5rem; opacity: 0.8; transition: opacity var(--p-duration-base); }
+  .site-footer__imprints { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem; padding-block: 0.875rem; border-top: 1px solid var(--border-inverse); }
+  .site-footer__imprints p { margin: 0; color: #fff; font: 600 0.875rem var(--font-body); }
+  .site-footer__imprints ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin: 0; padding: 0; list-style: none; }
+  .site-footer__imprints a { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--text-inverse-muted-strong); font: 400 1rem var(--font-display); text-decoration: none; }
+  .site-footer__imprints a:hover { color: #fff; }
+  .site-footer__imprints i { width: 0.375rem; height: 1rem; background: color-mix(in srgb, var(--c) 78%, #fff); }
+
+  .site-footer__places { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)) minmax(0, 1fr); gap: 1.75rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding-block: 1.75rem; border-top: 1px solid var(--border-inverse); }
+  .site-footer__office { align-self: start; }
+  .site-footer__office p { margin: 0 0 0.25rem; color: #fff; font: 600 0.8125rem var(--font-body); }
+  .site-footer__office address { font: 400 0.8125rem/1.55 var(--font-body); }
+  .site-footer__platforms { display: flex; align-items: center; justify-content: flex-end; gap: clamp(1.5rem, 3vw, 2.75rem); }
+  .site-footer__platforms a { display: inline-flex; align-items: center; min-height: 3.5rem; opacity: 0.75; transition: opacity var(--p-duration-base); }
   .site-footer__platforms a:hover { opacity: 1; }
   /* The platform marks are drawn for paper; render them as light marks. */
-  .site-footer__platforms img { display: block; width: auto; height: 5rem; filter: brightness(0) invert(1); }
-  .site-footer__platforms .is-wide img { width: 12.5rem; height: auto; }
-
-  .site-footer__wordmark { display: block; padding-block: clamp(2rem, 4vw, 3.5rem); border-top: 1px solid var(--border-inverse); }
-  .site-footer__wordmark img { display: block; width: 100%; height: auto; }
+  .site-footer__platforms img { display: block; width: auto; height: 3.75rem; filter: brightness(0) invert(1); }
+  .site-footer__platforms .is-wide img { width: 10.5rem; height: auto; }
 
   .site-footer__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 0.75rem 1.25rem; border-top: 1px solid var(--border-inverse); font: 400 0.8125rem/1.4 var(--font-body); }
   .site-footer__legal p { margin: 0; font: inherit; }
@@ -167,19 +156,17 @@ const year = new Date().getFullYear();
   .site-footer__social a:hover { transform: translateY(-2px); }
   .site-footer__social svg { display: block; }
 
+  @media (max-width: 80rem) { .site-footer__top { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 64rem) {
-    .site-footer__groups, .site-footer__places { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .site-footer__places { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .site-footer__platforms { grid-column: 1 / -1; justify-content: flex-start; }
   }
   @media (max-width: 40rem) {
-    .site-footer__spines { grid-template-columns: minmax(0, 1fr); }
-    .site-footer__spines a { justify-content: flex-start; min-height: 2.875rem; padding-inline: var(--p-gutter-mobile); }
-    .site-footer__spines a::before { display: none; }
-    .site-footer__opening { grid-template-columns: minmax(0, 1fr); }
-    .site-footer__write { align-items: flex-start; }
+    .site-footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .site-footer__link { min-height: 2.75rem; }
     .site-footer__places { grid-template-columns: minmax(0, 1fr); }
-    .site-footer__platforms { grid-column: auto; flex-wrap: wrap; justify-content: flex-start; gap: 0.75rem 2rem; }
+    .site-footer__platforms { flex-wrap: wrap; gap: 0.5rem 2rem; }
     .site-footer__legal { flex-direction: column; align-items: flex-start; }
   }
-  @media (prefers-reduced-motion: reduce) { .site-footer__social a:hover, .site-footer__link:hover, .site-footer__link:dir(rtl):hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .site-footer__social a:hover { transform: none; } }
 </style>
