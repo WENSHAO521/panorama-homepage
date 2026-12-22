@@ -36,32 +36,30 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
 >
   <SectionSubnav section="standards" locale={locale} />
   <article class="research-assessment">
-    <header class="dora-hero">
-      <div class="container-wide dora-hero__grid">
-        <div class="dora-hero__copy">
-          <p class="text-overline">{copy.heroEyebrow}</p>
+    <!-- Hero: a single ranking ladder struck through in red, beside a field of different kinds of work drawn as different shapes. -->
+    <header class="ra-hero">
+      <div class="container-wide ra-hero__grid">
+        <div class="ra-hero__copy rd-enter">
+          <p class="rd-eyebrow">{copy.heroEyebrow}</p>
           <h1><PhraseText text={copy.heroTitle} /></h1>
-          <p class="dora-hero__lede">{copy.heroLede}</p>
+          <p class="ra-hero__lede">{copy.heroLede}</p>
+          <p class="ra-hero__scope"><strong>{copy.scopeLabel}</strong> {copy.scopeText} <a class="rd-go" href="#purpose">{copy.scopeLink}</a></p>
         </div>
-
-        <aside class="dora-hero__scope" aria-label={copy.scopeLabel}>
-          <p class="dora-hero__scope-label">{copy.scopeLabel}</p>
-          <p>{copy.scopeText}</p>
-          <a class="action-link" href="#purpose">{copy.scopeLink}</a>
-        </aside>
+        <svg class="ra-art" viewBox="0 0 480 340" aria-hidden="true">
+          <g class="ra-art__ladder">
+            {[0, 1, 2, 3, 4].map((i) => <rect x="40" y={60 + i * 50} width={150 - i * 26} height="34" fill="#13292A" fill-opacity={0.85 - i * 0.14} />)}
+          </g>
+          <line class="ra-art__strike" x1="24" y1="300" x2="210" y2="48" stroke="#AE4329" stroke-width="5" stroke-linecap="round" pathLength="1" />
+          <g fill="none" stroke="#244344" stroke-width="1.5">
+            <circle cx="290" cy="90" r="22" /><rect x="350" y="64" width="46" height="46" /><path d="M420 112 l24 -46 l24 46 z" />
+            <path d="M270 170 h60 M270 182 h44 M270 194 h52" /><circle cx="390" cy="180" r="30" stroke-dasharray="4 4" />
+            <rect x="262" y="236" width="70" height="44" rx="22" /><path d="M360 270 q20 -50 40 0 t40 0" /><circle cx="300" cy="320" r="6" fill="#AE4329" stroke="none" />
+          </g>
+        </svg>
       </div>
     </header>
 
-    <nav class="dora-index" aria-label={copy.navLabel}>
-      <div class="container-wide dora-index__inner">
-        <p class="dora-index__label">{copy.navLabel}</p>
-        <ul class="dora-index__list" role="list">
-          {sections.map((section) => (
-            <li><a href={`#${section.id}`}>{copy.nav[section.id as keyof typeof copy.nav]}</a></li>
-          ))}
-        </ul>
-      </div>
-    </nav>
+
 
     <div class="container-wide dora-layout">
       <aside class="dora-rail" aria-label={copy.railLabel}>
@@ -134,6 +132,19 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
 </BaseLayout>
 
 <style>
+
+  .ra-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .ra-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .ra-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .ra-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.8vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .ra-hero__lede { max-width: 32em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .ra-hero__scope { max-width: 34em; margin: 0; padding-top: 1rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); border-top: 1px solid var(--border-strong); }
+  .ra-hero__scope strong { display: block; margin-bottom: 0.25rem; color: var(--text-accent); font-size: 0.75rem; }
+  .ra-art { display: block; width: 100%; height: auto; }
+  .ra-art__strike { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ra-strike 0.9s 0.6s cubic-bezier(.5, 0, .2, 1) forwards; }
+  @keyframes ra-strike { to { stroke-dashoffset: 0; } }
+  @media (max-width: 56rem) { .ra-hero__grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .ra-art__strike { animation: none; stroke-dashoffset: 0; } }
   .research-assessment {
     background: var(--surface-primary);
   }

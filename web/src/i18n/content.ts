@@ -879,6 +879,18 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ru: 'Скопировано',
     ar: 'تم النسخ',
   },
+  'legal.print': {
+    en: 'Print this page',
+    'zh-hans': '打印本页',
+    'zh-hant': '列印本頁',
+    ja: 'このページを印刷',
+    ko: '이 페이지 인쇄',
+    de: 'Seite drucken',
+    fr: 'Imprimer cette page',
+    es: 'Imprimir esta página',
+    ru: 'Распечатать страницу',
+    ar: 'اطبع هذه الصفحة',
+  },
   'home.partnersLabel': {
     en: 'Partners and services we work with',
     'zh-hans': '合作伙伴与合作服务',

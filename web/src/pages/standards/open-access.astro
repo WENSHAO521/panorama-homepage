@@ -41,7 +41,9 @@ const sections = [
   ]}
   railTitle={policy.railTitle}
   railText={policy.railText}
+  variant="pages"
 >
+  <Fragment slot="art"><Fragment set:html={`<svg viewBox="0 0 480 300" fill="none" stroke="#244344" stroke-width="1.2"><path d="M240 270 Q50 214 31 213" stroke-opacity="0.75"/><path d="M240 270 Q60 191 42 189" stroke-opacity="0.25"/><path d="M240 270 Q74 169 58 167" stroke-opacity="0.25"/><path d="M240 270 Q91 150 77 147" stroke-opacity="0.75"/><path d="M240 270 Q111 132 99 129" stroke-opacity="0.25"/><path d="M240 270 Q134 117 123 114" stroke-opacity="0.25"/><path d="M240 270 Q159 106 151 102" stroke-opacity="0.75"/><path d="M240 270 Q185 97 179 93" stroke-opacity="0.25"/><path d="M240 270 Q212 92 209 88" stroke-opacity="0.25"/><path d="M240 270 Q240 90 240 86" stroke-opacity="0.75"/><path d="M240 270 Q268 92 271 88" stroke-opacity="0.25"/><path d="M240 270 Q295 97 301 93" stroke-opacity="0.25"/><path d="M240 270 Q321 106 329 102" stroke-opacity="0.75"/><path d="M240 270 Q346 117 357 114" stroke-opacity="0.25"/><path d="M240 270 Q369 132 381 129" stroke-opacity="0.25"/><path d="M240 270 Q389 150 403 147" stroke-opacity="0.75"/><path d="M240 270 Q406 169 422 167" stroke-opacity="0.25"/><path d="M240 270 Q420 191 438 189" stroke-opacity="0.25"/><path d="M240 270 Q430 214 449 213" stroke-opacity="0.75"/><path d="M40 270h400" stroke="#151918"/><circle cx="240" cy="270" r="5" fill="#AE4329" stroke="none"/></svg>`} /></Fragment>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
       <h2><span>{String(index + 1).padStart(2, '0')}</span>{section.label}</h2>
