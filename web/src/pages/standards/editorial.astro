@@ -38,7 +38,7 @@ const disclosures = body.disclosures ?? [];
   locale={locale}
 >
   <SectionSubnav section="standards" locale={locale} />
-  <article class="editorial-policy">
+  <article class="editorial-policy rp">
     <!-- Hero: a handbook opening. Title on the left; the chapter list on the right, each with an outlined number. -->
     <header class="ed-hero">
       <div class="container-wide ed-hero__grid">
@@ -61,109 +61,97 @@ const disclosures = body.disclosures ?? [];
 
 
 
-    <div class="container-wide policy-layout">
-      <aside class="policy-rail" aria-label={policy.railLabel}>
-        <p class="policy-rail__label">{policy.railLabel}</p>
-        <p class="policy-rail__statement">{policy.railStatement}</p>
-        <div class="policy-rail__rule" aria-hidden="true"></div>
-        <p class="policy-rail__meta">{policy.railMeta}</p>
-        <p class="policy-rail__note">{policy.railNote}</p>
-      </aside>
+    <section class="hb-creed" aria-label={policy.railLabel}>
+      <div class="container-wide">
+        <p>{policy.railStatement}</p>
+        <small><strong>{policy.railMeta}</strong> {policy.railNote}</small>
+      </div>
+    </section>
 
-      <div class="policy-content">
-        <section id="scope" class="policy-section">
-          <h2><PhraseText text={policy.sections.scope} /></h2>
-          <Fragment set:html={render(body.sections.scope)} />
-        </section>
+    <section id="scope" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">1</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['scope']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['scope'])} />
+      </div>
+    </div></section>
+    <section id="principles" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">2</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['principles']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['principles'])} />
+        <div class="hb-quad">
+          {principles.map((principle, index) => <article><span aria-hidden="true">{'ABCD'[index]}</span><h3><PhraseText text={principle.title} /></h3><p>{principle.body}</p></article>)}
+        </div>
+      </div>
+    </div></section>
+    <section id="roles" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">3</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['roles']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['roles'])} />
+        <div class="hb-roles">
+          {responsibilities.map((role) => <article><h3><PhraseText text={role.title} /></h3><p>{role.body}</p></article>)}
+        </div>
+      </div>
+    </div></section>
+    <section id="peer-review" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">4</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['peer-review']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['peer-review'])} />
+      </div>
+    </div></section>
+    <section id="integrity" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">5</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['integrity']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['integrity'])} />
+      </div>
+    </div></section>
+    <section id="transparency" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">6</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['transparency']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['transparency'])} />
+        <div class="hb-disc">
+          {disclosures.map((item, index) => <details open={index === 0}><summary><h3>{item.title}</h3></summary><p>{item.body}</p></details>)}
+        </div>
+      </div>
+    </div></section>
+    <section id="record" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">7</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['record']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['record'])} />
+      </div>
+    </div></section>
+    <section id="appeals" class="hb-ch"><div class="container-wide hb-ch__grid">
+      <span class="hb-ch__n" aria-hidden="true">8</span>
+      <div class="hb-ch__body">
+        <h2><PhraseText text={policy.sections['appeals']} /></h2>
+        <div class="hb-prose" set:html={render(body.sections['appeals'])} />
+      </div>
+    </div></section>
 
-        <section id="principles" class="policy-section">
-          <h2><PhraseText text={policy.sections.principles} /></h2>
-          <Fragment set:html={render(body.sections.principles)} />
-          <div class="principle-list">
-            {principles.map((principle) => (
-              <article class="principle-item">
-                <h3><PhraseText text={principle.title} /></h3>
-                <p>{principle.body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="roles" class="policy-section">
-          <h2><PhraseText text={policy.sections.roles} /></h2>
-          <Fragment set:html={render(body.sections.roles)} />
-          <div class="responsibility-list">
-            {responsibilities.map((responsibility) => (
-              <article class="responsibility-item">
-                <h3><PhraseText text={responsibility.title} /></h3>
-                <p>{responsibility.body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="peer-review" class="policy-section">
-          <h2><PhraseText text={policy.sections['peer-review']} /></h2>
-          <Fragment set:html={render(body.sections['peer-review'])} />
-        </section>
-
-        <section id="integrity" class="policy-section">
-          <h2><PhraseText text={policy.sections.integrity} /></h2>
-          <Fragment set:html={render(body.sections.integrity)} />
-        </section>
-
-        <section id="transparency" class="policy-section">
-          <h2><PhraseText text={policy.sections.transparency} /></h2>
-          <Fragment set:html={render(body.sections.transparency)} />
-          <div class="disclosure-list">
-            {disclosures.map((disclosure) => (
-              <div class="disclosure-item">
-                <h3><PhraseText text={disclosure.title} /></h3>
-                <p>{disclosure.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="record" class="policy-section">
-          <h2><PhraseText text={policy.sections.record} /></h2>
-          <Fragment set:html={render(body.sections.record)} />
-        </section>
-
-        <section id="appeals" class="policy-section">
-          <h2><PhraseText text={policy.sections.appeals} /></h2>
-          <Fragment set:html={render(body.sections.appeals)} />
-        </section>
-
-        <aside class="policy-note">
+    <section class="rp-sec rp-sec--tint">
+      <div class="container-wide hb-rel">
+        <div>
           <h2><PhraseText text={legalUi.relatedPages} /></h2>
           <p>{body.relatedIntro}</p>
-          <nav class="policy-note__links" aria-label="Related standards">
-            <a href={localizePath('/standards/ethics/', locale)}>
-              <span class="policy-note__title">{labels.publicationEthics}</span>
-              <svg class="policy-note__arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </a>
-            <a href={localizePath('/standards/open-access/', locale)}>
-              <span class="policy-note__title">{labels.openAccess}</span>
-              <svg class="policy-note__arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </a>
-            <a href={localizePath('/accessibility/', locale)}>
-              <span class="policy-note__title">{labels.accessibility}</span>
-              <svg class="policy-note__arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </a>
-          </nav>
-        </aside>
-
-        <footer class="policy-footer">
-          <p set:html={render(body.footer ?? '')}></p>
-        </footer>
+          <p class="hb-rel__note" set:html={render(body.footer ?? '')} />
+        </div>
+        <nav aria-label={legalUi.relatedPages}>
+          <a href={localizePath('/standards/ethics/', locale)}>{labels.publicationEthics}</a>
+          <a href={localizePath('/standards/open-access/', locale)}>{labels.openAccess}</a>
+          <a href={localizePath('/accessibility/', locale)}>{labels.accessibility}</a>
+        </nav>
       </div>
-    </div>
+    </section>
   </article>
 </BaseLayout>
 
 <style>
-
   .ed-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem); background: var(--surface-secondary); border-bottom: 1px solid var(--border-subtle); }
   .ed-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
   .ed-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
@@ -179,368 +167,55 @@ const disclosures = body.disclosures ?? [];
   .ed-chapters a span { color: transparent; font: 300 1.875rem/1 var(--font-display); -webkit-text-stroke: 1px var(--text-accent); }
   .ed-chapters a:hover { padding-inline-start: 0.375rem; color: var(--text-accent); }
   @media (max-width: 56rem) { .ed-hero__grid { grid-template-columns: minmax(0, 1fr); } }
-  .editorial-policy {
-    background: var(--surface-primary);
+
+  .hb-creed { padding-block: clamp(3rem, 6vw, 5rem); color: #F1F4F2; background: var(--surface-inverse); }
+  .hb-creed p { max-width: 26em; margin: 0; font: italic 400 clamp(1.625rem, 3.2vw, 2.75rem)/1.3 var(--font-display); text-wrap: balance; }
+  .hb-creed p:lang(zh), .hb-creed p:lang(ja), .hb-creed p:lang(ko), .hb-creed p:lang(ar) { font-style: normal; line-height: 1.5; }
+  .hb-creed small { display: block; max-width: 44rem; margin-top: 1.5rem; color: rgb(241 244 242 / 0.78); font: 400 0.9375rem/1.6 var(--font-body); }
+  .hb-ch { padding-block: clamp(3rem, 6vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .hb-ch:nth-of-type(odd) { background: var(--surface-secondary); }
+  .hb-ch__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 2rem; }
+  .hb-ch__n { position: sticky; inset-block-start: 8rem; align-self: start; color: transparent; font: 300 clamp(6rem, 13vw, 12rem)/0.8 var(--font-display); font-variant-numeric: lining-nums; -webkit-text-stroke: 1.25px var(--text-accent); }
+  .hb-prose { max-width: 42rem; margin-top: 1.5rem; }
+  .hb-prose :global(p) { margin: 0 0 1.125rem; color: var(--text-primary); font: 400 1.125rem/1.7 var(--font-display); }
+  .hb-prose :global(ul) { margin: 0 0 1.125rem; padding: 0; list-style: none; }
+  .hb-prose :global(li) { position: relative; padding: 0.875rem 0; padding-inline-start: 2rem; font: 400 1rem/1.6 var(--font-body); border-top: 1px solid var(--border-strong); }
+  .hb-prose :global(li)::before { position: absolute; inset-block-start: 1.45rem; inset-inline-start: 0; width: 1rem; height: 1px; background: var(--text-accent); content: ''; }
+  .hb-prose :global(a) { color: var(--text-link); text-underline-offset: 0.2em; }
+  .hb-quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2.5rem; background: var(--surface-primary); border: 1px solid var(--border-strong); }
+  .hb-quad article { min-height: 14rem; padding: 1.75rem; }
+  .hb-quad article:nth-child(even) { border-inline-start: 1px solid var(--border-strong); }
+  .hb-quad article:nth-child(n + 3) { border-top: 1px solid var(--border-strong); }
+  .hb-quad span { display: block; margin-bottom: 2rem; color: var(--text-accent); font: 400 1.75rem/1 var(--font-display); }
+  .hb-quad p, .hb-roles p, .hb-disc p { margin: 0.625rem 0 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .hb-roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+  .hb-roles article { padding-top: 1.25rem; border-top: 3px solid var(--brand-primary); }
+  .hb-disc { max-width: 48rem; margin-top: 2rem; border-top: 1px solid var(--text-primary); }
+  .hb-disc details { border-bottom: 1px solid var(--border-strong); }
+  .hb-disc summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4rem; padding-block: 0.75rem; cursor: pointer; list-style: none; }
+  .hb-disc summary::-webkit-details-marker { display: none; }
+  .hb-disc summary::after { flex: none; color: var(--text-accent); font: 300 1.75rem/1 var(--font-body); content: '+'; }
+  .hb-disc details[open] summary::after { content: '−'; }
+  .hb-disc summary:hover h3 { color: var(--interactive-default); }
+  .hb-disc p { margin: 0 0 1.5rem; }
+  .hb-rel { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 2rem 5rem; }
+  .hb-rel p { max-width: 34rem; margin: 1rem 0 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+  .hb-rel__note :global(a) { color: var(--text-link); }
+  .hb-rel nav { border-top: 1px solid var(--text-primary); }
+  .hb-rel nav a { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; color: inherit; font: 400 1.5rem/1.3 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+  .hb-rel nav a::after { color: var(--text-accent); content: '→'; transition: transform var(--p-duration-base); }
+  .hb-rel nav a:dir(rtl)::after { transform: scaleX(-1); }
+  .hb-rel nav a:hover { color: var(--interactive-default); }
+  @media (max-width: 56rem) {
+    .hb-ch__grid, .hb-rel { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .hb-ch__n { position: static; font-size: 5.5rem; }
+    .hb-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  .policy-hero {
-    padding-block: clamp(4.5rem, 8vw, 7.5rem) clamp(3.5rem, 6vw, 5.5rem);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .policy-hero__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
-    gap: clamp(3rem, 8vw, 9rem);
-    align-items: end;
-  }
-
-  .policy-hero__copy h1 {
-    max-width: 16ch;
-    margin-top: 1.25rem;
-    font-size: clamp(2.4rem, 5.6vw, 3.75rem);
-    line-height: 0.98;
-  }
-
-  .policy-hero__lede {
-    max-width: 34rem;
-    margin-top: 1.5rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.35rem);
-    line-height: 1.45;
-  }
-
-  .policy-hero__scope {
-    max-width: 23rem;
-    padding-inline-start: 1.5rem;
-    border-inline-start: 2px solid var(--brand-accent);
-  }
-
-  .policy-hero__scope-label,
-  .policy-rail__label,
-  .policy-rail__meta {
-    margin: 0;
-    color: var(--text-accent);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .policy-hero__scope > p:not(.policy-hero__scope-label) {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.45;
-  }
-
-  .policy-hero__scope a {
-    display: inline-block;
-    margin-top: 1.25rem;
-    color: var(--text-primary);
-    font-size: 0.75rem;
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.35em;
-  }
-
-  .policy-index {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-    background: var(--surface-secondary);
-  }
-
-  .policy-index__inner {
-    display: grid;
-    gap: 0.75rem 2rem;
-    padding-block: 1.25rem;
-  }
-
-  .policy-index__label {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .policy-index__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .policy-index__list a {
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    text-decoration: none;
-    text-underline-offset: 0.3em;
-  }
-
-  .policy-index__list a:hover {
-    color: var(--interactive-default);
-    text-decoration: underline;
-  }
-
-  .policy-layout {
-    display: grid;
-    grid-template-columns: minmax(13rem, 0.65fr) minmax(0, 2.15fr);
-    gap: clamp(3rem, 8vw, 9rem);
-    padding-block: clamp(3.5rem, 7vw, 6.5rem);
-  }
-
-  .policy-rail {
-    align-self: start;
-    position: sticky;
-    top: 5.5rem;
-    max-width: 17rem;
-  }
-
-  .policy-rail__statement {
-    margin-top: 1.25rem;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    line-height: 1.18;
-  }
-
-  .policy-rail__rule {
-    width: 3rem;
-    margin-block: 2rem 1.5rem;
-    border-top: 2px solid var(--brand-accent);
-  }
-
-  .policy-rail__note {
-    margin-top: 0.5rem;
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    line-height: 1.55;
-  }
-
-  .policy-content {
-    min-width: 0;
-    max-width: 73ch;
-  }
-
-  .policy-section {
-    padding-block: 0 clamp(3.5rem, 6vw, 5.5rem);
-  }
-
-  .policy-section + .policy-section {
-    padding-top: clamp(3.5rem, 6vw, 5.5rem);
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .policy-section h2 {
-    margin: 0 0 1.25rem;
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.015em;
-    font-size: clamp(2rem, 3vw, 2.75rem);
-    line-height: 1.08;
-  }
-
-  .policy-section > p,
-  .policy-footer > p {
-    color: var(--text-secondary);
-    font-size: var(--fs-body);
-    line-height: var(--lh-body);
-  }
-
-  .policy-section > h2 + p {
-    margin-top: 1.25rem;
-  }
-
-  .policy-section > p + p {
-    margin-top: 1rem;
-  }
-
-  .policy-section a,
-  .policy-footer a {
-    color: var(--text-link);
-    font-weight: var(--fw-medium);
-  }
-
-  .principle-list,
-  .responsibility-list,
-  .disclosure-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.25rem 2.5rem;
-    margin-top: 2.75rem;
-  }
-
-  .principle-item,
-  .responsibility-item,
-  .disclosure-item {
-    padding-top: 1rem;
-    border-top: 2px solid var(--border-strong);
-  }
-
-  .principle-item h3,
-  .responsibility-item h3,
-  .disclosure-item h3 {
-    margin: 0;
-    font-size: 1.2rem;
-    line-height: 1.25;
-  }
-
-  .principle-item p,
-  .responsibility-item p,
-  .disclosure-item p {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.6;
-  }
-
-  /* End-of-page "further reading": a hairline and a list of link rows, not
-     a tinted card with an accent bar. Rows carry an arrow so they read as
-     links, and the whole row is the hit target. */
-  .policy-note {
-    margin-top: 1rem;
-    padding-top: 2rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .policy-note h2 {
-    margin: 0;
-    font-size: clamp(1.5rem, 2.2vw, 1.85rem);
-    line-height: 1.15;
-  }
-
-  .policy-note > p {
-    max-width: 60ch;
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: var(--fs-body);
-    line-height: var(--lh-body);
-  }
-
-  .policy-note__links {
-    display: grid;
-    margin-top: 1.5rem;
-  }
-
-  .policy-note__links a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 1.5rem;
-    row-gap: 0.25rem;
-    padding-block: 1rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .policy-note__links a:last-child {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .policy-note__title {
-    font-size: 1rem;
-    font-weight: var(--fw-semibold);
-    line-height: 1.35;
-    transition: color var(--p-duration-fast) var(--p-ease-standard);
-  }
-
-  .policy-note__arrow {
-    grid-column: 2;
-    grid-row: 1 / span 1;
-    width: 1.1rem;
-    height: 1rem;
-    color: var(--text-muted);
-    transition: transform var(--p-duration-fast) var(--p-ease-standard), color var(--p-duration-fast) var(--p-ease-standard);
-  }
-
-  :global([dir='rtl']) .policy-note__arrow { transform: scaleX(-1); }
-
-  .policy-note__links a:hover .policy-note__title,
-  .policy-note__links a:focus-visible .policy-note__title,
-  .policy-note__links a:hover .policy-note__arrow,
-  .policy-note__links a:focus-visible .policy-note__arrow {
-    color: var(--interactive-default);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .policy-note__links a:hover .policy-note__arrow,
-    .policy-note__links a:focus-visible .policy-note__arrow { transform: translateX(0.25rem); }
-    :global([dir='rtl']) .policy-note__links a:hover .policy-note__arrow,
-    :global([dir='rtl']) .policy-note__links a:focus-visible .policy-note__arrow { transform: scaleX(-1) translateX(0.25rem); }
-  }
-
-  .policy-footer {
-    padding-top: 2rem;
-  }
-
-  .policy-footer > p {
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    line-height: 1.65;
-  }
-
-  @media (min-width: 768px) {
-    .policy-index__inner {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .policy-hero__grid,
-    .policy-layout {
-      grid-template-columns: 1fr;
-    }
-
-    .policy-hero__grid {
-      gap: 2.75rem;
-    }
-
-    .policy-hero__copy h1 {
-      max-width: 16ch;
-    }
-
-    .policy-hero__scope {
-      max-width: none;
-      padding-block: 1.25rem 0;
-      padding-inline-start: 0;
-      border-block-start: 2px solid var(--brand-accent);
-      border-inline-start: 0;
-    }
-
-    .policy-index__list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem 1rem;
-    }
-
-    .policy-layout {
-      gap: 3.5rem;
-    }
-
-    .policy-rail {
-      position: static;
-      max-width: 28rem;
-    }
-
-    .principle-list,
-    .responsibility-list,
-    .disclosure-list {
-      grid-template-columns: 1fr;
-      gap: 1.75rem;
-      margin-top: 2.25rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .policy-index__list a {
-      transition: none;
-    }
+  @media (max-width: 40rem) {
+    .hb-quad, .hb-roles { grid-template-columns: minmax(0, 1fr); }
+    .hb-quad article { min-height: 0; }
+    .hb-quad article:nth-child(even) { border-inline-start: 0; }
+    .hb-quad article + article { border-top: 1px solid var(--border-strong); }
+    .hb-quad span { margin-bottom: 1rem; }
   }
 </style>

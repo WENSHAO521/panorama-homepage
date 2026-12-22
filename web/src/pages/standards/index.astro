@@ -1,7 +1,6 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@/components/ui/Button.astro';
 import { localizePath } from '@/i18n/utils';
 import { getStandardsCopy } from '@/i18n/standards';
 import { getSdgReferenceCopy, sdgAgendaUrl, sdgGuidelinesUrl, sdgSiteUrl } from '@/i18n/sdg';
@@ -10,6 +9,13 @@ import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 const locale = Astro.currentLocale ?? 'en';
 const copy = getStandardsCopy(locale);
 const sdgCopy = getSdgReferenceCopy(locale);
+// Scales, shield, eye, ledger: one line icon per commitment.
+const commitmentIcons = [
+  '<path d="M24 8v32M14 40h20M10 14h28M10 14 4 28h12zM38 14l-6 14h12z"/>',
+  '<path d="M24 6l16 6v12c0 10-7 15-16 18C15 39 8 34 8 24V12zM17 24l5 5 10-11"/>',
+  '<path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z"/><circle cx="24" cy="24" r="6"/>',
+  '<path d="M10 6h24l4 4v32H10zM16 16h16M16 23h16M16 30h10"/>',
+];
 ---
 
 <BaseLayout
@@ -18,7 +24,7 @@ const sdgCopy = getSdgReferenceCopy(locale);
   path="/standards/"
 >
   <SectionSubnav section="standards" locale={locale} />
-  <article class="standards-page">
+  <article class="standards-page rp">
     <!-- Hero: the policies drawn as an orbit around the scholarly record; the outer ring turns slowly. -->
     <header class="sx-hero">
       <div class="container-wide sx-hero__grid">
@@ -59,16 +65,16 @@ const sdgCopy = getSdgReferenceCopy(locale);
     </header>
 
 
-    <section id="standards-framework" class="standards-framework" aria-labelledby="framework-title">
+    <section id="standards-framework" class="rp-sec rp-sec--dark" aria-labelledby="framework-title">
       <div class="container-wide">
-        <div class="standards-section-intro">
+        <div class="rp-head">
           <h2 id="framework-title"><PhraseText text={copy.frameworkTitle} /></h2>
           <p>{copy.frameworkBody}</p>
         </div>
-
-        <div class="standards-commitments" role="list">
-          {copy.commitments.map((commitment) => (
-            <article class="standards-commitment" role="listitem">
+        <div class="sx-commit" role="list">
+          {copy.commitments.map((commitment, index) => (
+            <article role="listitem">
+              <svg viewBox="0 0 48 48" aria-hidden="true" set:html={commitmentIcons[index]} />
               <h3><PhraseText text={commitment.title} /></h3>
               <p>{commitment.body}</p>
             </article>
@@ -77,90 +83,66 @@ const sdgCopy = getSdgReferenceCopy(locale);
       </div>
     </section>
 
-    <section class="standards-directory" aria-labelledby="directory-title">
+    <section class="rp-sec" aria-labelledby="directory-title">
       <div class="container-wide">
-        <div class="standards-section-intro standards-section-intro--directory">
+        <div class="rp-head">
           <h2 id="directory-title"><PhraseText text={copy.directoryTitle} /></h2>
           <p>{copy.directoryBody}</p>
         </div>
-
-        <div class="standards-list" role="list">
+        <ul class="sx-files" role="list">
           {copy.standards.map((standard) => (
-            <article class="standards-list__item" role="listitem">
-              <span class="standards-list__index" aria-hidden="true">{standard.index}</span>
-              <div class="standards-list__body">
-                <h3><a href={localizePath(standard.href, locale)}>{standard.title}</a></h3>
-                <p>{standard.description}</p>
-              </div>
-              <a class="standards-list__action" href={localizePath(standard.href, locale)}>{standard.action}</a>
-            </article>
+            <li><a class="sx-file" href={localizePath(standard.href, locale)}>
+              <span class="sx-file__tab" aria-hidden="true">{standard.index}</span>
+              <h3><PhraseText text={standard.title} /></h3>
+              <p>{standard.description}</p>
+              <span class="rd-go">{standard.action}</span>
+            </a></li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
 
-    <section class="standards-sdg" aria-labelledby="sdg-title">
-      <div class="container-wide standards-sdg__grid">
-        <div class="standards-sdg__copy">
-          <p class="standards-sdg__label">{sdgCopy.sectionLabel}</p>
-          <h2 id="sdg-title"><PhraseText text={sdgCopy.title} /></h2>
-          <p class="standards-sdg__body">{sdgCopy.body}</p>
-          <div class="standards-sdg__links">
-            <a href={sdgAgendaUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.agendaLabel}</a>
-            <a href={sdgSiteUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.siteLabel}</a>
-            <a href={sdgGuidelinesUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.guidelinesLabel}</a>
-          </div>
-        </div>
-
-        <figure class="standards-sdg__mark">
-          <img
-            src="/standards/sdg/sdg-logo-without-un-emblem-horizontal.png"
-            alt={sdgCopy.imageAlt}
-            width="2459"
-            height="450"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>{sdgCopy.disclaimer}</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="standards-workflow row--inverse ink-scope" aria-labelledby="workflow-title">
+    <section class="rp-sec rp-sec--tint" aria-labelledby="workflow-title">
       <div class="container-wide">
-        <div class="standards-section-intro">
+        <div class="rp-head">
           <h2 id="workflow-title"><PhraseText text={copy.workflowTitle} /></h2>
           <p>{copy.workflowBody}</p>
         </div>
-
-        <ol class="standards-workflow__list">
-          {copy.workflow.map((stage) => (
-            <li class="standards-workflow__item">
-              <h3><PhraseText text={stage.title} /></h3>
-              <p>{stage.body}</p>
-            </li>
-          ))}
+        <ol class="sx-loop" role="list">
+          {copy.workflow.map((stage) => <li><h3>{stage.title}</h3><p>{stage.body}</p></li>)}
         </ol>
+        <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M875 0V30Q875 58 847 58H68Q40 58 40 30V4" /></svg>
       </div>
     </section>
 
-    <section class="standards-contact" aria-labelledby="contact-title">
-      <div class="container-wide standards-contact__grid">
+    <section class="rp-sec" aria-labelledby="sdg-title">
+      <div class="container-wide sx-sdg">
+        <figure>
+          <img src="/standards/sdg/sdg-logo-without-un-emblem-horizontal.png" alt={sdgCopy.imageAlt} width="2459" height="450" loading="lazy" decoding="async" />
+          <figcaption>{sdgCopy.disclaimer}</figcaption>
+        </figure>
         <div>
-          <h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2>
-          <p>{copy.contactBody}</p>
+          <h2 id="sdg-title"><PhraseText text={sdgCopy.title} /></h2>
+          <p>{sdgCopy.body}</p>
+          <div class="sx-sdg__links">
+            <a class="rd-go rd-go--out" href={sdgAgendaUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.agendaLabel}</a>
+            <a class="rd-go rd-go--out" href={sdgSiteUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.siteLabel}</a>
+            <a class="rd-go rd-go--out" href={sdgGuidelinesUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.guidelinesLabel}</a>
+          </div>
         </div>
-        <div class="standards-contact__action">
-          <Button href={localizePath('/about/contact/', locale)}>{copy.contactAction}</Button>
-        </div>
+      </div>
+    </section>
+
+    <section class="sx-help" aria-labelledby="contact-title">
+      <div class="container-wide sx-help__row">
+        <div><h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2><p>{copy.contactBody}</p></div>
+        <a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a>
       </div>
     </section>
   </article>
 </BaseLayout>
 
 <style>
-
-  .standards-page h2 { font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
   .sx-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
   .sx-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .sx-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
@@ -178,392 +160,61 @@ const sdgCopy = getSdgReferenceCopy(locale);
   .sx-orbit figcaption strong { font: italic 400 1.125rem/1.4 var(--font-display); }
   @media (max-width: 56rem) { .sx-hero__grid { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .sx-orbit__spin, .sx-orbit__node { animation: none; } }
-  .standards-page {
-    background: var(--surface-primary);
+
+  .sx-commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .sx-commit article { padding-inline: 1.75rem; border-inline-start: 1px solid rgb(241 244 242 / 0.2); }
+  .sx-commit article:first-child { padding-inline-start: 0; border: 0; }
+  .sx-commit svg { width: 2.75rem; height: 2.75rem; margin-bottom: 2rem; fill: none; stroke: #E58A6F; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sx-commit p { margin: 0.75rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.6 var(--font-body); }
+
+  .sx-files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5rem 1.75rem; margin: 5.5rem 0 0; padding: 0; list-style: none; }
+  .sx-files li { display: flex; }
+  .sx-file { position: relative; display: flex; flex: 1; flex-direction: column; gap: 0.75rem; min-height: 14rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border: 1px solid var(--border-strong); border-radius: 0 4px 4px; transition: transform var(--p-duration-base), background var(--p-duration-base); }
+  .sx-file:dir(rtl) { border-radius: 4px 0 4px 4px; }
+  .sx-file__tab { position: absolute; inset-block-end: 100%; inset-inline-start: -1px; display: grid; place-items: center; width: 5rem; height: 2rem; color: var(--text-accent); font: 600 0.8125rem/1 var(--font-body); background: inherit; border: 1px solid var(--border-strong); border-block-end: 0; border-radius: 4px 4px 0 0; }
+  .sx-file:hover { background: var(--surface-raised); transform: translateY(-6px); }
+  .sx-file h3 { font-size: 1.5rem; }
+  .sx-file p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .sx-file .rd-go { margin-top: auto; padding-top: 0.75rem; }
+
+  .sx-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
+  .sx-loop li { position: relative; padding-inline-end: 2rem; }
+  .sx-loop h3 { position: relative; z-index: 1; width: fit-content; padding: 0.5rem 1.375rem; background: var(--surface-primary); border: 1px solid var(--text-primary); border-radius: 999px; }
+  .sx-loop li:not(:last-child)::before { position: absolute; inset-block-start: 1.4rem; inset-inline: 0; height: 1px; background: var(--text-accent); content: ''; }
+  .sx-loop p { margin: 1.25rem 0 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .sx-return { display: block; width: 100%; height: 3.75rem; margin-top: 1.5rem; overflow: visible; }
+  .sx-return path { fill: none; stroke: var(--text-accent); stroke-width: 1; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+  .sx-return:dir(rtl) { transform: scaleX(-1); }
+
+  .sx-sdg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 5rem; align-items: center; }
+  .sx-sdg figure { margin: 0; }
+  .sx-sdg img { display: block; width: 100%; height: auto; }
+  .sx-sdg figcaption { margin-top: 1.25rem; color: var(--text-muted); font: 400 0.8125rem/1.55 var(--font-body); }
+  .sx-sdg p { margin: 1.25rem 0 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+  .sx-sdg__links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
+
+  .sx-help { padding-block: clamp(2.5rem, 5vw, 4rem); color: #F1F4F2; background: var(--brand-primary); }
+  .sx-help__row { display: flex; gap: 2rem 4rem; align-items: center; justify-content: space-between; }
+  .sx-help p { max-width: 40rem; margin: 0.75rem 0 0; color: rgb(255 255 255 / 0.85); font: 400 1rem/1.6 var(--font-body); }
+  .sx-help .rd-btn { flex: none; }
+
+  @media (max-width: 56rem) {
+    .sx-commit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0; }
+    .sx-commit article:nth-child(odd) { padding-inline-start: 0; border: 0; }
+    .sx-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sx-loop { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .sx-loop li { padding-inline-end: 0; }
+    .sx-loop li:not(:last-child)::before { inset-block: 1rem -2rem; inset-inline: 1.375rem auto; width: 1px; height: auto; opacity: 0.4; }
+    .sx-loop p { padding-inline-start: 2.75rem; }
+    .sx-return { display: none; }
+    .sx-sdg { grid-template-columns: minmax(0, 1fr); }
+    .sx-help__row { flex-direction: column; align-items: flex-start; }
   }
-
-  .standards-hero__actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-
-  .standards-text-link {
-    color: var(--text-primary);
-    font-size: 0.75rem;
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-underline-offset: 0.35em;
-  }
-
-  .standards-hero__note-label {
-    margin: 0;
-    color: var(--text-accent);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .standards-hero__note-statement {
-    margin-top: 1rem;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(1.45rem, 2.2vw, 2rem);
-    line-height: 1.18;
-  }
-
-  .standards-hero__note-rule {
-    display: block;
-    width: 3rem;
-    margin-block: 1.75rem 1rem;
-    border-top: 2px solid var(--brand-accent);
-  }
-
-  .standards-hero__note-meta {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    line-height: 1.55;
-  }
-
-  .standards-framework,
-  .standards-directory,
-  .standards-workflow {
-    padding-block: clamp(4rem, 8vw, 7rem);
-  }
-
-  .standards-directory {
-    border-block: var(--p-border-hairline) solid var(--border-subtle);
-    background: var(--surface-secondary);
-  }
-
-  .standards-sdg {
-    padding-block: clamp(4rem, 8vw, 7rem);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .standards-sdg__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(18rem, 1.1fr);
-    align-items: center;
-    gap: clamp(2.75rem, 8vw, 8rem);
-  }
-
-  .standards-sdg__copy {
-    max-width: 39rem;
-  }
-
-  .standards-sdg__label {
-    margin: 0;
-    color: var(--text-accent);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .standards-sdg__copy h2 {
-    max-width: 17ch;
-    margin-top: 1rem;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.05;
-  }
-
-  .standards-sdg__body {
-    max-width: 38rem;
-    margin-top: 1.25rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
-    line-height: 1.5;
-  }
-
-  .standards-sdg__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    margin-top: 1.75rem;
-  }
-
-  .standards-sdg__links a {
-    color: var(--text-link);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    line-height: 1.45;
-    text-underline-offset: 0.3em;
-  }
-
-  .standards-sdg__links a:hover,
-  .standards-sdg__links a:focus-visible {
-    color: var(--text-link-hover);
-  }
-
-  .standards-sdg__mark {
-    margin: 0;
-    padding-block: clamp(1.5rem, 3vw, 2.5rem);
-    border-block: 2px solid var(--border-strong);
-  }
-
-  .standards-sdg__mark img {
-    display: block;
-    width: min(100%, 38rem);
-    height: auto;
-    margin-inline: auto;
-  }
-
-  .standards-sdg__mark figcaption {
-    max-width: 38rem;
-    margin: 1.25rem auto 0;
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    line-height: 1.55;
-  }
-
-  .standards-section-intro {
-    max-width: 48rem;
-  }
-
-  .standards-section-intro h2,
-  .standards-contact h2 {
-    max-width: 18ch;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 1;
-  }
-
-  .standards-section-intro p,
-  .standards-contact p {
-    max-width: 40rem;
-    margin-top: 1.25rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
-    line-height: 1.5;
-  }
-
-  .standards-commitments {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.75rem clamp(2rem, 5vw, 5.5rem);
-    margin-top: clamp(3rem, 5vw, 4.5rem);
-  }
-
-  .standards-commitment {
-    padding-top: 1rem;
-    border-top: 2px solid var(--border-strong);
-  }
-
-  .standards-commitment h3 {
-    margin: 0;
-    font-size: 1.3rem;
-    line-height: 1.25;
-  }
-
-  .standards-commitment p {
-    max-width: 31rem;
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: 0.92rem;
-    line-height: 1.6;
-  }
-
-  .standards-section-intro--directory {
-    max-width: 55rem;
-  }
-
-  .standards-list {
-    margin-top: clamp(2.75rem, 5vw, 4.5rem);
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .standards-list__item {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) minmax(12rem, 0.42fr);
-    align-items: start;
-    gap: clamp(1rem, 3vw, 3rem);
-    padding-block: 1.75rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .standards-list__index {
-    padding-top: 0.25rem;
-    color: var(--text-accent);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.02em;
-  }
-
-  .standards-list__body h3 {
-    margin: 0;
-    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
-    line-height: 1.1;
-  }
-
-  .standards-list__body h3 a {
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .standards-list__body h3 a:hover,
-  .standards-list__body h3 a:focus-visible {
-    color: var(--interactive-default);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .standards-list__body p {
-    max-width: 38rem;
-    margin-top: 0.5rem;
-    color: var(--text-secondary);
-    font-size: 0.92rem;
-    line-height: 1.55;
-  }
-
-  .standards-list__action {
-    align-self: center;
-    justify-self: end;
-    color: var(--text-link);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.45;
-    text-align: right;
-    text-underline-offset: 0.35em;
-  }
-
-  .standards-list__action:hover,
-  .standards-list__action:focus-visible {
-    color: var(--text-link-hover);
-  }
-
-  .standards-workflow {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .standards-workflow__list {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: clamp(3rem, 5vw, 4.5rem) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .standards-workflow__item {
-    min-width: 0;
-    padding-inline: clamp(1rem, 2.5vw, 2.5rem);
-  }
-
-  .standards-workflow__item:first-child {
-    padding-inline-start: 0;
-  }
-
-  .standards-workflow__item:last-child {
-    padding-inline-end: 0;
-  }
-
-  .standards-workflow__item + .standards-workflow__item {
-    border-inline-start: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .standards-workflow__item h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.55rem, 2.4vw, 2.2rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.05;
-  }
-
-  .standards-workflow__item p {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .standards-contact {
-    padding-block: clamp(4rem, 8vw, 7rem);
-    background: var(--surface-secondary);
-  }
-
-  .standards-contact__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(14rem, 0.65fr);
-    align-items: end;
-    gap: 3rem;
-  }
-
-  .standards-contact__action {
-    justify-self: end;
-  }
-
-
-  @media (max-width: 1023px) {
-    .standards-list__item {
-      grid-template-columns: 2.25rem minmax(0, 1fr) minmax(10rem, 0.45fr);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .standards-contact__grid,
-    .standards-sdg__grid {
-      grid-template-columns: 1fr;
-    }
-
-
-    .standards-commitments {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .standards-list__item {
-      grid-template-columns: 2rem minmax(0, 1fr);
-      gap: 1rem;
-    }
-
-    .standards-list__action {
-      grid-column: 2;
-      justify-self: start;
-      margin-top: 0.25rem;
-      text-align: left;
-    }
-
-    .standards-workflow__list {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-
-    .standards-workflow__item,
-    .standards-workflow__item:first-child,
-    .standards-workflow__item:last-child {
-      padding-block: 1.25rem;
-      padding-inline: 0;
-    }
-
-    .standards-workflow__item:first-child {
-      padding-block-start: 0;
-    }
-
-    .standards-workflow__item:last-child {
-      padding-block-end: 0;
-    }
-
-    .standards-workflow__item + .standards-workflow__item {
-      border-block-start: var(--p-border-hairline) solid var(--border-strong);
-      border-inline-start: 0;
-    }
-
-    .standards-contact__action {
-      justify-self: start;
-    }
-  }
-
-  @media (max-width: 479px) {
-
-    .standards-hero__actions {
-      align-items: flex-start;
-      flex-direction: column;
-    }
+  @media (max-width: 40rem) {
+    .sx-commit, .sx-files { grid-template-columns: minmax(0, 1fr); }
+    .sx-commit article { padding-inline: 0; border: 0; }
+    .sx-commit svg { margin-bottom: 1rem; }
+    .sx-file { min-height: 0; }
+    .sx-help .rd-btn { width: 100%; }
   }
 </style>

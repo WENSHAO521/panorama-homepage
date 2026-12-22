@@ -8,12 +8,12 @@ import { localizePath } from '@/i18n/utils';
 const locale = Astro.currentLocale ?? 'en';
 const copy = getResearchAssessmentCopy(locale);
 
-const sections = [
-  { id: 'purpose', ...copy.sections.purpose },
-  { id: 'principles', ...copy.sections.principles },
-  { id: 'indicators', ...copy.sections.indicators },
-  { id: 'publishing', ...copy.sections.publishing },
-  { id: 'implementation', ...copy.sections.implementation },
+const { purpose, principles, indicators, publishing, implementation } = copy.sections;
+// A sheet read closely, a bar inside its range, unlike shapes side by side.
+const principleMarks = [
+  '<path d="M12 6h26l10 10v22M12 6v52h20M20 22h18M20 31h14"/><circle cx="42" cy="46" r="10"/><path d="M49 53l9 7"/>',
+  '<path d="M8 56h48M16 56V36M28 56V20M40 56V30M52 56V12"/><path d="M10 26c14-16 30 4 46-14" stroke-dasharray="3 4"/>',
+  '<circle cx="18" cy="18" r="10"/><path d="M38 8h20v20H38zM18 38l12 20H6zM38 48q5-12 10 0t10 0"/>',
 ];
 
 const relatedHrefs = [
@@ -35,7 +35,7 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
   locale={locale}
 >
   <SectionSubnav section="standards" locale={locale} />
-  <article class="research-assessment">
+  <article class="research-assessment rp">
     <!-- Hero: a single ranking ladder struck through in red, beside a field of different kinds of work drawn as different shapes. -->
     <header class="ra-hero">
       <div class="container-wide ra-hero__grid">
@@ -61,78 +61,60 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
 
 
 
-    <div class="container-wide dora-layout">
-      <aside class="dora-rail" aria-label={copy.railLabel}>
-        <p class="dora-rail__label">{copy.railLabel}</p>
-        <p class="dora-rail__statement">{copy.railStatement}</p>
-        <div class="dora-rail__rule" aria-hidden="true"></div>
-        <p class="dora-rail__meta">{copy.railMeta}</p>
-        <p class="dora-rail__note">{copy.railNote}</p>
+    <section class="ra-creed" aria-label={copy.railLabel}><div class="container-wide"><p>{copy.railStatement}</p></div></section>
 
-        <figure class="dora-mark">
-          <a href={declarationUrl} target="_blank" rel="noopener noreferrer">
-            <img
-              src="/standards/dora-signatory-badge.png"
-              alt={copy.doraLogoAlt}
-              width="400"
-              height="173"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <figcaption>{copy.doraCaption}</figcaption>
-        </figure>
+    <section id="purpose" class="rp-sec"><div class="container-wide ra-two">
+      <h2><PhraseText text={purpose.title} /></h2>
+      <div class="ra-prose">{purpose.intro && <p>{purpose.intro}</p>}{purpose.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div></section>
 
-        <nav class="dora-links" aria-label={copy.relatedTitle}>
-          <a href={declarationUrl} target="_blank" rel="noopener noreferrer">{copy.declarationLinkLabel}</a>
-          <a href={signersUrl} target="_blank" rel="noopener noreferrer">{copy.signLinkLabel}</a>
-          <a href={badgesUrl} target="_blank" rel="noopener noreferrer">{copy.badgesLinkLabel}</a>
-        </nav>
-      </aside>
-
-      <main class="dora-content">
-        {sections.map((section) => (
-          <section id={section.id} class="dora-section">
-            <h2><PhraseText text={section.title} /></h2>
-            {section.intro && <p class="dora-section__intro">{section.intro}</p>}
-            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-            {section.cards && (
-              <div class="dora-principles">
-                {section.cards.map((card) => (
-                  <article class="dora-principle">
-                    <h3><PhraseText text={card.title} /></h3>
-                    <p>{card.body}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+    <section id="principles" class="rp-sec rp-sec--dark"><div class="container-wide">
+      <div class="rp-head"><h2><PhraseText text={principles.title} /></h2><p>{[principles.intro, ...principles.paragraphs].filter(Boolean).join(' ')}</p></div>
+      <div class="ra-cards">
+        {(principles.cards ?? []).map((card, index) => (
+          <article>
+            <svg viewBox="0 0 64 64" aria-hidden="true" set:html={principleMarks[index]} />
+            <h3><PhraseText text={card.title} /></h3><p>{card.body}</p>
+          </article>
         ))}
+      </div>
+    </div></section>
 
-        <aside class="dora-related">
-          <h2><PhraseText text={copy.relatedTitle} /></h2>
-          <p>{copy.relatedIntro}</p>
-          <nav class="dora-related__links" aria-label={copy.relatedTitle}>
-            {relatedLinks.map((link) => (
-              <a href={link.href}>
-                <span class="dora-related__title">{link.title}</span>
-                <span class="dora-related__desc">{link.body}</span>
-                <svg class="dora-related__arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </a>
-            ))}
-          </nav>
-        </aside>
+    <section id="indicators" class="rp-sec"><div class="container-wide ra-ind">
+      <svg viewBox="0 0 420 320" aria-hidden="true">
+        <path class="ra-ind__axis" d="M30 20V290H400" />
+        {[[60, 250], [95, 214], [128, 232], [150, 170], [190, 196], [214, 120], [246, 160], [270, 92], [300, 140], [336, 66], [372, 104]].map(([x, y], n) => <circle cx={x} cy={y} r={5 + (n * 7) % 13} class:list={[n === 5 && 'is-on']} />)}
+        <path class="ra-ind__call" d="M214 120V290M214 120H30" />
+      </svg>
+      <div class="ra-prose"><h2><PhraseText text={indicators.title} /></h2>{indicators.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div></section>
 
-        <footer class="dora-footer">
-          <p>{copy.footer}</p>
-        </footer>
-      </main>
-    </div>
+    <section class="rp-sec rp-sec--tint"><div class="container-wide ra-pair">
+      {[{ id: 'publishing', section: publishing }, { id: 'implementation', section: implementation }].map(({ id, section }) => (
+        <div id={id} class="ra-prose"><h2><PhraseText text={section.title} /></h2>{section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+      ))}
+    </div></section>
+
+    <section class="rp-sec"><div class="container-wide">
+      <div class="ra-dora">
+        <a href={declarationUrl} target="_blank" rel="noopener noreferrer"><img src="/standards/dora-signatory-badge.png" alt={copy.doraLogoAlt} width="400" height="173" loading="lazy" decoding="async" /></a>
+        <p><strong>{copy.railMeta}</strong> {copy.railNote}</p>
+        <nav aria-label={copy.railLabel}>
+          <a class="rd-go rd-go--out" href={declarationUrl} target="_blank" rel="noopener noreferrer">{copy.declarationLinkLabel}</a>
+          <a class="rd-go rd-go--out" href={signersUrl} target="_blank" rel="noopener noreferrer">{copy.signLinkLabel}</a>
+          <a class="rd-go rd-go--out" href={badgesUrl} target="_blank" rel="noopener noreferrer">{copy.badgesLinkLabel}</a>
+        </nav>
+      </div>
+      <div class="rp-head ra-relhead"><h2><PhraseText text={copy.relatedTitle} /></h2><p>{copy.relatedIntro}</p></div>
+      <nav class="ra-rel" aria-label={copy.relatedTitle}>
+        {relatedLinks.map((link) => <a href={link.href}><strong>{link.title}</strong><span>{link.body}</span></a>)}
+      </nav>
+      <p class="ra-foot">{copy.footer}</p>
+    </div></section>
   </article>
 </BaseLayout>
 
 <style>
-
   .ra-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem); border-bottom: 1px solid var(--border-subtle); }
   .ra-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .ra-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
@@ -145,401 +127,40 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
   @keyframes ra-strike { to { stroke-dashoffset: 0; } }
   @media (max-width: 56rem) { .ra-hero__grid { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .ra-art__strike { animation: none; stroke-dashoffset: 0; } }
-  .research-assessment {
-    background: var(--surface-primary);
-  }
 
-  .dora-hero {
-    padding-block: clamp(4.5rem, 8vw, 7.5rem) clamp(3.5rem, 6vw, 5.5rem);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .dora-hero__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
-    gap: clamp(3rem, 8vw, 9rem);
-    align-items: end;
-  }
-
-  .dora-hero__copy h1 {
-    max-width: 16ch;
-    margin-top: 1.25rem;
-    font-size: clamp(2.4rem, 5.6vw, 3.75rem);
-    line-height: 0.98;
-  }
-
-  .dora-hero__lede {
-    max-width: 39rem;
-    margin-top: 1.5rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.35rem);
-    line-height: 1.45;
-  }
-
-  .dora-hero__scope {
-    max-width: 24rem;
-    padding-inline-start: 1.5rem;
-    border-inline-start: 2px solid var(--brand-accent);
-  }
-
-  .dora-hero__scope-label,
-  .dora-rail__label,
-  .dora-rail__meta,
-  .dora-index__label {
-    margin: 0;
-    color: var(--text-accent);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-  }
-
-  .dora-hero__scope > p:not(.dora-hero__scope-label) {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    line-height: 1.45;
-  }
-
-  .dora-hero__scope a {
-    display: inline-block;
-    margin-top: 1.25rem;
-    color: var(--text-primary);
-    font-size: 0.75rem;
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.35em;
-  }
-
-  .dora-index {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-    background: var(--surface-secondary);
-  }
-
-  .dora-index__inner {
-    display: grid;
-    gap: 0.75rem 2rem;
-    padding-block: 1.25rem;
-  }
-
-  .dora-index__label {
-    color: var(--text-muted);
-  }
-
-  .dora-index__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .dora-index__list a {
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    text-decoration: none;
-    text-underline-offset: 0.3em;
-  }
-
-  .dora-index__list a:hover,
-  .dora-index__list a:focus-visible {
-    color: var(--interactive-default);
-    text-decoration: underline;
-  }
-
-  .dora-layout {
-    display: grid;
-    grid-template-columns: minmax(13rem, 0.65fr) minmax(0, 2.15fr);
-    gap: clamp(3rem, 8vw, 9rem);
-    padding-block: clamp(3.5rem, 7vw, 6.5rem);
-  }
-
-  .dora-rail {
-    align-self: start;
-    position: sticky;
-    top: 5.5rem;
-    max-width: 18rem;
-  }
-
-  .dora-rail__statement {
-    margin-top: 1.25rem;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    line-height: 1.18;
-  }
-
-  .dora-rail__rule {
-    width: 3rem;
-    margin-block: 2rem 1.5rem;
-    border-top: 2px solid var(--brand-accent);
-  }
-
-  .dora-rail__note {
-    margin-top: 0.5rem;
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    line-height: 1.55;
-  }
-
-  .dora-mark {
-    margin: 2.75rem 0 0;
-    padding-top: 1.5rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .dora-mark a {
-    display: inline-block;
-  }
-
-  .dora-mark img {
-    display: block;
-    width: min(14.5rem, 100%);
-    height: auto;
-  }
-
-  .dora-mark figcaption {
-    margin-top: 1rem;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    line-height: 1.55;
-  }
-
-  .dora-links {
-    display: grid;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .dora-links a {
-    color: var(--text-primary);
-    font-size: 0.75rem;
-    font-weight: var(--fw-semibold);
-    line-height: 1.4;
-    text-underline-offset: 0.3em;
-  }
-
-  .dora-content {
-    min-width: 0;
-    max-width: 73ch;
-  }
-
-  .dora-section {
-    padding-block: 0 clamp(3.5rem, 6vw, 5.5rem);
-  }
-
-  .dora-section + .dora-section {
-    padding-top: clamp(3.5rem, 6vw, 5.5rem);
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .dora-section h2,
-  .dora-section > p,
-  .dora-footer > p {
-    color: var(--text-secondary);
-    font-size: var(--fs-body);
-    line-height: var(--lh-body);
-  }
-
-  .dora-section > h2 + p {
-    margin-top: 1.25rem;
-  }
-
-  .dora-section > p + p {
-    margin-top: 1rem;
-  }
-
-  .dora-principles {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: 2.25rem 2.5rem;
-    margin-top: 2.75rem;
-  }
-
-  .dora-principle {
-    padding-top: 1rem;
-    border-top: 2px solid var(--border-strong);
-  }
-
-  .dora-principle:last-child {
-    grid-column: 1 / -1;
-    max-width: 34rem;
-  }
-
-  .dora-principle h3 {
-    margin: 0;
-    font-size: 1.2rem;
-    line-height: 1.25;
-  }
-
-  .dora-principle p {
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.6;
-  }
-
-  /* End-of-page "further reading": a hairline and a list of link rows, not
-     a tinted card with an accent bar. Rows carry an arrow so they read as
-     links, and the whole row is the hit target. */
-  .dora-related {
-    margin-top: 1rem;
-    padding-top: 2rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .dora-related h2 {
-    margin: 0;
-    font-size: clamp(1.5rem, 2.2vw, 1.85rem);
-    line-height: 1.15;
-  }
-
-  .dora-related > p {
-    max-width: 60ch;
-    margin-top: 0.75rem;
-    color: var(--text-secondary);
-    font-size: var(--fs-body);
-    line-height: var(--lh-body);
-  }
-
-  .dora-related__links {
-    display: grid;
-    margin-top: 1.5rem;
-  }
-
-  .dora-related__links a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 1.5rem;
-    row-gap: 0.25rem;
-    padding-block: 1rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .dora-related__links a:last-child {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .dora-related__title {
-    font-size: 1rem;
-    font-weight: var(--fw-semibold);
-    line-height: 1.35;
-    transition: color var(--p-duration-fast) var(--p-ease-standard);
-  }
-
-  .dora-related__desc {
-    grid-column: 1;
-    color: var(--text-secondary);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-  }
-
-  .dora-related__arrow {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    width: 1.1rem;
-    height: 1rem;
-    color: var(--text-muted);
-    transition: transform var(--p-duration-fast) var(--p-ease-standard), color var(--p-duration-fast) var(--p-ease-standard);
-  }
-
-  :global([dir='rtl']) .dora-related__arrow { transform: scaleX(-1); }
-
-  .dora-related__links a:hover .dora-related__title,
-  .dora-related__links a:focus-visible .dora-related__title,
-  .dora-related__links a:hover .dora-related__arrow,
-  .dora-related__links a:focus-visible .dora-related__arrow {
-    color: var(--interactive-default);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .dora-related__links a:hover .dora-related__arrow,
-    .dora-related__links a:focus-visible .dora-related__arrow { transform: translateX(0.25rem); }
-    :global([dir='rtl']) .dora-related__links a:hover .dora-related__arrow,
-    :global([dir='rtl']) .dora-related__links a:focus-visible .dora-related__arrow { transform: scaleX(-1) translateX(0.25rem); }
-  }
-
-  .dora-footer {
-    padding-top: 2rem;
-  }
-
-  .dora-footer > p {
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    line-height: 1.65;
-  }
-
-  @media (min-width: 768px) {
-    .dora-index__inner {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-    }
-
-  }
-
-  @media (max-width: 767px) {
-    .dora-hero__grid,
-    .dora-layout {
-      grid-template-columns: 1fr;
-    }
-
-    .dora-hero__grid {
-      gap: 2.75rem;
-    }
-
-    .dora-hero__copy h1 {
-      max-width: 16ch;
-    }
-
-    .dora-hero__scope {
-      max-width: none;
-      padding-block: 1.25rem 0;
-      padding-inline-start: 0;
-      border-block-start: 2px solid var(--brand-accent);
-      border-inline-start: 0;
-    }
-
-    .dora-index__list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem 1rem;
-    }
-
-    .dora-layout {
-      gap: 3.5rem;
-    }
-
-    .dora-rail {
-      position: static;
-      max-width: 28rem;
-    }
-
-    .dora-principles {
-      grid-template-columns: 1fr;
-      gap: 1.75rem;
-      margin-top: 2.25rem;
-    }
-
-    .dora-principle:last-child {
-      grid-column: auto;
-      max-width: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dora-index__list a,
-    .dora-links a,
-    .dora-related__links a {
-      transition: none;
-    }
+  .ra-creed { padding-block: clamp(3.5rem, 7vw, 6rem); color: #FFF7F2; background: #A33C24; }
+  .ra-creed p { max-width: 20em; margin: 0; font: italic 400 clamp(2rem, 5vw, 4rem)/1.18 var(--font-display); text-wrap: balance; }
+  .ra-creed p:lang(zh), .ra-creed p:lang(ja), .ra-creed p:lang(ko), .ra-creed p:lang(ar) { font-style: normal; line-height: 1.45; }
+  .ra-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 5rem; }
+  .ra-prose p { margin: 0 0 1.125rem; font: 400 1.125rem/1.7 var(--font-display); }
+  .ra-prose h2 { margin-bottom: 1.5rem; }
+  .ra-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: clamp(3rem, 6vw, 5rem); }
+  .ra-cards svg { width: 5rem; height: 5rem; margin-bottom: 1.75rem; fill: none; stroke: #E58A6F; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ra-cards h3 { font-size: 1.625rem; }
+  .ra-cards p { margin: 0.75rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.65 var(--font-body); }
+  .ra-ind { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 5rem; align-items: center; }
+  .ra-ind svg { display: block; width: 100%; height: auto; }
+  .ra-ind circle { fill: var(--surface-primary); stroke: var(--brand-primary); stroke-width: 1.5; }
+  .ra-ind circle.is-on { fill: var(--text-accent); stroke: none; }
+  .ra-ind__axis { fill: none; stroke: var(--text-primary); }
+  .ra-ind__call { fill: none; stroke: var(--text-accent); stroke-dasharray: 3 5; }
+  .ra-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 5rem; }
+  .ra-pair h2 { font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
+  .ra-pair > div { scroll-margin-top: 8rem; }
+  .ra-dora { display: grid; grid-template-columns: 13rem minmax(0, 1fr) auto; gap: 2rem 3.5rem; align-items: center; padding-bottom: clamp(3rem, 6vw, 5rem); border-bottom: 1px solid var(--border-strong); }
+  .ra-dora img { display: block; width: 13rem; height: auto; }
+  .ra-dora p { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+  .ra-dora nav { display: flex; flex-direction: column; gap: 0.875rem; }
+  .ra-relhead { margin-top: clamp(3rem, 6vw, 5rem); }
+  .ra-rel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 2.5rem; }
+  .ra-rel a { display: flex; flex-direction: column; gap: 0.625rem; padding-block: 1.25rem; color: inherit; text-decoration: none; border-top: 1px solid var(--text-primary); }
+  .ra-rel strong { font: 400 1.375rem/1.3 var(--font-display); }
+  .ra-rel a:hover strong { color: var(--interactive-default); text-decoration: underline 1px; text-underline-offset: 0.2em; }
+  .ra-rel span { color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .ra-foot { max-width: 44rem; margin: 2.5rem 0 0; color: var(--text-muted); font: 400 0.8125rem/1.6 var(--font-body); }
+  @media (max-width: 56rem) {
+    .ra-two, .ra-cards, .ra-ind, .ra-pair, .ra-dora, .ra-rel { grid-template-columns: minmax(0, 1fr); }
+    .ra-rel { gap: 0; }
+    .ra-cards svg { width: 4rem; height: 4rem; margin-bottom: 1rem; }
   }
 </style>
