@@ -1,0 +1,28 @@
+---
+import '@/styles/imprint-site.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ImprintHeader from '@/components/imprint/ImprintHeader.astro';
+import ImprintFooter from '@/components/imprint/ImprintFooter.astro';
+import type { ImprintSlug } from '@/i18n/imprints';
+import type { Imprint } from '@/types';
+import { getImprintCopy, getImprintNavigation, type ImprintSection } from '@/lib/content/imprint-routes';
+
+interface Props {
+  imprint: Imprint;
+  title: string;
+  description: string;
+  section?: ImprintSection;
+}
+const { imprint, title, description, section } = Astro.props;
+const locale = Astro.currentLocale ?? 'en';
+const slug = imprint.slug as ImprintSlug;
+const nav = getImprintNavigation(slug, locale).map(({ key, label, href }) => ({ label, href, current: key === (section ?? 'home') }));
+const { tx } = getImprintCopy(slug, locale);
+---
+<BaseLayout title={title} description={description} path={`/imprints/${slug}/${section ? `${section}/` : ''}`} locale={locale} showChrome={false}>
+  <div class="im" data-imprint-theme={slug}>
+    <ImprintHeader imprint={imprint} links={nav} locale={locale} />
+    <slot />
+    <ImprintFooter imprint={imprint} links={nav} locale={locale} tagline={tx('footerTagline')} />
+  </div>
+</BaseLayout>

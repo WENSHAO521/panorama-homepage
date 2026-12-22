@@ -112,7 +112,9 @@ const entries = groups.flatMap(({ imprint, journals }) =>
 <style>
   .jd { padding-bottom: clamp(4rem, 8vw, 7rem); background: var(--surface-primary); }
   .jd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
-  .jd .jd-head h1 { max-width: none; margin: 0; font: 400 clamp(2.5rem, 5vw, 4.25rem)/1.05 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  .jd .jd-head h1 { max-width: none; margin: 0; font: 400 clamp(2.5rem, 5vw, 4.25rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .jd .jd-head h1:lang(zh), .jd .jd-head h1:lang(ja), .jd .jd-head h1:lang(ko) { line-height: 1.25; }
+  .jd .jd-head h1:lang(ar) { line-height: 1.45; }
   .jd-head p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.55 var(--font-body); }
 
   .jd-bar { background: var(--surface-secondary); border-block: 1px solid var(--border-subtle); }

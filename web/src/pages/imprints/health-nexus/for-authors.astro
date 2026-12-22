@@ -1,10 +1,4 @@
 ---
-import HealthNexusSectionPage from '@/components/imprint/HealthNexusSectionPage.astro';
-import { getImprintBySlug, getJournalsForImprint } from '@/lib/content/imprints';
-
-const imprint = getImprintBySlug('health-nexus');
-if (!imprint) throw new Error('Health Nexus imprint data is missing.');
-const journals = getJournalsForImprint('health-nexus', Astro.currentLocale ?? 'en');
+import ImprintSectionPage from '@/components/imprint/ImprintSectionPage.astro';
 ---
-
-<HealthNexusSectionPage imprint={imprint} journals={journals} section="for-authors" />
+<ImprintSectionPage slug="health-nexus" section="for-authors" />

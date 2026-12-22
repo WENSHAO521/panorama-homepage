@@ -1,0 +1,46 @@
+/* Shared pieces of the five imprint sites. Colour comes from
+   imprint-themes.css, so each imprint wears its own palette throughout. */
+.im { --im-accent: var(--imprint-primary); color: var(--imprint-text); background: var(--imprint-paper); overflow-x: clip; --focus-ring: var(--imprint-primary); }
+.im-wrap { width: 100%; max-width: var(--p-container-max); margin-inline: auto; padding-inline: var(--p-gutter-mobile); }
+@media (min-width: 768px) { .im-wrap { padding-inline: var(--p-gutter-tablet); } }
+@media (min-width: 1024px) { .im-wrap { padding-inline: var(--p-gutter-desktop); } }
+.im-sec { padding-block: clamp(4rem, 8vw, 7rem); }
+.im-dark { color: var(--imprint-on-deep); background: var(--imprint-deep); --im-accent: var(--imprint-accent-light); --focus-ring: #fff; }
+.im-tint { background: var(--imprint-tint); }
+
+.im h1, .im h2, .im h3 { color: inherit; font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; }
+.im-h1 { margin: 0; font-size: clamp(2.625rem, 5.4vw, 4.75rem); line-height: 1.04; }
+.im-h2 { margin: 0; font-size: clamp(1.875rem, 3.5vw, 3rem); line-height: 1.12; }
+.im-h1:lang(zh), .im-h1:lang(ja), .im-h1:lang(ko), .im-h1:lang(ar) { font-size: clamp(2.25rem, 4.6vw, 4rem); line-height: 1.25; letter-spacing: 0; }
+.im-h2:lang(zh), .im-h2:lang(ja), .im-h2:lang(ko), .im-h2:lang(ar) { line-height: 1.35; letter-spacing: 0; }
+.im-h1:lang(ru), .im-h1:lang(de) { font-size: clamp(2.25rem, 4.6vw, 4rem); }
+.im-label { margin: 0 0 1rem; color: var(--im-accent); font: 600 0.8125rem/1.5 var(--font-body); }
+.im-lede { margin: 0; font: 400 clamp(1.0625rem, 1.4vw, 1.25rem)/1.6 var(--font-display); }
+.im-text { margin: 0; font: 400 1.0625rem/1.65 var(--font-body); }
+
+.im-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.625rem 1.375rem; color: var(--imprint-on-primary); font: 600 0.9375rem/1.25 var(--font-body); text-align: center; text-decoration: none; background: var(--imprint-primary); border: 1px solid var(--imprint-primary); border-radius: var(--p-radius-button); transition: background var(--p-duration-base), border-color var(--p-duration-base), transform var(--p-duration-fast); }
+.im-btn:hover { background: var(--imprint-primary-hover); }
+.im-btn:active { transform: translateY(1px); }
+.im-btn--line { color: inherit; background: transparent; border-color: currentColor; }
+.im-btn--line:hover { color: var(--imprint-on-primary); background: var(--imprint-primary); border-color: var(--imprint-primary); }
+.im-dark .im-btn, .im-btn--light { color: var(--imprint-deeper); background: var(--imprint-on-deep); border-color: var(--imprint-on-deep); }
+.im-dark .im-btn:hover, .im-btn--light:hover { background: #fff; }
+.im-dark .im-btn--line { color: inherit; background: transparent; border-color: rgb(255 255 255 / 0.4); }
+.im-dark .im-btn--line:hover { color: inherit; background: transparent; border-color: #fff; }
+.im-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.im-go { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; color: var(--im-accent); font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
+.im-go::after { content: '→'; transition: transform var(--p-duration-base); }
+.im-go--out::after { content: '↗'; }
+.im-go:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.im-go:hover::after { transform: translateX(3px); }
+.im-go:dir(rtl)::after { transform: scaleX(-1); }
+.im a:focus-visible, .im button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+
+.im-cover { display: block; aspect-ratio: 495 / 700; overflow: hidden; background: var(--imprint-tint-strong); box-shadow: 0 22px 34px -22px rgb(0 0 0 / 0.65); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
+.im-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a.im-cover:hover { transform: translateY(-6px); }
+
+@media (max-width: 40rem) { .im-actions .im-btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { a.im-cover:hover { transform: none; } }
+/* Global prose leading is too loose for display-size paragraphs. */
+.im p.im-h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.25; }
