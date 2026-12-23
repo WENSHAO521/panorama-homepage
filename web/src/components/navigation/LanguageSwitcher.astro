@@ -2,6 +2,10 @@
 // The switcher preserves the current canonical path while changing locale.
 // Proper names and registered publication titles remain unchanged by design;
 // navigation and page-level copy are supplied by the locale dictionaries.
+//
+// Two shapes, both drawn like the menu they sit beside:
+//   - "header": a full-width panel under the bar, matching MegaMenu.astro
+//   - "menu":   a row in the phone/tablet menu, matching its other rows
 import { locales, defaultLocale } from '@/i18n/config';
 import { getUiStrings } from '@/i18n/locales';
 import { localizePath } from '@/i18n/utils';
@@ -9,162 +13,77 @@ import { localizePath } from '@/i18n/utils';
 interface Props {
   currentLocale?: string;
   currentPath?: string;
+  variant?: 'header' | 'menu';
 }
-const { currentLocale = 'en', currentPath = '/' } = Astro.props;
+const { currentLocale = 'en', currentPath = '/', variant = 'header' } = Astro.props;
 const current = locales.find((l) => l.code === currentLocale) ?? defaultLocale;
 const t = getUiStrings(current.code);
+const shortNames: Partial<Record<string, string>> = { 'zh-hans': '简', 'zh-hant': '繁' };
+const shortName = shortNames[current.code] ?? current.code.toUpperCase();
+const inMenu = variant === 'menu';
 ---
 
-<details class="js-dismissible lang-switcher" aria-label={t.language}>
+<details class:list={['lang-switcher', `lang-switcher--${variant}`, { 'js-dismissible': !inMenu }]} aria-label={t.language}>
   <summary class="lang-switcher__trigger">
-    <!-- Icons are inline and stroke-matched to the header's search icon
-         (1.6 stroke, currentColor) so imprint headers that recolour the
-         trigger recolour these too. -->
-    <svg class="lang-switcher__globe" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-      <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <path d="M2.75 10h14.5M10 2.75c2 2.1 2.9 4.5 2.9 7.25s-.9 5.15-2.9 7.25c-2-2.1-2.9-4.5-2.9-7.25s.9-5.15 2.9-7.25z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-    </svg>
-    <span class="lang-switcher__code">{current.code.toUpperCase()}</span>
-    <span class="lang-switcher__label lang-switcher__name" lang={current.bcp47} dir={current.dir}>{current.label}</span>
-    <svg class="lang-switcher__chevron" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" focusable="false">
-      <path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
+    {inMenu ? (
+      <>
+        <span>{t.language}</span>
+        <span class="lang-switcher__label lang-switcher__current" lang={current.bcp47} dir={current.dir}>{current.label}</span>
+      </>
+    ) : (
+      <>
+        <!-- Inline and stroke-matched to the header's search icon, so imprint
+             headers that recolour the trigger recolour these too. -->
+        <svg class="lang-switcher__globe" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M2.75 10h14.5M10 2.75c2 2.1 2.9 4.5 2.9 7.25s-.9 5.15-2.9 7.25c-2-2.1-2.9-4.5-2.9-7.25s.9-5.15 2.9-7.25z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span class="lang-switcher__code" lang={current.bcp47}>{shortName}</span>
+        <span class="lang-switcher__label lang-switcher__name" lang={current.bcp47} dir={current.dir}>{current.label}</span>
+        <svg class="lang-switcher__chevron" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" focusable="false">
+          <path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </>
+    )}
   </summary>
   <div class="lang-switcher__panel">
-    <p class="visually-hidden" id={`lang-switcher-note-${current.code}`}>{t.language}</p>
-    <ul class="lang-switcher__list" aria-labelledby={`lang-switcher-note-${current.code}`}>
-      {locales.map((locale) => (
-        <li>
-          <a
-            href={localizePath(currentPath, locale.code)}
-            hreflang={locale.bcp47}
-            aria-current={locale.code === current.code ? 'true' : undefined}
-            class="lang-switcher__link"
-          >
-            <span class="lang-switcher__label" lang={locale.bcp47} dir={locale.dir}>{locale.label}</span>
-            {locale.code === current.code && (
-              <svg class="lang-switcher__check" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
-                <path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            )}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class:list={['lang-switcher__inner', { 'container-wide': !inMenu }]}>
+      {!inMenu && <div class="lang-switcher__lead">{t.language}</div>}
+      <ul class="lang-switcher__list" aria-label={t.language}>
+        {locales.map((locale) => (
+          <li>
+            <a
+              href={localizePath(currentPath, locale.code)}
+              hreflang={locale.bcp47}
+              aria-current={locale.code === current.code ? 'true' : undefined}
+              class="lang-switcher__link"
+            >
+              <span class="lang-switcher__label" lang={locale.bcp47} dir={locale.dir}>{locale.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </details>
 
 <style>
-  .lang-switcher {
-    position: relative;
-  }
-  .lang-switcher__trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: var(--p-space-2);
-    border-radius: var(--p-radius-button);
-    font: inherit;
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    cursor: pointer;
-    list-style: none;
-  }
+  .lang-switcher { --accent: var(--lang-switcher-accent, var(--text-accent)); --ink: var(--lang-switcher-ink, var(--text-primary)); --line: var(--lang-switcher-line, var(--border-subtle)); }
+  .lang-switcher__trigger { cursor: pointer; list-style: none; }
   .lang-switcher__trigger::-webkit-details-marker { display: none; }
-  .lang-switcher__trigger:hover { color: var(--interactive-default); }
-  .lang-switcher summary:focus-visible {
-    outline: var(--p-border-strong) solid var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--p-radius-button);
-  }
+  .lang-switcher__trigger:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
-  .lang-switcher__globe {
-    display: block;
-    flex: 0 0 auto;
-    width: 1.05rem;
-    height: 1rem;
-  }
-  .lang-switcher__chevron {
-    display: block;
-    flex: 0 0 auto;
-    width: 0.75rem;
-    height: 0.75rem;
-    opacity: 0.7;
-    transition: transform var(--p-duration-fast) var(--p-ease-standard);
-  }
-  .lang-switcher[open] .lang-switcher__chevron { transform: rotate(180deg); }
+  /* Visibility comes only from [open], as for the mega menus. */
+  .lang-switcher__panel { display: none; }
+  .lang-switcher[open] > .lang-switcher__panel { display: block; }
 
-  /* The trigger shows the current language's own name. */
-  .lang-switcher__code { display: none; }
+  .lang-switcher__list { display: grid; margin: 0; padding: 0; list-style: none; }
+  .lang-switcher__link { position: relative; display: flex; align-items: center; min-height: 3.5rem; color: var(--ink); font: 400 1.1875rem/1.25 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--line); transition: padding var(--p-duration-base) var(--p-ease-standard), color var(--p-duration-fast); }
+  .lang-switcher__link:hover { padding-inline-start: 0.5rem; color: var(--accent); }
+  .lang-switcher__link:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -2px; }
+  .lang-switcher__link[aria-current='true'] { color: var(--accent); }
+  .lang-switcher__link[aria-current='true']::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--accent); }
 
-  /* 768-1279px: the desktop header has no spare width (see docs/HOMEPAGE.md
-     bug #2), so the trigger drops the globe and shows the short code. */
-  @media (min-width: 768px) and (max-width: 1279px) {
-    .lang-switcher__globe { display: none; }
-    .lang-switcher__trigger { gap: 0.25rem; }
-    .lang-switcher__code { display: inline; }
-    .lang-switcher__name { display: none; }
-  }
-
-  .lang-switcher[open] > .lang-switcher__panel {
-    display: block;
-  }
-  /* Anchored to the trigger's end edge, so the panel drops out of the
-     button rather than floating off to one side. */
-  .lang-switcher__panel {
-    display: none;
-    position: absolute;
-    inset-inline-end: 0;
-    top: calc(100% + 0.5rem);
-    z-index: var(--p-z-dropdown);
-    width: max-content;
-    min-width: 11rem;
-    max-width: calc(100vw - 1.5rem);
-    max-height: min(28rem, calc(100vh - 6rem));
-    overflow-y: auto;
-    box-sizing: border-box;
-    background: var(--lang-switcher-panel-bg, var(--surface-raised));
-    border: var(--p-border-hairline) solid var(--lang-switcher-panel-line, var(--border-subtle));
-    border-radius: var(--p-radius-card);
-    box-shadow: var(--shadow-overlay);
-    padding: 0.5rem;
-    transform-origin: top right;
-  }
-  :global([dir='rtl']) .lang-switcher__panel { transform-origin: top left; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .lang-switcher[open] > .lang-switcher__panel {
-      animation: lang-switcher-in 160ms var(--p-ease-decelerate) both;
-    }
-  }
-  @keyframes lang-switcher-in {
-    from { opacity: 0; transform: translateY(-0.25rem) scale(0.98); }
-    to { opacity: 1; transform: none; }
-  }
-
-  .lang-switcher__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-  .lang-switcher__link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--p-radius-button);
-    color: var(--lang-switcher-ink, var(--text-primary));
-    text-decoration: none;
-    font-size: 0.9375rem;
-    font-weight: var(--fw-medium);
-    line-height: 1.2;
-    transition: background-color var(--p-duration-fast) var(--p-ease-standard), color var(--p-duration-fast) var(--p-ease-standard);
-  }
   /* Each label renders in its own script's UI face. Without these, Windows
      falls back to Yu Gothic / JhengHei, which sit visibly lighter than the
      other eight labels. */
@@ -182,26 +101,44 @@ const t = getUiStrings(current.code);
     font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
   }
 
-  .lang-switcher__link:hover,
-  .lang-switcher__link:focus-visible {
-    background: var(--lang-switcher-hover-bg, var(--surface-secondary));
-    color: var(--lang-switcher-accent, var(--interactive-hover));
-    text-decoration: none;
-  }
-  .lang-switcher__link[aria-current='true'],
-  .lang-switcher__link[aria-current='true'] .lang-switcher__label:lang(ja) {
-    background: color-mix(in srgb, var(--lang-switcher-accent, var(--interactive-default)) 9%, transparent);
-    color: var(--lang-switcher-accent, var(--interactive-default));
-    font-weight: var(--fw-semibold);
-  }
-  .lang-switcher__check {
-    display: block;
-    flex: 0 0 auto;
-    width: 0.9rem;
-    height: 1rem;
+  /* ── In the header bar ── */
+  .lang-switcher--header .lang-switcher__trigger { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .lang-switcher__globe { display: block; flex: none; width: 1.05rem; height: 1rem; }
+  .lang-switcher__chevron { display: block; flex: none; width: 0.75rem; height: 0.75rem; opacity: 0.7; transition: transform var(--p-duration-fast) var(--p-ease-standard); }
+  .lang-switcher[open] .lang-switcher__chevron { transform: rotate(180deg); }
+
+  /* 1024-1279px: the bar also holds the full nav, so the trigger keeps only
+     the short name. */
+  .lang-switcher__code { display: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .lang-switcher__globe, .lang-switcher__name { display: none; }
+    .lang-switcher--header .lang-switcher__trigger { gap: 0.25rem; }
+    .lang-switcher__code { display: inline; }
   }
 
+  /* Not positioned itself: the panel spans the whole header bar. */
+  .lang-switcher--header .lang-switcher__panel { position: absolute; inset-inline: 0; top: 100%; z-index: var(--p-z-dropdown); max-height: calc(100vh - 4.75rem); overflow: hidden auto; background: var(--lang-switcher-panel-bg, var(--surface-raised)); border-block: 1px solid var(--line); box-shadow: 0 40px 60px -40px rgb(19 41 42 / 0.45); }
+  .lang-switcher--header .lang-switcher__inner { display: grid; grid-template-columns: minmax(12rem, 3fr) minmax(0, 9fr); }
+  .lang-switcher__lead { position: relative; margin: 0; padding-block: 2.25rem; padding-inline-end: 2rem; color: #F1F4F2; font: 400 clamp(1.75rem, 2.6vw, 2.375rem) / 1.1 var(--font-display); letter-spacing: -0.018em; background: var(--lang-switcher-lead-bg, var(--surface-inverse)); }
+  .lang-switcher__lead::before { content: ''; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 100vw; background: inherit; }
+  .lang-switcher--header .lang-switcher__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; padding-block: 1.75rem 2.25rem; padding-inline-start: 2.5rem; }
+  @media (min-width: 1024px) {
+    .lang-switcher--header .lang-switcher__list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lang-switcher--header .lang-switcher__panel { animation: lang-in 220ms var(--p-ease-decelerate); }
+  }
+  @keyframes lang-in { from { opacity: 0; transform: translateY(-8px); } }
+
+  /* ── In the phone and tablet menu ── */
+  .lang-switcher--menu .lang-switcher__trigger { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; padding-block: 0.75rem; color: inherit; font: 400 var(--lang-switcher-row-size, 1.625rem)/1.2 var(--font-display); border-bottom: 1px solid var(--line); }
+  .lang-switcher--menu .lang-switcher__trigger::after { content: '+'; color: var(--accent); font: 300 1.5rem/1 var(--font-body); }
+  .lang-switcher--menu[open] > .lang-switcher__trigger::after { content: '−'; }
+  .lang-switcher__current { margin-inline-start: auto; font: 400 0.9375rem/1.2 var(--font-body); opacity: 0.8; }
+  .lang-switcher--menu .lang-switcher__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; padding-block: 0.25rem 1rem; }
+  .lang-switcher--menu .lang-switcher__link { min-height: 3rem; font-size: 1.0625rem; }
+
   @media (prefers-reduced-motion: reduce) {
-    .lang-switcher__chevron { transition: none; }
+    .lang-switcher__chevron, .lang-switcher__link { transition: none; }
   }
 </style>

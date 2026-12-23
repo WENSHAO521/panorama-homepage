@@ -68,7 +68,7 @@ const menuLabel = ui.menu;
       ))}
       <a class="imprint-header__mobile-link" href={localizePath('/search/', locale)}>{searchLabel}</a>
       <div class="imprint-header__mobile-language">
-        <LanguageSwitcher currentLocale={locale} currentPath={currentPath} />
+        <LanguageSwitcher variant="menu" currentLocale={locale} currentPath={currentPath} />
       </div>
     </div>
   </nav>
@@ -127,10 +127,11 @@ const menuLabel = ui.menu;
     --header-tools-hover: #fff;
     --header-tools-line: rgb(255 255 255 / 0.35);
     --lang-switcher-accent: var(--imprint-secondary-light);
-    --lang-switcher-panel-bg: var(--imprint-deeper);
-    --lang-switcher-panel-line: rgb(255 255 255 / 0.18);
+    --lang-switcher-panel-bg: var(--imprint-deep);
+    --lang-switcher-lead-bg: var(--imprint-deeper);
+    --lang-switcher-line: rgb(255 255 255 / 0.18);
+    --lang-switcher-row-size: 1.5rem;
     --lang-switcher-ink: var(--imprint-on-deep);
-    --lang-switcher-hover-bg: rgb(255 255 255 / 0.1);
   }
 
   .imprint-header__menu, .imprint-header__mobile-nav { display: none; }
@@ -145,10 +146,6 @@ const menuLabel = ui.menu;
     .imprint-header__mobile-nav:not([hidden]) { display: block; }
     .imprint-header__mobile-link { display: flex; align-items: center; min-height: 3.75rem; color: inherit; font: 400 1.5rem/1.2 var(--font-display); text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
     .imprint-header__mobile-link[aria-current='page'] { color: var(--imprint-secondary-light); }
-    .imprint-header__mobile-language { padding-top: 0.75rem; }
-    .imprint-header__mobile-language :global(.lang-switcher__trigger) { min-height: 2.75rem; color: inherit; }
-    .imprint-header__mobile-language :global(.lang-switcher__panel) { position: static; width: auto; max-width: none; max-height: none; padding: 0.5rem 0 0; overflow: visible; background: transparent; border: 0; box-shadow: none; }
-    .imprint-header__mobile-language :global(.lang-switcher__list) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 639px) {
     .imprint-header { --bar: 4rem; }
