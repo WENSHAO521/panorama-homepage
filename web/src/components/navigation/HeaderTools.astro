@@ -82,7 +82,8 @@ const t = getUiStrings(locale);
   .header-tools__lang :global(.lang-switcher__trigger:hover) { border-color: currentColor; }
 
   .header-tools__lang :global(.lang-switcher__trigger:hover),
-  .header-tools__lang :global(.lang-switcher__trigger:focus-visible) {
+  .header-tools__lang :global(.lang-switcher__trigger:focus-visible),
+  .header-tools__lang :global(.lang-switcher[open] > .lang-switcher__trigger) {
     color: var(--header-tools-hover, var(--interactive-default));
   }
 

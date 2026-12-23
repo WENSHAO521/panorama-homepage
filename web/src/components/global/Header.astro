@@ -1,7 +1,6 @@
 ---
 import Logo from '@/components/ui/Logo.astro';
 import DesktopNav from '@/components/navigation/DesktopNav.astro';
-import ReferenceNav from '@/components/navigation/ReferenceNav.astro';
 import HeaderTools from '@/components/navigation/HeaderTools.astro';
 import MobileMenu from '@/components/navigation/MobileMenu.astro';
 import { localizePath } from '@/i18n/utils';
@@ -19,7 +18,6 @@ const currentPath = new URL(Astro.request.url).pathname;
     <Logo href={localizePath('/', locale)} />
 
     <DesktopNav locale={locale} />
-    <ReferenceNav locale={locale} />
 
     <div class="site-header__utility">
       <HeaderTools locale={locale} currentPath={currentPath} />
@@ -81,13 +79,6 @@ const currentPath = new URL(Astro.request.url).pathname;
     gap: var(--p-space-1);
   }
 
-  /* Same 1024px breakpoint as DesktopNav.astro -- desktop utility
-     controls and the mobile trigger must switch at the same width the
-     nav itself does, or the 768-1023px range loses all navigation. */
-  @media (min-width: 768px) and (max-width: 1023px) {
-    :global(.desktop-nav) { display: none; }
-  }
-
   /* 1024-1279px: trim the side padding so the English, German and Spanish
      primary nav fits next to the utility controls. */
   @media (min-width: 1024px) and (max-width: 1100px) {
@@ -98,10 +89,9 @@ const currentPath = new URL(Astro.request.url).pathname;
   }
 
   /* Russian labels are too long for the eight-item primary nav below
-     1366px, so those widths keep the compact reference nav instead. */
+     1366px, so those widths keep the menu button instead. */
   @media (min-width: 1024px) and (max-width: 1365px) {
     :global(html:lang(ru) .desktop-nav) { display: none; }
-    :global(html:lang(ru) .reference-nav) { display: block; }
   }
 
   .mobile-nav-trigger {
@@ -117,13 +107,9 @@ const currentPath = new URL(Astro.request.url).pathname;
     cursor: pointer;
   }
   .mobile-nav-trigger:hover { background: var(--surface-secondary); }
-  @media (min-width: 1024px) {
-    .mobile-nav-trigger { display: none; }
-  }
-
-  @media (min-width: 768px) {
-    .mobile-nav-trigger { display: none; }
-  }
+  /* The button gives way at the width where DesktopNav.astro appears. */
+  @media (min-width: 1024px) { :global(html:not(:lang(ru))) .mobile-nav-trigger { display: none; } }
+  @media (min-width: 1366px) { .mobile-nav-trigger { display: none; } }
 
   @media (min-width: 768px) {
     .site-header__row {

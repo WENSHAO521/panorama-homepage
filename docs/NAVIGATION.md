@@ -60,8 +60,8 @@ components/global/Header.astro       logo, desktop nav, utility controls, mobile
 components/global/Footer.astro       5 link groups + legal line
 components/navigation/DesktopNav.astro   primary nav, >=1024px
 components/navigation/MegaMenu.astro     dropdown panel content (1 or 2 columns)
-components/navigation/MobileMenu.astro   <dialog>-based full-screen panel, <1024px
-components/navigation/LanguageSwitcher.astro  10-locale dropdown, reused in both header and mobile panel
+components/navigation/MobileMenu.astro   <dialog>-based full-screen panel, <1024px (Russian <1366px)
+components/navigation/LanguageSwitcher.astro  10 locales: full-width header panel, or a row in the mobile panel
 web/src/scripts/nav-behavior.ts       ~90 lines of vanilla JS enhancement (see below)
 ```
 
@@ -99,7 +99,7 @@ CSS `display` rule. This codebase's discipline against that:
   `DesktopNav.astro`, `MobileMenu.astro`, and `LanguageSwitcher.astro`
   for the specific rules.
 - The one deliberate exception (`dialog.mobile-nav { display: none
-  !important }` at `>=1024px` in `MobileMenu.astro`) is documented
+  !important }` at `>=1366px` in `MobileMenu.astro`) is documented
   inline as an intentional force-hide, with its one known limitation
   (a resize mid-open doesn't release the scroll lock) stated rather
   than silently accepted.

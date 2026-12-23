@@ -67,12 +67,9 @@ function flattenChildren(item: NavItem): NavItem[] {
           )}
         </li>
       ))}
+      <li><LanguageSwitcher variant="menu" currentLocale={currentLocale} currentPath={currentPath} /></li>
     </ul>
   </nav>
-
-  <div class="mobile-nav__footer">
-    <LanguageSwitcher currentLocale={currentLocale} currentPath={currentPath} />
-  </div>
 </dialog>
 
 <style>
@@ -89,6 +86,9 @@ function flattenChildren(item: NavItem): NavItem[] {
     background: var(--surface-inverse);
     color: #F1F4F2;
     --focus-ring: #fff;
+    --lang-switcher-ink: #C9D5D2;
+    --lang-switcher-accent: var(--text-accent-inverse);
+    --lang-switcher-line: var(--border-inverse);
   }
   /* Scoped to [open] only -- see header comment. */
   dialog.mobile-nav[open] {
@@ -185,38 +185,18 @@ function flattenChildren(item: NavItem): NavItem[] {
     color: #fff;
   }
 
-  .mobile-nav__footer {
-    --lang-switcher-panel-bg: transparent;
-    --lang-switcher-ink: #F1F4F2;
-    --lang-switcher-accent: #F2A890;
-    --lang-switcher-hover-bg: rgb(255 255 255 / 0.08);
-    padding: var(--p-space-4) var(--p-gutter-mobile);
-    border-top: var(--p-border-hairline) solid var(--border-inverse);
-  }
-
-  /* This panel is a full-viewport sheet; the language switcher's own
-     absolute-positioned dropdown still works, just anchored inside it. */
-  .mobile-nav__footer :global(.lang-switcher__trigger) { min-height: 2.75rem; color: #F1F4F2; }
-  .mobile-nav__footer :global(.lang-switcher__list) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mobile-nav__footer :global(.lang-switcher__panel) {
-    position: static;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    overflow: visible;
-    box-shadow: none;
-    border: none;
-    padding: var(--p-space-3) 0 0;
-  }
-
   /* Deliberate exception to the "[open]-scoped display only" rule
      above: this forces the panel hidden on desktop regardless of state,
      since the desktop header never renders the trigger button that
-     opens it. Known limitation: resizing an open panel from mobile to
-     >=1024px hides it visually without calling .close(), so the JS
+     opens it (Russian keeps the button up to 1365px, see Header.astro).
+     Known limitation: resizing an open panel to >=1366px hides it visually without calling .close(), so the JS
      scroll-lock isn't released until an explicit close -- an edge case
      judged not worth a resize listener for in Version 2. */
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
+    .mobile-nav__header, .mobile-nav__nav { padding-inline: var(--p-gutter-tablet); }
+    .mobile-nav__sublist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1366px) {
     dialog.mobile-nav {
       display: none !important;
     }
