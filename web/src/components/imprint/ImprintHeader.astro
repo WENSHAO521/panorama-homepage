@@ -107,13 +107,15 @@ const menuLabel = ui.menu;
   [data-imprint-header='charter'] .imprint-header__brand img,
   [data-imprint-header='threnody'] .imprint-header__brand img { height: 2.5rem; }
 
-  /* The logo files leave blank canvas after the name; show only the name. */
+  /* The logo files leave blank canvas after the name; show only the name.
+     The names are outlined paths, so these widths hold on every device. Keep
+     them outlined: live text falls back to device fonts and gets cut here. */
   .imprint-header__brand img { object-fit: cover; object-position: left; }
-  [data-imprint-header='ridgeline'] .imprint-header__brand img { aspect-ratio: 139 / 50; }
+  [data-imprint-header='ridgeline'] .imprint-header__brand img { aspect-ratio: 143 / 50; }
   [data-imprint-header='health-nexus'] .imprint-header__brand img { aspect-ratio: 226 / 44; }
   [data-imprint-header='verdant-science'] .imprint-header__brand img { aspect-ratio: 80 / 56; }
-  [data-imprint-header='charter'] .imprint-header__brand img { aspect-ratio: 157 / 50; }
-  [data-imprint-header='threnody'] .imprint-header__brand img { aspect-ratio: 128 / 60; }
+  [data-imprint-header='charter'] .imprint-header__brand img { aspect-ratio: 160 / 50; }
+  [data-imprint-header='threnody'] .imprint-header__brand img { aspect-ratio: 130 / 60; }
 
   .imprint-header__nav { display: flex; align-self: stretch; gap: clamp(1rem, 2vw, 1.875rem); margin-inline-start: auto; }
   .imprint-header__nav a { position: relative; display: flex; align-items: center; color: rgb(255 255 255 / 0.82); font: 500 0.9375rem/1 var(--font-body); text-decoration: none; white-space: nowrap; transition: color var(--p-duration-base); }

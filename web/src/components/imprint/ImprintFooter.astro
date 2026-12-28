@@ -66,13 +66,15 @@ const family = getLocalizedImprints(getAllImprints(), locale).filter((other) => 
   .imprint-footer__identity { display: flex; flex-direction: column; align-items: flex-start; }
   .imprint-footer__brand img { display: block; width: auto; height: 2rem; }
   .imprint-footer__brand img:is([data-brand='verdant-science'], [data-brand='charter'], [data-brand='threnody']) { height: 2.75rem; }
-  /* The logo files leave blank canvas after the name; show only the name. */
+  /* The logo files leave blank canvas after the name; show only the name.
+     The names are outlined paths, so these widths hold on every device. Keep
+     them outlined: live text falls back to device fonts and gets cut here. */
   .imprint-footer__brand img { object-fit: cover; object-position: left; }
-  .imprint-footer__brand img[data-brand='ridgeline'] { aspect-ratio: 139 / 50; }
+  .imprint-footer__brand img[data-brand='ridgeline'] { aspect-ratio: 143 / 50; }
   .imprint-footer__brand img[data-brand='health-nexus'] { aspect-ratio: 226 / 44; }
   .imprint-footer__brand img[data-brand='verdant-science'] { aspect-ratio: 80 / 56; }
-  .imprint-footer__brand img[data-brand='charter'] { aspect-ratio: 157 / 50; }
-  .imprint-footer__brand img[data-brand='threnody'] { aspect-ratio: 128 / 60; }
+  .imprint-footer__brand img[data-brand='charter'] { aspect-ratio: 160 / 50; }
+  .imprint-footer__brand img[data-brand='threnody'] { aspect-ratio: 130 / 60; }
   .imprint-footer__identity p { max-width: 20em; margin: 1.25rem 0; font: 400 1.0625rem/1.5 var(--font-display); }
   .imprint-footer__email { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font: 500 0.9375rem var(--font-body); text-decoration: underline; text-decoration-color: var(--imprint-secondary-light); text-underline-offset: 0.35em; }
   .imprint-footer h2 { margin: 0 0 0.75rem; color: #fff; font: 600 0.875rem/1.4 var(--font-body); letter-spacing: 0; }
