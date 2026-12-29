@@ -26,7 +26,7 @@ export const site = {
         de: 'Büro Hongkong',
         fr: 'Bureau de Hong Kong',
         es: 'Oficina de Hong Kong',
-        ru: 'Представительство в Гонконге',
+        ru: 'Офис в Гонконге',
         ar: 'مكتب هونغ كونغ',
       },
       streetAddress: {
@@ -35,7 +35,7 @@ export const site = {
         'zh-hant': '香港旺角彌敦道625號雅蘭中心辦公樓二期15樓1508室',
         ja: '香港・旺角・彌敦道625号 雅蘭センター オフィスタワーII 15階 1508室',
         ko: '홍콩 몽콕 네이선 로드 625, 그랜드 플라자 오피스 타워 II, 15층 1508호',
-        de: 'Raum 1508, 15. Stock, Office Tower II, Grand Plaza, 625 Nathan Road, Mong Kok, Hongkong',
+        de: 'Raum 1508, 15. Etage, Office Tower II, Grand Plaza, 625 Nathan Road, Mong Kok, Hongkong',
         fr: 'Bureau 1508, 15e étage, Office Tower II, Grand Plaza, 625 Nathan Road, Mong Kok, Hong Kong',
         es: 'Oficina 1508, 15.º piso, Office Tower II, Grand Plaza, 625 Nathan Road, Mong Kok, Hong Kong',
         ru: 'Офис 1508, 15-й этаж, Office Tower II, Grand Plaza, 625 Nathan Road, Монгкок, Гонконг',
@@ -66,7 +66,7 @@ export const site = {
         de: 'Büro China',
         fr: 'Bureau de Chine',
         es: 'Oficina de China',
-        ru: 'Представительство в Китае',
+        ru: 'Офис в Китае',
         ar: 'مكتب الصين',
       },
       streetAddress: {

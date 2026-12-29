@@ -1,7 +1,7 @@
 import type { UiStrings } from '../utils';
 
 const strings: UiStrings = {
-  skipToContent: 'Passer au contenu',
+  skipToContent: 'Aller au contenu',
   search: 'Rechercher',
   language: 'Langue',
   menu: 'Menu',

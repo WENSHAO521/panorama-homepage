@@ -15,3 +15,9 @@ A second full review compared every localized string in `web/src/i18n/` (about 1
 The Traditional Chinese policy bodies in `policy-body.ts` were previously produced at runtime by a short word-replacement table applied to the Simplified text, which left most characters Simplified. They are now stored as reviewed Traditional Chinese (Hong Kong conventions, matching the rest of the `zh-hant` copy).
 
 Strings the site owner edited by hand were only changed where they contained a clear error, such as a grammatical slip or a non-standard character.
+
+## Third pass (December 2026)
+
+A third pass edited every locale for style, so that the copy reads as if it had been written in that language and not translated from English. It replaced calques, stock phrases and mixed terms, settled one set of publishing terms per locale, and corrected punctuation. Facts, figures, links and the meaning of the policies were kept. Each change is recorded in `third-pass-log.jsonl`. No native speaker has reviewed this pass yet.
+
+Counted nouns in Russian and Arabic list their plural forms separated by `|`; `web/src/i18n/plural.ts` picks the right one. Show such a string only through `countForm()`.

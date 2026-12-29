@@ -5,6 +5,7 @@ import { getAnnouncements } from '@/data/announcements';
 import { getNewsCopy } from '@/i18n/utility';
 import { localizePath } from '@/i18n/utils';
 import { getContent } from '@/i18n/content';
+import { countForm } from '@/i18n/plural';
 import type { Announcement } from '@/data/announcements';
 import { getNavigationLabels } from '@/i18n/navigation';
 
@@ -44,7 +45,7 @@ const filters = [
 const sourceCount = new Set(posts.map((post) => post.source)).size;
 const countNoSpace = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale);
 const countJoin = countNoSpace ? '' : ' ';
-const sourceSummary = `${sourceCount}${countJoin}${sourceCount === 1 ? copy.publishingSourceSingular : copy.publishingSources}`;
+const sourceSummary = `${sourceCount}${countJoin}${sourceCount === 1 ? copy.publishingSourceSingular : countForm(copy.publishingSources, sourceCount, locale)}`;
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(dateLocale, {
@@ -153,7 +154,7 @@ function isExternal(value: string) {
                       </>
                     ) : (
                       <>
-                        <span class="np-meta"><span>{items.length}{countJoin}{t('common.journals')}</span></span>
+                        <span class="np-meta"><span>{items.length}{countJoin}{countForm(t('common.journals'), items.length, locale)}</span></span>
                         <h3><PhraseText text={post.title} /></h3>
                         <p class="np-line__sources">{items.map((item) => <a href={announcementHref(item.href)} target={isExternal(item.href) ? '_blank' : undefined} rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}>{displaySource(item.sourceLabel)}</a>)}</p>
                       </>

@@ -7,6 +7,7 @@ import { getLocalizedImprints } from '@/i18n/catalog';
 import { getJournalsForImprint } from '@/lib/content/imprints';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
+import { countForm } from '@/i18n/plural';
 import { localizePath } from '@/i18n/utils';
 
 interface Props { locale?: string }
@@ -36,7 +37,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
             <span class="imprint-rows__bar" aria-hidden="true"></span>
             <span class="imprint-rows__name">{imprint.name}</span>
             <span class="imprint-rows__scope">{imprint.scope}</span>
-            <span class="imprint-rows__count">{count}{countJoin}{t('common.journals')}</span>
+            <span class="imprint-rows__count">{count}{countJoin}{countForm(t('common.journals'), count, locale)}</span>
             <span class="imprint-rows__covers" aria-hidden="true">
               {covers.map((cover) => <Image src={cover} alt="" width={96} height={136} loading="lazy" />)}
             </span>

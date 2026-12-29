@@ -8,6 +8,7 @@
 import { getPrimaryNav } from '@/data/navigation';
 import type { NavItem } from '@/types';
 import MegaMenu from './MegaMenu.astro';
+import { getUiStrings } from '@/i18n/locales';
 
 interface Props {
   locale?: string;
@@ -21,7 +22,7 @@ const isCurrent = (item: NavItem): boolean =>
   (!!item.path && !/^https?:/.test(item.path) && pathname.startsWith(item.path)) || !!item.children?.some(isCurrent);
 ---
 
-<nav class="desktop-nav" aria-label="Primary">
+<nav class="desktop-nav" aria-label={getUiStrings(locale).menu}>
   <ul class="desktop-nav__list">
     {primaryNav.map((item) => (
       <li class="desktop-nav__item" data-current={isCurrent(item) ? '' : undefined}>

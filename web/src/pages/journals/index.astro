@@ -6,6 +6,7 @@ import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
 import { getActiveJournals } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
+import { countForm } from '@/i18n/plural';
 import { imprintText, type ImprintSlug } from '@/i18n/imprints';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
@@ -38,7 +39,7 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   <div class="jd" data-journal-directory>
     <header class="container-wide jd-head">
       <h1><PhraseText text={t('journals.title')} /></h1>
-      <p>{`${total}${countJoin}${t('journals.lede')}`}</p>
+      <p>{`${total}${countJoin}${countForm(t('journals.lede'), total, locale)}`}</p>
     </header>
 
     <div class="jd-bar">

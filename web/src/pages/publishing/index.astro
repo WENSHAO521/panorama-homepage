@@ -7,6 +7,7 @@ import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
 import { getActiveJournals, getFeaturedJournals } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getPublishingCopy } from '@/i18n/sections';
+import { countForm, sentenceBreak } from '@/i18n/plural';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { localizePath } from '@/i18n/utils';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
@@ -127,7 +128,7 @@ const routes = copy.routes.map((route, index) => ({
         </tbody>
       </table>
       <div class="pb-ledger__foot">
-        <p><strong>{activeJournals.length}</strong>{countJoin}{copy.activeJournals}. {copy.imprintsClosing}</p>
+        <p><strong>{activeJournals.length}</strong>{countJoin}{countForm(copy.activeJournals, activeJournals.length, locale)}{sentenceBreak(locale)}{copy.imprintsClosing}</p>
         <a class="rd-btn rd-btn--line" href={localizePath('/imprints/', locale)}>{copy.exploreAllImprints}</a>
       </div>
     </div>

@@ -64,7 +64,7 @@ function flattenStrings(value: unknown, output: string[] = []): string[] {
 
 function compactText(values: unknown[]): string {
   return flattenStrings(values)
-    .map((value) => value.replace(/\s+/g, ' ').trim())
+    .map((value) => value.replace(/[\s|]+/g, ' ').trim())
     .filter(Boolean)
     .join(' ');
 }
@@ -72,7 +72,7 @@ function compactText(values: unknown[]): string {
 function uniqueStrings(values: unknown[]): string[] {
   const seen = new Set<string>();
   return flattenStrings(values)
-    .map((value) => value.replace(/\s+/g, ' ').trim())
+    .map((value) => value.replace(/[\s|]+/g, ' ').trim())
     .filter((value) => {
       if (!value || seen.has(value)) return false;
       seen.add(value);

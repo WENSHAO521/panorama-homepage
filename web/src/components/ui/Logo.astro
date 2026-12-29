@@ -1,4 +1,6 @@
 ---
+import { getNavigationLabels } from '@/i18n/navigation';
+
 interface Props {
   href?: string;
   inverse?: boolean;
@@ -6,7 +8,7 @@ interface Props {
 const { href = '/', inverse = false } = Astro.props;
 ---
 
-<a href={href} class:list={['logo', { 'logo--inverse': inverse }]} aria-label="Panorama Scholarly Group, home">
+<a href={href} class:list={['logo', { 'logo--inverse': inverse }]} aria-label={`Panorama Scholarly Group – ${getNavigationLabels(Astro.currentLocale ?? 'en').home}`}>
   <span class="logo__name">PANORAMA</span>
   <span class="logo__sub">SCHOLARLY GROUP</span>
 </a>

@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
+import { countForm } from '@/i18n/plural';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { localizePath } from '@/i18n/utils';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
@@ -22,7 +23,7 @@ const imprintGroups = getLocalizedImprints(getAllImprints(), locale).map((imprin
 const standards = getStandardsCopy(locale);
 const readStandards = getPublishingCopy(locale).routes[2].label;
 const totalJournals = imprintGroups.reduce((total, group) => total + group.journals.length, 0);
-const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journal') : t('common.journals')}`;
+const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journal') : countForm(t('common.journals'), n, locale)}`;
 ---
 
 <BaseLayout title={t('imprints.editorialImprints')} description={t('imprints.metaDescription')} path="/imprints/" locale={locale}>
