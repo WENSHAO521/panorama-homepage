@@ -60,7 +60,8 @@ const locale = requestedLocale ?? Astro.currentLocale ?? 'en';
 const ui = getLegalChromeCopy(locale);
 // Policies inside a section carry that section's name rather than the generic legal eyebrow.
 const localizedEyebrow = eyebrow !== 'Panorama Scholarly Group / Legal' ? eyebrow : section ? getSectionNav(section, locale).label : ui.eyebrow;
-const localizedUpdated = updated === '14 September 2026' ? ui.updatedDate : updated;
+const localizedDates: Record<string, string> = { '14 September 2026': ui.updatedDate, '29 December 2026': ui.revisedDate };
+const localizedUpdated = localizedDates[updated] ?? updated;
 const localizedRailTitle = railTitle === 'A clear record' ? ui.defaultRailTitle : railTitle;
 const localizedRailText = railText === 'These pages explain the standards and responsibilities that accompany the group’s public website.' ? ui.defaultRailText : railText;
 const localizedRelatedLinks = relatedLinks.length === 3 && relatedLinks[0]?.label === 'Editorial Standards' && relatedLinks[1]?.label === 'Publication Ethics' && relatedLinks[2]?.label === 'Contact'
