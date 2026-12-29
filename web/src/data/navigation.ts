@@ -192,8 +192,10 @@ export const footerGroups: FooterGroup[] = [
 // platform row below provides the visual route to the same scholarly systems.
 // Credentials has no approved logo asset (see docs/ASSET-AUDIT.md), so it
 // appears in the footer as a text link only.
+// Logo addresses here and in imprints.json end in ?v=N: raise N when a logo
+// file changes, so browsers that saved the old file fetch the new one.
 export const footerPlatformLogos: { label: string; path: string; logo: string; wide?: boolean }[] = [
-  { label: 'Research Institute', path: externalSystems.research, logo: '/brand/psg/platforms/research-institute-logo-tight.svg', wide: true },
+  { label: 'Research Institute', path: externalSystems.research, logo: '/brand/psg/platforms/research-institute-logo-tight.svg?v=2', wide: true },
   { label: 'POSI', path: externalSystems.posi, logo: '/brand/psg/platforms/posi-logo.svg', wide: true },
   { label: 'Profiles', path: externalSystems.profiles, logo: '/brand/psg/platforms/editorial-directory-logo-tight.png' },
 ];
