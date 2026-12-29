@@ -1,4 +1,5 @@
 ---
+import { getContent } from '@/i18n/content';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { externalSystems } from '@/data/site';
@@ -40,7 +41,7 @@ const areaIcons = [
         <h1 id="rs-title"><PhraseText text={copy.heroTitle} /></h1>
         <p>{copy.lede}</p>
         <div class="rd-actions">
-          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.infrastructure}</a>
         </div>
       </div>
@@ -108,7 +109,7 @@ const areaIcons = [
       <div class="rs-close__text">
         <p>{copy.closingBody}</p>
         <div class="rd-actions">
-          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
         </div>
       </div>

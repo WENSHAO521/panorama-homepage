@@ -1,4 +1,5 @@
 ---
+import { getContent } from '@/i18n/content';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -83,7 +84,7 @@ const routes = copy.routes.map((route, index) => ({
               <h3>{route.title}</h3>
               <p>{route.description}</p>
               <span class="pb-route__link">{route.label} <b aria-hidden="true">{route.external ? '↗' : '→'}</b></span>
-              {route.external && <span class="visually-hidden"> (opens in a new tab)</span>}
+              {route.external && <span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span>}
             </span>
             <span class="pb-route__art" aria-hidden="true">
               {index === 0 && (

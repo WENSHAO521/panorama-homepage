@@ -1,4 +1,5 @@
 ---
+import { getContent } from '@/i18n/content';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -159,7 +160,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
               </span>
               <span class="ab-rel__name"><span>{relationship.kind}</span><strong><PhraseText text={relationship.name} locale={locale} /></strong></span>
               <p>{relationship.description}</p>
-              {logo.href ? <a class="ab-go ab-go--out" href={logo.href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform}<span class="visually-hidden"> (opens in a new tab)</span></a> : <span></span>}
+              {logo.href ? <a class="ab-go ab-go--out" href={logo.href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform}<span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a> : <span></span>}
             </li>
           );
         })}
