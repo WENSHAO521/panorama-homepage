@@ -206,7 +206,7 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
     description: 'Panorama Scholarly Group Ltd has signed the San Francisco Declaration on Research Assessment (DORA), reaffirming its commitment to responsible research assessment and the recognition of diverse scholarly contributions.',
     intro: 'Panorama Scholarly Group Ltd is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
     paragraphs: [
-      'As an organizational signatory, we support responsible research assessment. Alongside appropriate qualitative and quantitative evidence, we will consider the quality, significance, openness, integrity, and broader contribution of scholarly work.',
+      'As an organisational signatory, we support responsible research assessment. Alongside appropriate qualitative and quantitative evidence, we will consider the quality, significance, openness, integrity, and broader contribution of scholarly work.',
       'This commitment will inform the development of editorial guidance, journal information, metadata, and public communications across the Group. It is not a certification or a guarantee of any particular editorial or research outcome; it records our public commitment to continuous improvement.',
     ],
     changesTitle: 'Our commitment includes',

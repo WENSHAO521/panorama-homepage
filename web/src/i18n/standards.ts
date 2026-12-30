@@ -68,7 +68,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
     standards: [
       { index: '01', title: 'Editorial Standards', description: 'How editorial decisions, peer review, authorship, disclosure, and corrections are handled.', href: links.editorial, action: 'Read editorial standards' },
       { index: '02', title: 'Publication Ethics', description: 'A group-wide framework for research integrity, ethical review, fair editorial practice, and correction of the scholarly record.', href: links.ethics, action: 'Read publication ethics' },
-      { index: '03', title: 'Open Access Policy', description: 'The access, copyright, licensing, fees, and responsible-reuse terms that govern open scholarly works.', href: links.openAccess, action: 'Read the open access policy' },
+      { index: '03', title: 'Open Access Policy', description: 'The access, copyright, licensing, fees, and responsible-reuse terms that govern open scholarly works.', href: links.openAccess, action: 'Read the open-access policy' },
       { index: '04', title: 'Accessibility', description: 'How we design public information and digital publishing experiences for people with different needs.', href: links.accessibility, action: 'Read the accessibility statement' },
       { index: '05', title: 'Responsible Research Assessment', description: 'Panorama Scholarly Group Ltd’s DORA commitment to responsible metrics and recognition of diverse scholarly contributions.', href: links.researchAssessment, action: 'Read the DORA statement' },
     ],
@@ -83,7 +83,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
     directoryTitle: 'Find the standard you need',
     directoryBody: 'Each policy addresses a distinct part of responsible publishing. Together, they describe how we make decisions, respond to concerns, widen access, and keep published work useful.',
     workflowTitle: 'From submission to the scholarly record',
-    workflowBody: 'Standards work as a connected process. Clear expectations help people make sound decisions, and visible stewardship helps readers understand the status of published work.',
+    workflowBody: 'Our standards apply from submission onwards. Clear expectations help people make sound decisions, and open record-keeping helps readers understand the status of published work.',
     workflow: [
       { title: 'Assess', body: 'A publication defines its scope and criteria, then considers the fit, quality, and integrity of each submission.' },
       { title: 'Review', body: 'Editors appoint appropriate reviewers and weigh the evidence while protecting confidentiality and fair treatment.' },
@@ -91,7 +91,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: 'Maintain', body: 'The published record is corrected when new information requires an update or a formal notice.' },
     ],
     contactTitle: 'Need help finding the right policy?',
-    contactBody: 'Start with the relevant standard above. If you are unsure which journal, imprint, or publishing team should receive a question, we can help route it.',
+    contactBody: 'Start with the relevant standard above. If you are unsure which journal, imprint, or publishing team to contact, we can direct your enquiry.',
     contactAction: 'Contact the group',
   },
   'zh-hans': {
@@ -126,7 +126,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
     directoryTitle: '查找您需要的标准',
     directoryBody: '每项政策针对负责任出版的一个方面，合在一起，说明我们如何作出决定、回应质疑、扩大获取，并让已出版的成果长久可用。',
     workflowTitle: '从投稿到学术记录',
-    workflowBody: '各项标准环环相扣。要求清晰，有助于作出稳妥的判断；维护公开，有助于读者了解已出版成果的状态。',
+    workflowBody: '我们的标准自投稿起即适用。要求清晰，有助于作出稳妥的判断；记录公开，有助于读者了解已出版成果的状态。',
     workflow: [
       { title: '初审', body: '出版物确定收稿范围与标准，再考察每份投稿是否契合，以及质量与诚信情况。' },
       { title: "评审", body: '编辑邀请合适的审稿人，权衡各方依据，同时保守秘密、公平对待。' },
@@ -159,7 +159,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: '妥善維護', body: '我們保存正式出版版本，並公開更正、更新、關注聲明和撤稿資訊。' },
     ],
     directoryTitle: '查找您需要的標準', directoryBody: '每項政策針對負責任出版的一個方面，合在一起，說明我們如何作出決定、回應質疑、擴大取用，並讓已出版的成果長久可用。',
-    workflowTitle: '從投稿到學術記錄', workflowBody: '各項標準環環相扣。要求清晰，有助於作出穩妥的判斷；維護公開，有助於讀者了解已出版成果的狀態。',
+    workflowTitle: '從投稿到學術記錄', workflowBody: '我們的標準自投稿起即適用。要求清晰，有助於作出穩妥的判斷；記錄公開，有助於讀者了解已出版成果的狀態。',
     workflow: [
       { title: '初審', body: '出版物確定收稿範圍與標準，再考察每份投稿是否契合，以及質素與誠信情況。' },
       { title: '評審', body: '編輯邀請合適的審稿人，權衡各方依據，同時保守秘密、公平對待。' },
@@ -187,7 +187,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: '記録の管理', body: '最終出版版を保存し、訂正、更新、懸念表明、撤回を見える形で示します。' },
     ],
     directoryTitle: '必要な基準を探す', directoryBody: 'それぞれの方針は、責任ある出版の異なる側面を扱います。あわせてお読みいただくと、私たちがどのように決定を下し、懸念に対応し、アクセスを広げ、出版した成果を役立つものに保っているかが分かります。',
-    workflowTitle: '投稿から学術記録へ', workflowBody: '基準は、つながった1つの流れとして機能します。求めることが明確であれば適切な判断がしやすくなり、管理の様子が見えれば、読者は出版物の現在の状態を理解できます。',
+    workflowTitle: '投稿から学術記録へ', workflowBody: '基準は投稿の時点から適用されます。求めることが明確であれば適切な判断がしやすくなり、記録が公開されていれば、読者は出版物の現在の状態を理解できます。',
     workflow: [
       { title: '評価', body: '出版物の対象範囲と基準を定め、投稿ごとに適合性、質、公正性を検討します。' },
       { title: '査読', body: '編集者が適切な査読者を選び、守秘と公正な取り扱いに配慮しながら根拠を検討します。' },
@@ -215,7 +215,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: '기록 관리', body: '최종 출판본을 보존하고 정정, 업데이트, 우려 표명, 철회를 누구나 볼 수 있게 표시합니다.' },
     ],
     directoryTitle: '필요한 기준 찾기', directoryBody: '각 정책은 책임 있는 출판의 서로 다른 부분을 다룹니다. 함께 읽으면 저희가 어떻게 결정하고, 문제 제기에 대응하며, 접근을 넓히고, 출판된 저작물의 쓸모를 지켜 가는지 알 수 있습니다.',
-    workflowTitle: '투고에서 학술 기록까지', workflowBody: '기준은 하나로 이어진 과정입니다. 기대하는 바가 분명하면 올바른 결정을 내릴 수 있고, 관리 과정이 드러나면 독자가 저작물의 상태를 알 수 있습니다.',
+    workflowTitle: '투고에서 학술 기록까지', workflowBody: '저희 기준은 투고 단계부터 적용됩니다. 기대하는 바가 분명하면 올바른 결정을 내릴 수 있고, 기록이 공개되면 독자가 저작물의 상태를 알 수 있습니다.',
     workflow: [
       { title: '평가', body: '출판물은 범위와 기준을 정하고, 각 투고 원고의 적합성과 질, 진실성을 검토합니다.' },
       { title: '심사', body: '편집자는 적절한 심사자를 위촉하고, 비밀 유지와 공정한 대우를 지키면서 근거를 검토합니다.' },
@@ -243,7 +243,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: 'Verantwortung auf Dauer', body: 'Wir bewahren die Version of Record und machen Korrekturen, Aktualisierungen, Expressions of Concern und Retraktionn sichtbar.' },
     ],
     directoryTitle: 'Finden Sie den passenden Standard', directoryBody: 'Jede Richtlinie behandelt einen eigenen Aspekt des verantwortungsvollen Publizierens. Zusammen beschreiben sie, wie wir entscheiden, auf Bedenken reagieren, den Zugang erweitern und dafür sorgen, dass Veröffentlichungen nützlich bleiben.',
-    workflowTitle: 'Von der Einreichung bis nach der Veröffentlichung', workflowBody: 'Standards greifen ineinander. Klare Erwartungen helfen, gute Entscheidungen zu treffen. Und wenn die Betreuung nach der Veröffentlichung sichtbar ist, wissen Lesende, welchen Status eine Arbeit hat.',
+    workflowTitle: 'Von der Einreichung bis nach der Veröffentlichung', workflowBody: 'Unsere Standards gelten ab der Einreichung. Klare Erwartungen helfen, gute Entscheidungen zu treffen. Und eine offene Dokumentation zeigt Lesenden, welchen Status eine Arbeit hat.',
     workflow: [
       { title: 'Beurteilen', body: 'Eine Publikation legt ihr Profil und ihre Kriterien fest und prüft dann Passung, Qualität und Integrität jeder Einreichung.' },
       { title: 'Begutachten', body: 'Die Redaktion wählt geeignete Gutachtende aus und wägt die Evidenz ab. Dabei achtet sie auf Vertraulichkeit und faire Behandlung.' },
@@ -271,7 +271,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: 'Suivi des publications', body: 'Nous conservons la version de référence et rendons visibles les corrections, les mises à jour, les expressions de préoccupation et les rétractations.' },
     ],
     directoryTitle: 'Trouvez la norme qu’il vous faut', directoryBody: 'Chaque politique traite un aspect précis de l’édition responsable. Ensemble, elles décrivent comment nous prenons nos décisions, donnons suite aux signalements, élargissons l’accès et veillons à ce que les travaux publiés restent utiles.',
-    workflowTitle: 'De la soumission au suivi après publication', workflowBody: 'Les normes forment un tout. Des attentes claires aident à prendre de bonnes décisions ; un suivi visible permet aux lecteurs de connaître le statut des travaux publiés.',
+    workflowTitle: 'De la soumission au suivi après publication', workflowBody: 'Nos normes s’appliquent dès la soumission. Des attentes claires aident à prendre de bonnes décisions ; un suivi transparent permet aux lecteurs de connaître le statut des travaux publiés.',
     workflow: [
       { title: 'Examiner', body: 'Chaque publication définit son périmètre et ses critères, puis examine l’adéquation, la qualité et l’intégrité de chaque soumission.' },
       { title: 'Évaluer', body: 'Les rédacteurs désignent des évaluateurs compétents et pèsent les arguments, dans le respect de la confidentialité et de l’équité.' },
@@ -299,7 +299,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: 'Cuidado de lo publicado', body: 'Conservamos la versión de registro y hacemos visibles las correcciones, actualizaciones, expresiones de preocupación y retractaciones.' },
     ],
     directoryTitle: 'Encuentre la norma que necesita', directoryBody: 'Cada política trata un aspecto concreto de la edición responsable. Juntas explican cómo tomamos decisiones, atendemos los avisos, ampliamos el acceso y mantenemos la utilidad de lo publicado.',
-    workflowTitle: 'Del envío al seguimiento tras la publicación', workflowBody: 'Las normas funcionan como un todo. Unas expectativas claras ayudan a decidir bien, y un seguimiento visible permite a los lectores conocer el estado de los trabajos publicados.',
+    workflowTitle: 'Del envío al seguimiento tras la publicación', workflowBody: 'Nuestras normas se aplican desde el envío. Unas expectativas claras ayudan a decidir bien, y un registro abierto permite a los lectores conocer el estado de los trabajos publicados.',
     workflow: [
       { title: 'Examinar', body: 'Cada publicación define su ámbito y sus criterios, y después examina la adecuación, la calidad y la integridad de cada envío.' },
       { title: 'Evaluar', body: 'Los editores designan revisores adecuados y sopesan los argumentos, protegiendo la confidencialidad y la imparcialidad.' },
@@ -327,7 +327,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: 'Забота об опубликованном', body: 'Мы храним официальную версию и открыто показываем исправления, обновления, выражения обеспокоенности и ретракции.' },
     ],
     directoryTitle: 'Найдите нужный стандарт', directoryBody: 'Каждый документ посвящён отдельной стороне ответственного издательства. Вместе они объясняют, как мы принимаем решения, отвечаем на обращения, расширяем доступ и сохраняем пользу опубликованных работ.',
-    workflowTitle: 'От подачи рукописи до жизни после публикации', workflowBody: 'Стандарты работают как единое целое. Ясные требования помогают принимать верные решения, а открытость после публикации позволяет читателям знать статус работы.',
+    workflowTitle: 'От подачи рукописи до жизни после публикации', workflowBody: 'Наши стандарты действуют с момента подачи рукописи. Ясные требования помогают принимать верные решения, а открытый учёт изменений позволяет читателям знать статус работы.',
     workflow: [
       { title: 'Проверка', body: 'Издание определяет свою тематику и критерии, а затем проверяет соответствие, качество и добросовестность каждой рукописи.' },
       { title: 'Рецензирование', body: 'Редакторы назначают подходящих рецензентов и взвешивают доводы, соблюдая конфиденциальность и справедливость.' },
@@ -355,7 +355,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { title: 'رعاية ما نُشر', body: 'نحفظ النسخة الرسمية ونُظهر التصحيحات والتحديثات والتعبير عن القلق والسحب.' },
     ],
     directoryTitle: 'اعثر على المعيار الذي تحتاج إليه', directoryBody: 'تتناول كل سياسة جانبًا محددًا من النشر المسؤول. وتوضّح السياسات مجتمعةً كيف نتخذ القرارات، ونتجاوب مع البلاغات، ونوسّع الإتاحة، ونُبقي الأعمال المنشورة نافعة.',
-    workflowTitle: 'من التقديم إلى ما بعد النشر', workflowBody: 'تعمل المعايير معًا. فالمتطلبات الواضحة تعين على قرارات سليمة، والمتابعة الظاهرة تتيح للقراء معرفة حالة الأعمال المنشورة.',
+    workflowTitle: 'من التقديم إلى ما بعد النشر', workflowBody: 'تنطبق معاييرنا منذ تقديم البحث. فالمتطلبات الواضحة تعين على قرارات سليمة، والتوثيق العلني يتيح للقراء معرفة حالة الأعمال المنشورة.',
     workflow: [
       { title: 'الفحص', body: 'يحدد كل إصدار نطاقه ومعاييره، ثم يفحص ملاءمة كل بحث مقدَّم وجودته ونزاهته.' },
       { title: 'التحكيم', body: 'يختار المحررون محكّمين مناسبين ويوازنون الحجج، مع صون السرية والإنصاف.' },

@@ -18,8 +18,8 @@ const TRANSLATION_MARKERS = {
     'Engineering systems and their applications.',
     'Research for a resilient and just transition.',
     'Digital health and medical AI.',
-    'People, institutions and societal change.',
-    'Philosophy, culture and global dialogue.',
+    'People, institutions, and social change.',
+    'Philosophy, culture, and global dialogue.',
     'Panorama Scholarly Group Ltd has signed the San Francisco Declaration on Research Assessment (DORA)',
   ],
   '/journals/': [
@@ -32,7 +32,7 @@ const TRANSLATION_MARKERS = {
   '/imprints/charter/journals/': ['Computational Social Sciences Review (CSSR) is an international peer-reviewed journal'],
   '/imprints/threnody/': ['A journal of sound, listening, and the cultural imagination.'],
   '/imprints/threnody/research/': [
-    'Humanities and arts research does not become less rigorous because its objects are historical',
+    'Humanities and arts research is no less rigorous because its subjects are historical',
     'Threnody supports scholarship that makes its reasoning visible',
   ],
   '/news/': [
@@ -46,7 +46,7 @@ const TRANSLATION_MARKERS = {
   ],
   '/news/dora-signatory-2026/': [
     'Panorama Scholarly Group Ltd is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
-    'As an organizational signatory, we support responsible research assessment.',
+    'As an organisational signatory, we support responsible research assessment.',
     'Recognising the varied contributions of authors, editors, reviewers, and research communities.',
   ],
 };

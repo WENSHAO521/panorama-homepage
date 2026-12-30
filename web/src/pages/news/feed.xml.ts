@@ -12,7 +12,7 @@ export const GET: APIRoute = () => {
     title: `${site.name}: announcements`,
     link: `${site.url}/news/`,
     selfLink: `${site.url}${rssFeeds.announcements}`,
-    description: 'Announcements, calls for papers and notices from Panorama Scholarly Group and its journals.',
+    description: 'Announcements, calls for papers, and notices from Panorama Scholarly Group and its journals.',
     items: announcements.map((item) => ({
       title: item.title,
       link: item.href.startsWith('/') ? `${site.url}${item.href}` : item.href,

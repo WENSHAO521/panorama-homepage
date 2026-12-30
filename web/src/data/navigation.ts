@@ -36,7 +36,7 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
     items: [
       { label: 'Overview', path: '/publishing/' },
       { label: 'Journals', path: '/journals/', description: '24 journals across five imprints' },
-      { label: 'Imprints', path: '/imprints/', description: 'Five editorial identities, one group' },
+      { label: 'Imprints', path: '/imprints/', description: 'Five imprints, one group' },
     ],
   },
   // On-page anchors: Infrastructure is one long page, so its strip jumps
@@ -54,7 +54,7 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
     label: 'Standards',
     items: [
       { label: 'Overview', path: '/standards/' },
-      { label: 'Editorial Standards', path: '/standards/editorial/', description: 'Editorial judgment, peer review, and the scholarly record' },
+      { label: 'Editorial Standards', path: '/standards/editorial/', description: 'Editorial judgement, peer review, and the scholarly record' },
       { label: 'Publication Ethics', path: '/standards/ethics/', description: 'Research integrity, concerns, and ethical practice' },
       { label: 'Open Access', path: '/standards/open-access/', description: 'Access, licensing, and reuse of scholarly work' },
       { label: 'Research Assessment', path: '/standards/research-assessment/', description: 'DORA, responsible metrics, and scholarly contribution' },
@@ -67,7 +67,7 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
     items: [
       { label: 'About the Group', path: '/about/' },
       { label: 'Governance', path: '/about/governance/', description: 'Accountability that protects independent work' },
-      { label: 'Partnerships', path: '/about/partnerships/', description: 'Relationships that extend scholarly reach' },
+      { label: 'Partnerships', path: '/about/partnerships/', description: 'Partnerships that bring our work to more readers' },
       { label: 'Logo guidelines', path: '/about/logo/', description: 'How to use the Panorama wordmark and imprint logos' },
       { label: 'Contact', path: '/about/contact/', description: 'Find the right team for your question' },
     ],

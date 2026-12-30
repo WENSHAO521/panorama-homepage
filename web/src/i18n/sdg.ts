@@ -18,7 +18,7 @@ export const sdgGuidelinesUrl = 'https://www.un.org/sustainabledevelopment/wp-co
 const copy: Record<LocaleCode, SdgReferenceCopy> = {
   en: {
     sectionLabel: 'Sustainable development',
-    title: 'Research in conversation with the 2030 Agenda',
+    title: 'Our journals and the 2030 Agenda',
     body: 'Some journals in our publishing programme use the Sustainable Development Goals as a reference for relevant research and editorial communication. This page links to official United Nations source materials and does not imply United Nations endorsement of Panorama Scholarly Group or any of its publications.',
     agendaLabel: 'Read the 2030 Agenda',
     siteLabel: 'Visit the UN SDG site',
@@ -28,7 +28,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   'zh-hans': {
     sectionLabel: '可持续发展',
-    title: '呼应《2030年议程》的研究',
+    title: '我们的期刊与《2030年议程》',
     body: '我们的部分期刊以可持续发展目标作为相关研究与编辑传播的参照。本页链接至联合国官方资料，不代表联合国认可 Panorama Scholarly Group 或其任何出版物。',
     agendaLabel: '阅读《2030年议程》',
     siteLabel: '访问联合国可持续发展目标网站',
@@ -38,7 +38,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   'zh-hant': {
     sectionLabel: '可持續發展',
-    title: '呼應《2030年議程》的研究',
+    title: '我們的期刊與《2030年議程》',
     body: '我們的部分期刊以可持續發展目標作為相關研究與編輯傳播的參照。本頁連結至聯合國官方資料，不代表聯合國認可 Panorama Scholarly Group 或其任何出版物。',
     agendaLabel: '閱讀《2030年議程》',
     siteLabel: '瀏覽聯合國可持續發展目標網站',
@@ -48,7 +48,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   ja: {
     sectionLabel: '持続可能な開発',
-    title: '「2030アジェンダ」と響き合う研究',
+    title: '私たちの学術誌と「2030アジェンダ」',
     body: '当グループの一部の学術誌では、関連する研究や編集上の発信にあたり、持続可能な開発目標（SDGs）を参照しています。このページでは国際連合の公式資料にリンクしていますが、国際連合がPanorama Scholarly Groupやその出版物を推奨していることを示すものではありません。',
     agendaLabel: '2030アジェンダを読む',
     siteLabel: '国連のSDGsサイトを見る',
@@ -58,7 +58,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   ko: {
     sectionLabel: "지속가능발전",
-    title: '2030 의제와 함께하는 연구',
+    title: '우리 학술지와 2030 의제',
     body: '저희가 발행하는 일부 학술지는 관련 연구와 편집 커뮤니케이션에서 지속가능발전목표(SDGs)를 참고 틀로 삼습니다. 이 페이지는 유엔의 공식 자료로 연결되며, 유엔이 Panorama Scholarly Group이나 그 출판물을 보증한다는 뜻이 아닙니다.',
     agendaLabel: '2030 의제 읽기',
     siteLabel: '유엔 SDGs 사이트 바로가기',
@@ -68,7 +68,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   de: {
     sectionLabel: 'Nachhaltige Entwicklung',
-    title: 'Forschung im Dialog mit der Agenda 2030',
+    title: 'Unsere Zeitschriften und die Agenda 2030',
     body: 'Einige Zeitschriften unseres Verlagsprogramms nutzen die Ziele für nachhaltige Entwicklung (SDGs) als Bezugsrahmen für einschlägige Forschung und redaktionelle Kommunikation. Diese Seite verlinkt auf offizielle Materialien der Vereinten Nationen. Damit ist keine Unterstützung der Panorama Scholarly Group oder ihrer Publikationen durch die Vereinten Nationen verbunden.',
     agendaLabel: 'Agenda 2030 lesen',
     siteLabel: 'UN-Website zu den SDGs',
@@ -78,7 +78,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   fr: {
     sectionLabel: 'Développement durable',
-    title: 'La recherche en dialogue avec le Programme 2030',
+    title: 'Nos revues et le Programme 2030',
     body: 'Certaines revues de notre programme éditorial prennent les objectifs de développement durable (ODD) comme référence pour des recherches et une communication éditoriale en rapport avec eux. Cette page renvoie aux documents officiels des Nations Unies et ne signifie pas que celles-ci approuvent Panorama Scholarly Group ou l’une de ses publications.',
     agendaLabel: 'Lire le Programme 2030',
     siteLabel: 'Voir le site des ODD de l’ONU',
@@ -88,7 +88,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   es: {
     sectionLabel: 'Desarrollo sostenible',
-    title: 'La investigación en diálogo con la Agenda 2030',
+    title: 'Nuestras revistas y la Agenda 2030',
     body: 'Algunas revistas de nuestro programa editorial toman los Objetivos de Desarrollo Sostenible como marco de referencia para la investigación y la comunicación editorial relacionadas con ellos. Esta página enlaza con materiales oficiales de las Naciones Unidas y no implica que las Naciones Unidas respalden a Panorama Scholarly Group ni a ninguna de sus publicaciones.',
     agendaLabel: 'Leer la Agenda 2030',
     siteLabel: 'Visitar el sitio de los ODS de la ONU',
@@ -98,7 +98,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   ru: {
     sectionLabel: 'Устойчивое развитие',
-    title: 'Исследования и Повестка дня на период до 2030 года',
+    title: 'Наши журналы и Повестка дня на период до 2030 года',
     body: 'Некоторые журналы нашей издательской программы ориентируются на Цели в области устойчивого развития, когда речь идёт о связанных с ними исследованиях и редакционных материалах. Эта страница ссылается на официальные материалы ООН и не означает, что ООН одобряет Panorama Scholarly Group или какие-либо её публикации.',
     agendaLabel: 'Читать Повестку дня на период до 2030 года',
     siteLabel: 'Сайт ООН о ЦУР',
@@ -108,7 +108,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
   },
   ar: {
     sectionLabel: 'التنمية المستدامة',
-    title: 'البحث وخطة عام 2030',
+    title: 'دورياتنا وخطة عام 2030',
     body: 'تتخذ بعض دوريات برنامجنا أهداف التنمية المستدامة إطارًا مرجعيًا للبحوث والمواد التحريرية المتصلة بها. وتحيل هذه الصفحة إلى مواد رسمية للأمم المتحدة، ولا تعني أن الأمم المتحدة تؤيد Panorama Scholarly Group أو أيًا من منشوراتها.',
     agendaLabel: 'اقرأ خطة عام 2030',
     siteLabel: 'موقع الأمم المتحدة لأهداف التنمية المستدامة',

@@ -37,7 +37,7 @@ const en: PolicySet = {
     railTitle: 'Open access in practice', railText: 'Open by design, licensed with precision, and reusable with confidence. The licence shown on the version of record is the authoritative reuse notice for that work.',
   },
   privacy: {
-    title: 'Privacy Policy', description: 'How Panorama Scholarly Group handles information connected with the public corporate website.', lede: 'A concise account of what this website receives, why it is used, and how to raise a privacy question.',
+    title: 'Privacy Policy', description: 'How Panorama Scholarly Group handles information connected with the public corporate website.', lede: 'A concise account of what information this website receives, why it is used, and how to raise a privacy question.',
     sections: { scope: 'Scope and responsibility', information: 'Information we receive', use: 'How information is used', sharing: 'Sharing and external services', retention: 'Retention and security', choices: 'Your choices and requests', 'changes-contact': 'Changes and contact' },
     railTitle: 'Privacy by design', railText: 'This corporate website provides public information without requiring an account or collecting data for advertising.',
   },

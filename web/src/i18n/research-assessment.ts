@@ -112,7 +112,7 @@ const copy: Record<LocaleCode, ResearchAssessmentCopy> = {
       },
     },
     doraLogoAlt: 'DORA signatory badge for the San Francisco Declaration on Research Assessment',
-    doraCaption: 'Panorama Scholarly Group Ltd is an organizational signatory to DORA. This transparent DORA signatory badge links to the official declaration and signatory resources.',
+    doraCaption: 'Panorama Scholarly Group Ltd is an organisational signatory to DORA. This transparent DORA signatory badge links to the official declaration and signatory resources.',
     declarationLinkLabel: 'Read the DORA declaration',
     signLinkLabel: 'View DORA signatories',
     badgesLinkLabel: 'DORA badge guidance',

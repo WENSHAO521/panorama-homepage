@@ -157,13 +157,13 @@ export const corporateStructure = {
       id: 'research',
       name: 'Panorama Research Institute',
       path: '/research/',
-      description: "PSG's research division, operating independently at research.panorama-sg.com.",
+      description: 'PSG’s research division, operating independently at research.panorama-sg.com.',
     },
     {
       id: 'infrastructure',
       name: 'Scholarly Infrastructure',
       path: '/infrastructure/',
-      description: 'Open-science tooling and indexing/archiving infrastructure, including POSI.',
+      description: 'Open-science tools and the infrastructure for indexing and archiving, including POSI.',
     },
     {
       id: 'partnerships',
