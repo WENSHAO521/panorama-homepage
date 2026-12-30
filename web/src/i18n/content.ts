@@ -487,7 +487,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: "ابحث بالعنوان أو ISSN أو التخصص",
   },
   'journals.noResults': {
-    en: "No journal matches this search.",
+    en: 'No journals match your search.',
     'zh-hans': "没有符合条件的期刊。",
     'zh-hant': "沒有符合條件的期刊。",
     ja: '条件に合う学術誌はありません。',
@@ -535,7 +535,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'دورياتنا',
   },
   'journals.title': {
-    en: 'Five distinct imprints. One commitment to scholarship.',
+    en: 'Five imprints. One standard of scholarship.',
     'zh-hans': '五个各具特色的品牌，同一份学术坚守',
     'zh-hant': '五個各具特色的品牌，同一份學術堅守',
     ja: '5つの出版ブランド、1つの学術への姿勢',
@@ -547,7 +547,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'خمس علامات نشر متميزة. والتزام واحد بالعلم.',
   },
   'journals.lede': {
-    en: 'active journals in science, health, technology, society, and the humanities, held to the same publishing standards and committed to open scholarship.',
+    en: 'active journals in science, health, technology, society, and the humanities, all published to the same standards and committed to open scholarship.',
     'zh-hans': '种在办期刊，涵盖科学、健康、技术、社会与人文领域，遵循同样的出版标准，共同致力于开放学术。',
     'zh-hant': '種現行期刊，涵蓋科學、健康、技術、社會與人文領域，遵循同樣的出版標準，共同致力於開放學術。',
     ja: '誌を刊行中です。科学、健康、テクノロジー、社会、人文学の各分野で、同じ出版基準のもと、オープンな学術に取り組んでいます。',
@@ -571,7 +571,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'الدوريات الجارية',
   },
   'journals.metaDescription': {
-    en: 'Explore the active journals published across the five imprints of Panorama Scholarly Group.',
+    en: 'The active journals published by the five imprints of Panorama Scholarly Group.',
     'zh-hans': '浏览 Panorama Scholarly Group 五个出版品牌旗下的在办期刊。',
     'zh-hant': '瀏覽 Panorama Scholarly Group 五個出版品牌旗下的現行期刊。',
     ja: 'Panorama Scholarly Groupの5つの出版ブランドが刊行する学術誌をご覧ください。',
@@ -643,7 +643,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'Panorama Scholarly Group / علامات النشر',
   },
   'imprints.metaDescription': {
-    en: 'Explore the five editorial imprints of Panorama Scholarly Group and the journals each one publishes.',
+    en: 'The five imprints of Panorama Scholarly Group and the journals each one publishes.',
     'zh-hans': '了解 Panorama Scholarly Group 的五个出版品牌及其旗下期刊。',
     'zh-hant': '了解 Panorama Scholarly Group 的五個出版品牌及其旗下期刊。',
     ja: 'Panorama Scholarly Groupの5つの出版ブランドと、それぞれの学術誌をご紹介します。',
@@ -700,7 +700,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'معايير مشتركة.',
   },
   'imprints.lede': {
-    en: 'Five imprints, each with its own character, all committed to careful, open, and internationally engaged scholarship.',
+    en: 'Five imprints, each with a character of its own. All are committed to careful, open, and international scholarship.',
     'zh-hans': '五个各具特色的出版品牌，共同致力于严谨、开放、面向国际的学术。',
     'zh-hant': '五個各具特色的出版品牌，共同致力於嚴謹、開放、面向國際的學術。',
     ja: '5つの出版ブランドは、それぞれに個性を持ちながら、丁寧で、開かれた、国際的な学術をともに目指しています。',
@@ -760,7 +760,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'متّسع لطرائق مختلفة في التفكير',
   },
   'imprints.systemText': {
-    en: 'Each imprint has its own editorial character, disciplines, and community, while sharing the group’s standards for independent scholarship.',
+    en: 'Each imprint has its own character, disciplines, and community. All work to the group’s standards for independent scholarship.',
     'zh-hans': '每个出版品牌都有自己的编辑风格、学科领域和学术群体，并共同遵守集团关于独立学术的标准。',
     'zh-hant': '每個出版品牌都有自己的編輯風格、學科領域和學術社群，並共同遵守集團關於獨立學術的標準。',
     ja: '各出版ブランドには、それぞれの編集方針、専門分野、研究コミュニティがあります。同時に、独立した学術のためのグループ共通の基準を守っています。',

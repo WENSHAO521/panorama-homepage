@@ -28,12 +28,12 @@ const TRANSLATION_MARKERS = {
     'Publishes interdisciplinary research that advances educational theory',
     'An international, peer-reviewed, open-access journal dedicated to advancing research at the intersection of social cognition',
   ],
-  '/imprints/ridgeline/journals/': ['Advancing research and practice across complex engineered systems'],
+  '/imprints/ridgeline/journals/': ['Research and practice in complex engineered systems'],
   '/imprints/charter/journals/': ['Computational Social Sciences Review (CSSR) is an international peer-reviewed journal'],
   '/imprints/threnody/': ['A journal of sound, listening, and the cultural imagination.'],
   '/imprints/threnody/research/': [
     'Humanities and arts research is no less rigorous because its subjects are historical',
-    'Threnody supports scholarship that makes its reasoning visible',
+    'Threnody supports scholarship that shows its reasoning',
   ],
   '/news/': [
     'Panorama Scholarly Group Ltd has signed the San Francisco Declaration on Research Assessment (DORA)',

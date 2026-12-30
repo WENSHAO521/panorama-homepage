@@ -22,7 +22,7 @@ const copy: Record<LocaleCode, SdgReferenceCopy> = {
     body: 'Some journals in our publishing programme use the Sustainable Development Goals as a reference for relevant research and editorial communication. This page links to official United Nations source materials and does not imply United Nations endorsement of Panorama Scholarly Group or any of its publications.',
     agendaLabel: 'Read the 2030 Agenda',
     siteLabel: 'Visit the UN SDG site',
-    guidelinesLabel: 'Review the SDG logo guidelines',
+    guidelinesLabel: 'Read the SDG logo guidelines',
     imageAlt: 'Sustainable Development Goals logo for use by non-United Nations entities, without the United Nations emblem',
     disclaimer: 'The content of this publication has not been approved by the United Nations and does not reflect the views of the United Nations or its officials or Member States.',
   },
