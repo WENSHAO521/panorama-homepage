@@ -22,7 +22,7 @@ const announcements = getAnnouncements(locale)
   .slice(0, 4);
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' })
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { year: 'numeric', month: 'short', day: locale === 'en' ? 'numeric' : '2-digit', timeZone: 'UTC' })
     .format(new Date(value + 'T00:00:00Z'));
 }
 // Long consortium author lists crowd out the title; show the first three.
