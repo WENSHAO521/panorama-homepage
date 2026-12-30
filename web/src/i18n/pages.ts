@@ -28,7 +28,7 @@ const research: Record<LocaleCode, ResearchPageCopy> = {
   en: {
     title: 'Research Institute',
     metaDescription: 'Panorama Research Institute supports interdisciplinary research, studies of scholarly publishing, policy analysis, and the infrastructure of scholarly communication.',
-    heroTitle: 'Research for a better-informed world',
+    heroTitle: 'Research for a more informed world',
     lede: 'Panorama Research Institute supports interdisciplinary research, studies of scholarly publishing, policy analysis, and the infrastructure on which scholarly communication depends worldwide.',
     visit: 'Visit the Research Institute', infrastructure: 'See our infrastructure',
     independentOverline: 'An independent research programme',
