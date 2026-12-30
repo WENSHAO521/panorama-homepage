@@ -23,7 +23,7 @@ const { title, description, path, locale = 'en', effectiveDate } = Astro.props;
       <h1><PhraseText text={title} /></h1>
       {effectiveDate && (
         <p class="effective-date">
-          Effective {effectiveDate.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}
+          Effective {effectiveDate.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, { year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       )}
     </header>

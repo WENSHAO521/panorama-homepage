@@ -77,7 +77,7 @@ const en: NavigationLabels = {
   doiAllocation: 'DOI Allocation',
   onThisSite: 'On this site',
   independentPlatforms: 'Independent platforms',
-  footerResearchInfrastructure: 'Research & infrastructure',
+  footerResearchInfrastructure: 'Research and infrastructure',
   footerGroup: 'Group',
   privacy: 'Privacy',
   terms: 'Terms',

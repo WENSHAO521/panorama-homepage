@@ -22,22 +22,22 @@ type PolicySet = Record<PolicyKey, PolicyCopy>;
 
 const en: PolicySet = {
   editorial: {
-    title: 'Editorial Standards', description: 'Panorama Scholarly Group’s group-wide editorial standards for responsible, transparent, and rigorous scholarly publishing.', lede: 'A group-wide framework for selecting, reviewing, publishing, and maintaining trustworthy scholarly work.',
+    title: 'Editorial Standards', description: 'Panorama Scholarly Group’s group-wide editorial standards for responsible, transparent, and rigorous scholarly publishing.', lede: 'How we select, review, publish, and maintain trustworthy scholarly work across the group.',
     sections: { scope: 'Purpose and scope', principles: 'Editorial principles', roles: 'Roles and responsibilities', 'peer-review': 'Peer review', integrity: 'Research integrity', transparency: 'Transparency and disclosure', record: 'The scholarly record', appeals: 'Appeals and concerns' },
     railTitle: 'The standard in practice', railText: 'Independent decisions. Transparent processes. A scholarly record that can be corrected.', scopeLabel: 'Applies across the group', scopeText: 'Journals, books, and other scholarly works published by Panorama Scholarly Group and its imprints.', scopeLink: 'Read the standard', railLabel: 'The standard in practice', railStatement: 'Independent decisions. Transparent processes. A scholarly record that can be corrected.', railMeta: 'Group-level framework', railNote: 'Individual journals and imprints may publish additional requirements for a discipline, article type, book project, or submission format.',
   },
   ethics: {
-    title: 'Publication Ethics', description: 'Panorama Scholarly Group’s group-wide policy for research integrity, ethical editorial practice, and stewardship of the scholarly record.', lede: 'A group-wide framework for research integrity, fair editorial practice, and responsible stewardship of the published record.',
+    title: 'Publication Ethics', description: 'Panorama Scholarly Group’s group-wide policy for research integrity, ethical editorial practice, and stewardship of the scholarly record.', lede: 'What the group expects on research integrity, fair editorial practice, and responsible stewardship of the published record.',
     sections: { purpose: 'Purpose and scope', integrity: 'Research and publication integrity', authorship: 'Authorship and contributorship', review: 'Editorial assessment and peer review', disclosure: 'Conflicts and transparency', oversight: 'Ethical oversight and participant protection', concerns: 'Concerns, complaints, and investigations', record: 'Corrections, expressions of concern, and retractions', appeals: 'Appeals and post-publication discussion', responsibility: 'Publisher responsibility and contact' },
     railTitle: 'A responsible record', railText: 'Integrity concerns are handled through documented procedures, fair process, and a commitment to keeping the published record clear.',
   },
   openAccess: {
-    title: 'Open Access Policy', description: 'Panorama Scholarly Group’s policy for open access, copyright, licensing, fees, and responsible reuse of scholarly works.', lede: 'Clear access terms for authors, readers, and users of the scholarly record.',
+    title: 'Open Access Policy', description: 'Panorama Scholarly Group’s policy for open access, copyright, licensing, fees, and responsible reuse of scholarly works.', lede: 'Clear access terms for authors, readers, and anyone who uses the scholarly record.',
     sections: { purpose: 'Purpose and scope', routes: 'Open-access routes', copyright: 'Copyright and publishing rights', licenses: 'Licence options', reuse: 'Attribution and permitted reuse', 'third-party': 'Third-party material and exclusions', data: 'Data, code, and supplementary material', fees: 'Charges, waivers, and editorial independence', record: 'Version of record and post-publication status', responsibilities: 'Responsibilities and contact' },
     railTitle: 'Open access in practice', railText: 'Open by design, licensed with precision, and reusable with confidence. The licence shown on the version of record is the authoritative reuse notice for that work.',
   },
   privacy: {
-    title: 'Privacy Policy', description: 'How Panorama Scholarly Group handles information connected with the public corporate website.', lede: 'A concise account of what information this website receives, why it is used, and how to raise a privacy question.',
+    title: 'Privacy Policy', description: 'How Panorama Scholarly Group handles information connected with the public corporate website.', lede: 'A short account of what information this website receives, why it is used, and how to raise a question about privacy.',
     sections: { scope: 'Scope and responsibility', information: 'Information we receive', use: 'How information is used', sharing: 'Sharing and external services', retention: 'Retention and security', choices: 'Your choices and requests', 'changes-contact': 'Changes and contact' },
     railTitle: 'Privacy by design', railText: 'This corporate website provides public information without requiring an account or collecting data for advertising.',
   },
@@ -47,7 +47,7 @@ const en: PolicySet = {
     railTitle: 'Use with care', railText: 'The site supports discovery and communication. Publication, submission, licensing, and research services may have additional terms of their own.',
   },
   accessibility: {
-    title: 'Accessibility', description: 'Panorama Scholarly Group’s commitment to an accessible corporate website and digital publishing presence.', lede: 'We want scholarly information to be usable by as many people as possible, across devices, browsers, and assistive technologies.',
+    title: 'Accessibility', description: 'Panorama Scholarly Group’s commitment to an accessible corporate website and digital publishing presence.', lede: 'We want scholarly information to be usable by as many people as possible, whatever device, browser, or assistive technology they use.',
     sections: { commitment: 'Our commitment', standard: 'Standard and approach', features: 'Accessibility in practice', boundaries: 'Known boundaries', feedback: 'Feedback and assistance', updates: 'Updates and contact' },
     railTitle: 'Designed for access', railText: 'Accessibility is part of how we structure content, write interfaces, and maintain a public scholarly record.',
   },

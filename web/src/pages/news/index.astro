@@ -56,7 +56,7 @@ function formatDate(value: string) {
   }).format(new Date(value + 'T00:00:00Z'));
 }
 
-const dateLocale = locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
+const dateLocale = locale === 'en' ? 'en-GB' : locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
 const formatMonth = (value: string) => new Intl.DateTimeFormat(dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
 const formatDay = (value: string) => new Intl.DateTimeFormat(dateLocale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
 const typeLabel = (post: Announcement) => copy.typeLabels[post.type.toLowerCase() as keyof typeof copy.typeLabels] ?? post.type;

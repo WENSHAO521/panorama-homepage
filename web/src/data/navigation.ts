@@ -163,7 +163,7 @@ export const footerGroups: FooterGroup[] = [
     items: [...footerItems('publishing', ['Imprints']), { label: 'Books', path: '/books/' }],
   },
   {
-    title: 'Research & infrastructure',
+    title: 'Research and infrastructure',
     items: [
       { label: 'Research', path: '/research/' },
       { label: 'Infrastructure', path: '/infrastructure/' },
