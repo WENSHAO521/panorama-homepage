@@ -19,7 +19,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'Panorama Scholarly Group',
   },
   'home.metaDescription': {
-    en: 'Panorama Scholarly Group is an independent scholarly publishing, research, and infrastructure organisation with five editorial imprints and 24 peer-reviewed journals.',
+    en: 'Panorama Scholarly Group is an independent scholarly publisher with five imprints and 24 peer-reviewed journals, together with a research institute and scholarly infrastructure.',
     'zh-hans': 'Panorama Scholarly Group 是一家独立的学术机构，从事学术出版、研究与基础设施建设，旗下有五个出版品牌、24 种同行评议期刊。',
     'zh-hant': 'Panorama Scholarly Group 是一家獨立的學術機構，從事學術出版、研究與基礎設施建設，旗下有五個出版品牌、24 種同行評審期刊。',
     ja: 'Panorama Scholarly Groupは、5つの出版ブランドと24誌の査読付き学術誌を擁し、学術出版、研究、学術基盤の整備に取り組む独立した組織です。',
@@ -31,7 +31,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'Panorama Scholarly Group مؤسسة مستقلة تعمل في النشر العلمي والبحث والبنية التحتية، وتضم خمس علامات نشر و24 دورية محكّمة.',
   },
   'home.heroOverline': {
-    en: 'Ideas for a more open world',
+    en: 'Independent scholarly publishing',
     'zh-hans': '思想，让世界更开放',
     'zh-hant': '思想，讓世界更開放',
     ja: '知の力で、より開かれた世界へ',
@@ -67,7 +67,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'نوسّع آفاق المعرفة.',
   },
   'home.heroLede': {
-    en: 'We publish journals, books, and scholarly works that bring careful research to the questions shaping our world.',
+    en: 'We publish journals, books, and other scholarly work: careful research on questions that deserve proper attention.',
     'zh-hans': '我们出版期刊、图书及其他学术成果，以严谨的研究回应时代的重要问题。',
     'zh-hant': '我們出版期刊、圖書及其他學術成果，以嚴謹的研究回應時代的重要問題。',
     ja: '丁寧な研究で、いまの世界を形づくる問いに向き合う学術誌、書籍、学術成果を刊行しています。',
@@ -139,7 +139,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'يفتح في علامة تبويب جديدة',
   },
   'home.connectedNetwork': {
-    en: 'An international scholarly network',
+    en: 'Where the group is based',
     'zh-hans': '国际学术网络',
     'zh-hant': '國際學術網絡',
     ja: '国際的な学術ネットワーク',
@@ -175,7 +175,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'علامات النشر الخمس',
   },
   'home.imprintsLede': {
-    en: 'Each imprint has its own character. All share a commitment to open, accountable scholarship.',
+    en: 'Each has its own character. All are committed to open, accountable scholarship.',
     'zh-hans': '各品牌各具特色，共同致力于开放、负责任的学术。',
     'zh-hant': '各品牌各具特色，共同致力於開放、負責任的學術。',
     ja: '出版ブランドにはそれぞれの個性があります。開かれた、責任ある学術を目指す姿勢は、すべてに共通です。',
@@ -187,7 +187,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'لكل علامة نشر طابعها، ويجمعها كلها الالتزام ببحث مفتوح ومسؤول.',
   },
   'common.viewAllImprints': {
-    en: 'View all imprints',
+    en: 'See all our imprints',
     'zh-hans': '查看全部出版品牌',
     'zh-hant': '查看全部出版品牌',
     ja: 'すべての出版ブランドを見る',
@@ -211,7 +211,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'دوريات مختارة',
   },
   'home.featuredLede': {
-    en: 'Browse a selection of journals from across our imprints.',
+    en: 'A selection from across our five imprints.',
     'zh-hans': '浏览各出版品牌的精选期刊。',
     'zh-hant': '瀏覽各出版品牌的精選期刊。',
     ja: '各出版ブランドから選んだ学術誌をご紹介します。',
@@ -283,7 +283,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'الفلسفة والثقافة والحوار العالمي.',
   },
   'home.researchOverline': {
-    en: 'A research institute within Panorama Scholarly Group',
+    en: 'Our research institute',
     'zh-hans': 'Panorama Scholarly Group 旗下的研究机构',
     'zh-hant': 'Panorama Scholarly Group 旗下的研究機構',
     ja: 'Panorama Scholarly Groupの研究機関',
@@ -295,7 +295,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'معهد بحوث تابع لمجموعة Panorama Scholarly Group',
   },
   'home.researchTitle': {
-    en: 'Research that informs public life',
+    en: 'Research with a bearing on public life',
     'zh-hans': '以研究启迪公共生活',
     'zh-hant': '以研究啟迪公共生活',
     ja: '社会に活きる研究を',
@@ -307,7 +307,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'بحوث في خدمة الشأن العام',
   },
   'home.researchLede': {
-    en: 'Panorama Research Institute supports interdisciplinary research, scholarly publishing studies, journal indexing and evaluation, policy analysis, and the infrastructure behind global scholarly communication.',
+    en: 'Panorama Research Institute supports interdisciplinary research, studies of scholarly publishing, journal indexing and evaluation, policy analysis, and the infrastructure behind scholarly communication worldwide.',
     'zh-hans': 'Panorama Research Institute 致力于跨学科研究、学术出版研究、期刊索引与评价、政策分析，以及全球学术交流基础设施建设。',
     'zh-hant': 'Panorama Research Institute 致力於跨學科研究、學術出版研究、期刊索引與評估、政策分析，以及全球學術交流基礎設施建設。',
     ja: 'Panorama Research Instituteは、学際研究、学術出版研究、学術誌の索引と評価、政策分析、そして世界の学術コミュニケーションを支える基盤づくりに取り組んでいます。',
@@ -331,7 +331,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'تعرّف إلى Panorama Research Institute',
   },
   'common.viewInfrastructure': {
-    en: 'View scholarly infrastructure',
+    en: 'See our scholarly infrastructure',
     'zh-hans': '查看学术基础设施',
     'zh-hant': '查看學術基礎設施',
     ja: '学術基盤について見る',
@@ -355,7 +355,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'مقالات مختارة',
   },
   'home.selectedArticlesLede': {
-    en: 'Recent research from our journals.',
+    en: 'Recently published in our journals.',
     'zh-hans': 'Panorama 旗下期刊的最新研究。',
     'zh-hant': 'Panorama 旗下期刊的最新研究。',
     ja: 'Panoramaの学術誌に掲載された最新の研究。',
@@ -391,7 +391,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'أخبار المجموعة ودورياتها وإعلاناتها.',
   },
   'common.viewAllAnnouncements': {
-    en: 'View all announcements',
+    en: 'See all announcements',
     'zh-hans': '查看全部公告',
     'zh-hant': '查看全部公告',
     ja: 'すべてのお知らせを見る',
@@ -820,7 +820,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'طرق عديدة إلى المعرفة',
   },
   'home.audienceLabel': {
-    en: 'Where do you want to start?',
+    en: 'Where would you like to start?',
     'zh-hans': '您想从哪里开始？',
     'zh-hant': '您想從哪裡開始？',
     ja: 'どちらからご覧になりますか？',
@@ -904,7 +904,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'الفهرسة ومعرّفات DOI والحفظ الرقمي',
   },
   'contact.emailGroup': {
-    en: 'Email the group',
+    en: 'Email us',
     'zh-hans': '发送邮件给集团',
     'zh-hant': '發送電郵給集團',
     ja: 'グループにメールを送る',

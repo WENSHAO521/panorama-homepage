@@ -66,10 +66,10 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
     label: 'About',
     items: [
       { label: 'About the Group', path: '/about/' },
-      { label: 'Governance', path: '/about/governance/', description: 'Accountability that protects independent work' },
+      { label: 'Governance', path: '/about/governance/', description: 'Who is responsible for what' },
       { label: 'Partnerships', path: '/about/partnerships/', description: 'Partnerships that bring our work to more readers' },
       { label: 'Logo guidelines', path: '/about/logo/', description: 'How to use the Panorama wordmark and imprint logos' },
-      { label: 'Contact', path: '/about/contact/', description: 'Find the right team for your question' },
+      { label: 'Contact', path: '/about/contact/', description: 'How to reach the right team' },
     ],
   },
 };

@@ -157,7 +157,7 @@ export const corporateStructure = {
       id: 'research',
       name: 'Panorama Research Institute',
       path: '/research/',
-      description: 'PSG’s research division, operating independently at research.panorama-sg.com.',
+      description: 'The group’s research division, which runs independently at research.panorama-sg.com.',
     },
     {
       id: 'infrastructure',
@@ -169,7 +169,7 @@ export const corporateStructure = {
       id: 'partnerships',
       name: 'Partnerships',
       path: '/about/partnerships/',
-      description: 'Institutional and library partnerships supporting open, accountable scholarship.',
+      description: 'Partnerships with institutions and libraries in support of open, accountable scholarship.',
     },
   ],
 } as const;
