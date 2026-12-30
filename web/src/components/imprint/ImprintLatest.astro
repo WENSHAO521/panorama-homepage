@@ -14,7 +14,7 @@ const articles = articleData.articles
   .filter((article) => slugs.has(article.journalSlug) && !isRetractedArticle(article))
   .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   .slice(0, 5);
-const date = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const others: Record<string, string> = { 'zh-hans': ' 等', 'zh-hant': ' 等', ja: ' ほか', ko: ' 외' };
 const authors = (list: string[]) => (list.length > 3 ? `${list.slice(0, 3).join(', ')}${others[locale] ?? ' et al.'}` : list.join(', '));
 ---
