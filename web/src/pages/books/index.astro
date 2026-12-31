@@ -45,7 +45,7 @@ const spineWidths = [92, 84, 96, 78, 88];
             <li style={`--i: ${i}`} data-book-status={book.status}>
               <a href={`${bookCatalogue}${book.slug}/`} target="_blank" rel="noopener noreferrer">
                 <img src={book.src} alt={book.title} width="400" height="560" />
-                {locale === 'en' && <span class="bk-shelf__status">{book.status === 'published' ? 'Published' : 'Forthcoming'}</span>}
+                {['en', 'zh-hans', 'zh-hant'].includes(locale) && <span class="bk-shelf__status">{locale === 'zh-hans' ? (book.status === 'published' ? '已出版' : '即将出版') : locale === 'zh-hant' ? (book.status === 'published' ? '已出版' : '即將出版') : (book.status === 'published' ? 'Published' : 'Forthcoming')}</span>}
                 <span class="visually-hidden">{newTab}</span>
               </a>
             </li>
