@@ -20,7 +20,7 @@ const TRANSLATION_MARKERS = {
     'Digital health and medical AI.',
     'People, institutions and societal change.',
     'Philosophy, culture and global dialogue.',
-    'Panorama Scholarly Group Ltd has signed the San Francisco Declaration on Research Assessment (DORA)',
+    'Panorama Scholarly Group Limited has signed the San Francisco Declaration on Research Assessment (DORA)',
   ],
   '/journals/': [
     'Publishes original research and critical reviews on political economy',
@@ -36,7 +36,7 @@ const TRANSLATION_MARKERS = {
     'Threnody supports scholarship that makes its reasoning visible',
   ],
   '/news/': [
-    'Panorama Scholarly Group Ltd has signed the San Francisco Declaration on Research Assessment (DORA)',
+    'Panorama Scholarly Group Limited has signed the San Francisco Declaration on Research Assessment (DORA)',
     'Panorama Scholarly Group completed a comprehensive update to the user interface of its website',
   ],
   '/news/website-ui-update/': [
@@ -45,7 +45,7 @@ const TRANSLATION_MARKERS = {
     'A more consistent visual language across the Group website and its editorial imprints.',
   ],
   '/news/dora-signatory-2026/': [
-    'Panorama Scholarly Group Ltd is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
+    'Panorama Scholarly Group Limited is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
     'As an organizational signatory, we support responsible research assessment.',
     'Recognising the varied contributions of authors, editors, reviewers, and research communities.',
   ],
@@ -100,6 +100,12 @@ async function main() {
           const routeLocale = route.split('/').filter(Boolean)[0];
           const expected = LOCALES.has(routeLocale) ? routeLocale : 'en';
           const canonicalRoute = expected === 'en' ? route : route.slice(`/${expected}`.length) || '/';
+          if (width === WIDTHS[0]) {
+            const legalName = expected === 'zh-hans' || expected === 'zh-hant' ? '全景學術集團有限公司' : 'Panorama Scholarly Group Limited';
+            const footer = page.locator('footer.site-footer, footer.imprint-footer');
+            if (await footer.count() && !(await footer.first().textContent())?.includes(legalName)) throw new Error(`Incorrect legal name in footer: ${expected}`);
+            if (['/privacy/', '/terms/', '/accessibility/'].includes(canonicalRoute) && !(await page.locator('.legal-page').textContent())?.includes(legalName)) throw new Error(`Incorrect legal name in policy: ${expected}`);
+          }
           audit = await page.evaluate(({ translationMarkers, koreanCopyErrors }) => {
             const doc = document.documentElement;
             const lang = doc.lang.toLowerCase();
