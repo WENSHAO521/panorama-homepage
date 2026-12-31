@@ -157,7 +157,7 @@ export const corporateStructure = {
       id: 'research',
       name: 'Panorama Research Institute',
       path: '/research/',
-      description: "Panorama Research Institute operates under its own charter and maintains a dedicated research website.",
+      description: "Panorama Research Institute (PRI) was established by Panorama Scholarly Group. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.",
     },
     {
       id: 'infrastructure',
