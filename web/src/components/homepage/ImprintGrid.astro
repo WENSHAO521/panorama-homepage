@@ -5,6 +5,7 @@ import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { getJournalsForImprint } from '@/lib/content/imprints';
+import { getHomepageJournals, hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
@@ -17,9 +18,13 @@ const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' '
 
 // One ruled row per imprint: colour bar, name, scope, count and three covers.
 const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((imprint) => {
-  const journals = getJournalsForImprint(imprint.slug, locale);
+  const journals = locale === 'en'
+    ? getHomepageJournals().filter((j) => j.imprint === imprint.slug).sort((a, b) =>
+        Number(hasJournalIssn(b)) - Number(hasJournalIssn(a)) || a.title.localeCompare(b.title, 'en'))
+    : getJournalsForImprint(imprint.slug, locale);
+  const active = journals.filter(hasJournalIssn).length;
   const covers = journals.flatMap((j) => { const c = getJournalCoverAsset(j.cover); return c ? [c] : []; }).slice(0, 3);
-  return { imprint, count: journals.length, covers };
+  return { imprint, count: journals.length, active, preparation: journals.length - active, covers };
 });
 ---
 
@@ -31,13 +36,15 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
     </div>
 
     <ul class="imprint-rows__list" role="list">
-      {imprints.map(({ imprint, count, covers }) => (
+      {imprints.map(({ imprint, count, active, preparation, covers }) => (
         <li>
           <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug})`}>
             <span class="imprint-rows__bar" aria-hidden="true"></span>
             <span class="imprint-rows__name">{imprint.name}</span>
             <span class="imprint-rows__scope">{imprint.scope}</span>
-            <span class="imprint-rows__count">{count}{countJoin}{countForm(t('common.journals'), count, locale)}</span>
+            <span class:list={['imprint-rows__count', { 'imprint-rows__count--status': locale === 'en' }]}>
+              {locale === 'en' ? `${active} active · ${preparation} in preparation` : `${count}${countJoin}${countForm(t('common.journals'), count, locale)}`}
+            </span>
             <span class="imprint-rows__covers" aria-hidden="true">
               {covers.map((cover) => <Image src={cover} alt="" width={96} height={136} loading="lazy" />)}
             </span>
@@ -85,6 +92,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
     .imprint-rows__name { font-size: 1.25rem; }
     .imprint-rows__scope { grid-column: 2; }
     .imprint-rows__count { display: none; }
+    .imprint-rows__count--status { display: block; grid-column: 2; }
     .imprint-rows__covers { grid-column: 3; grid-row: 1 / 3; gap: 0.25rem; }
     .imprint-rows__covers :global(img) { width: 2.1rem; }
     .imprint-rows__covers :global(img:nth-child(3)) { display: none; }
