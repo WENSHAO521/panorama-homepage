@@ -1,4 +1,5 @@
 ---
+import { latinTitleClass } from '@/lib/text/latin';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import articleData from '@/data/articles.json';
 import { isRetractedArticle } from '@/lib/articleFilter.mjs';
@@ -52,7 +53,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
               <time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               <span class="home-latest__body">
                 <span class="home-latest__journal">{article.journal}</span>
-                <span class="home-latest__title" dir="auto">{article.title}</span>
+                <span class:list={['home-latest__title', latinTitleClass(article.title)]} dir="auto">{article.title}</span>
                 <span class="home-latest__authors">{formatAuthors(article.authors)}</span>
               </span>
               <span class="visually-hidden">({t('common.opensNewTab')})</span>
@@ -73,7 +74,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
               rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
             >
               <time datetime={item.date}>{formatDate(item.date)}</time>
-              <span dir="auto">{item.title}</span>
+              <span class={latinTitleClass(item.title)} dir="auto">{item.title}</span>
               {isExternal(item.href) && <span class="visually-hidden">({t('common.opensNewTab')})</span>}
             </a>
           </li>

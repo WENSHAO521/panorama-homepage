@@ -57,7 +57,7 @@ const { fields, position, principles } = content.research;
           <ImprintArt slug={slug} seed={1} class="jh__art" />
           <div class="im-wrap jh__copy">
             <h1 class="im-h1"><PhraseText text={title} /></h1>
-            <p class="im-lede"><PhraseText text={lede} /></p>
+            <p class="im-lede">{lede}</p>
           </div>
         </section>
         <section class="im-sec" aria-label={labels.journals}>
@@ -113,7 +113,7 @@ const { fields, position, principles } = content.research;
         <section class="rh">
           <div class="im-wrap rh__copy">
             <h1 class="im-h1"><PhraseText text={title} /></h1>
-            <p class="im-lede"><PhraseText text={lede} /></p>
+            <p class="im-lede">{lede}</p>
           </div>
           <div class="rh__band"><ImprintArt slug={slug} seed={2} /></div>
         </section>
@@ -179,7 +179,7 @@ const { fields, position, principles } = content.research;
           <div class="im-wrap ah__grid">
             <div class="ah__copy">
               <h1 class="im-h1"><PhraseText text={title} /></h1>
-              <p class="im-lede"><PhraseText text={lede} /></p>
+              <p class="im-lede">{lede}</p>
             </div>
             <div class="ah__desk im-dark" id="submit">
               <ImprintArt slug={slug} seed={3} class="ah__art" />
@@ -189,7 +189,7 @@ const { fields, position, principles } = content.research;
                   <li><a data-imprint-author-submit={english ? journal.slug : undefined} href={journal.submissionUrl ?? journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('openSubmission')}: ${journal.title} ${newTab}`}><span>{journal.title}</span><i aria-hidden="true"><Icon name="out" /></i></a></li>
                 ))}
               </ul>
-              {english && <p class="im-text">Only active journals with a submission link are listed here. For journal status and scope, see the <a href={href('journals/')}>journal programme</a>.</p>}
+              {english && <p class="ah__note">Only active journals with a submission link are listed here. For journal status and scope, see the <a href={href('journals/')}>journal programme</a>.</p>}
             </div>
           </div>
         </section>
@@ -228,7 +228,7 @@ const { fields, position, principles } = content.research;
           <ImprintArt slug={slug} seed={4} class="bh__art" />
           <div class="im-wrap bh__copy">
             <h1 class="im-h1"><PhraseText text={title} /></h1>
-            <p class="im-lede"><PhraseText text={lede} /></p>
+            <p class="im-lede">{lede}</p>
           </div>
         </section>
         <section class="im-sec">
@@ -310,8 +310,10 @@ const { fields, position, principles } = content.research;
   :global(.ah__art) { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--imprint-accent-light); opacity: 0.16; }
   .ah__desk h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.25; }
   .ah__desk ul, .at ul { margin: 0; padding: 0; list-style: none; }
-  .ah__desk a, .at li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding-block: 0.625rem; color: inherit; font: 500 1rem/1.35 var(--font-body); text-decoration: none; border-top: 1px solid rgb(255 255 255 / 0.22); transition: padding var(--p-duration-base) var(--p-ease-standard); }
-  .ah__desk a:hover, .at li a:hover { padding-inline-start: 0.5rem; }
+  .ah__desk li a, .at li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding-block: 0.625rem; color: inherit; font: 500 1rem/1.35 var(--font-body); text-decoration: none; border-top: 1px solid rgb(255 255 255 / 0.22); transition: padding var(--p-duration-base) var(--p-ease-standard); }
+  .ah__desk li a:hover, .at li a:hover { padding-inline-start: 0.5rem; }
+  .ah__note { margin: 0; padding-top: 1rem; font: 400 0.9375rem/1.6 var(--font-body); border-top: 1px solid rgb(255 255 255 / 0.22); }
+  .ah__note a { color: inherit; text-underline-offset: 0.2em; }
   .ah__desk i, .at li a::after { color: color-mix(in srgb, var(--imprint-secondary-light) 78%, #fff); font-style: normal; }
   .at li a::after { flex: none; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; }
   .at li a:dir(rtl)::after { scale: -1 1; }
