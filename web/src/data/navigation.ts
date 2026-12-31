@@ -277,7 +277,7 @@ export function getFooterGroups(locale = 'en'): FooterGroup[] {
   const labels = getNavigationLabels(locale);
   return footerGroups.map((group) => ({
     ...group,
-    title: group.title === 'Research & infrastructure' ? labels.footerResearchInfrastructure : group.title === 'Group' ? labels.footerGroup : localizeItem({ label: group.title }, locale).label,
+    title: group.title === 'Research and infrastructure' ? labels.footerResearchInfrastructure : group.title === 'Group' ? labels.footerGroup : localizeItem({ label: group.title }, locale).label,
     path: group.path && localizePath(group.path, locale),
     items: group.items.map((item) => ({ ...localizeItem(item, locale), accent: item.accent })),
   }));
