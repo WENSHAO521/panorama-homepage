@@ -76,7 +76,7 @@ const en: NavigationLabels = {
   credentials: 'Credentials',
   doiAllocation: 'DOI Allocation',
   onThisSite: 'On this site',
-  independentPlatforms: 'Independent platforms',
+  independentPlatforms: 'Group platforms',
   footerResearchInfrastructure: 'Research & infrastructure',
   footerGroup: 'Group',
   privacy: 'Privacy',
