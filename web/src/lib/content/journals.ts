@@ -13,9 +13,12 @@ export function getActiveJournals(): Journal[] {
 }
 
 /** Current journal programme, including titles in preparation but excluding retired/archived records. */
-export function getHomepageJournals(): Journal[] {
+export function getJournalProgramme(): Journal[] {
   return journals.filter((j) => j.status === 'active' || j.status === 'forthcoming');
 }
+
+/** Existing homepage alias; use getJournalProgramme for new consumers. */
+export const getHomepageJournals = getJournalProgramme;
 
 /** PSG's operational classification: an assigned ISSN (print or electronic) indicates an active journal. */
 export function hasJournalIssn(journal: Journal): boolean {
