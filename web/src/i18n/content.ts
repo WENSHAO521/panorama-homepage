@@ -700,7 +700,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'معايير مشتركة.',
   },
   'imprints.lede': {
-    en: 'Five editorial worlds, brought together by one commitment to rigorous, open, and globally engaged scholarship.',
+    en: 'Five distinctive publishing imprints united by a commitment to rigorous, open and accountable scholarship.',
     'zh-hans': '五个学术领域，因同一份承诺而汇聚：出版严谨、开放、面向全球的学术成果。',
     'zh-hant': '五個學術領域，因同一份承諾而匯聚：出版嚴謹、開放、面向全球的學術成果。',
     ja: '厳密で、開かれた、世界に向き合う学術を。その思いを共にする5つの出版ブランドです。',
@@ -760,7 +760,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'مكان يتّسع لطرائق مختلفة في التفكير',
   },
   'imprints.systemText': {
-    en: 'Each imprint has its own editorial character, disciplines, and community — while sharing the group’s standards for independent scholarship.',
+    en: 'Each imprint has its own editorial remit and scholarly community, while working within the Group’s shared publishing standards.',
     'zh-hans': '每个出版品牌都有自己的编辑风格、学科领域和学术群体，并共同遵守集团关于独立学术的标准。',
     'zh-hant': '每個出版品牌都有自己的編輯風格、學科領域和學術社群，並共同遵守集團關於獨立學術的標準。',
     ja: '各出版ブランドには、それぞれの編集方針、専門分野、研究コミュニティがあります。同時に、独立した学術のためのグループ共通の基準を守っています。',
