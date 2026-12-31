@@ -1,7 +1,7 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { site } from '@/data/site';
+import { getLegalName } from '@/data/site';
 import { localizePath } from '@/i18n/utils';
 import { getLegalChromeCopy } from '@/i18n/legal';
 import { getContent } from '@/i18n/content';
@@ -92,7 +92,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
       </div>
       <div class="container-wide">
         <dl class="legal-hero__meta" aria-label={ui.documentInformation}>
-          <div><dt>{ui.publishedBy}</dt><dd>{site.legalName}</dd></div>
+          <div><dt>{ui.publishedBy}</dt><dd>{getLegalName(locale)}</dd></div>
           <div><dt>{ui.lastUpdated}</dt><dd>{localizedUpdated}</dd></div>
           <div><dt>{ui.questions}</dt><dd><a href={localizePath('/about/contact/', locale)}>{ui.contactGroup}</a></dd></div>
         </dl>
