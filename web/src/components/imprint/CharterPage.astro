@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
@@ -11,7 +12,8 @@ import wallpaper from '@/assets/wallpapers/charter-wallpaper-4k.jpg';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
-const english = (Astro.currentLocale ?? 'en') === 'en';
+const showProgramme = hasProgrammeStatus(Astro.currentLocale ?? 'en');
+const statusCopy = getJournalStatusCopy(Astro.currentLocale ?? 'en');
 const journals = sortImprintJournals('charter', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('charter', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'], body: 'note' });
@@ -54,7 +56,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
                   {cover && <span class="im-cover" aria-hidden="true"><Image src={cover} alt="" widths={[120, 240]} sizes="96px" loading="lazy" /></span>}
                   <span class="ct-title">{journal.title}</span>
                   <span class="ct-label">{tx(`journal.${journal.slug}.label`)}</span>
-                  <span class="ct-issn" data-journal-status={english ? (hasJournalIssn(journal) ? 'active' : 'preparation') : undefined}>{english ? (hasJournalIssn(journal) ? `Active · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : 'In preparation') : (journal.issn ? `ISSN ${journal.issn}` : '')}</span>
+                  <span class="ct-issn" data-journal-status={showProgramme ? (hasJournalIssn(journal) ? 'active' : 'preparation') : undefined}>{showProgramme ? (hasJournalIssn(journal) ? `${statusCopy.active} · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : statusCopy.preparation) : (journal.issn ? `ISSN ${journal.issn}` : '')}</span>
                 </a>
               </li>
             );
@@ -76,7 +78,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       </div>
     </section>
 
-    <ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} />
+    <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="ct-close im-dark">
       <div class="im-wrap ct-close__grid">
