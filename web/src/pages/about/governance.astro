@@ -55,7 +55,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
       </div>
       <div class="gv-intro__text">
         {copy.introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
-        {locale === 'en' && <p><a href="https://research.panorama-sg.com/charter/" target="_blank" rel="noopener noreferrer">Read the Institute’s charter</a></p>}
+        {['en', 'zh-hans', 'zh-hant'].includes(locale) && <p><a href={locale === 'zh-hans' ? 'https://research.panorama-sg.com/zh-cn/charter/' : 'https://research.panorama-sg.com/charter/'} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : 'Read the Institute’s charter'}</a></p>}
       </div>
     </div>
   </section>
