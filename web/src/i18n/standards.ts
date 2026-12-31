@@ -70,7 +70,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: 'Publication Ethics', description: 'A group-wide framework for research integrity, ethical review, fair editorial practice, and correction of the scholarly record.', href: links.ethics, action: 'Read publication ethics' },
       { index: '03', title: 'Open Access Policy', description: 'The access, copyright, licensing, fees, and responsible-reuse terms that govern open scholarly works.', href: links.openAccess, action: 'Read the open access policy' },
       { index: '04', title: 'Accessibility', description: 'How we design public information and digital publishing experiences for people with different needs.', href: links.accessibility, action: 'Read the accessibility statement' },
-      { index: '05', title: 'Responsible Research Assessment', description: 'Panorama Scholarly Group Ltd’s DORA commitment to responsible metrics and recognition of diverse scholarly contributions.', href: links.researchAssessment, action: 'Read the DORA statement' },
+      { index: '05', title: 'Responsible Research Assessment', description: 'Panorama Scholarly Group Limited’s DORA commitment to responsible metrics and recognition of diverse scholarly contributions.', href: links.researchAssessment, action: 'Read the DORA statement' },
     ],
     frameworkTitle: 'Four commitments guide every publication',
     frameworkBody: 'These commitments apply across our journals, books, and scholarly works. They shape decisions before publication and the care taken after work enters the public record.',
@@ -113,7 +113,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: '出版伦理', description: '适用于全集团的框架，涵盖科研诚信、伦理审查、公正的编辑工作以及学术记录的更正。', href: links.ethics, action: '阅读出版伦理' },
       { index: '03', title: '开放获取政策', description: '有关开放学术成果的获取、版权、许可、费用以及负责任再利用的条款。', href: links.openAccess, action: '阅读开放获取政策' },
       { index: '04', title: "无障碍", description: '介绍我们如何为有不同需求的人设计公开信息与数字出版体验。', href: links.accessibility, action: '阅读无障碍声明' },
-      { index: '05', title: '负责任的研究评价', description: 'Panorama Scholarly Group Ltd 的 DORA 承诺：负责任地使用指标，认可多种形式的学术贡献。', href: links.researchAssessment, action: '阅读 DORA 声明' },
+      { index: '05', title: '负责任的研究评价', description: '全景學術集團有限公司 的 DORA 承诺：负责任地使用指标，认可多种形式的学术贡献。', href: links.researchAssessment, action: '阅读 DORA 声明' },
     ],
     frameworkTitle: '四项承诺，贯穿所有出版物',
     frameworkBody: '这些承诺适用于我们的期刊、图书及其他学术成果，既影响出版前的决定，也指导成果公开后的维护。',
@@ -149,7 +149,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: '出版倫理', description: '適用於全集團的框架，涵蓋研究誠信、倫理審查、公正的編輯工作以及學術記錄的更正。', href: links.ethics, action: '閱讀出版倫理' },
       { index: '03', title: '開放取用政策', description: '有關開放學術成果的取用、版權、授權、費用以及負責任再利用的條款。', href: links.openAccess, action: '閱讀開放取用政策' },
       { index: '04', title: '無障礙聲明', description: '介紹我們如何為有不同需求的人設計公開資訊與數碼出版體驗。', href: links.accessibility, action: '閱讀無障礙聲明' },
-      { index: '05', title: '負責任的研究評估', description: 'Panorama Scholarly Group Ltd 的 DORA 承諾：負責任地使用指標，認可多種形式的學術貢獻。', href: links.researchAssessment, action: '閱讀 DORA 聲明' },
+      { index: '05', title: '負責任的研究評估', description: '全景學術集團有限公司 的 DORA 承諾：負責任地使用指標，認可多種形式的學術貢獻。', href: links.researchAssessment, action: '閱讀 DORA 聲明' },
     ],
     frameworkTitle: '四項承諾，貫穿所有出版物', frameworkBody: '這些承諾適用於我們的期刊、圖書及其他學術成果，既影響出版前的決定，也指導成果公開後的維護。',
     commitments: [
@@ -177,7 +177,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: '出版倫理', description: '研究公正、倫理審査、公正な編集、学術記録の訂正に関する、グループ共通の枠組みです。', href: links.ethics, action: '出版倫理を読む' },
       { index: '03', title: 'オープンアクセス方針', description: 'オープンな学術成果のアクセス、著作権、ライセンス、料金、責任ある再利用に関する条件です。', href: links.openAccess, action: 'オープンアクセス方針を読む' },
       { index: '04', title: 'アクセシビリティ', description: 'さまざまなニーズを持つ方に向けて、公開情報とデジタル出版をどのように設計しているかをご説明します。', href: links.accessibility, action: 'アクセシビリティ声明を読む' },
-      { index: '05', title: '責任ある研究評価', description: '責任ある指標の利用と多様な学術的貢献の尊重に関する、Panorama Scholarly Group LtdのDORAへの取り組みです。', href: links.researchAssessment, action: 'DORA声明を読む' },
+      { index: '05', title: '責任ある研究評価', description: '責任ある指標の利用と多様な学術的貢献の尊重に関する、Panorama Scholarly Group LimitedのDORAへの取り組みです。', href: links.researchAssessment, action: 'DORA声明を読む' },
     ],
     frameworkTitle: 'すべての出版物を導く、4つの約束', frameworkBody: 'これらの約束は、学術誌、書籍、その他の学術成果のすべてに適用します。出版前の決定だけでなく、成果が公開された後の管理にも反映されます。',
     commitments: [
@@ -205,7 +205,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: '출판 윤리', description: '연구 진실성, 윤리 심의, 공정한 편집, 학술 기록의 정정에 관한 그룹 공통 기준입니다.', href: links.ethics, action: '출판 윤리 읽기' },
       { index: '03', title: '오픈 액세스 정책', description: '오픈 액세스 학술 저작물에 적용되는 이용, 저작권, 라이선스, 비용, 책임 있는 재사용 조건입니다.', href: links.openAccess, action: '오픈 액세스 정책 읽기' },
       { index: '04', title: '접근성', description: '서로 다른 필요를 지닌 모든 분을 위해 공개 정보와 디지털 출판 환경을 어떻게 설계하는지 설명합니다.', href: links.accessibility, action: '접근성 성명 읽기' },
-      { index: '05', title: '책임 있는 연구 평가', description: '지표를 책임 있게 사용하고 다양한 학술적 기여를 인정하기 위한 Panorama Scholarly Group Ltd의 DORA 약속입니다.', href: links.researchAssessment, action: 'DORA 성명 읽기' },
+      { index: '05', title: '책임 있는 연구 평가', description: '지표를 책임 있게 사용하고 다양한 학술적 기여를 인정하기 위한 Panorama Scholarly Group Limited의 DORA 약속입니다.', href: links.researchAssessment, action: 'DORA 성명 읽기' },
     ],
     frameworkTitle: '모든 출판물이 따르는 네 가지 약속', frameworkBody: '이 약속은 학술지, 도서, 학술 저작물 전체에 적용됩니다. 출판 전의 판단은 물론, 저작물이 공개된 뒤의 관리에도 그대로 적용됩니다.',
     commitments: [
@@ -233,7 +233,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: 'Publikationsethik', description: 'Ein gruppenweiter Rahmen für Forschungsintegrität, ethische Prüfung, faire redaktionelle Praxis und die Korrektur von Veröffentlichungen.', href: links.ethics, action: 'Publikationsethik lesen' },
       { index: '03', title: 'Open-Access-Richtlinie', description: 'Was für offen zugängliche wissenschaftliche Werke gilt: Zugang, Urheberrecht, Lizenzen, Gebühren und verantwortungsvolle Nachnutzung.', href: links.openAccess, action: 'Open-Access-Richtlinie lesen' },
       { index: '04', title: 'Barrierefreiheit', description: 'Wie wir öffentliche Informationen und digitale Publikationsangebote für Menschen mit unterschiedlichen Bedürfnissen gestalten.', href: links.accessibility, action: "Erklärung zur Barrierefreiheit lesen" },
-      { index: '05', title: 'Verantwortungsvolle Forschungsbewertung', description: 'Das DORA-Bekenntnis der Panorama Scholarly Group Ltd zum verantwortungsvollen Umgang mit Kennzahlen und zur Anerkennung vielfältiger wissenschaftlicher Beiträge.', href: links.researchAssessment, action: 'DORA-Erklärung lesen' },
+      { index: '05', title: 'Verantwortungsvolle Forschungsbewertung', description: 'Das DORA-Bekenntnis der Panorama Scholarly Group Limited zum verantwortungsvollen Umgang mit Kennzahlen und zur Anerkennung vielfältiger wissenschaftlicher Beiträge.', href: links.researchAssessment, action: 'DORA-Erklärung lesen' },
     ],
     frameworkTitle: 'Vier Grundsätze für jede Veröffentlichung', frameworkBody: 'Diese Grundsätze gelten für alle Zeitschriften, Bücher und wissenschaftlichen Werke. Sie bestimmen, wie wir vor der Veröffentlichung entscheiden und wie wir uns danach um eine Arbeit kümmern.',
     commitments: [
@@ -261,7 +261,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: 'Éthique de la publication', description: 'Un cadre commun pour l’intégrité de la recherche, l’examen éthique, l’équité des pratiques éditoriales et la correction des publications.', href: links.ethics, action: 'Lire la politique d’éthique' },
       { index: '03', title: 'Politique d’accès ouvert', description: 'Les règles d’accès, de droit d’auteur, de licence, de frais et de réutilisation responsable applicables aux travaux en accès ouvert.', href: links.openAccess, action: 'Lire la politique d’accès ouvert' },
       { index: '04', title: 'Accessibilité', description: 'Comment nous concevons l’information publique et l’édition numérique pour des personnes aux besoins différents.', href: links.accessibility, action: 'Lire la déclaration d’accessibilité' },
-      { index: '05', title: 'Évaluation responsable de la recherche', description: 'L’engagement DORA de Panorama Scholarly Group Ltd : un usage responsable des indicateurs et la reconnaissance de toutes les formes de contribution scientifique.', href: links.researchAssessment, action: 'Lire la déclaration DORA' },
+      { index: '05', title: 'Évaluation responsable de la recherche', description: 'L’engagement DORA de Panorama Scholarly Group Limited : un usage responsable des indicateurs et la reconnaissance de toutes les formes de contribution scientifique.', href: links.researchAssessment, action: 'Lire la déclaration DORA' },
     ],
     frameworkTitle: 'Quatre engagements pour chaque publication', frameworkBody: 'Ces engagements valent pour nos revues, nos livres et tous nos travaux scientifiques. Ils guident les décisions prises avant la publication et le soin apporté aux travaux une fois publiés.',
     commitments: [
@@ -289,7 +289,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: 'Ética de la publicación', description: 'Un marco común para la integridad de la investigación, la revisión ética, las prácticas editoriales justas y la corrección de lo publicado.', href: links.ethics, action: 'Leer la política de ética' },
       { index: '03', title: 'Política de acceso abierto', description: 'Condiciones de acceso, derechos de autor, licencias, cargos y reutilización responsable de los trabajos de acceso abierto.', href: links.openAccess, action: 'Leer la política de acceso abierto' },
       { index: '04', title: 'Accesibilidad', description: 'Cómo diseñamos la información pública y las publicaciones digitales para personas con necesidades distintas.', href: links.accessibility, action: 'Leer la declaración de accesibilidad' },
-      { index: '05', title: 'Evaluación responsable de la investigación', description: 'El compromiso de Panorama Scholarly Group Ltd con DORA: uso responsable de los indicadores y reconocimiento de contribuciones académicas de todo tipo.', href: links.researchAssessment, action: 'Leer la declaración DORA' },
+      { index: '05', title: 'Evaluación responsable de la investigación', description: 'El compromiso de Panorama Scholarly Group Limited con DORA: uso responsable de los indicadores y reconocimiento de contribuciones académicas de todo tipo.', href: links.researchAssessment, action: 'Leer la declaración DORA' },
     ],
     frameworkTitle: 'Cuatro compromisos guían cada publicación', frameworkBody: 'Estos compromisos valen para nuestras revistas, libros y demás trabajos académicos. Orientan las decisiones previas a la publicación y el cuidado de los trabajos una vez publicados.',
     commitments: [
@@ -317,7 +317,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: 'Публикационная этика', description: 'Общие правила о научной добросовестности, этической экспертизе, справедливой редакционной работе и исправлении опубликованного.', href: links.ethics, action: 'Читать о публикационной этике' },
       { index: '03', title: 'Политика открытого доступа', description: 'Правила доступа, авторского права, лицензирования, сборов и ответственного использования работ в открытом доступе.', href: links.openAccess, action: 'Читать политику открытого доступа' },
       { index: '04', title: 'Доступность', description: 'Как мы создаём публичную информацию и цифровые публикации для людей с разными потребностями.', href: links.accessibility, action: 'Читать заявление о доступности' },
-      { index: '05', title: 'Ответственная оценка исследований', description: 'Обязательство Panorama Scholarly Group Ltd перед DORA: ответственно использовать показатели и признавать научный вклад во всём его многообразии.', href: links.researchAssessment, action: 'Читать заявление о DORA' },
+      { index: '05', title: 'Ответственная оценка исследований', description: 'Обязательство Panorama Scholarly Group Limited перед DORA: ответственно использовать показатели и признавать научный вклад во всём его многообразии.', href: links.researchAssessment, action: 'Читать заявление о DORA' },
     ],
     frameworkTitle: 'Четыре обязательства для каждой публикации', frameworkBody: 'Они относятся к нашим журналам, книгам и другим научным работам и помогают нам и принимать решения до публикации, и заботиться о работах после неё.',
     commitments: [
@@ -345,7 +345,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
       { index: '02', title: 'أخلاقيات النشر', description: 'إطار مشترك لنزاهة البحث والمراجعة الأخلاقية وعدالة العمل التحريري وتصحيح ما نُشر.', href: links.ethics, action: 'اقرأ سياسة أخلاقيات النشر' },
       { index: '03', title: 'سياسة الوصول المفتوح', description: 'شروط الإتاحة وحقوق المؤلف والتراخيص والرسوم وإعادة الاستخدام المسؤول للأعمال المفتوحة.', href: links.openAccess, action: 'اقرأ سياسة الوصول المفتوح' },
       { index: '04', title: 'إمكانية الوصول', description: 'كيف نصمم المعلومات العامة والمنشورات الرقمية لأشخاص تختلف احتياجاتهم.', href: links.accessibility, action: 'اقرأ بيان إمكانية الوصول' },
-      { index: '05', title: 'التقييم المسؤول للبحوث', description: 'التزام Panorama Scholarly Group Ltd بإعلان DORA: استخدام مسؤول للمؤشرات وتقدير للإسهامات العلمية على اختلاف أشكالها.', href: links.researchAssessment, action: 'اقرأ بيان DORA' },
+      { index: '05', title: 'التقييم المسؤول للبحوث', description: 'التزام Panorama Scholarly Group Limited بإعلان DORA: استخدام مسؤول للمؤشرات وتقدير للإسهامات العلمية على اختلاف أشكالها.', href: links.researchAssessment, action: 'اقرأ بيان DORA' },
     ],
     frameworkTitle: 'أربعة التزامات في كل ما ننشر', frameworkBody: 'تسري هذه الالتزامات على دورياتنا وكتبنا وسائر أعمالنا العلمية، ونسترشد بها في قراراتنا قبل النشر وفي رعاية الأعمال بعده.',
     commitments: [
