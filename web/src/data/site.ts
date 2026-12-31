@@ -176,7 +176,7 @@ export const corporateStructure = {
       id: 'partnerships',
       name: 'Partnerships',
       path: '/about/partnerships/',
-      description: 'Institutional and library partnerships supporting open, accountable scholarship.',
+      description: 'Selected institutional and publishing relationships, alongside external scholarly services.',
     },
   ],
 } as const;
