@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
 import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
+import { hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getImprintCopy, sortImprintJournals } from '@/lib/content/imprint-routes';
 import type { Imprint, Journal } from '@/types';
@@ -10,6 +11,7 @@ import type { Imprint, Journal } from '@/types';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
+const english = (Astro.currentLocale ?? 'en') === 'en';
 const journals = sortImprintJournals('health-nexus', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('health-nexus', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital', 'ai', 'cancer', 'translational'] });
@@ -46,6 +48,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
                 <div>
                   <p class="im-label">{tx(`journal.${journal.slug}.label`)}</p>
                   <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
+                  {english && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
                   <p class="hx-sum">{tx(`journal.${journal.slug}.summary`)}</p>
                 </div>
               </li>
@@ -75,7 +78,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
       </div>
     </section>
 
-    <ImprintLatest journals={journals} />
+    <ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="hx-close">
       <div class="im-wrap hx-close__box im-dark">
