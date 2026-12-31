@@ -177,6 +177,20 @@ async function main() {
             throw new Error('Research Institute descriptions do not match Charter v1.2');
           }
         }
+        if (route === '/infrastructure/') {
+          const intro = await page.locator('.nf-intro').first().textContent();
+          const doi = await page.locator('.nf-doi').textContent();
+          const preservation = await page.locator('.nf-vault').textContent();
+          const platforms = await page.locator('.nf-platforms a').evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort());
+          const expectedPlatforms = ['https://credentials.panorama-sg.com', 'https://posi.panorama-sg.com', 'https://profiles.panorama-sg.com'];
+          if (!intro?.includes('does not establish journal-level indexing') ||
+              !doi?.includes('Crossref') || !doi.includes('Zenodo') || !doi.includes('DataCite') ||
+              doi.includes('Every DOI resolves') || !preservation?.includes('PKP Preservation Network (PKP PN)') ||
+              !preservation.includes('not equivalent to full-journal preservation') ||
+              JSON.stringify(platforms) !== JSON.stringify(expectedPlatforms)) {
+            throw new Error('Infrastructure claims or platform links do not match the reviewed English copy');
+          }
+        }
         overflow = await page.evaluate(() => {
           const doc = document.documentElement;
           return doc.scrollWidth - doc.clientWidth;
