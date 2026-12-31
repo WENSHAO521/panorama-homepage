@@ -17,7 +17,7 @@ import { getInfrastructureCopy } from '@/i18n/infrastructure';
 import { getDoiPolicyCopy } from '@/i18n/doi-policy';
 import { getBooksCopy, getPublishingCopy } from '@/i18n/sections';
 import { getAllImprints } from '@/lib/content/imprints';
-import { getAllJournals } from '@/lib/content/journals';
+import { getJournalProgramme, hasJournalIssn } from '@/lib/content/journals';
 import { isRetractedArticle } from '@/lib/articleFilter.mjs';
 
 const pageSourceFiles = import.meta.glob('/src/pages/**/*.astro', {
@@ -176,7 +176,7 @@ const corePages: SearchRecord[] = [
   { type: 'page', title: 'DOI Allocation Policy', description: 'Crossref publisher DOIs, Zenodo repository DOIs, complimentary sections and existing identifiers.', url: '/standards/doi-policy/', keywords: ['DOI', 'Crossref', 'Zenodo', 'DataCite', 'book review', 'APC', 'complimentary'] },
   { type: 'page', title: 'Responsible Research Assessment', description: 'Panorama Scholarly Group Limited is an organisational signatory to DORA and publishes its commitment to responsible research assessment.', url: '/standards/research-assessment/', keywords: ['DORA', 'DORA signatory', 'research assessment', 'responsible metrics', 'research evaluation'] },
   { type: 'page', title: 'Books', description: 'Published and forthcoming scholarly titles, book series and proposal guidelines from Panorama Scholarly Books.', url: '/books/', keywords: ['books', 'monographs'] },
-  { type: 'page', title: 'Panorama Research Institute', description: 'Panorama Research Institute (PRI) was established by Panorama Scholarly Group. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.', url: '/research/', keywords: ['research', 'institute'] },
+  { type: 'page', title: 'Panorama Research Institute', description: 'Panorama Research Institute (PRI) was established by Panorama Scholarly Group Limited. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.', url: '/research/', keywords: ['research', 'institute'] },
   { type: 'page', title: 'Scholarly Infrastructure', description: "Scholarly discovery, digital preservation, identifiers, DOI registration and dedicated Group platforms.", url: '/infrastructure/', keywords: ['infrastructure', 'posi', 'indexing', 'archiving'] },
   { type: 'page', title: 'Announcements', description: 'Notices, calls for papers and platform updates from Panorama Scholarly Group and its scholarly network.', url: '/news/', keywords: ['news', 'announcements', 'updates'] },
   { type: 'page', title: 'Privacy Policy', description: 'How Panorama Scholarly Group Limited handles personal data in connection with its corporate website.', url: '/privacy/', keywords: ['privacy', 'personal data', 'information'] },
@@ -244,7 +244,7 @@ function buildLocalizedRecords(locale: LocaleCode): SearchRecord[] {
     makePageRecord(locale, '/about/partnerships/', partnerships.title, partnerships.metaDescription, ['partnerships', 'libraries', 'institutions'], [partnerships, partnerData]),
     makePageRecord(locale, '/about/logo/', logoGuidelines.title, logoGuidelines.metaDescription, ['logo', 'wordmark', 'brand', 'download'], [logoGuidelines]),
     makePageRecord(locale, '/about/contact/', contact.title, contact.metaDescription, ['contact', 'email', 'office', 'address'], [contact, getOfficeDirectory(locale), site.email, site.legalName]),
-    makePageRecord(locale, '/journals/', t('journals.title', 'Our journals'), t('journals.metaDescription', 'Explore the journals of Panorama Scholarly Group.'), ['journals', 'articles', 'periodicals', 'research'], [t('journals.overline'), t('journals.lede'), getAllJournals()]),
+    makePageRecord(locale, '/journals/', t('journals.title', 'Our journals'), t('journals.metaDescription', 'Explore the journals of Panorama Scholarly Group.'), ['journals', 'articles', 'periodicals', 'research'], [t('journals.overline'), t('journals.lede'), getJournalProgramme().map(({ title, shortTitle, issn, eissn, status, disciplines }) => ({ title, shortTitle, issn, eissn, status, disciplines }))]),
     makePageRecord(locale, '/imprints/', t('imprints.editorialImprints', 'Editorial imprints'), t('imprints.metaDescription', 'Explore the editorial imprints of Panorama Scholarly Group.'), ['imprints', 'brands', 'editorial identities'], [t('imprints.titleOne'), t('imprints.titleTwo'), t('imprints.lede'), localizedImprints]),
   ];
 
@@ -282,12 +282,15 @@ function buildLocalizedRecords(locale: LocaleCode): SearchRecord[] {
 }
 
 function buildSharedRecords(): SearchRecord[] {
-  const journalRecords: SearchRecord[] = getAllJournals().map((journal) => {
+  const journalRecords: SearchRecord[] = getJournalProgramme().map((journal) => {
     const imprint = getAllImprints().find((item) => item.slug === journal.imprint);
+    const active = hasJournalIssn(journal);
+    const statusLabel = active ? 'Active' : 'In preparation';
+    const identifiers = [journal.issn, journal.eissn].filter(Boolean).join(' / ');
     return {
       type: 'journal',
       title: journal.title,
-      description: journal.description ?? `${journal.title}, a Panorama Scholarly Group journal.`,
+      description: journal.description ?? (active ? `${journal.title}, a Panorama Scholarly Group journal.` : `${journal.title} is a Panorama Scholarly Group journal in preparation.`),
       url: journal.journalUrl,
       keywords: uniqueStrings([
         journal.shortTitle ?? journal.id,
@@ -296,10 +299,11 @@ function buildSharedRecords(): SearchRecord[] {
         imprint?.scope,
         ...journal.disciplines,
         journal.issn,
-        journal.status,
+        journal.eissn,
+        statusLabel,
       ]),
-      content: compactText([journal, imprint]),
-      meta: [imprint?.name, journal.status, journal.issn].filter(Boolean).join(' / '),
+      content: compactText([journal.title, journal.shortTitle, journal.description, journal.disciplines, imprint?.name, statusLabel, identifiers]),
+      meta: [imprint?.name, statusLabel, identifiers && `ISSN ${identifiers}`].filter(Boolean).join(' / '),
       external: true,
     };
   });
