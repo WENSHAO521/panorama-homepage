@@ -85,14 +85,14 @@ const copy: Record<LocaleCode, ResearchAssessmentCopy> = {
         paragraphs: [],
         cards: [
           { title: 'Assess the work on its merits', body: 'Editorial and publishing decisions should attend to the work’s question, evidence, method, reasoning, originality, clarity, and contribution, not to the reputation of the venue alone.' },
-          { title: 'Use indicators responsibly', body: 'Quantitative information can provide useful context, but it is not a substitute for expert judgement. Indicators should be clear, transparent, specific, contextual, and fair.' },
+          { title: 'Use indicators responsibly', body: 'Quantitative information can provide useful context, but it is not a substitute for expert judgement. Indicators should be clearly defined, transparent, appropriate to their purpose and interpreted in context.' },
           { title: 'Recognise diverse contributions', body: 'Research quality and influence may be expressed through data, software, methods, review, teaching, policy, practice, community engagement, and other contributions alongside publications.' },
         ],
       },
       indicators: {
         title: 'Indicators belong in context',
         paragraphs: [
-          'We do not use Journal Impact Factor, journal rank, citation counts, or similar indicators as stand-alone proxies for the quality of an individual article, author, or researcher. A journal-level measure describes a journal-level pattern; it does not determine the value of every work published there.',
+          'We do not use Journal Impact Factor, journal rank, citation counts, or similar indicators as stand-alone proxies for the quality of an individual article, author, or researcher. A journal-level measure describes a journal-level pattern; it does not determine the value of every work published there. This distinction also applies to indicators presented on Group-operated services such as Panorama Open Scholarly Index (POSI).',
           'Where quantitative indicators are relevant, we will explain what they measure, identify their limitations, and interpret them alongside the content and context of the work. We will avoid presenting a single number as a complete account of scholarly quality or impact.',
         ],
       },
@@ -112,7 +112,7 @@ const copy: Record<LocaleCode, ResearchAssessmentCopy> = {
       },
     },
     doraLogoAlt: 'DORA signatory badge for the San Francisco Declaration on Research Assessment',
-    doraCaption: 'Panorama Scholarly Group Limited is an organizational signatory to DORA. This transparent DORA signatory badge links to the official declaration and signatory resources.',
+    doraCaption: 'Panorama Scholarly Group Limited is an organisational signatory to DORA. The signatory badge links to the official declaration and signatory resources; it is not an accreditation mark.',
     declarationLinkLabel: 'Read the DORA declaration',
     signLinkLabel: 'View DORA signatories',
     badgesLinkLabel: 'DORA badge guidance',
