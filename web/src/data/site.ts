@@ -170,7 +170,7 @@ export const corporateStructure = {
       id: 'infrastructure',
       name: 'Scholarly Infrastructure',
       path: '/infrastructure/',
-      description: 'Open-science tooling and indexing/archiving infrastructure, including POSI.',
+      description: 'Group platforms and services supporting scholarly discovery, metadata, identifiers and preservation.',
     },
     {
       id: 'partnerships',
