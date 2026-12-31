@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy, journalStatusSummary } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import JournalRightsMeta from '@/components/journal/JournalRightsMeta.astro';
@@ -27,13 +28,14 @@ const { slug, section } = Astro.props;
 const imprint = getImprintBySlug(slug)!;
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
-const english = locale === 'en';
+const showProgramme = hasProgrammeStatus(locale);
+const statusCopy = getJournalStatusCopy(locale);
 const labels = getNavigationLabels(locale);
 const content = imprintContent[slug];
 const { tx, join, count, items, href } = getImprintCopy(slug, locale);
 const journals = sortImprintJournals(slug, getImprintJournalProgramme(slug, locale));
-const activeJournals = english ? journals.filter(hasJournalIssn) : journals;
-const submissionJournals = english ? activeJournals.filter((journal) => journal.submissionUrl) : journals;
+const activeJournals = showProgramme ? journals.filter(hasJournalIssn) : journals;
+const submissionJournals = showProgramme ? activeJournals.filter((journal) => journal.submissionUrl) : journals;
 const bySlug = new Map(journals.map((journal) => [journal.slug, journal]));
 const label = (journal: (typeof journals)[number]) => tx(`journal.${journal.slug}.label`) || journal.disciplines.join(' · ');
 const newTab = `(${t('common.opensNewTab')})`;
@@ -50,7 +52,7 @@ const name = { journals: labels.journals, research: labels.research, 'for-author
 const { fields, position, principles } = content.research;
 ---
 <ImprintShell imprint={imprint} title={`${name} | ${imprint.name}`} description={`${title} ${lede}`} section={section}>
-  <main>
+  <div>
     {section === 'journals' && (
       <Fragment>
         <section class="im-dark jh">
@@ -68,7 +70,7 @@ const { fields, position, principles } = content.research;
                 <p class="im-text">{tx(content.journals.intro.body)}</p>
               </div>
             )}
-            {english && <p class="im-text" data-imprint-summary={slug}>{activeJournals.length} active · {journals.length - activeJournals.length} in preparation</p>}
+            {showProgramme && <p class="im-text" data-imprint-summary={slug}>{journalStatusSummary(locale, activeJournals.length, journals.length - activeJournals.length)}</p>}
             <ul class="jl" role="list">
               {journals.map((journal) => {
                 const cover = getJournalCoverAsset(journal.cover);
@@ -79,10 +81,10 @@ const { fields, position, principles } = content.research;
                     </a>
                     <div class="jl__copy">
                       <p class="im-label">{label(journal)}</p>
-                      {english && <p class="im-label" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? `Active · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : 'In preparation'}</p>}
+                      {showProgramme && <p class="im-label" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? `${statusCopy.active} · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : statusCopy.preparation}</p>}
                       <h2><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} ${newTab}`}>{journal.title}</a></h2>
                       <p class="jl__summary">{tx(`journal.${journal.slug}.summary`) || journal.description}</p>
-                      {(!english || hasJournalIssn(journal)) && <JournalRightsMeta
+                      {(!showProgramme || hasJournalIssn(journal)) && <JournalRightsMeta
                         journal={journal}
                         accessLabel={tx('access')}
                         openAccessLabel={tx('openAccess')}
@@ -95,7 +97,7 @@ const { fields, position, principles } = content.research;
                       />}
                       <p class="jl__links">
                         <a class="im-go im-go--out" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('visitJournal')}: ${journal.title} ${newTab}`}>{tx('visitJournal')}</a>
-                        {journal.submissionUrl && (!english || hasJournalIssn(journal)) && <a data-imprint-submit={english ? journal.slug : undefined} class="im-go im-go--out" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} ${newTab}`}>{t('journals.submit')}</a>}
+                        {journal.submissionUrl && (!showProgramme || hasJournalIssn(journal)) && <a data-imprint-submit={showProgramme ? journal.slug : undefined} class="im-go im-go--out" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} ${newTab}`}>{t('journals.submit')}</a>}
                       </p>
                     </div>
                   </li>
@@ -137,7 +139,7 @@ const { fields, position, principles } = content.research;
                     <h3><PhraseText text={field.title} /></h3>
                     <p>{field.body}</p>
                     {homes.length > 0 && (
-                      <p class="rf__homes">{homes.map((journal) => <a class="im-go im-go--out" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} ${newTab}`}>{journal.title}{english && !hasJournalIssn(journal) ? ' (in preparation)' : ''}</a>)}</p>
+                      <p class="rf__homes">{homes.map((journal) => <a class="im-go im-go--out" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} ${newTab}`}>{journal.title}{showProgramme && !hasJournalIssn(journal) ? statusCopy.inPreparation : ''}</a>)}</p>
                     )}
                   </li>
                 );
@@ -186,10 +188,10 @@ const { fields, position, principles } = content.research;
               <h2>{tx('section.authors.submitKicker')}</h2>
               <ul role="list">
                 {submissionJournals.map((journal) => (
-                  <li><a data-imprint-author-submit={english ? journal.slug : undefined} href={journal.submissionUrl ?? journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('openSubmission')}: ${journal.title} ${newTab}`}><span>{journal.title}</span><i aria-hidden="true"><Icon name="out" /></i></a></li>
+                  <li><a data-imprint-author-submit={showProgramme ? journal.slug : undefined} href={journal.submissionUrl ?? journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('openSubmission')}: ${journal.title} ${newTab}`}><span>{journal.title}</span><i aria-hidden="true"><Icon name="out" /></i></a></li>
                 ))}
               </ul>
-              {english && <p class="ah__note">Only active journals with a submission link are listed here. For journal status and scope, see the <a href={href('journals/')}>journal programme</a>.</p>}
+              {showProgramme && <p class="ah__note">{statusCopy.beforeLink}<a href={href('journals/')}>{statusCopy.link}</a>{statusCopy.afterLink}</p>}
             </div>
           </div>
         </section>
@@ -252,7 +254,7 @@ const { fields, position, principles } = content.research;
         <ImprintClosing slug={slug} closing={content.about.closing} />
       </Fragment>
     )}
-  </main>
+  </div>
 </ImprintShell>
 
 <style>

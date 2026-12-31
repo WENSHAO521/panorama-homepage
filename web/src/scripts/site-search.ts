@@ -6,6 +6,7 @@
 // unrelated concerns, unrelated lifecycles.
 import type { SearchRecord } from '@/pages/search-index.json';
 import type { SearchClientCopy } from '@/i18n/utility';
+import type { LocaleCode } from '@/i18n/config';
 
 const TYPE_ORDER: SearchRecord['type'][] = ['article', 'journal', 'announcement', 'imprint', 'page'];
 const RESULTS_PER_PAGE = 40;
@@ -146,7 +147,10 @@ async function main() {
     const res = await fetch('/search-index.json');
     index = ((await res.json()) as SearchRecord[]).filter((record) => (
       !record.locale || record.locale === locale
-    ));
+    )).map((record) => {
+      const localized = record.localized?.[locale as LocaleCode];
+      return localized ? { ...record, ...localized, keywords: [...record.keywords, ...localized.keywords] } : record;
+    });
     return index;
   }
 

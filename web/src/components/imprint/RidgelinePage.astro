@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
@@ -12,13 +13,14 @@ import ImprintArt from '@/components/imprint/ImprintArt.astro';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
-const english = (Astro.currentLocale ?? 'en') === 'en';
+const showProgramme = hasProgrammeStatus(Astro.currentLocale ?? 'en');
+const statusCopy = getJournalStatusCopy(Astro.currentLocale ?? 'en');
 const journals = sortImprintJournals('ridgeline', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('ridgeline', Astro.currentLocale ?? 'en');
 const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainability', 'society', 'frontiers'] });
 ---
 <ImprintShell imprint={imprint} title="Ridgeline" description={tx('pageDescription')}>
-  <main>
+  <div>
     <section class="rg-top">
       <Image class="rg-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
       <div class="im-wrap rg-top__copy">
@@ -46,7 +48,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
                   {cover && <span class="im-cover"><Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 56rem) 45vw, 230px" loading="lazy" /></span>}
                 </a>
                 <h3>{journal.title}</h3>
-                {english && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
+                {showProgramme && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
                 <p>{tx(`journal.${journal.slug}.summary`)}</p>
                 <a class="im-go im-go--out" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('viewJournal')}: ${journal.title}`}>{tx('viewJournal')}</a>
               </li>
@@ -73,7 +75,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
       </div>
     </section>
 
-    <div class="im-tint"><ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} /></div>
+    <div class="im-tint"><ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} /></div>
 
     <section class="im-dark im-sec">
       <div class="im-wrap rg-close">
@@ -87,7 +89,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </ImprintShell>
 <style>
   h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; }

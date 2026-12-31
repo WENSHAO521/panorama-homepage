@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy, journalStatusSummary } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { getContent } from '@/i18n/content';
@@ -16,6 +17,7 @@ import Icon from '@/components/ui/Icon.astro';
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
+const statusCopy = getJournalStatusCopy(locale);
 
 // Journal programme covers scroll past in imprint order; English lists active titles first.
 // in one band. The list is rendered twice so the loop has no seam; the copy
@@ -23,7 +25,7 @@ const t = getContent(locale);
 const imprints = getAllImprints();
 const imprintOrder = new Map(imprints.map((imprint, index) => [imprint.slug, index]));
 const imprintName = new Map(imprints.map((imprint) => [imprint.slug, imprint.name]));
-const programme = locale === 'en' ? getHomepageJournals() : getActiveJournals();
+const programme = hasProgrammeStatus(locale) ? getHomepageJournals() : getActiveJournals();
 const activeCount = programme.filter(hasJournalIssn).length;
 const preparationCount = programme.length - activeCount;
 const journals = programme
@@ -31,7 +33,7 @@ const journals = programme
     const cover = getJournalCoverAsset(journal.cover);
     return cover ? [{ journal, cover }] : [];
   })
-  .sort((a, b) => (locale === 'en' ? Number(hasJournalIssn(b.journal)) - Number(hasJournalIssn(a.journal)) : 0)
+  .sort((a, b) => (hasProgrammeStatus(locale) ? Number(hasJournalIssn(b.journal)) - Number(hasJournalIssn(a.journal)) : 0)
     || (imprintOrder.get(a.journal.imprint) ?? 9) - (imprintOrder.get(b.journal.imprint) ?? 9));
 
 const logoPaths = [
@@ -58,7 +60,7 @@ const logos = [
     <div>
       <h2 id="featured-title" class="featured__title"><PhraseText text={t('home.featuredJournals')} locale={locale} /></h2>
       <p class="featured__lede">{t('home.featuredLede')}</p>
-      {locale === 'en' && <p class="featured__summary">{activeCount} {activeCount === 1 ? 'active journal' : 'active journals'} · {preparationCount} in preparation</p>}
+      {hasProgrammeStatus(locale) && <p class="featured__summary">{journalStatusSummary(locale, activeCount, preparationCount, true)}</p>}
     </div>
     <a href={localizePath('/journals/', locale)} class="featured__link">{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
   </div>
@@ -79,8 +81,8 @@ const logos = [
                 <Image src={cover} alt="" width={416} height={588} widths={[208, 416]} sizes="13rem" loading="lazy" />
                 <span class="marquee__imprint">{imprintName.get(journal.imprint)}</span>
                 <span class="marquee__name" dir="auto">{journal.title}</span>
-                {locale === 'en' && (
-                  <span class="marquee__status">{hasJournalIssn(journal) ? `Active · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : 'In preparation'}</span>
+                {hasProgrammeStatus(locale) && (
+                  <span class="marquee__status">{hasJournalIssn(journal) ? `${statusCopy.active} · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : statusCopy.preparation}</span>
                 )}
                 <span class="visually-hidden">({t('common.opensNewTab')})</span>
               </a>
@@ -93,7 +95,7 @@ const logos = [
 
   <div class="container-wide featured__partners">
     <p>{t('home.partnersLabel')}</p>
-    {locale === 'en' && <p class="featured__disclosure">Participation, registration, indexing and preservation arrangements vary by publication. Logos do not imply endorsement or group-wide coverage.</p>}
+    {hasProgrammeStatus(locale) && <p class="featured__disclosure">{locale === 'zh-hans' ? '各出版物的参与、注册、索引及长期保存安排有所不同。标志展示并不代表相关机构的背书或覆盖集团全部出版物。' : locale === 'zh-hant' ? '各出版物的參與、註冊、索引及長期保存安排有所不同。標誌展示並不代表相關機構的背書或涵蓋集團全部出版物。' : 'Participation, registration, indexing and preservation arrangements vary by publication. Logos do not imply endorsement or group-wide coverage.'}</p>}
   </div>
   <div class="marquee marquee--logos" dir="ltr">
     <div class="marquee__track">
