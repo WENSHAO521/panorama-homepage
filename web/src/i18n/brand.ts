@@ -160,7 +160,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', '单色', '反白'],
     usageOverline: '正确与错误用法',
     usageTitle: '请勿改动字标',
-    usageIntro: '小改动积少成多，以下几种最为常见。',
+    usageIntro: '擅自小改，积少成多。以下几种最为常见。',
     doLabel: '正确做法',
     dos: [
       '直接使用本页提供的文件，不作修改。',
@@ -182,7 +182,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: '浅色背景',
     onDark: '深色背景',
     closingOverline: '使用许可',
-    closingTitle: '需要将标志用于其他用途？',
+    closingTitle: '有其他用途？',
     closingBody: '合作伙伴、索引服务机构和媒体在介绍集团或链接至集团出版物时，可以使用这些文件。如用于联合品牌、赞助、活动或周边产品，请先与我们联系。',
     termsLabel: '使用条款',
     terms: [
@@ -230,7 +230,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', '單色', '反白'],
     usageOverline: '正確與錯誤用法',
     usageTitle: '請勿改動字標',
-    usageIntro: '小改動積少成多，以下幾種最為常見。',
+    usageIntro: '擅自小改，積少成多。以下幾種最為常見。',
     doLabel: '正確做法',
     dos: [
       '直接使用本頁提供的檔案，不作修改。',
@@ -252,7 +252,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: '淺色背景',
     onDark: '深色背景',
     closingOverline: '使用許可',
-    closingTitle: '需要將標誌用於其他用途？',
+    closingTitle: '有其他用途？',
     closingBody: '合作夥伴、索引服務機構和媒體在介紹集團或連結至集團出版物時，可以使用這些檔案。如用於聯合品牌、贊助、活動或周邊產品，請先與我們聯絡。',
     termsLabel: '使用條款',
     terms: [
@@ -300,7 +300,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', '単色', '反転'],
     usageOverline: '正しい使い方と誤った使い方',
     usageTitle: 'ワードマークはそのままの形で',
-    usageIntro: '小さな変更も、積み重なれば大きな違いになります。よく見られる例を挙げます。',
+    usageIntro: '小さな改変も、積み重なれば原形を損ないます。よく見かけるのは次の例です。',
     doLabel: '正しい使い方',
     dos: [
       'このページのファイルを変更せずに使う。',
@@ -322,7 +322,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: '明るい背景',
     onDark: '暗い背景',
     closingOverline: '使用許可',
-    closingTitle: 'ほかの用途でロゴを使いたい場合',
+    closingTitle: 'ほかの用途をお考えの場合',
     closingBody: 'パートナー、索引サービス、報道機関の皆さまは、グループの紹介や出版物へのリンクにこれらのファイルをお使いいただけます。共同ブランド、協賛、イベント、グッズに使用される場合は、事前にお問い合わせください。',
     termsLabel: '利用条件',
     terms: [
@@ -370,7 +370,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', '단색', '반전'],
     usageOverline: '올바른 사용과 잘못된 사용',
     usageTitle: '워드마크는 원형 그대로 사용하세요',
-    usageIntro: '작은 변형도 쌓이면 달라 보입니다. 가장 흔한 사례를 모았습니다.',
+    usageIntro: '사소한 변형도 쌓이면 원형이 흐려집니다. 자주 보이는 사례를 모았습니다.',
     doLabel: '권장',
     dos: [
       '이 페이지의 파일을 수정하지 않고 사용합니다.',
@@ -392,7 +392,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: '밝은 배경',
     onDark: '어두운 배경',
     closingOverline: '사용 문의',
-    closingTitle: '다른 용도로 로고가 필요하신가요?',
+    closingTitle: '다른 용도를 생각하고 계신가요?',
     closingBody: '파트너, 색인 서비스, 언론은 그룹을 소개하거나 출판물로 링크할 때 이 파일을 사용할 수 있습니다. 공동 브랜딩, 후원, 행사, 기념품 제작에 사용하려면 먼저 문의해 주세요.',
     termsLabel: '이용 조건',
     terms: [
@@ -440,7 +440,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', 'Einfarbig', 'Negativ'],
     usageOverline: 'Richtig und falsch',
     usageTitle: 'Die Wortmarke bleibt, wie sie ist',
-    usageIntro: 'Auch kleine Änderungen summieren sich. Diese sehen wir am häufigsten.',
+    usageIntro: 'Auch kleine Eigenmächtigkeiten summieren sich. Diese sehen wir am häufigsten.',
     doLabel: 'Richtig',
     dos: [
       'Die Dateien von dieser Seite unverändert verwenden.',
@@ -462,7 +462,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: 'Helle Hintergründe',
     onDark: 'Dunkle Hintergründe',
     closingOverline: 'Genehmigungen',
-    closingTitle: 'Sie brauchen das Logo für etwas anderes?',
+    closingTitle: 'Sie planen eine andere Verwendung?',
     closingBody: 'Partner, Indexierungsdienste und Presse dürfen diese Dateien nutzen, um auf die Gruppe hinzuweisen und auf ihre Publikationen zu verlinken. Für Co-Branding, Sponsoring, Veranstaltungen oder Merchandise sprechen Sie uns bitte vorher an.',
     termsLabel: 'Nutzungsbedingungen',
     terms: [
@@ -532,7 +532,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: 'Fonds clairs',
     onDark: 'Fonds sombres',
     closingOverline: 'Autorisations',
-    closingTitle: 'Besoin du logo pour un autre usage ?',
+    closingTitle: 'Vous envisagez un autre usage ?',
     closingBody: 'Les partenaires, les services d’indexation et la presse peuvent utiliser ces fichiers pour désigner le groupe et renvoyer à ses publications. Pour une opération de comarquage, un parrainage, un événement ou des produits dérivés, contactez-nous au préalable.',
     termsLabel: 'Conditions d’utilisation',
     terms: [
@@ -580,7 +580,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', 'Monocolor', 'Negativa'],
     usageOverline: 'Usos correctos e incorrectos',
     usageTitle: 'Use el logotipo tal como está dibujado',
-    usageIntro: 'Los pequeños descuidos se acumulan. Estos son los que vemos con más frecuencia.',
+    usageIntro: 'Las pequeñas licencias se acumulan. Estas son las que vemos con más frecuencia.',
     doLabel: 'Sí',
     dos: [
       'Usar los archivos de esta página, sin modificarlos.',
@@ -602,7 +602,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: 'Fondos claros',
     onDark: 'Fondos oscuros',
     closingOverline: 'Permisos',
-    closingTitle: '¿Necesita el logotipo para otro uso?',
+    closingTitle: '¿Tiene otro uso en mente?',
     closingBody: 'Los socios, los servicios de indexación y la prensa pueden usar estos archivos para referirse al grupo y enlazar a sus publicaciones. Para acciones de marca conjunta, patrocinios, eventos o artículos promocionales, consúltenos antes.',
     termsLabel: 'Condiciones de uso',
     terms: [
@@ -650,7 +650,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', 'Одноцветная', 'Инверсная'],
     usageOverline: 'Можно и нельзя',
     usageTitle: 'Оставляйте логотип таким, каков он есть',
-    usageIntro: 'Мелкие отступления накапливаются. Вот те, что мы встречаем чаще всего.',
+    usageIntro: 'Мелкие вольности накапливаются. Вот те, что мы встречаем чаще всего.',
     doLabel: 'Можно',
     dos: [
       'Использовать файлы с этой страницы без изменений.',
@@ -672,7 +672,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: 'Светлый фон',
     onDark: 'Тёмный фон',
     closingOverline: 'Разрешения',
-    closingTitle: 'Нужен логотип для другой цели?',
+    closingTitle: 'Хотите использовать логотип иначе?',
     closingBody: 'Партнёры, индексирующие сервисы и СМИ могут использовать эти файлы, когда упоминают группу и ссылаются на её публикации. Если вы планируете совместный брендинг, спонсорский проект, мероприятие или сувенирную продукцию, сначала напишите нам.',
     termsLabel: 'Условия использования',
     terms: [
@@ -720,7 +720,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     swatches: ['PANORAMA', 'SCHOLARLY GROUP', 'أحادية اللون', 'المعكوسة'],
     usageOverline: 'الاستخدام الصحيح والخاطئ',
     usageTitle: 'استخدم الشعار كما رُسم',
-    usageIntro: 'تتراكم التغييرات الصغيرة، وهذه أكثرها تكرارًا.',
+    usageIntro: 'التصرفات الصغيرة في الشعار تتراكم، وهذه أكثرها شيوعًا.',
     doLabel: 'افعل',
     dos: [
       'استخدم ملفات هذه الصفحة من دون تعديل.',
@@ -742,7 +742,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onLight: 'خلفيات فاتحة',
     onDark: 'خلفيات داكنة',
     closingOverline: 'الأذونات',
-    closingTitle: 'هل تحتاج إلى الشعار لغرض آخر؟',
+    closingTitle: 'هل تفكّر في استخدام آخر؟',
     closingBody: 'يمكن للشركاء وخدمات الفهرسة ووسائل الإعلام استخدام هذه الملفات للإشارة إلى المجموعة ووضع روابط إلى منشوراتها. أما الحملات المشتركة والرعاية والفعاليات والمنتجات الترويجية، فيُرجى التواصل معنا بشأنها أولًا.',
     termsLabel: 'شروط الاستخدام',
     terms: [
