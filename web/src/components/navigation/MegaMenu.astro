@@ -56,12 +56,11 @@ const columns: NavItem[] = isMultiColumn ? item.children! : [{ label: item.label
                    visual marker, matching the sitewide decision recorded there. -->
               <a
                 href={link.path}
-                class:list={['mega-panel__link', link.accent && 'mega-panel__link--imprint', link.icon && 'mega-panel__link--icon']}
+                class:list={['mega-panel__link', link.accent && 'mega-panel__link--imprint']}
                 style={link.accent ? `--row-accent: ${link.accent}` : undefined}
                 target={link.external ? '_blank' : undefined}
                 rel={link.external ? 'noopener noreferrer' : undefined}
               >
-                {link.icon && <span class="mega-panel__icon"><Icon name={link.icon} size="1.5rem" stroke={1.5} /></span>}
                 <span class="mega-panel__label">{link.label}</span>
                 {link.count !== undefined && <span class="mega-panel__count">{link.count}{countJoin}{countForm(t('common.journals'), link.count, locale)}</span>}
                 {link.description && <span class="mega-panel__desc">{link.description}</span>}
@@ -113,12 +112,6 @@ const columns: NavItem[] = isMultiColumn ? item.children! : [{ label: item.label
   .mega-panel__link--imprint:hover::before { width: 10px; }
   .mega-panel__link--imprint:hover .mega-panel__label { color: var(--row-accent); }
   .mega-panel__link--imprint .mega-panel__arrow { display: none; }
-
-  .mega-panel__link--icon { grid-template-columns: 1.5rem minmax(0, 1fr) auto; column-gap: 1rem; }
-  .mega-panel__icon { grid-row: 1 / span 2; align-self: start; color: var(--brand-primary); line-height: 0; transition: color var(--p-duration-fast); }
-  .mega-panel__link:hover .mega-panel__icon { color: var(--text-accent); }
-  .mega-panel__link--icon .mega-panel__label, .mega-panel__link--icon .mega-panel__desc { grid-column: 2; }
-  .mega-panel__link--icon .mega-panel__arrow { grid-column: 3; }
 
   .mega-panel__arrow { line-height: 0; grid-column: 2; grid-row: 1; align-self: center; color: var(--text-accent); opacity: 0; transition: opacity var(--p-duration-fast); }
   .mega-panel__link:hover .mega-panel__arrow, .mega-panel__link:focus-visible .mega-panel__arrow { opacity: 1; }

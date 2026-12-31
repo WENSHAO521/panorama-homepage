@@ -1,13 +1,12 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPageIcon } from '@/data/navigation';
 import { localizePath } from '@/i18n/utils';
 import { getStandardsCopy } from '@/i18n/standards';
 import { getSdgReferenceCopy, sdgAgendaUrl, sdgGuidelinesUrl, sdgSiteUrl } from '@/i18n/sdg';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import Icon from '@/components/ui/Icon.astro';
-import type { IconName } from '@/lib/icons/icons';
+import { policyIcons, type IconName } from '@/lib/icons/icons';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getStandardsCopy(locale);
@@ -91,7 +90,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
           {copy.standards.map((standard) => (
             <li><a class="sx-file" href={localizePath(standard.href, locale)}>
               <span class="sx-file__tab" aria-hidden="true">{standard.index}</span>
-              <span class="sx-file__icon"><Icon name={getPageIcon(standard.href) ?? 'journal'} size="1.75rem" stroke={1.4} /></span>
+              <span class="sx-file__icon"><Icon name={policyIcons[standard.href]} size="1.75rem" stroke={1.4} /></span>
               <h3><PhraseText text={standard.title} /></h3>
               <p>{standard.description}</p>
               <span class="rd-go">{standard.action}</span>

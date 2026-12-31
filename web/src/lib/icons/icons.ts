@@ -21,16 +21,9 @@ export const icons = {
 
   // Publishing
   journal: '<rect x="5" y="3.5" width="14" height="17" rx="1.25"/><path d="M8.5 3.5v17M11.75 8h4M11.75 11.5h4"/>',
-  imprints: '<path d="m12 3.5 9 4.5-9 4.5L3 8zM3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/>',
 
-  // Infrastructure and platforms
-  link: '<path d="M10 14a4 4 0 0 0 5.66 0l3.2-3.2a4 4 0 0 0-5.66-5.66L12 6.34M14 10a4 4 0 0 0-5.66 0l-3.2 3.2a4 4 0 0 0 5.66 5.66l1.2-1.2"/>',
-  compass: '<circle cx="12" cy="12" r="8.75"/><path d="m15.75 8.25-2.25 5.25-5.25 2.25 2.25-5.25z"/>',
-  archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx=".75"/><path d="M5 9v10.5h14V9M10 13h4"/>',
-  tag: '<path d="M3.5 3.5H11l9.5 9.5-7.5 7.5L3.5 11z"/><circle cx="7.75" cy="7.75" r="1.25"/>',
-  chart: '<path d="M4 20.5h16M7 20.5v-7M12 20.5V4.5M17 20.5v-11"/>',
-  person: '<circle cx="12" cy="8" r="3.75"/><path d="M4.5 20.5c0-3.75 3.35-6 7.5-6s7.5 2.25 7.5 6"/>',
-  certificate: '<circle cx="12" cy="9" r="5.5"/><path d="m8.75 13.5-1.25 7 4.5-2.5 4.5 2.5-1.25-7M9.75 9.1l1.6 1.6 2.9-3.2"/>',
+  // Infrastructure
+  doi: '<rect x="1.75" y="5" width="20.5" height="14" rx="2"/><path d="M5.25 9v6h1.2a3 3 0 0 0 0-6zM18.75 9v6"/><ellipse cx="13.6" cy="12" rx="2.5" ry="3"/>',
 
   // Standards
   edit: '<path d="M11.5 20.5h-6v-17h9l4 4v2.25M8.75 8.75h4.5M8.75 12.5h3"/><path d="m19.25 12.5 1.75 1.75-5.5 5.5-2.25.5.5-2.25z"/>',
@@ -39,16 +32,13 @@ export const icons = {
   assessment: '<path d="M9 5H6.25C5.56 5 5 5.56 5 6.25v13c0 .69.56 1.25 1.25 1.25h11.5c.69 0 1.25-.56 1.25-1.25v-13C19 5.56 18.44 5 17.75 5H15"/><rect x="9" y="3.25" width="6" height="3.5" rx=".75"/><path d="m8.75 13.25 2.25 2.25 4.25-4.5"/>',
   accessibility: '<circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="7.5" r=".75"/><path d="m7.5 10.25 4.5 1 4.5-1M12 11.25v3M9.5 17.75l2.5-3.5 2.5 3.5"/>',
 
-  number: '<path d="M9.25 4 7.25 20M16.75 4l-2 16M4.5 9h15.5M4 15h15.5"/>',
   nib: '<path d="M12 3.5 6.5 12 9 18h6l2.5-6zM12 3.5v7.75M8.5 20.75h7"/><circle cx="12" cy="13" r="1.5"/>',
   shield: '<path d="m12 3.25 7.5 2.75v5.5c0 4.75-3 7.75-7.5 9.25-4.5-1.5-7.5-4.5-7.5-9.25V6zM8.75 12l2.25 2.25 4.25-4.5"/>',
   eye: '<path d="M2.5 12S6 5.75 12 5.75 21.5 12 21.5 12 18 18.25 12 18.25 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.75"/>',
   history: '<path d="M4 12a8 8 0 1 0 2.35-5.65L4 8.5M4 4v4.5h4.5M12 7.75V12l3 2"/>',
 
   // The Group
-  institution: '<path d="M3.5 9 12 4l8.5 5zM5.5 9v8.25M9.75 9v8.25M14.25 9v8.25M18.5 9v8.25M3.5 20.5h17M4.5 17.25h15"/>',
   partners: '<circle cx="8.75" cy="12" r="5.5"/><circle cx="15.25" cy="12" r="5.5"/>',
-  mark: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3.75"/>',
 
   // Readers and research fields
   pen: '<path d="m16.5 4 3.5 3.5L8.5 19 4 20l1-4.5zM14 6.5l3.5 3.5"/>',
@@ -67,3 +57,13 @@ export const icons = {
 } as const;
 
 export type IconName = keyof typeof icons;
+
+/** The icon each policy carries wherever the policies are listed as cards. */
+export const policyIcons: Record<string, IconName> = {
+  '/standards/editorial/': 'edit',
+  '/standards/ethics/': 'scales',
+  '/standards/open-access/': 'unlock',
+  '/standards/research-assessment/': 'assessment',
+  '/standards/doi-policy/': 'doi',
+  '/accessibility/': 'accessibility',
+};
