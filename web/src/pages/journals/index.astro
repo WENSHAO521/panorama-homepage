@@ -3,7 +3,7 @@ import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
-import { getActiveJournals } from '@/lib/content/journals';
+import { getActiveJournals, getJournalProgramme, hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
@@ -15,9 +15,13 @@ const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 
-const total = getActiveJournals().length;
+const english = locale === 'en';
+const programme = english ? getJournalProgramme() : getActiveJournals();
+const total = programme.length;
+const activeCount = programme.filter(hasJournalIssn).length;
+const preparationCount = total - activeCount;
 const groups = getLocalizedImprints(getAllImprints(), locale)
-  .map((imprint) => ({ imprint, journals: getJournalsForImprint(imprint.slug, locale) }))
+  .map((imprint) => ({ imprint, journals: english ? programme.filter((journal) => journal.imprint === imprint.slug).sort((a, b) => a.title.localeCompare(b.title)) : getJournalsForImprint(imprint.slug, locale) }))
   .filter(({ journals }) => journals.length > 0);
 
 const entries = groups.flatMap(({ imprint, journals }) =>
@@ -27,10 +31,11 @@ const entries = groups.flatMap(({ imprint, journals }) =>
       journal,
       imprint,
       subject,
-      search: [journal.title, journal.shortTitle, journal.issn, subject, ...journal.disciplines, imprint.name].filter(Boolean).join(' ').toLowerCase(),
+      active: hasJournalIssn(journal),
+      search: [journal.title, journal.shortTitle, journal.issn, english ? journal.eissn : '', subject, ...journal.disciplines, imprint.name].filter(Boolean).join(' ').toLowerCase(),
     };
   }),
-);
+).sort((a, b) => english ? Number(b.active) - Number(a.active) : 0);
 ---
 
 <BaseLayout title={t('journals.overline')} description={t('journals.metaDescription')} path="/journals/" locale={locale}>
@@ -39,7 +44,10 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   <div class="jd" data-journal-directory>
     <header class="container-wide jd-head">
       <h1><PhraseText text={t('journals.title')} /></h1>
-      <p>{`${total}${countJoin}${countForm(t('journals.lede'), total, locale)}`}</p>
+      <div>
+        <p>{`${total}${countJoin}${countForm(t('journals.lede'), total, locale)}`}</p>
+        {english && <p class="jd-summary">{activeCount} active · {preparationCount} in preparation</p>}
+      </div>
     </header>
 
     <div class="jd-bar">
@@ -58,21 +66,27 @@ const entries = groups.flatMap(({ imprint, journals }) =>
           ))}
         </div>
       </div>
+      {english && <div class="container-wide jd-status-row"><div class="jd-filters" role="group" aria-label="Filter by journal status">
+        <button type="button" aria-pressed="true" data-journal-status-filter="">All statuses <span>{total}</span></button>
+        <button type="button" aria-pressed="false" data-journal-status-filter="active">Active <span>{activeCount}</span></button>
+        <button type="button" aria-pressed="false" data-journal-status-filter="preparation">In preparation <span>{preparationCount}</span></button>
+      </div></div>}
     </div>
 
     <div class="container-wide">
       <ul class="jd-grid" role="list">
-        {entries.map(({ journal, imprint, subject, search }, i) => {
+        {entries.map(({ journal, imprint, subject, search, active }, i) => {
           const cover = getJournalCoverAsset(journal.cover);
           return (
-            <li class="jd-item" data-imprint={imprint.slug} data-search={search} style={`--c: var(--imprint-${imprint.slug})`}>
+            <li class="jd-item" data-imprint={imprint.slug} data-search={search} data-status={english ? (active ? 'active' : 'preparation') : undefined} style={`--c: var(--imprint-${imprint.slug})`}>
               <a class="jd-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
                 {cover && <Image src={cover} alt="" widths={[320, 480, 640]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 290px" loading={i < 4 ? 'eager' : 'lazy'} />}
               </a>
-              <p class="jd-meta">{imprint.name}{journal.issn && <span>ISSN {journal.issn}</span>}</p>
+              <p class="jd-meta">{imprint.name}{(journal.issn || (english && journal.eissn)) && <span>ISSN {journal.issn || journal.eissn}</span>}</p>
+              {english && <p class="jd-status">{active ? 'Active' : 'In preparation'}</p>}
               <h2><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} (${t('common.opensNewTab')})`}>{journal.title}</a></h2>
               <p class="jd-subject">{subject}</p>
-              {journal.submissionUrl && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
+              {journal.submissionUrl && (!english || active) && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
             </li>
           );
         })}
@@ -87,21 +101,25 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   if (root) {
     const items = [...root.querySelectorAll<HTMLElement>('.jd-item')];
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-journal-filter]')];
+    const statusButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-journal-status-filter]')];
     const input = root.querySelector<HTMLInputElement>('[data-journal-search]')!;
     const none = root.querySelector<HTMLElement>('[data-journal-none]')!;
     let imprint = '';
+    let journalStatus = '';
     const apply = () => {
       const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       let shown = 0;
       for (const item of items) {
-        const match = (!imprint || item.dataset.imprint === imprint) && words.every((w) => item.dataset.search!.includes(w));
+        const match = (!imprint || item.dataset.imprint === imprint) && (!journalStatus || item.dataset.status === journalStatus) && words.every((w) => item.dataset.search!.includes(w));
         item.toggleAttribute('data-off', !match);
         if (match) shown += 1;
       }
       none.textContent = shown ? '' : none.dataset.text!;
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.journalFilter === imprint));
+      for (const b of statusButtons) b.setAttribute('aria-pressed', String(b.dataset.journalStatusFilter === journalStatus));
     };
     for (const b of buttons) b.addEventListener('click', () => { imprint = b.dataset.journalFilter ?? ''; apply(); });
+    for (const b of statusButtons) b.addEventListener('click', () => { journalStatus = b.dataset.journalStatusFilter ?? ''; apply(); });
     input.addEventListener('input', apply);
     // A link such as /journals/#charter opens with that imprint already chosen.
     const wanted = location.hash.slice(1);
@@ -118,6 +136,8 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   .jd .jd-head h1:lang(ar) { line-height: 1.45; }
   .jd-head p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.55 var(--font-body); }
 
+  .jd-head .jd-summary { margin-top: 0.5rem; font-weight: 600; }
+  .jd-status-row { padding-bottom: 0.75rem; }
   .jd-bar { background: var(--surface-secondary); border-block: 1px solid var(--border-subtle); }
   .jd-bar__row { display: flex; align-items: center; gap: 1rem 2rem; padding-block: 1rem; }
   .jd-search { position: relative; flex: 1 1 18rem; min-width: 14rem; }
@@ -142,6 +162,7 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   .jd-item:hover .jd-cover { transform: translateY(-6px); box-shadow: 0 28px 36px -22px rgb(19 41 42 / 0.7); }
   .jd-meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 1.125rem 0 0; color: var(--c); font: 600 0.8125rem/1.5 var(--font-body); }
   .jd-meta span { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .jd-status { margin: 0.25rem 0 0; color: var(--text-secondary); font: 600 0.8125rem/1.5 var(--font-body); }
   .jd-item h2 { margin: 0.25rem 0 0; font: 400 1.25rem/1.25 var(--font-display); letter-spacing: -0.005em; }
   .jd-item h2 a { color: var(--text-primary); text-decoration: none; }
   .jd-item h2 a:hover { text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 0.2em; }
