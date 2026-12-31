@@ -12,8 +12,8 @@ const RESULTS_PER_PAGE = 40;
 
 const FALLBACK_COPY: SearchClientCopy = {
   typeLabels: { article: 'Article', announcement: 'Announcement', journal: 'Journal', imprint: 'Imprint', page: 'Page' },
-  initialStatus: 'Search the group catalogue to begin.',
-  searchingStatus: 'Searching the group catalogue…',
+  initialStatus: 'Enter a search term to begin.',
+  searchingStatus: 'Searching the Group catalogue…',
   unavailableStatus: 'Search is temporarily unavailable.',
   loadFailure: 'We could not load the catalogue right now. Please try again shortly.',
   noResults: 'No results found for “{query}”.',
@@ -21,7 +21,7 @@ const FALLBACK_COPY: SearchClientCopy = {
   or: 'or',
   browseJournals: 'browsing journals',
   exploreImprints: 'exploring imprints',
-  resultsSummary: '{count} results for “{query}”',
+  resultsSummary: 'Results for “{query}”: {count}',
   resultsPageSummary: '{base}. Page {page} of {pages}.',
   paginationLabel: 'Search results pages',
   previousPage: 'Previous',
