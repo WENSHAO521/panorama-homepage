@@ -17,6 +17,13 @@
 // starts and stops its own `astro preview` server on port 4321).
 
 import { setup, teardown, BASE } from './_helpers.mjs';
+import { readFile } from 'node:fs/promises';
+
+const programme = JSON.parse(await readFile(new URL('../src/data/journals.json', import.meta.url), 'utf8'))
+  .filter((journal) => journal.status === 'active' || journal.status === 'forthcoming');
+const hasIssn = (journal) => Boolean(journal.issn?.trim() || journal.eissn?.trim());
+const activeCount = programme.filter(hasIssn).length;
+const preparationCount = programme.length - activeCount;
 
 const ROUTES = [
   '/',
@@ -72,6 +79,15 @@ async function main() {
       try {
         const response = await page.goto(BASE + route, { waitUntil: 'networkidle', timeout: 15000 });
         status = response ? response.status() : null;
+        if (route === '/') {
+          const summary = await page.locator('.featured__summary').textContent();
+          const expectedSummary = `${activeCount} ${activeCount === 1 ? 'active journal' : 'active journals'} · ${preparationCount} in preparation`;
+          if (summary?.trim() !== expectedSummary) throw new Error(`Incorrect homepage journal summary: ${summary}`);
+          const expected = programme.filter((j) => j.cover).map((j) => hasIssn(j)
+            ? `Active · ISSN ${j.issn?.trim() || j.eissn?.trim()}` : 'In preparation').sort();
+          const actual = (await page.locator('.marquee--covers .marquee__group:not([aria-hidden="true"]) .marquee__status').allTextContents()).map((label) => label.trim()).sort();
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Homepage journal status labels do not match the ISSN records');
+        }
         overflow = await page.evaluate(() => {
           const doc = document.documentElement;
           return doc.scrollWidth - doc.clientWidth;
