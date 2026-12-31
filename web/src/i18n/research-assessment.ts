@@ -132,7 +132,7 @@ const copy: Record<LocaleCode, ResearchAssessmentCopy> = {
     heroTitle: '评价成果本身，而非发表在哪里',
     heroLede: '全景學術集團有限公司是《旧金山科研评价宣言》（DORA）的签署机构。我们正在完善出版实践，在期刊指标之外，更加重视成果的质量、诚信、开放性与贡献。',
     scopeLabel: 'DORA 签署机构',
-    scopeText: '本公开声明适用于全景學術集團有限公司的期刊、图书、学术服务和编辑工作。',
+    scopeText: '本公开声明适用于全景學術集團有限公司的期刊、图书、学术服务和编辑工作。DORA 签署机构徽章并非认证标志。',
     scopeLink: '阅读承诺全文',
     navLabel: '本页内容',
     nav: { purpose: '目的与适用范围', principles: '我们的原则', indicators: '结合背景使用指标', publishing: '出版实践', implementation: '实施与检视' },
@@ -163,7 +163,7 @@ const copy: Record<LocaleCode, ResearchAssessmentCopy> = {
     metaDescription: '全景學術集團有限公司是 DORA 的簽署機構，並公開承諾實行負責任的研究評估。',
     heroEyebrow: '負責任的研究評估', heroTitle: '評估成果本身，而非發表在哪裡',
     heroLede: '全景學術集團有限公司是《舊金山研究評估宣言》（DORA）的簽署機構。我們正在完善出版實踐，在期刊指標之外，更加重視成果的質素、誠信、開放性與貢獻。',
-    scopeLabel: 'DORA 簽署機構', scopeText: '本公開聲明適用於全景學術集團有限公司的期刊、圖書、學術服務和編輯工作。', scopeLink: '閱讀承諾全文',
+    scopeLabel: 'DORA 簽署機構', scopeText: '本公開聲明適用於全景學術集團有限公司的期刊、圖書、學術服務和編輯工作。DORA 簽署機構徽章並非認證標誌。', scopeLink: '閱讀承諾全文',
     navLabel: '本頁內容', nav: { purpose: '目的與適用範圍', principles: '我們的原則', indicators: '結合背景使用指標', publishing: '出版實踐', implementation: '實施與檢視' },
     railLabel: '更完整的學術記錄', railStatement: '質素，不是附在期刊上的一個數字。', railMeta: 'DORA 簽署機構', railNote: '全景學術集團有限公司已簽署 DORA，並將持續檢視本頁所述的出版實踐。',
     sections: {
