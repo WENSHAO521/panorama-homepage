@@ -66,6 +66,8 @@ const ROUTES = [
   '/standards/doi-policy/',
   '/accessibility/',
   '/news/',
+  '/news/website-ui-update/',
+  '/news/dora-signatory-2026/',
   '/about/',
   '/about/contact/',
   '/about/governance/',
@@ -258,6 +260,14 @@ async function main() {
           const featuredDate = await page.locator('.np-mast time').textContent().catch(() => null);
           if (!mast?.includes('announcement source') || (featuredDate && !/^\s*\d{1,2} [A-Za-z]{3} \d{4}\s*$/.test(featuredDate))) {
             throw new Error('Announcement summary or British date format is incorrect');
+          }
+        }
+        if (route === '/news/website-ui-update/' || route === '/news/dora-signatory-2026/') {
+          const publicationDate = await page.locator('.ann-by time').textContent();
+          const expectedDate = route.includes('website-ui-update') ? '15 September 2026' : '19 September 2026';
+          if (publicationDate?.trim() !== expectedDate) throw new Error('Historical announcement date is not in British format');
+          if (route.includes('dora-signatory') && !(await page.locator('.ann-body').textContent())?.includes('organisational signatory')) {
+            throw new Error('DORA announcement should use British English');
           }
         }
         if (route === '/search/') {
