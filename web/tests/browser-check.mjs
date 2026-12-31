@@ -88,8 +88,8 @@ const ROUTES = [
   '/specimen/grid/',
 ];
 const CHINESE_ROUTES = ['zh-hans', 'zh-hant'].flatMap((locale) =>
-  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/books/', '/infrastructure/', '/standards/', '/standards/research-assessment/', '/search/',
-    ...['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'].map((imprint) => `/imprints/${imprint}/`)]
+  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/about/', '/about/contact/', '/about/partnerships/', '/books/', '/infrastructure/', '/standards/', '/standards/research-assessment/', '/search/',
+    ...['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'].flatMap((imprint) => [`/imprints/${imprint}/`, `/imprints/${imprint}/journals/`, `/imprints/${imprint}/research/`, `/imprints/${imprint}/for-authors/`, `/imprints/${imprint}/about/`])]
     .map((route) => `/${locale}${route}`));
 ROUTES.push(...CHINESE_ROUTES);
 const DEFAULT_WIDTHS = [390, 768, 1440];
@@ -105,7 +105,7 @@ async function main() {
 
   for (const route of ROUTES) {
     const chinese = route.match(/^\/(zh-hans|zh-hant)(\/.*)$/);
-    const widths = chinese ? [390, 1440] : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
+    const widths = chinese ? (/^\/imprints\/[^/]+\/(journals|research|for-authors|about)\/$/.test(chinese[2]) ? [390] : [390, 1440]) : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       // Fail a missing locator promptly rather than waiting for the CI job timeout.
@@ -169,11 +169,21 @@ async function main() {
           if (canonical === '/standards/' && !mainText?.includes(traditional ? '外部審稿人' : '外部审稿人')) throw new Error('Chinese external review distinction missing');
           if (canonical === '/standards/research-assessment/' &&
               (!mainText?.includes('POSI') || !mainText.includes(traditional ? '並非認證標誌' : '并非认证标志'))) throw new Error('Chinese research assessment disclosure missing');
-          const imprint = canonical.match(/^\/imprints\/([^/]+)\/$/)?.[1];
+          if (canonical === '/about/' && (!mainText?.includes('全景學術集團有限公司') ||
+              !mainText.includes(traditional ? '不具有獨立法人資格' : '不具有独立法人资格') ||
+              !mainText.includes(traditional ? '具體期刊的索引收錄' : '具体期刊的索引收录'))) throw new Error('Chinese Group overview distinctions missing');
+          if (canonical === '/about/partnerships/') {
+            const roles = await page.locator('.pt-cell__kind').allTextContents();
+            if (roles.length !== 6 || roles.filter((role) => role.trim() === (traditional ? '學術出版機構' : '学术出版机构')).length !== 3 ||
+                !mainText?.includes(traditional ? '授權代表簽署' : '授权代表签署')) throw new Error('Chinese relationship roles or agreement authority missing');
+          }
+          if (canonical === '/about/contact/' && !mainText?.includes(traditional ? '授權代表簽署' : '授权代表签署')) throw new Error('Chinese contact authority missing');
+          const imprint = canonical.match(/^\/imprints\/([^/]+)\/(?:journals\/)?$/)?.[1];
           if (imprint) {
             const titles = programme.filter((j) => j.imprint === imprint);
             if (await page.locator('[data-journal-status="active"]').count() !== titles.filter(hasIssn).length ||
                 await page.locator('[data-journal-status="preparation"]').count() !== titles.filter((j) => !hasIssn(j)).length) throw new Error('Chinese imprint status missing');
+            if (canonical.endsWith('/journals/') && await page.locator('[data-imprint-submit]').count() !== titles.filter((j) => hasIssn(j) && j.submissionUrl).length) throw new Error('Chinese imprint submission links differ from active titles');
           }
         }
         if (route === '/') {
