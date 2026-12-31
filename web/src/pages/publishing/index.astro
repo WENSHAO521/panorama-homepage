@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy, journalStatusSummary } from '@/i18n/journal-status';
 import { getContent } from '@/i18n/content';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
@@ -16,19 +17,20 @@ import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 const locale = Astro.currentLocale ?? 'en';
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 const copy = getPublishingCopy(locale);
-const english = locale === 'en';
-const programme = english ? getJournalProgramme() : getActiveJournals();
+const showProgramme = hasProgrammeStatus(locale);
+const statusCopy = getJournalStatusCopy(locale);
+const programme = showProgramme ? getJournalProgramme() : getActiveJournals();
 const activeCount = programme.filter(hasJournalIssn).length;
 const preparationCount = programme.length - activeCount;
 const imprints = getLocalizedImprints(getAllImprints(), locale).map((imprint) => {
-  const journals = english ? programme.filter((journal) => journal.imprint === imprint.slug) : getJournalsForImprint(imprint.slug, locale);
+  const journals = showProgramme ? programme.filter((journal) => journal.imprint === imprint.slug) : getJournalsForImprint(imprint.slug, locale);
   const active = journals.filter(hasJournalIssn).length;
   return { imprint, count: journals.length, active, preparation: journals.length - active };
 });
 
 // Route pictures: a fan of four journal covers, a shelf of current books, a drawn seal for standards.
 const fanCovers = getFeaturedJournals()
-  .filter((journal) => !english || hasJournalIssn(journal))
+  .filter((journal) => !showProgramme || hasJournalIssn(journal))
   .flatMap((j) => { const cover = getJournalCoverAsset(j.cover); return cover ? [cover] : []; })
   .slice(0, 4);
 const books = ['/images/books/bk2.jpg', '/images/books/bk1.jpg', '/images/books/bk5.jpg'];
@@ -128,10 +130,10 @@ const routes = copy.routes.map((route, index) => ({
               <th scope="row"><a href={localizePath(`/imprints/${imprint.slug}/`, locale)}><span class="pb-dot" aria-hidden="true"></span>{imprint.name}</a></th>
               <td>{imprint.scope}</td>
               <td class="pb-ledger__desc">{imprint.description}</td>
-              <td class:list={['is-num', 'pb-ledger__count', { 'pb-ledger__count--status': english }]} data-imprint-status={english ? imprint.slug : undefined}>
-                {english ? <>
-                  <span><strong>{active}</strong> active</span>
-                  <span><strong>{preparation}</strong> in preparation</span>
+              <td class:list={['is-num', 'pb-ledger__count', { 'pb-ledger__count--status': showProgramme }]} data-imprint-status={showProgramme ? imprint.slug : undefined}>
+                {showProgramme ? <>
+                  <span><strong>{active}</strong> {locale === 'en' ? 'active' : statusCopy.active}</span>
+                  <span><strong>{preparation}</strong> {locale === 'en' ? 'in preparation' : statusCopy.preparation}</span>
                 </> : count}
               </td>
             </tr>
@@ -140,7 +142,7 @@ const routes = copy.routes.map((route, index) => ({
       </table>
       <div class="pb-ledger__foot">
         <p>
-          {english ? <><span class="pb-ledger__summary"><strong>{activeCount}</strong> {activeCount === 1 ? 'active journal' : 'active journals'} · <strong>{preparationCount}</strong> in preparation</span>{'. '}</> : <><strong>{programme.length}</strong>{countJoin}{countForm(copy.activeJournals, programme.length, locale)}{sentenceBreak(locale)}</>}
+          {showProgramme ? <><span class="pb-ledger__summary">{journalStatusSummary(locale, activeCount, preparationCount, true)}</span>{sentenceBreak(locale)}</> : <><strong>{programme.length}</strong>{countJoin}{countForm(copy.activeJournals, programme.length, locale)}{sentenceBreak(locale)}</>}
           {copy.imprintsClosing}
         </p>
         <a class="rd-btn rd-btn--line" href={localizePath('/imprints/', locale)}>{copy.exploreAllImprints}</a>
