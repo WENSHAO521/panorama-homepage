@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, journalStatusSummary } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import imprintsData from '@/data/imprints.json';
@@ -18,7 +19,7 @@ const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' '
 
 // One ruled row per imprint: colour bar, name, scope, count and three covers.
 const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((imprint) => {
-  const journals = locale === 'en'
+  const journals = hasProgrammeStatus(locale)
     ? getHomepageJournals().filter((j) => j.imprint === imprint.slug).sort((a, b) =>
         Number(hasJournalIssn(b)) - Number(hasJournalIssn(a)) || a.title.localeCompare(b.title, 'en'))
     : getJournalsForImprint(imprint.slug, locale);
@@ -42,8 +43,8 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
             <span class="imprint-rows__bar" aria-hidden="true"></span>
             <span class="imprint-rows__name">{imprint.name}</span>
             <span class="imprint-rows__scope">{imprint.scope}</span>
-            <span class:list={['imprint-rows__count', { 'imprint-rows__count--status': locale === 'en' }]}>
-              {locale === 'en' ? `${active} active · ${preparation} in preparation` : `${count}${countJoin}${countForm(t('common.journals'), count, locale)}`}
+            <span class:list={['imprint-rows__count', { 'imprint-rows__count--status': hasProgrammeStatus(locale) }]}>
+              {hasProgrammeStatus(locale) ? journalStatusSummary(locale, active, preparation) : `${count}${countJoin}${countForm(t('common.journals'), count, locale)}`}
             </span>
             <span class="imprint-rows__covers" aria-hidden="true">
               {covers.map((cover) => <Image src={cover} alt="" width={96} height={136} loading="lazy" />)}
