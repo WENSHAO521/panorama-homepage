@@ -7,9 +7,7 @@ export function getAllJournals(): Journal[] {
   return journals;
 }
 
-/** Excludes `retired` records -- what the directory, search index, and imprint
- * journal lists all mean by "journals" unless a retired title is explicitly
- * being surfaced (e.g. GPPGR's own detail page). See docs/JOURNAL-DATA-AUDIT.md. */
+/** Legacy catalogue filter used by pages not yet migrated to ISSN-derived operational status. */
 export function getActiveJournals(): Journal[] {
   return journals.filter((j) => j.status === 'active');
 }
