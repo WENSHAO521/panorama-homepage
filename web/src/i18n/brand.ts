@@ -143,7 +143,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     versions: [
       { name: '标准版', use: '用于白色和米白色背景，请优先使用。' },
       { name: '反白版', use: '用于墨黑、藏青等深色背景或深色照片。' },
-      { name: '单色版', use: '用于无法还原青绿色与灰色的场合，如单色印刷、印章和压凹凸工艺。' },
+      { name: '单色版', use: '用于无法还原青绿色与灰色的场合，如单色印刷、印章和凹凸压印工艺。' },
     ],
     download: '下载',
     spaceOverline: '安全空间与尺寸',
