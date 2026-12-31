@@ -307,7 +307,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'بحوث في خدمة الشأن العام',
   },
   'home.researchLede': {
-    en: "Operating under its own charter, Panorama Research Institute supports interdisciplinary research, studies of scholarly publishing, journal indexing and evaluation, policy analysis and scholarly communication infrastructure.",
+    en: "Panorama Research Institute (PRI) was established by Panorama Scholarly Group. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.",
     'zh-hans': 'Panorama Research Institute 致力于跨学科研究、学术出版研究、期刊索引与评价、政策分析，以及全球学术交流基础设施建设。',
     'zh-hant': 'Panorama Research Institute 致力於跨學研究究、學術出版研究、期刊索引與評估、政策分析，以及全球學術交流基礎設施建設。',
     ja: 'Panorama Research Instituteは、学際研究、学術出版研究、学術誌の索引と評価、政策分析、そして世界の学術コミュニケーションを支える基盤づくりに取り組んでいます。',
