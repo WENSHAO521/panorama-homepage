@@ -14,6 +14,7 @@ export function organizationJsonLd() {
     '@type': 'Organization',
     name: site.name,
     legalName: site.legalName,
+    alternateName: [site.shortName, site.legalNameZh],
     url: site.url,
     logo: `${site.url}/brand/psg/logo.svg`,
     email: site.email,
