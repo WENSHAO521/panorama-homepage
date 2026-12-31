@@ -203,8 +203,8 @@ export interface DoraSignatoryCopy {
 const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   en: {
     title: 'Panorama Scholarly Group signs DORA',
-    description: 'Panorama Scholarly Group Ltd has signed the San Francisco Declaration on Research Assessment (DORA), reaffirming its commitment to responsible research assessment and the recognition of diverse scholarly contributions.',
-    intro: 'Panorama Scholarly Group Ltd is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
+    description: 'Panorama Scholarly Group Limited has signed the San Francisco Declaration on Research Assessment (DORA), reaffirming its commitment to responsible research assessment and the recognition of diverse scholarly contributions.',
+    intro: 'Panorama Scholarly Group Limited is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
     paragraphs: [
       'As an organizational signatory, we support responsible research assessment. Alongside appropriate qualitative and quantitative evidence, we will consider the quality, significance, openness, integrity, and broader contribution of scholarly work.',
       'This commitment will inform the development of editorial guidance, journal information, metadata, and public communications across the Group. It is not a certification or a guarantee of any particular editorial or research outcome; it records our public commitment to continuous improvement.',
@@ -226,8 +226,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   'zh-hans': {
     title: 'Panorama Scholarly Group 签署 DORA',
-    description: 'Panorama Scholarly Group Ltd 已签署《旧金山科研评价宣言》（DORA），重申对负责任科研评价的承诺，并认可多种形式的学术贡献。',
-    intro: 'Panorama Scholarly Group Ltd 欣然宣布，集团已签署《旧金山科研评价宣言》（DORA）。',
+    description: '全景學術集團有限公司 已签署《旧金山科研评价宣言》（DORA），重申对负责任科研评价的承诺，并认可多种形式的学术贡献。',
+    intro: '全景學術集團有限公司 欣然宣布，集团已签署《旧金山科研评价宣言》（DORA）。',
     paragraphs: [
       '作为签署机构，我们支持负责任的科研评价。我们将结合适当的定性与定量依据，综合考量学术成果的质量、意义、开放性、诚信及其更广泛的贡献。',
       '这一承诺将体现在集团编辑指南、期刊信息、元数据和对外传播的持续完善之中。签署宣言不等于获得认证，也不保证任何特定的编辑或研究结果；它是我们对持续改进作出的公开承诺。',
@@ -249,8 +249,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   'zh-hant': {
     title: 'Panorama Scholarly Group 簽署 DORA',
-    description: 'Panorama Scholarly Group Ltd 已簽署《舊金山研究評估宣言》（DORA），重申對負責任研究評估的承諾，並認可多種形式的學術貢獻。',
-    intro: 'Panorama Scholarly Group Ltd 欣然宣布，集團已簽署《舊金山研究評估宣言》（DORA）。',
+    description: '全景學術集團有限公司 已簽署《舊金山研究評估宣言》（DORA），重申對負責任研究評估的承諾，並認可多種形式的學術貢獻。',
+    intro: '全景學術集團有限公司 欣然宣布，集團已簽署《舊金山研究評估宣言》（DORA）。',
     paragraphs: [
       '作為簽署機構，我們支持負責任的研究評估。我們將結合適當的定性與定量依據，綜合考量學術成果的質素、意義、開放性、誠信及其更廣泛的貢獻。',
       '這一承諾將體現在集團編輯指引、期刊資訊、元資料和對外傳播的持續完善之中。簽署宣言不等於獲得認證，也不保證任何特定的編輯或研究結果；它是我們對持續改進作出的公開承諾。',
@@ -272,8 +272,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   ja: {
     title: 'Panorama Scholarly GroupがDORAに署名',
-    description: 'Panorama Scholarly Group Ltdは「研究評価に関するサンフランシスコ宣言」（DORA）に署名し、責任ある研究評価と多様な学術的貢献の尊重に取り組むことを改めて表明しました。',
-    intro: 'Panorama Scholarly Group Ltdは、このたび「研究評価に関するサンフランシスコ宣言」（DORA）に署名しましたので、お知らせします。',
+    description: 'Panorama Scholarly Group Limitedは「研究評価に関するサンフランシスコ宣言」（DORA）に署名し、責任ある研究評価と多様な学術的貢献の尊重に取り組むことを改めて表明しました。',
+    intro: 'Panorama Scholarly Group Limitedは、このたび「研究評価に関するサンフランシスコ宣言」（DORA）に署名しましたので、お知らせします。',
     paragraphs: [
       '署名機関として、責任ある研究評価を支持します。適切な質的・量的根拠とあわせて、学術成果の質、意義、開放性、誠実性、そしてより幅広い貢献を考慮します。',
       'この取り組みは、グループ全体の編集ガイドライン、各誌の情報、メタデータ、対外的な情報発信の整備に反映していきます。署名は認証ではなく、特定の編集上・研究上の結果を保証するものでもありません。継続的な改善に取り組むことを公に約束するものです。',
@@ -295,8 +295,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   ko: {
     title: 'Panorama Scholarly Group, DORA 서명',
-    description: 'Panorama Scholarly Group Ltd는 연구 평가에 관한 샌프란시스코 선언(DORA)에 서명하고, 책임 있는 연구 평가와 다양한 학술적 기여의 인정에 힘쓰겠다는 뜻을 다시 한번 밝혔습니다.',
-    intro: 'Panorama Scholarly Group Ltd가 연구 평가에 관한 샌프란시스코 선언(DORA)에 서명했음을 알려 드립니다.',
+    description: 'Panorama Scholarly Group Limited는 연구 평가에 관한 샌프란시스코 선언(DORA)에 서명하고, 책임 있는 연구 평가와 다양한 학술적 기여의 인정에 힘쓰겠다는 뜻을 다시 한번 밝혔습니다.',
+    intro: 'Panorama Scholarly Group Limited가 연구 평가에 관한 샌프란시스코 선언(DORA)에 서명했음을 알려 드립니다.',
     paragraphs: [
       '저희는 서명 기관으로서 책임 있는 연구 평가를 지지합니다. 적절한 정성적·정량적 근거와 더불어 학술 성과의 질, 의의, 개방성, 진실성, 폭넓은 기여를 함께 살피겠습니다.',
       '이 약속은 앞으로 그룹의 편집 지침, 학술지 정보, 메타데이터, 대외 커뮤니케이션을 다듬는 데 반영됩니다. 서명은 인증이 아니며 특정한 편집 결과나 연구 성과를 보장하지도 않습니다. 꾸준히 개선해 나가겠다는 공개적인 약속입니다.',
@@ -318,8 +318,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   de: {
     title: 'Panorama Scholarly Group unterzeichnet DORA',
-    description: 'Die Panorama Scholarly Group Ltd hat die San Francisco Declaration on Research Assessment (DORA) unterzeichnet und bekräftigt damit ihr Bekenntnis zu einer verantwortungsvollen Forschungsbewertung und zur Anerkennung vielfältiger wissenschaftlicher Beiträge.',
-    intro: 'Wir freuen uns, dass die Panorama Scholarly Group Ltd die San Francisco Declaration on Research Assessment (DORA) unterzeichnet hat.',
+    description: 'Die Panorama Scholarly Group Limited hat die San Francisco Declaration on Research Assessment (DORA) unterzeichnet und bekräftigt damit ihr Bekenntnis zu einer verantwortungsvollen Forschungsbewertung und zur Anerkennung vielfältiger wissenschaftlicher Beiträge.',
+    intro: 'Wir freuen uns, dass die Panorama Scholarly Group Limited die San Francisco Declaration on Research Assessment (DORA) unterzeichnet hat.',
     paragraphs: [
       'Als unterzeichnende Organisation treten wir für eine verantwortungsvolle Forschungsbewertung ein. Neben geeigneten qualitativen und quantitativen Nachweisen berücksichtigen wir Qualität, Bedeutung, Offenheit und Integrität wissenschaftlicher Arbeiten sowie ihren weiter reichenden Beitrag.',
       'Diese Verpflichtung fließt in die Weiterentwicklung unserer redaktionellen Leitlinien, der Informationen zu den Zeitschriften, der Metadaten und der öffentlichen Kommunikation in der gesamten Gruppe ein. Die Unterzeichnung ist weder eine Zertifizierung noch eine Garantie für bestimmte redaktionelle oder wissenschaftliche Ergebnisse. Sie steht für unser öffentliches Bekenntnis, uns stetig zu verbessern.',
@@ -341,8 +341,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   fr: {
     title: 'Panorama Scholarly Group signe la déclaration DORA',
-    description: 'Panorama Scholarly Group Ltd a signé la Déclaration de San Francisco sur l’évaluation de la recherche (DORA). Le groupe réaffirme ainsi son engagement en faveur d’une évaluation responsable de la recherche et de la reconnaissance de toutes les formes de contribution scientifique.',
-    intro: 'Panorama Scholarly Group Ltd est heureux d’annoncer qu’il a signé la Déclaration de San Francisco sur l’évaluation de la recherche (DORA).',
+    description: 'Panorama Scholarly Group Limited a signé la Déclaration de San Francisco sur l’évaluation de la recherche (DORA). Le groupe réaffirme ainsi son engagement en faveur d’une évaluation responsable de la recherche et de la reconnaissance de toutes les formes de contribution scientifique.',
+    intro: 'Panorama Scholarly Group Limited est heureux d’annoncer qu’il a signé la Déclaration de San Francisco sur l’évaluation de la recherche (DORA).',
     paragraphs: [
       'En tant qu’organisation signataire, nous soutenons une évaluation responsable de la recherche. À côté d’éléments qualitatifs et quantitatifs appropriés, nous prendrons en compte la qualité, la portée, l’ouverture et l’intégrité des travaux scientifiques, ainsi que leur contribution au sens large.',
       'Cet engagement guidera l’évolution des consignes éditoriales, des informations sur les revues, des métadonnées et de la communication publique dans l’ensemble du groupe. Il ne constitue ni une certification ni la garantie d’un résultat éditorial ou scientifique ; il exprime publiquement notre volonté de progresser en continu.',
@@ -364,8 +364,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   es: {
     title: 'Panorama Scholarly Group firma la declaración DORA',
-    description: 'Panorama Scholarly Group Ltd ha firmado la Declaración de San Francisco sobre la Evaluación de la Investigación (DORA). Reafirma así su compromiso con una evaluación responsable de la investigación y con el reconocimiento de contribuciones académicas de todo tipo.',
-    intro: 'Panorama Scholarly Group Ltd se complace en anunciar que ha firmado la Declaración de San Francisco sobre la Evaluación de la Investigación (DORA).',
+    description: 'Panorama Scholarly Group Limited ha firmado la Declaración de San Francisco sobre la Evaluación de la Investigación (DORA). Reafirma así su compromiso con una evaluación responsable de la investigación y con el reconocimiento de contribuciones académicas de todo tipo.',
+    intro: 'Panorama Scholarly Group Limited se complace en anunciar que ha firmado la Declaración de San Francisco sobre la Evaluación de la Investigación (DORA).',
     paragraphs: [
       'Como entidad firmante, apoyamos una evaluación responsable de la investigación. Junto con los datos cualitativos y cuantitativos que correspondan, tendremos en cuenta la calidad, la importancia, la apertura y la integridad de los trabajos académicos, así como su aportación en un sentido más amplio.',
       'Este compromiso orientará las directrices editoriales, la información de las revistas, los metadatos y la comunicación pública de todo el grupo. No es una certificación ni garantiza un resultado editorial o científico concreto: es la expresión pública de nuestra voluntad de mejorar de forma continua.',
@@ -387,8 +387,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   ru: {
     title: 'Panorama Scholarly Group подписала декларацию DORA',
-    description: 'Panorama Scholarly Group Ltd подписала Сан-Францисскую декларацию об оценке научных исследований (DORA). Тем самым группа подтвердила, что выступает за ответственную оценку исследований и признание научного вклада во всём его многообразии.',
-    intro: 'Panorama Scholarly Group Ltd рада сообщить, что подписала Сан-Францисскую декларацию об оценке научных исследований (DORA).',
+    description: 'Panorama Scholarly Group Limited подписала Сан-Францисскую декларацию об оценке научных исследований (DORA). Тем самым группа подтвердила, что выступает за ответственную оценку исследований и признание научного вклада во всём его многообразии.',
+    intro: 'Panorama Scholarly Group Limited рада сообщить, что подписала Сан-Францисскую декларацию об оценке научных исследований (DORA).',
     paragraphs: [
       'Как организация, подписавшая декларацию, мы поддерживаем ответственную оценку исследований. Опираясь на подходящие качественные и количественные данные, мы будем учитывать качество, значимость, открытость и добросовестность научных работ, а также их вклад в более широком смысле.',
       'Мы будем руководствоваться этим обязательством, когда готовим редакционные рекомендации, сведения о журналах, метаданные и публичные сообщения группы. Подписание декларации не является сертификацией и не гарантирует определённого редакционного или исследовательского результата; это публичное обязательство постоянно совершенствоваться.',
@@ -410,8 +410,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   ar: {
     title: 'Panorama Scholarly Group توقّع إعلان DORA',
-    description: 'وقّعت Panorama Scholarly Group Ltd إعلان سان فرانسيسكو بشأن تقييم البحوث (DORA)، مؤكدةً التزامها بالتقييم المسؤول للبحوث وتقدير الإسهامات العلمية على اختلاف أشكالها.',
-    intro: 'يسرّ Panorama Scholarly Group Ltd أن تعلن توقيعها إعلان سان فرانسيسكو بشأن تقييم البحوث (DORA).',
+    description: 'وقّعت Panorama Scholarly Group Limited إعلان سان فرانسيسكو بشأن تقييم البحوث (DORA)، مؤكدةً التزامها بالتقييم المسؤول للبحوث وتقدير الإسهامات العلمية على اختلاف أشكالها.',
+    intro: 'يسرّ Panorama Scholarly Group Limited أن تعلن توقيعها إعلان سان فرانسيسكو بشأن تقييم البحوث (DORA).',
     paragraphs: [
       'بصفتنا مؤسسة موقّعة، ندعم التقييم المسؤول للبحوث. وإلى جانب ما يناسب من أدلة نوعية وكمية، سنراعي جودة الأعمال العلمية وأهميتها وانفتاحها ونزاهتها، وإسهامها بمعناه الأوسع.',
       'سنسترشد بهذا الالتزام في إعداد الإرشادات التحريرية ومعلومات الدوريات والبيانات الوصفية وكل ما تنشره المجموعة للجمهور. ولا يُعدّ التوقيع شهادة اعتماد ولا ضمانًا لنتيجة تحريرية أو بحثية بعينها، بل هو تعهّد علني بالتحسين المستمر.',
