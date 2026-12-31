@@ -19,7 +19,7 @@ import type { Imprint } from '@/types';
 import { getNavigationLabels } from '@/i18n/navigation';
 import { getInfrastructureCopy } from '@/i18n/infrastructure';
 import { localizePath } from '@/i18n/utils';
-import { getJournalsForImprint } from '@/lib/content/imprints';
+import { getImprintJournalProgramme } from '@/lib/content/imprints';
 import { getFeaturedJournals } from '@/lib/content/journals';
 
 const imprints = imprintsData as Imprint[];
@@ -94,7 +94,7 @@ export const primaryNav: NavItem[] = [
           label: imprint.name,
           path: `/imprints/${imprint.slug}/`,
           accent: imprint.accent,
-          count: getJournalsForImprint(imprint.slug).length,
+          count: getImprintJournalProgramme(imprint.slug, 'en').length,
           description: {
             ridgeline: 'Technology, engineering, and applied AI',
             'health-nexus': 'Medicine, health, and population wellbeing',
@@ -249,6 +249,9 @@ function localizeItem(item: NavItem, locale: string): NavItem {
   return {
     ...item,
     label: labelMap[item.label] ?? item.label,
+    count: item.count !== undefined && item.path?.startsWith('/imprints/')
+      ? getImprintJournalProgramme(item.path.split('/')[2], locale).length
+      : item.count,
     path: item.path && !item.external ? localizePath(item.path, locale) : item.path,
     // Descriptions are intentionally omitted until their full translations
     // are reviewed; this prevents a localized menu from mixing languages.
