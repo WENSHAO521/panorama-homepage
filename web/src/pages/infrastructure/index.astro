@@ -97,15 +97,15 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
       </div>
     </section>
 
-    {locale === 'en' && (
+    {['en', 'zh-hans', 'zh-hant'].includes(locale) && (
       <section class="nf-intro nf-platforms" aria-labelledby="group-platforms-title">
         <div class="container-wide nf-intro__grid">
-          <h2 id="group-platforms-title">Group platforms</h2>
+          <h2 id="group-platforms-title">{locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : "Group platforms"}</h2>
           <div>
-            <p>These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page.</p>
-            <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers.</p>
-            <p><a href={externalSystems.profiles} target="_blank" rel="noopener noreferrer"><strong>Profiles</strong></a> — the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment.</p>
-            <p><a href={externalSystems.credentials} target="_blank" rel="noopener noreferrer"><strong>PSG Credentials</strong></a> — the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service.</p>
+            <p>{locale === 'zh-hans' ? "全景学术集团的专属平台各具功能，与本页列出的外部服务有所区别。" : locale === 'zh-hant' ? "全景學術集團的專屬平台各具功能，與本頁列出的外部服務有所區別。" : "These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page."}</p>
+            <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — {locale === 'zh-hans' ? "提供开放引文索引、期刊目录及期刊层面的引文分析。其收录及指标不构成独立认证，也不代表对个别研究人员的评价。" : locale === 'zh-hant' ? "提供開放引文索引、期刊目錄及期刊層面的引文分析。其收錄及指標不構成獨立認證，亦不代表對個別研究人員的評估。" : "an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers."}</p>
+            <p><a href={externalSystems.profiles} target="_blank" rel="noopener noreferrer"><strong>Profiles</strong></a> — {locale === 'zh-hans' ? "公开展示学术人员资料及所列角色的编辑名录，并非学历或雇佣关系核验服务。" : locale === 'zh-hant' ? "公開展示學術人員資料及所列角色的編輯名錄，並非學歷或僱傭關係核驗服務。" : "the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment."}</p>
+            <p><a href={externalSystems.credentials} target="_blank" rel="noopener noreferrer"><strong>PSG Credentials</strong></a> — {locale === 'zh-hans' ? "用于查询集团签发的任命、奖项、邀请及资助证明的状态，并非外部专业认证服务。" : locale === 'zh-hant' ? "用於查詢集團簽發的任命、獎項、邀請及資助證明的狀態，並非外部專業認證服務。" : "the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service."}</p>
           </div>
         </div>
       </section>
@@ -167,7 +167,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
         <ul class="nf-vault__stack" role="list">
           {preservationPartners.map((partner, index) => (
             <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <h3>{locale === 'en' && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name}</h3>
+              <h3>{['en', 'zh-hans', 'zh-hant'].includes(locale) && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name}</h3>
               <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
               <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.id === 'pkp' ? '/indexes/PKP-inverse.svg' : partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
             </a></li>

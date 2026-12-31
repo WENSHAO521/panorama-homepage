@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
@@ -11,14 +12,15 @@ import type { Imprint, Journal } from '@/types';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
-const english = (Astro.currentLocale ?? 'en') === 'en';
+const showProgramme = hasProgrammeStatus(Astro.currentLocale ?? 'en');
+const statusCopy = getJournalStatusCopy(Astro.currentLocale ?? 'en');
 const journals = sortImprintJournals('health-nexus', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('health-nexus', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital', 'ai', 'cancer', 'translational'] });
 const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
 ---
 <ImprintShell imprint={imprint} title="Health Nexus" description={tx('pageDescription')}>
-  <main>
+  <div>
     <section class="hx-top">
       <Image class="hx-top__img" src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
       <div class="im-wrap hx-top__grid">
@@ -48,7 +50,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
                 <div>
                   <p class="im-label">{tx(`journal.${journal.slug}.label`)}</p>
                   <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
-                  {english && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
+                  {showProgramme && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
                   <p class="hx-sum">{tx(`journal.${journal.slug}.summary`)}</p>
                 </div>
               </li>
@@ -78,7 +80,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
       </div>
     </section>
 
-    <ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} />
+    <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="hx-close">
       <div class="im-wrap hx-close__box im-dark">
@@ -90,7 +92,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </ImprintShell>
 <style>
   h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; }

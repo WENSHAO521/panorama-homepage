@@ -226,8 +226,8 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
   },
   'zh-hans': {
     title: 'Panorama Scholarly Group 签署 DORA',
-    description: '全景學術集團有限公司 已签署《旧金山科研评价宣言》（DORA），重申对负责任科研评价的承诺，并认可多种形式的学术贡献。',
-    intro: '全景學術集團有限公司 欣然宣布，集团已签署《旧金山科研评价宣言》（DORA）。',
+    description: '全景學術集團有限公司已作为机构签署方签署《旧金山科研评价宣言》（DORA），重申对负责任科研评价的承诺，并认可多种形式的学术贡献。',
+    intro: '全景學術集團有限公司宣布，集团已作为机构签署方签署《旧金山科研评价宣言》（DORA）。',
     paragraphs: [
       '作为签署机构，我们支持负责任的科研评价。我们将结合适当的定性与定量依据，综合考量学术成果的质量、意义、开放性、诚信及其更广泛的贡献。',
       '这一承诺将体现在集团编辑指南、期刊信息、元数据和对外传播的持续完善之中。签署宣言不等于获得认证，也不保证任何特定的编辑或研究结果；它是我们对持续改进作出的公开承诺。',
@@ -245,12 +245,12 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
       { label: '查看 DORA 签署名单', href: signersUrl },
       { label: 'DORA 徽章使用说明', href: badgesUrl },
     ],
-    closing: 'DORA 宣言及面向签署方的官方资料见下方链接。欢迎就如何实现公平、透明、负责任的科研评价与我们继续交流。',
+    closing: 'DORA 宣言及面向签署机构的官方资料见相关链接。欢迎就如何实现公平、透明、负责任的科研评价与我们继续交流。',
   },
   'zh-hant': {
     title: 'Panorama Scholarly Group 簽署 DORA',
-    description: '全景學術集團有限公司 已簽署《舊金山研究評估宣言》（DORA），重申對負責任研究評估的承諾，並認可多種形式的學術貢獻。',
-    intro: '全景學術集團有限公司 欣然宣布，集團已簽署《舊金山研究評估宣言》（DORA）。',
+    description: '全景學術集團有限公司已作為機構簽署方簽署《舊金山研究評估宣言》（DORA），重申對負責任研究評估的承諾，並認可多種形式的學術貢獻。',
+    intro: '全景學術集團有限公司宣布，集團已作為機構簽署方簽署《舊金山研究評估宣言》（DORA）。',
     paragraphs: [
       '作為簽署機構，我們支持負責任的研究評估。我們將結合適當的定性與定量依據，綜合考量學術成果的質素、意義、開放性、誠信及其更廣泛的貢獻。',
       '這一承諾將體現在集團編輯指引、期刊資訊、元資料和對外傳播的持續完善之中。簽署宣言不等於獲得認證，也不保證任何特定的編輯或研究結果；它是我們對持續改進作出的公開承諾。',
@@ -268,7 +268,7 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
       { label: '查看 DORA 簽署名單', href: signersUrl },
       { label: 'DORA 徽章使用說明', href: badgesUrl },
     ],
-    closing: 'DORA 宣言及面向簽署方的官方資料見下方連結。歡迎就如何實現公平、透明、負責任的研究評估與我們繼續交流。',
+    closing: 'DORA 宣言及面向簽署機構的官方資料見相關連結。歡迎就如何實現公平、透明、負責任的研究評估與我們繼續交流。',
   },
   ja: {
     title: 'Panorama Scholarly GroupがDORAに署名',

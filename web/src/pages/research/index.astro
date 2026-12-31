@@ -61,7 +61,7 @@ const areaIcons: IconName[] = copy.areas.length === 7
       <p class="rd-eyebrow">{copy.independentOverline}</p>
       <blockquote><p class="display-prose">{copy.statement}</p></blockquote>
       <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-      {locale === 'en' && <p class="rs-charter"><a href={`${externalSystems.research}/charter/`} target="_blank" rel="noopener noreferrer">Read the Institute Charter <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
+      {['en', 'zh-hans', 'zh-hant'].includes(locale) && <p class="rs-charter"><a href={`${externalSystems.research}${locale === 'zh-hans' ? '/zh-cn/charter/' : '/charter/'}`} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : 'Read the Institute Charter'} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
     </div>
   </section>
 
@@ -74,7 +74,7 @@ const areaIcons: IconName[] = copy.areas.length === 7
         </div>
         <p>{copy.areasIntro}</p>
       </header>
-      <div class:list={["rs-areas__grid", { "rs-areas__grid--seven": locale === "en" }]}>
+      <div class:list={["rs-areas__grid", { "rs-areas__grid--seven": copy.areas.length === 7 }]}>
         {copy.areas.map((area, index) => (
           <article class="rs-area">
             <span class="rs-area__icon"><Icon name={areaIcons[index]} size="2.75rem" stroke={1.1} /></span>

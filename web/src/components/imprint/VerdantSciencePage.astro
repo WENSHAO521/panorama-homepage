@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
@@ -11,14 +12,15 @@ import type { Imprint, Journal } from '@/types';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
-const english = (Astro.currentLocale ?? 'en') === 'en';
+const showProgramme = hasProgrammeStatus(Astro.currentLocale ?? 'en');
+const statusCopy = getJournalStatusCopy(Astro.currentLocale ?? 'en');
 const journals = sortImprintJournals('verdant-science', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('verdant-science', Astro.currentLocale ?? 'en');
 const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land', 'rural', 'health'] });
 const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
 ---
 <ImprintShell imprint={imprint} title="Verdant Science" description={tx('pageDescription')}>
-  <main>
+  <div>
     <section class="vd-top im-wrap">
       <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
       <div>
@@ -41,7 +43,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
               <a class="im-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 600]} sizes="(max-width: 48rem) 45vw, 290px" loading="eager" />}</a>
               <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
               <p>{tx(`journal.${journal.slug}.label`)}</p>
-              {english && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
+              {showProgramme && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
             </li>
           );
         })}
@@ -62,7 +64,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
       </ul>
     </section>
 
-    <ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} />
+    <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="im-tint im-sec">
       <div class="im-wrap vd-close">
@@ -76,7 +78,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </ImprintShell>
 <style>
   .vd-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
