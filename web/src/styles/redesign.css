@@ -1,6 +1,17 @@
+/* Icons. Icon.astro draws inline ones; these masks are the same drawings for marks that
+   come from ::after. Paths match lib/icons/icons.ts. */
+:root {
+  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5'/%3E%3C/svg%3E");
+  --icon-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8.5 7H17v8.5'/%3E%3C/svg%3E");
+  --icon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+.icon { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
 /* Shared pieces of the 2026-12 redesign: one button pair, one eyebrow, one arrow link. */
 .rd-eyebrow { margin: 0; color: var(--text-accent); font: 600 0.8125rem/1.4 var(--font-body); }
-.rd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding-inline: 1.4rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); text-decoration: none; background: var(--brand-primary); border: 1px solid var(--brand-primary); border-radius: var(--p-radius-button); transition: background var(--p-duration-base), border-color var(--p-duration-base), transform var(--p-duration-fast); }
+.rd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding-inline: 1.4rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); text-decoration: none; background: var(--brand-primary); border: 1px solid var(--brand-primary); border-radius: var(--p-radius-button); transition: background var(--p-duration-base), border-color var(--p-duration-base), transform var(--p-duration-fast); }
 .rd-btn:hover { background: var(--brand-primary-hover); }
 .rd-btn:active { transform: translateY(1px); }
 .rd-btn--line { color: var(--text-primary); background: transparent; border-color: var(--border-strong); }
@@ -11,8 +22,8 @@
 .rd-btn--ghost:hover { background: transparent; border-color: #fff; }
 .rd-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .rd-go { color: var(--text-accent); font: 500 0.875rem var(--font-body); text-decoration: none; }
-.rd-go::after { content: '→'; display: inline-block; margin-inline-start: 0.4rem; transition: transform var(--p-duration-base); }
-.rd-go--out::after { content: '↗'; }
+.rd-go::after { content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; display: inline-block; vertical-align: -0.125em; margin-inline-start: 0.4rem; transition: transform var(--p-duration-base); }
+.rd-go--out::after { mask-image: var(--icon-out); }
 .rd-go:dir(rtl)::after { transform: scaleX(-1); }
 .rd-go:hover::after { transform: translateX(3px); }
 .rd-h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.75rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }

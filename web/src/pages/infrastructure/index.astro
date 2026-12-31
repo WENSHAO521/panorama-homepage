@@ -11,6 +11,7 @@ import { localizePath } from '@/i18n/utils';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import { getDoiPolicyCopy } from '@/i18n/doi-policy';
 import { externalSystems } from '@/data/site';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getInfrastructureCopy(locale);
@@ -185,7 +186,7 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
               <span class="nf-ids__mark"><Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[120, 180, 240]} sizes="112px" loading="lazy" /></span>
               <h3>{partner.name}</h3>
               <span class="nf-ids__detail">{copy.identifierDetails[partner.id as keyof typeof copy.identifierDetails]}</span>
-              <span class="nf-ids__go" aria-hidden="true">↗</span>
+              <span class="nf-ids__go" aria-hidden="true"><Icon name="out" /></span>
             </a></li>
           ))}
           {libraryPartner && (

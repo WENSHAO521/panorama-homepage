@@ -14,6 +14,7 @@ import type { ImprintSlug } from '@/i18n/imprints';
 import { getImprintBySlug, getImprintJournalProgramme } from '@/lib/content/imprints';
 import { hasJournalIssn } from '@/lib/content/journals';
 import { getImprintCopy, imprintContent, sortImprintJournals, type ImprintSection } from '@/lib/content/imprint-routes';
+import Icon from '@/components/ui/Icon.astro';
 
 /*
   The four inside pages of an imprint site. Each has its own composition:
@@ -187,7 +188,7 @@ const { fields, position, principles } = content.research;
               <h2>{tx('section.authors.submitKicker')}</h2>
               <ul role="list">
                 {submissionJournals.map((journal) => (
-                  <li><a data-imprint-author-submit={showProgramme ? journal.slug : undefined} href={journal.submissionUrl ?? journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('openSubmission')}: ${journal.title} ${newTab}`}><span>{journal.title}</span><i aria-hidden="true">↗</i></a></li>
+                  <li><a data-imprint-author-submit={showProgramme ? journal.slug : undefined} href={journal.submissionUrl ?? journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('openSubmission')}: ${journal.title} ${newTab}`}><span>{journal.title}</span><i aria-hidden="true"><Icon name="out" /></i></a></li>
                 ))}
               </ul>
               {showProgramme && <p class="im-text">{statusCopy.beforeLink}<a href={href('journals/')}>{statusCopy.link}</a>{statusCopy.afterLink}</p>}
@@ -314,7 +315,7 @@ const { fields, position, principles } = content.research;
   .ah__desk a, .at li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding-block: 0.625rem; color: inherit; font: 500 1rem/1.35 var(--font-body); text-decoration: none; border-top: 1px solid rgb(255 255 255 / 0.22); transition: padding var(--p-duration-base) var(--p-ease-standard); }
   .ah__desk a:hover, .at li a:hover { padding-inline-start: 0.5rem; }
   .ah__desk i, .at li a::after { color: color-mix(in srgb, var(--imprint-secondary-light) 78%, #fff); font-style: normal; }
-  .at li a::after { content: '→'; }
+  .at li a::after { flex: none; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; }
   .at li a:dir(rtl)::after { scale: -1 1; }
   .as { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
   .as li { position: relative; padding-top: 4rem; }

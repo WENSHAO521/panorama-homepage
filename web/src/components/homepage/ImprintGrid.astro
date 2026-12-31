@@ -11,6 +11,7 @@ import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
@@ -33,7 +34,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   <div class="container-wide">
     <div class="imprint-rows__head">
       <h2 id="imprint-rows-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
-      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')} <span aria-hidden="true">→</span></a>
+      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
     </div>
 
     <ul class="imprint-rows__list" role="list">

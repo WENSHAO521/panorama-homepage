@@ -1,0 +1,16 @@
+---
+// One icon from lib/icons/icons.ts, in the text colour around it. Always
+// decorative: the link or button it sits in carries the name.
+import { icons, type IconName } from '@/lib/icons/icons';
+
+interface Props {
+  name: IconName;
+  /** Any CSS length. Defaults to the size of the surrounding text. */
+  size?: string;
+  /** Line weight on the 24-unit grid. Small icons need a heavier one. */
+  stroke?: number;
+  class?: string;
+}
+const { name, size, stroke = 2, class: className } = Astro.props;
+---
+<svg class:list={['icon', className]} viewBox="0 0 24 24" width="16" height="16" style={size && `width:${size};height:${size}`} stroke-width={stroke} aria-hidden="true" focusable="false" set:html={icons[name]} />

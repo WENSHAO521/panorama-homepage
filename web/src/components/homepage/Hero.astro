@@ -4,6 +4,8 @@ import { getContent } from '@/i18n/content';
 import { getNavigationLabels } from '@/i18n/navigation';
 import { localizePath } from '@/i18n/utils';
 import { getAllImprints } from '@/lib/content/imprints';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/lib/icons/icons';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
@@ -21,10 +23,10 @@ const spines = getAllImprints().slice(0, 5).map((imprint, index) => ({
   delay: index * 90,
 }));
 
-const audiences = [
-  { title: t('home.audAuthor'), text: t('home.audAuthorText'), href: localizePath('/journals/', locale) },
-  { title: t('home.audReader'), text: t('home.audReaderText'), href: localizePath('/journals/', locale) },
-  { title: t('home.audLibrarian'), text: t('home.audLibrarianText'), href: localizePath('/infrastructure/', locale) },
+const audiences: { icon: IconName; title: string; text: string; href: string }[] = [
+  { icon: 'pen', title: t('home.audAuthor'), text: t('home.audAuthorText'), href: localizePath('/journals/', locale) },
+  { icon: 'book', title: t('home.audReader'), text: t('home.audReaderText'), href: localizePath('/journals/', locale) },
+  { icon: 'shelf', title: t('home.audLibrarian'), text: t('home.audLibrarianText'), href: localizePath('/infrastructure/', locale) },
 ];
 ---
 
@@ -37,7 +39,7 @@ const audiences = [
 
       <form action={localizePath('/search/', locale)} method="get" role="search" class="hero__form">
         <label for="hero-search" class="visually-hidden">{t('home.searchLabel')}</label>
-        <svg viewBox="0 0 18 18" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M12.5 12.5 16 16" /></svg>
+        <Icon name="search" size="1.25rem" stroke={1.75} />
         <input id="hero-search" name="q" type="search" placeholder={t('home.searchLabel')} autocomplete="off" />
         <button type="submit" class="hero__submit">{nav.search}</button>
       </form>
@@ -45,7 +47,8 @@ const audiences = [
       <nav class="hero__audiences" aria-label={t('home.audienceLabel')}>
         {audiences.map((audience) => (
           <a href={audience.href}>
-            <strong>{audience.title} <span class="hero__arrow" aria-hidden="true">→</span></strong>
+            <i class="hero__icon"><Icon name={audience.icon} size="1.5rem" stroke={1.5} /></i>
+            <strong>{audience.title} <span class="hero__arrow" aria-hidden="true"><Icon name="arrow" /></span></strong>
             <span>{audience.text}</span>
           </a>
         ))}
@@ -175,6 +178,7 @@ const audiences = [
     border-inline-end: var(--p-border-hairline) solid var(--border-subtle);
   }
   .hero__audiences a:last-child { border: 0; margin: 0; }
+  .hero__icon { display: block; margin-block-end: 0.25rem; margin-inline-start: -0.1875rem; color: var(--text-accent); line-height: 0; }
   .hero__audiences strong { font: 600 0.9375rem/1.35 var(--font-sans); transition: color var(--p-duration-base); }
   .hero__audiences span:not(.hero__arrow) { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.45; }
   .hero__arrow { display: inline-block; transition: transform var(--p-duration-base) var(--p-ease-standard); }

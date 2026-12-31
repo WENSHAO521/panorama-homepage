@@ -6,6 +6,7 @@ import { getAnnouncements } from '@/data/announcements';
 import { getContent } from '@/i18n/content';
 import { getNewsCopy } from '@/i18n/utility';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
@@ -42,7 +43,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
           <h2 id="home-articles-title"><PhraseText text={t('home.selectedArticles')} locale={locale} /></h2>
           <p>{t('home.selectedArticlesLede')}</p>
         </div>
-        <a class="home-latest__more" href={localizePath('/journals/', locale)}>{t('common.browseJournals')} <span aria-hidden="true">→</span></a>
+        <a class="home-latest__more" href={localizePath('/journals/', locale)}>{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
       </div>
       <ol class="home-latest__list" role="list">
         {articles.map((article) => (
@@ -78,7 +79,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
           </li>
         ))}
       </ol>
-      <a class="home-latest__more" href={localizePath('/news/', locale)}>{t('common.viewAllAnnouncements')} <span aria-hidden="true">→</span></a>
+      <a class="home-latest__more" href={localizePath('/news/', locale)}>{t('common.viewAllAnnouncements')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
     </aside>
   </div>
 </section>

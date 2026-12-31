@@ -13,6 +13,7 @@ import { countForm, sentenceBreak } from '@/i18n/plural';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { localizePath } from '@/i18n/utils';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
@@ -90,7 +91,7 @@ const routes = copy.routes.map((route, index) => ({
             <span class="pb-route__text">
               <h3>{route.title}</h3>
               <p>{route.description}</p>
-              <span class="pb-route__link">{route.label} <b aria-hidden="true">{route.external ? '↗' : '→'}</b></span>
+              <span class="pb-route__link">{route.label} <b aria-hidden="true"><Icon name={route.external ? 'out' : 'arrow'} /></b></span>
               {route.external && <span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span>}
             </span>
             <span class="pb-route__art" aria-hidden="true">
@@ -188,7 +189,8 @@ const routes = copy.routes.map((route, index) => ({
   .pb-route p { max-width: 34em; margin: 0.5rem 0 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
   .pb-route__link { display: inline-block; margin-top: 0.875rem; font: 600 0.875rem var(--font-body); }
   .pb-route__link b { display: inline-block; transition: transform var(--p-duration-base); }
-  .pb-route:hover .pb-route__link b { transform: translateX(4px); }
+  .pb-route__link b:dir(rtl) { transform: scaleX(-1); }
+  .pb-route:hover .pb-route__link b:dir(ltr) { transform: translateX(4px); }
   /* Side by side, never overlapping: every cover shows whole. */
   .pb-fan, .pb-shelf { display: flex; align-items: flex-end; justify-content: flex-end; gap: 0.75rem; }
   .pb-fan :global(img), .pb-shelf img { flex: 0 1 5rem; min-width: 0; width: 5rem; height: auto; box-shadow: 0 6px 18px -4px rgb(0 0 0 / 0.22); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }

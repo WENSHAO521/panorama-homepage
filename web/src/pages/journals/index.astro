@@ -11,6 +11,7 @@ import { countForm } from '@/i18n/plural';
 import { imprintText, type ImprintSlug } from '@/i18n/imprints';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
@@ -55,7 +56,7 @@ const entries = groups.flatMap(({ imprint, journals }) =>
     <div class="jd-bar">
       <div class="container-wide jd-bar__row">
         <label class="jd-search">
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12.8 12.8L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          <Icon name="search" size="1.125rem" stroke={1.75} />
           <span class="visually-hidden">{t('journals.searchPlaceholder')}</span>
           <input type="search" placeholder={t('journals.searchPlaceholder')} data-journal-search autocomplete="off" />
         </label>

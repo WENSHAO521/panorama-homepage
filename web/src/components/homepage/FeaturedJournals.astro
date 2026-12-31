@@ -12,6 +12,7 @@ import atriLogo from '@/assets/partners/asia-technology-research-institute-logo.
 import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
 import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
 import taoistLogo from '@/assets/partners/taoist-association-korea-logo.png';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
@@ -61,7 +62,7 @@ const logos = [
       <p class="featured__lede">{t('home.featuredLede')}</p>
       {hasProgrammeStatus(locale) && <p class="featured__summary">{journalStatusSummary(locale, activeCount, preparationCount, true)}</p>}
     </div>
-    <a href={localizePath('/journals/', locale)} class="featured__link">{t('common.browseJournals')} <span aria-hidden="true">→</span></a>
+    <a href={localizePath('/journals/', locale)} class="featured__link">{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
   </div>
 
   <div class="marquee marquee--covers" dir="ltr">
