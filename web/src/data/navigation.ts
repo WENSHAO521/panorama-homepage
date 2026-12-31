@@ -44,10 +44,10 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
   infrastructure: {
     label: 'Infrastructure',
     items: [
-      { label: 'DOI registration', path: '/infrastructure/#doi', description: 'Crossref registration under prefix 10.63802' },
-      { label: 'Discovery and indexing', path: '/infrastructure/#discovery', description: 'Indexes and discovery services that list our journals' },
-      { label: 'Preservation', path: '/infrastructure/#preservation', description: 'CLOCKSS, LOCKSS, and PKP preservation networks' },
-      { label: 'Identifiers', path: '/infrastructure/#identifiers', description: 'ISSN, ISNI, and national library records' },
+      { label: 'DOI registration', path: '/infrastructure/#doi', description: 'Crossref and Zenodo DOI routes' },
+      { label: 'Discovery and indexing', path: '/infrastructure/#discovery', description: 'External discovery and indexing services; coverage varies by title' },
+      { label: 'Preservation', path: '/infrastructure/#preservation', description: 'Digital preservation networks and repository deposits' },
+      { label: 'Identifiers', path: '/infrastructure/#identifiers', description: 'Serial, name and bibliographic identifiers' },
     ],
   },
   standards: {
@@ -77,9 +77,9 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
 const sectionChildren = (key: SectionKey) => sectionNav[key].items.slice(key === 'infrastructure' ? 0 : 1);
 
 const independentPlatforms: NavItem[] = [
-  { label: 'POSI', path: externalSystems.posi, external: true, description: 'Open indexing, lifecycle ratings, and citation analytics' },
-  { label: 'Profiles', path: externalSystems.profiles, external: true, description: 'Public profiles for editors, reviewers, and contributors' },
-  { label: 'Credentials', path: externalSystems.credentials, external: true, description: 'Verification for editorial and reviewer credentials' },
+  { label: 'POSI', path: externalSystems.posi, external: true, description: 'Open citation index, journal directory and journal-level indicators' },
+  { label: 'Profiles', path: externalSystems.profiles, external: true, description: 'Public editorial directory and scholarly profiles' },
+  { label: 'Credentials', path: externalSystems.credentials, external: true, description: 'Verification of Group-issued certificates' },
 ];
 
 export const primaryNav: NavItem[] = [
