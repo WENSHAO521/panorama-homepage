@@ -19,7 +19,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'Panorama Scholarly Group',
   },
   'home.metaDescription': {
-    en: 'Panorama Scholarly Group is an independent scholarly publishing, research, and infrastructure organisation operating five editorial imprints and 24 peer-reviewed journals.',
+    en: "Panorama Scholarly Group brings together scholarly publishing, research and scholarly infrastructure across five publishing imprints.",
     'zh-hans': 'Panorama Scholarly Group 是一家独立的学术机构，从事学术出版、研究与基础设施建设，旗下有五个出版品牌、24 种同行评议期刊。',
     'zh-hant': 'Panorama Scholarly Group 是一家獨立的學術機構，從事學術出版、研究與基礎設施建設，旗下有五個出版品牌、24 種同行評審期刊。',
     ja: 'Panorama Scholarly Groupは、5つの出版ブランドと24誌の査読付き学術誌を擁し、学術出版、研究、学術基盤の整備に取り組む独立した組織です。',
@@ -67,7 +67,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'نوسّع آفاق المعرفة.',
   },
   'home.heroLede': {
-    en: 'We publish journals, books, and scholarly works that connect rigorous research with the questions shaping our world.',
+    en: "We publish journals, books and other scholarly works that connect rigorous research with the questions shaping our world.",
     'zh-hans': '我们出版期刊、图书及其他学术成果，以严谨的研究回应时代的重要问题。',
     'zh-hant': '我們出版期刊、圖書及其他學術成果，以嚴謹的研究回應時代的重要問題。',
     ja: '厳密な研究を、いまの世界を形づくる問いへとつなぐ学術誌、書籍、学術成果を刊行しています。',
@@ -199,7 +199,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'جميع علامات النشر',
   },
   'home.featuredJournals': {
-    en: 'Featured journals',
+    en: "Our journals",
     'zh-hans': '重点期刊',
     'zh-hant': '重點期刊',
     ja: '注目の学術誌',
@@ -211,7 +211,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'دوريات مختارة',
   },
   'home.featuredLede': {
-    en: 'Discover research across our imprints.',
+    en: "Explore our journal programme across five publishing imprints.",
     'zh-hans': '浏览各出版品牌的研究成果。',
     'zh-hant': '瀏覽各出版品牌的研究成果。',
     ja: '各出版ブランドの研究をご紹介します。',
@@ -283,7 +283,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'الفلسفة والثقافة والحوار العالمي.',
   },
   'home.researchOverline': {
-    en: 'A research institute within Panorama Scholarly Group',
+    en: "The Group’s research division",
     'zh-hans': 'Panorama Scholarly Group 旗下的研究机构',
     'zh-hant': 'Panorama Scholarly Group 旗下的研究機構',
     ja: 'Panorama Scholarly Groupの研究機関',
@@ -307,7 +307,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'بحوث في خدمة الشأن العام',
   },
   'home.researchLede': {
-    en: 'Panorama Research Institute supports interdisciplinary research, scholarly publishing studies, journal indexing and evaluation, policy analysis, and global scholarly communication infrastructure.',
+    en: "Operating under its own charter, Panorama Research Institute supports interdisciplinary research, studies of scholarly publishing, journal indexing and evaluation, policy analysis and scholarly communication infrastructure.",
     'zh-hans': 'Panorama Research Institute 致力于跨学科研究、学术出版研究、期刊索引与评价、政策分析，以及全球学术交流基础设施建设。',
     'zh-hant': 'Panorama Research Institute 致力於跨學研究究、學術出版研究、期刊索引與評估、政策分析，以及全球學術交流基礎設施建設。',
     ja: 'Panorama Research Instituteは、学際研究、学術出版研究、学術誌の索引と評価、政策分析、そして世界の学術コミュニケーションを支える基盤づくりに取り組んでいます。',
@@ -355,7 +355,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'مقالات مختارة',
   },
   'home.selectedArticlesLede': {
-    en: 'Recent research from the Panorama journal network.',
+    en: "Recent research published in Panorama journals.",
     'zh-hans': 'Panorama 旗下期刊的最新研究。',
     'zh-hant': 'Panorama 旗下期刊的最新研究。',
     ja: 'Panoramaの学術誌に掲載された最新の研究。',
@@ -415,7 +415,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'معايير يقوم عليها عملنا',
   },
   'home.standardsLede': {
-    en: 'These commitments govern how PSG operates day to day. They are not marketing claims.',
+    en: "These commitments guide our editorial, publishing and research practices.",
     'zh-hans': '这些承诺是 PSG 日常运作的准则，而非宣传口号。',
     'zh-hant': '這些承諾是 PSG 日常運作的準則，而非宣傳口號。',
     ja: 'ここに掲げる約束は、PSGの日々の運営の指針です。宣伝文句ではありません。',
@@ -844,7 +844,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'أنا مؤلف',
   },
   'home.audAuthorText': {
-    en: 'Submit your research',
+    en: "Find a journal",
     'zh-hans': '提交您的研究',
     'zh-hant': '提交您的研究',
     ja: '論文を投稿する',
@@ -868,7 +868,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'أنا قارئ',
   },
   'home.audReaderText': {
-    en: 'Browse open access journals',
+    en: "Browse open access journals",
     'zh-hans': '浏览开放获取期刊',
     'zh-hant': '瀏覽開放取用期刊',
     ja: 'オープンアクセス誌を見る',
@@ -892,7 +892,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'أنا أمين مكتبة',
   },
   'home.audLibrarianText': {
-    en: 'Indexing, DOIs and preservation',
+    en: "Discovery, identifiers and preservation",
     'zh-hans': '收录、DOI 与长期保存',
     'zh-hant': '收錄、DOI 與長期保存',
     ja: '索引・DOI・長期保存',
@@ -952,7 +952,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'طباعة الصفحة',
   },
   'home.partnersLabel': {
-    en: 'Partners and services we work with',
+    en: "Scholarly partners and infrastructure services",
     'zh-hans': '合作伙伴与服务机构',
     'zh-hant': '合作夥伴與服務機構',
     ja: 'パートナーと連携サービス',
