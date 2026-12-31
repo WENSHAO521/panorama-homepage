@@ -60,6 +60,11 @@ const ROUTES = [
   '/infrastructure/',
   '/standards/',
   '/standards/ethics/',
+  '/standards/editorial/',
+  '/standards/open-access/',
+  '/standards/research-assessment/',
+  '/standards/doi-policy/',
+  '/accessibility/',
   '/news/',
   '/about/',
   '/about/contact/',
@@ -208,6 +213,21 @@ async function main() {
               !preservation.includes('not equivalent to full-journal preservation') ||
               JSON.stringify(platforms) !== JSON.stringify(expectedPlatforms)) {
             throw new Error('Infrastructure claims or platform links do not match the reviewed English copy');
+          }
+        }
+        const reviewedPolicyText = {
+          '/standards/': ['appoint external reviewers where required', 'organisational signatory to DORA'],
+          '/standards/editorial/': ['Distinguish editorial review from external peer review', 'does not necessarily require its own DOI', 'does not constitute membership'],
+          '/standards/ethics/': ['do not imply COPE membership', 'The original publication remains identifiable'],
+          '/standards/open-access/': ['not necessarily open access', 'copyright exceptions and limitations remain unaffected'],
+          '/standards/research-assessment/': ['Panorama Scholarly Group Limited is an organisational signatory', 'Panorama Open Scholarly Index (POSI)', 'not a regulator or accreditation body'],
+          '/standards/doi-policy/': ['A separate DOI is not automatically required', 'article processing charge (APC)'],
+          '/accessibility/': ['Level AA is our design target, not a claim of full conformance'],
+        };
+        if (reviewedPolicyText[route]) {
+          const policyText = await page.locator('main').textContent();
+          if (reviewedPolicyText[route].some((phrase) => !policyText?.includes(phrase))) {
+            throw new Error(`Missing reviewed English policy clarification: ${route}`);
           }
         }
         overflow = await page.evaluate(() => {
