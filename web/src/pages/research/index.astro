@@ -60,6 +60,7 @@ const areaIcons = [
       <p class="rd-eyebrow">{copy.independentOverline}</p>
       <blockquote><p class="display-prose">{copy.statement}</p></blockquote>
       <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+      {locale === 'en' && <p class="rs-charter"><a href={`${externalSystems.research}/charter/`} target="_blank" rel="noopener noreferrer">Read the Institute Charter <span aria-hidden="true">↗</span><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
     </div>
   </section>
 
@@ -72,7 +73,7 @@ const areaIcons = [
         </div>
         <p>{copy.areasIntro}</p>
       </header>
-      <div class="rs-areas__grid">
+      <div class:list={["rs-areas__grid", { "rs-areas__grid--seven": locale === "en" }]}>
         {copy.areas.map((area, index) => (
           <article class="rs-area">
             <svg viewBox="0 0 64 64" aria-hidden="true" set:html={areaIcons[index % areaIcons.length]} />
@@ -139,12 +140,15 @@ const areaIcons = [
   .rs-statement dt { color: rgb(241 244 242 / 0.6); font: 600 0.75rem var(--font-body); }
   .rs-statement dd { margin: 0.5rem 0 0; font: 400 1.25rem/1.35 var(--font-display); }
 
+  .rs-charter { margin: 1.75rem 0 0; }
+  .rs-charter a { color: inherit; text-underline-offset: 0.2em; }
   .rs-areas { padding-block: clamp(4rem, 8vw, 7rem); }
   .rs-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 3rem; }
   .rs-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .rs-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
   .rs-areas__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-inline-start: 1px solid var(--border-subtle); }
   .rs-area { position: relative; display: flex; flex-direction: column; gap: 0.875rem; padding: 0.5rem 1.75rem 2rem; border-inline-end: 1px solid var(--border-subtle); transition: background var(--p-duration-slow, 0.3s); }
+  .rs-areas__grid--seven .rs-area { border-bottom: 1px solid var(--border-subtle); }
   .rs-area::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--text-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
   .rs-area:hover { background: var(--surface-secondary); }
   .rs-area:hover::before { transform: scaleX(1); }
