@@ -1,3 +1,4 @@
+import { hasProgrammeStatus } from '@/i18n/journal-status';
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getActiveJournals, getJournalProgramme, hasJournalIssn } from './journals';
@@ -20,9 +21,9 @@ export function getJournalsForImprint(imprintSlug: string, locale = 'en') {
     .sort((a, b) => collator.compare(a.title, b.title) || a.slug.localeCompare(b.slug, 'en'));
 }
 
-/** English imprint programme: active titles first, followed by journals in preparation. */
+/** Complete imprint programme: active titles first, followed by journals in preparation. */
 export function getImprintJournalProgramme(imprintSlug: string, locale = 'en') {
-  if (locale !== 'en') return getJournalsForImprint(imprintSlug, locale);
+  if (!hasProgrammeStatus(locale)) return getJournalsForImprint(imprintSlug, locale);
   return getJournalProgramme().filter((j) => j.imprint === imprintSlug)
     .sort((a, b) => Number(hasJournalIssn(b)) - Number(hasJournalIssn(a)) || a.title.localeCompare(b.title, 'en'));
 }
