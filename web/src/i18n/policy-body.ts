@@ -1,6 +1,7 @@
 import type { LocaleCode } from './config';
 import type { PolicyKey } from './policies';
 import { localizePath } from './utils';
+import { getLegalName } from '@/data/site';
 
 export interface PolicyBodyCard {
   title: string;
@@ -1013,7 +1014,7 @@ export function renderPolicyHtml(
 ): string {
   const email = values.email ?? 'contact@panorama-sg.com';
   const replacements: Record<string, string> = {
-    LEGAL_NAME: values.legalName ?? 'Panorama Scholarly Group Ltd',
+    LEGAL_NAME: values.legalName ?? getLegalName(locale),
     EMAIL_LINK: `<a href="mailto:${email}">${email}</a>`,
     CONTACT_HREF: localizePath('/about/contact/', locale),
     PRIVACY_HREF: localizePath('/privacy/', locale),
