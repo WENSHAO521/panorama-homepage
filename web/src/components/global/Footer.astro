@@ -1,7 +1,7 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { footerPlatformLogos, getFooterGroups, getLegalNav } from '@/data/navigation';
-import { getOfficeDirectory, rssFeeds, site, socialAccounts } from '@/data/site';
+import { getLegalName, getOfficeDirectory, rssFeeds, site, socialAccounts } from '@/data/site';
 import { getNavigationLabels } from '@/i18n/navigation';
 import { localizePath } from '@/i18n/utils';
 import Logo from '@/components/ui/Logo.astro';
@@ -70,7 +70,7 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="site-footer__legal">
-      <p>© {year} {site.legalName}. {labels.allRightsReserved}</p>
+      <p>© {year} {getLegalName(locale)}. {labels.allRightsReserved}</p>
       <div class="site-footer__legal-end">
         <nav aria-label={labels.legal}>
           <ul class="site-footer__legal-list" role="list">
