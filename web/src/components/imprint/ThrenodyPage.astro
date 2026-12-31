@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
 import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
+import { hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getImprintCopy, sortImprintJournals } from '@/lib/content/imprint-routes';
 import type { Imprint, Journal } from '@/types';
@@ -10,6 +11,7 @@ import type { Imprint, Journal } from '@/types';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
+const english = (Astro.currentLocale ?? 'en') === 'en';
 const journals = sortImprintJournals('threnody', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('threnody', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['humanities', 'arts', 'philosophy', 'sound'] });
@@ -47,6 +49,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
                   <span class="im-cover" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480]} sizes="(max-width: 40rem) 44vw, (max-width: 64rem) 30vw, 200px" loading="lazy" />}</span>
                   <span class="td-title">{journal.title}</span>
                   <span class="td-label">{tx(`journal.${journal.slug}.label`)}</span>
+                  {english && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
                 </a>
               </li>
             );
@@ -68,7 +71,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
       </div>
     </section>
 
-    <div class="im-tint"><ImprintLatest journals={journals} /></div>
+    <div class="im-tint"><ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} /></div>
 
     <section class="im-sec">
       <div class="im-wrap td-about">
