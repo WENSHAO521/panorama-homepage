@@ -9,7 +9,9 @@ import { corporateStructure, externalSystems, getOfficeDirectory, site } from '@
 import { getContent, getContentStrings } from '@/i18n/content';
 import { locales, type LocaleCode } from '@/i18n/config';
 import { getLocalizedImprint } from '@/i18n/catalog';
-import { getImprintCopyStrings, type ImprintSlug } from '@/i18n/imprints';
+import { getNavigationLabels } from '@/i18n/navigation';
+import { getJournalStatusCopy } from '@/i18n/journal-status';
+import { getImprintCopyStrings, imprintText, type ImprintSlug } from '@/i18n/imprints';
 import { getAboutCopy, getContactCopy, getGovernanceCopy, getPartnershipsCopy } from '@/i18n/group';
 import { getLogoGuidelinesCopy } from '@/i18n/brand';
 import { getResearchCopy } from '@/i18n/pages';
@@ -49,6 +51,8 @@ export interface SearchRecord {
   locale?: LocaleCode;
   meta?: string;
   external?: boolean;
+  /** Localised display metadata for shared records; their canonical URLs and titles stay unchanged. */
+  localized?: Partial<Record<LocaleCode, Pick<SearchRecord, 'description' | 'meta' | 'keywords'>>>;
 }
 
 function flattenStrings(value: unknown, output: string[] = []): string[] {
@@ -266,7 +270,11 @@ function buildLocalizedRecords(locale: LocaleCode): SearchRecord[] {
     const brand = imprint.slug as ImprintSlug;
     return (imprintSectionRoutes[imprint.slug] ?? []).map((section) => {
       const path = `/imprints/${imprint.slug}/${section}/`;
-      const sectionLabel = imprintSectionLabels[section] ?? section;
+      const nav = getNavigationLabels(locale);
+      const localizedSectionLabels: Record<string, string> = {
+        about: nav.about, 'for-authors': nav.forAuthors, journals: nav.journals, research: nav.research,
+      };
+      const sectionLabel = (locale === 'zh-hans' || locale === 'zh-hant' ? localizedSectionLabels[section] : imprintSectionLabels[section]) ?? section;
       return makePageRecord(
         locale,
         path,
@@ -287,6 +295,18 @@ function buildSharedRecords(): SearchRecord[] {
     const active = hasJournalIssn(journal);
     const statusLabel = active ? 'Active' : 'In preparation';
     const identifiers = [journal.issn, journal.eissn].filter(Boolean).join(' / ');
+    const localized: NonNullable<SearchRecord['localized']> = {};
+    for (const locale of ['zh-hans', 'zh-hant'] as const) {
+      const copy = getJournalStatusCopy(locale);
+      const label = active ? copy.active : copy.preparation;
+      const localizedImprint = imprint ? getLocalizedImprint(imprint, locale) : undefined;
+      const subject = imprintText(journal.imprint as ImprintSlug, locale, `journal.${journal.slug}.label`, localizedImprint?.scope ?? '');
+      localized[locale] = {
+        description: [subject, localizedImprint?.name, label].filter(Boolean).join(' · '),
+        meta: [imprint?.name, label, identifiers && `ISSN ${identifiers}`].filter(Boolean).join(' / '),
+        keywords: uniqueStrings([subject, localizedImprint?.scope, localizedImprint?.disciplines, label]),
+      };
+    }
     return {
       type: 'journal',
       title: journal.title,
@@ -304,6 +324,7 @@ function buildSharedRecords(): SearchRecord[] {
       ]),
       content: compactText([journal.title, journal.shortTitle, journal.description, journal.disciplines, imprint?.name, statusLabel, identifiers]),
       meta: [imprint?.name, statusLabel, identifiers && `ISSN ${identifiers}`].filter(Boolean).join(' / '),
+      localized,
       external: true,
     };
   });
