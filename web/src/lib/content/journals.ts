@@ -7,9 +7,9 @@ export function getAllJournals(): Journal[] {
   return journals;
 }
 
-/** Legacy catalogue filter used by pages not yet migrated to ISSN-derived operational status. */
+/** Active journal programme titles, determined by the Group’s assigned-ISSN rule. */
 export function getActiveJournals(): Journal[] {
-  return journals.filter((j) => j.status === 'active');
+  return getJournalProgramme().filter(hasJournalIssn);
 }
 
 /** Current journal programme, including titles in preparation but excluding retired/archived records. */
@@ -53,7 +53,7 @@ export function getJournalStatuses(): Journal['status'][] {
 
 /** See docs/HOMEPAGE.md §Featured journal selection for the per-journal rationale. */
 export function getFeaturedJournals(): Journal[] {
-  return journals.filter((j) => j.featured === true);
+  return getActiveJournals().filter((j) => j.featured === true);
 }
 
 /**
@@ -62,8 +62,8 @@ export function getFeaturedJournals(): Journal[] {
  * Never the journal itself, never retired titles, capped by `limit`.
  */
 export function getRelatedJournals(journal: Journal, limit = 4): Journal[] {
-  return journals
-    .filter((j) => j.slug !== journal.slug && j.status === 'active')
+  return getActiveJournals()
+    .filter((j) => j.slug !== journal.slug)
     .map((j) => {
       const sharedDisciplines = j.disciplines.filter((d) => journal.disciplines.includes(d)).length;
       const sameImprint = j.imprint === journal.imprint ? 1 : 0;
