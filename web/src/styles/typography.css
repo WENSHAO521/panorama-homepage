@@ -120,6 +120,11 @@ h1, h2, h3, h4 { text-wrap: balance; }
   max-width: 100%;
   word-break: keep-all;
 }
+/* English titles on CJK pages: the Latin serif first, so apostrophes and
+   quotation marks keep their own width (see lib/text/latin.ts). */
+.latin-title:is(:lang(zh), :lang(ja), :lang(ko)) {
+  font-family: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif !important;
+}
 p, li, figcaption, blockquote { text-wrap: pretty; }
 
 h1 { font-size: var(--fs-h1); }

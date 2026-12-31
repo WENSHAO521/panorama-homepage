@@ -144,7 +144,7 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   .jd-bar { background: var(--surface-secondary); border-block: 1px solid var(--border-subtle); }
   .jd-bar__row { display: flex; align-items: center; gap: 1rem 2rem; padding-block: 1rem; }
   .jd-search { position: relative; flex: 1 1 18rem; min-width: 14rem; }
-  .jd-search svg { position: absolute; inset-inline-start: 0.875rem; top: 50%; color: var(--text-muted); transform: translateY(-50%); }
+  .jd-search :global(svg) { position: absolute; inset-inline-start: 0.875rem; top: 50%; color: var(--text-muted); transform: translateY(-50%); }
   .jd-search input { width: 100%; min-height: 2.875rem; padding-inline: 2.75rem 0.875rem; color: var(--text-primary); font: 400 0.9375rem var(--font-body); text-overflow: ellipsis; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--p-radius-button); }
   .jd-search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .jd-filters { display: flex; flex-wrap: wrap; gap: 0.25rem; }

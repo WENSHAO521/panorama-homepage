@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getBooksCopy } from '@/i18n/sections';
 import { getContent } from '@/i18n/content';
 import { externalSystems } from '@/data/site';
+import BookFormatPage from '@/components/book/BookFormatPage.astro';
 import Icon from '@/components/ui/Icon.astro';
 
 const bookPlatform = externalSystems.books;
@@ -22,13 +23,10 @@ const shelf = [
   { src: '/images/books/bk4.jpg', title: '中國官僚政治研究', slug: 'chinese-bureaucratic-politics-study-tc', status: 'forthcoming' },
   { src: '/images/books/bk5.jpg', title: '近代中國的百年改革史（1912–2022）', slug: 'century-of-reform-modern-china-1912-2022', status: 'forthcoming' },
 ];
-// Each format becomes a book spine in a stack; widths vary like real spines.
-const spineColours = ['#13292A', '#AE4329', 'var(--imprint-ridgeline)', 'var(--imprint-charter)', 'var(--imprint-verdant-science)'];
-const spineWidths = [92, 84, 96, 78, 88];
 ---
 
 <BaseLayout title={copy.title} description={copy.metaDescription} path="/books/" locale={locale}>
-  <!-- Hero: centred title over a shelf of the current books. -->
+  <!-- Hero: centred title over the covers of the current books. -->
   <section class="bk-hero" aria-labelledby="bk-title">
     <div class="container-wide bk-hero__inner">
       <div class="bk-hero__copy rd-enter">
@@ -45,14 +43,15 @@ const spineWidths = [92, 84, 96, 78, 88];
           {shelf.map((book, i) => (
             <li style={`--i: ${i}`} data-book-status={book.status}>
               <a href={`${bookCatalogue}${book.slug}/`} target="_blank" rel="noopener noreferrer">
-                <img src={book.src} alt={book.title} width="400" height="560" />
-                {['en', 'zh-hans', 'zh-hant'].includes(locale) && <span class="bk-shelf__status">{locale === 'zh-hans' ? (book.status === 'published' ? '已出版' : '即将出版') : locale === 'zh-hant' ? (book.status === 'published' ? '已出版' : '即將出版') : (book.status === 'published' ? 'Published' : 'Forthcoming')}</span>}
+                <img src={book.src} alt="" width="400" height="560" />
+                <span class="bk-shelf__title">{book.title}</span>
+                <span class="bk-shelf__status">{book.status === 'published' ? copy.published : copy.forthcoming}</span>
                 <span class="visually-hidden">{newTab}</span>
               </a>
             </li>
           ))}
         </ul>
-        <span class="bk-shelf__board" aria-hidden="true"></span>
+
       </div>
     </div>
   </section>
@@ -77,21 +76,21 @@ const spineWidths = [92, 84, 96, 78, 88];
   </section>
 
   <section class="bk-forms" aria-labelledby="bk-forms-title">
-    <div class="container-wide bk-forms__grid">
+    <div class="container-wide bk-forms__grid" style={`--cols: ${copy.formats.length > 5 ? 4 : 3}`}>
       <div class="bk-forms__head">
         <p class="rd-eyebrow">{copy.programmeOverline}</p>
         <h2 class="rd-h2" id="bk-forms-title">{copy.programmeTitle}</h2>
         <p>{copy.programmeIntro}</p>
       </div>
-      <ol class="bk-stack">
-        {copy.formats.map((format, i) => (
-          <li style={`--c: ${spineColours[i % spineColours.length]}; --w: ${spineWidths[i % spineWidths.length]}%`}>
-            <span class="bk-stack__n">{String(i + 1).padStart(2, '0')}</span>
-            <strong>{format.name}</strong>
-            <span class="bk-stack__desc">{format.description}</span>
+      <ul class="bk-stack" role="list">
+        {copy.formats.map((format) => (
+          <li>
+            <span class="bk-stack__page"><BookFormatPage kind={format.kind} /></span>
+            <h3>{format.name}</h3>
+            <p>{format.description}</p>
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
   </section>
 
@@ -107,21 +106,22 @@ const spineWidths = [92, 84, 96, 78, 88];
 </BaseLayout>
 
 <style>
-  .bk-hero { padding-top: clamp(3rem, 6vw, 5.5rem); background: linear-gradient(var(--surface-primary) 0 72%, var(--surface-secondary) 72%); }
+  .bk-hero { padding-block: clamp(3rem, 6vw, 5.5rem); }
   .bk-hero__inner { display: flex; flex-direction: column; align-items: center; gap: 3.5rem; text-align: center; }
   .bk-hero__copy { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; max-width: 49rem; }
   .bk-hero h1 { margin: 0; font-size: clamp(2.625rem, 5.4vw, 4.25rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.026em; }
   .bk-hero__copy > p:not(.rd-eyebrow) { max-width: 34em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
   .bk-hero .rd-actions { justify-content: center; margin-top: 0.5rem; }
-  .bk-shelf { width: 100%; max-width: 69rem; }
-  .bk-shelf ul { display: flex; justify-content: center; align-items: end; gap: 1.75rem; margin: 0; padding: 0 1.25rem; list-style: none; }
-  .bk-shelf li { flex: 1 1 0; max-width: 12.5rem; animation: bk-up 0.9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--i) * 90ms); }
-  .bk-shelf li:nth-child(odd) { max-width: 13.125rem; }
-  .bk-shelf a { display: block; transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
-  .bk-shelf a:hover { transform: translateY(-14px); }
-  .bk-shelf img { display: block; width: 100%; height: auto; box-shadow: 0 2px 3px rgb(0 0 0 / 0.12), 0 16px 32px rgb(0 0 0 / 0.16); }
-  .bk-shelf__status { display: block; padding: 0.5rem 0.125rem; color: var(--text-secondary); font: 600 0.75rem/1.35 var(--font-body); overflow-wrap: anywhere; text-align: center; }
-  .bk-shelf__board { display: block; height: 0.875rem; background: #151918; border-radius: 1px; box-shadow: 0 10px 24px rgb(0 0 0 / 0.18); }
+  .bk-shelf { width: 100%; }
+  .bk-shelf ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; text-align: start; }
+  .bk-shelf li { animation: bk-up 0.9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--i) * 90ms); }
+  .bk-shelf a { display: block; color: inherit; text-decoration: none; }
+  /* Covers differ slightly in height: they share one box and stand on its bottom edge. */
+  .bk-shelf img { display: block; width: 100%; height: auto; aspect-ratio: 600 / 847; object-fit: contain; object-position: bottom; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.14)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.1)); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
+  .bk-shelf a:hover img { transform: translateY(-6px); }
+  .bk-shelf__title { display: block; margin-top: 1.125rem; font: 400 1.0625rem/1.4 var(--font-display); }
+  .bk-shelf a:hover .bk-shelf__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .bk-shelf__status { display: block; margin-top: 0.25rem; color: var(--text-secondary); font: 400 0.8125rem/1.4 var(--font-body); }
   @keyframes bk-up { from { opacity: 0; transform: translateY(40px); } }
 
   .bk-paths { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); }
@@ -139,16 +139,16 @@ const spineWidths = [92, 84, 96, 78, 88];
   .bk-door:hover .bk-door__link b { transform: translate(3px, -2px); }
 
   .bk-forms { padding-block: clamp(4rem, 8vw, 7rem); }
-  .bk-forms__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; }
-  .bk-forms__head { position: sticky; top: 7.5rem; align-self: start; display: flex; flex-direction: column; gap: 0.875rem; }
-  .bk-forms__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
-  .bk-stack { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0; list-style: none; border-bottom: 0.875rem solid #151918; }
-  .bk-stack li { display: grid; grid-template-columns: 3rem 13.75rem minmax(0, 1fr); gap: 1rem; align-items: center; width: var(--w); margin-inline-start: auto; padding: 1.375rem 1.75rem; color: #F6F2EA; background: var(--c); border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 6px 0 0 rgb(255 255 255 / 0.08); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
-  .bk-stack li:hover { transform: translateX(-24px); }
-  .bk-stack li:dir(rtl):hover { transform: translateX(24px); }
-  .bk-stack__n { font: 500 0.8125rem var(--font-body); opacity: 0.7; }
-  .bk-stack strong { font: 400 1.5rem/1.15 var(--font-display); }
-  .bk-stack__desc { font: 400 0.875rem/1.5 var(--font-body); opacity: 0.82; }
+  /* The heading takes the first cell, so seven formats fill 4 x 2 and five fill 3 x 2. */
+  .bk-forms__grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4rem 2rem; }
+  .bk-forms__head { display: flex; flex-direction: column; gap: 0.875rem; }
+  .bk-forms__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-display); }
+  .bk-stack { display: contents; list-style: none; }
+  .bk-stack li { min-width: 0; }
+  .bk-stack__page { display: grid; place-items: center; margin-bottom: 1.25rem; padding-block: 1.75rem; background: var(--surface-secondary); }
+  .bk-stack__page :global(svg) { display: block; width: 8.5rem; height: auto; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 10px 22px rgb(0 0 0 / 0.1); }
+  .bk-stack h3 { margin: 0; font: 400 1.375rem/1.25 var(--font-display); }
+  .bk-stack p { margin: 0.5rem 0 0; color: var(--text-secondary); font: 400 0.9375rem/1.5 var(--font-body); }
 
   .bk-cta { padding-block: clamp(4rem, 8vw, 6.5rem); text-align: center; background: var(--surface-secondary); }
   .bk-cta__inner { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
@@ -156,13 +156,17 @@ const spineWidths = [92, 84, 96, 78, 88];
   .bk-cta .rd-actions { justify-content: center; }
 
   @media (max-width: 56rem) {
-    .bk-shelf ul { gap: 0.625rem; padding: 0; }
+    .bk-shelf ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
     .bk-shelf li:nth-child(n + 4) { display: none; }
-    .bk-paths__grid, .bk-forms__grid { grid-template-columns: minmax(0, 1fr); }
-    .bk-forms__head { position: static; }
-    .bk-stack li { width: 100%; grid-template-columns: 2rem minmax(0, 1fr); padding: 1.125rem; }
-    .bk-stack__desc { grid-column: 2; }
-    .bk-stack li:hover, .bk-stack li:dir(rtl):hover { transform: none; }
+    .bk-shelf__title { margin-top: 0.75rem; font-size: 0.875rem; }
+    .bk-shelf__status { font-size: 0.75rem; }
+    .bk-paths__grid { grid-template-columns: minmax(0, 1fr); }
+    .bk-forms__grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+    .bk-stack li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 1.25rem; }
+    .bk-stack__page { grid-row: 1 / -1; margin: 0; padding-block: 0.875rem; align-self: center; }
+    .bk-stack__page :global(svg) { width: 4.5rem; }
+    .bk-stack h3 { grid-row: 2; grid-column: 2; }
+    .bk-stack p { grid-row: 3; grid-column: 2; margin-top: 0.375rem; }
   }
   @media (prefers-reduced-motion: reduce) { .bk-shelf li { animation: none; } }
 </style>
