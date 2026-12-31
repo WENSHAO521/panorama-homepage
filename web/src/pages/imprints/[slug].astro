@@ -6,7 +6,7 @@ import VerdantSciencePage from '@/components/imprint/VerdantSciencePage.astro';
 import CharterPage from '@/components/imprint/CharterPage.astro';
 import ThrenodyPage from '@/components/imprint/ThrenodyPage.astro';
 import { getAllImprints } from '@/lib/content/imprints';
-import { getJournalsForImprint } from '@/lib/content/imprints';
+import { getImprintJournalProgramme } from '@/lib/content/imprints';
 
 export function getStaticPaths() {
   return getAllImprints().map((imprint) => ({
@@ -16,7 +16,7 @@ export function getStaticPaths() {
 }
 
 const { imprint } = Astro.props;
-const journals = getJournalsForImprint(imprint.slug, Astro.currentLocale ?? 'en');
+const journals = getImprintJournalProgramme(imprint.slug, Astro.currentLocale ?? 'en');
 const locale = Astro.currentLocale ?? 'en';
 ---
 
