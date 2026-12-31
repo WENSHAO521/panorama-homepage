@@ -1,21 +1,19 @@
 ---
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageIcon } from '@/data/navigation';
 import { localizePath } from '@/i18n/utils';
 import { getStandardsCopy } from '@/i18n/standards';
 import { getSdgReferenceCopy, sdgAgendaUrl, sdgGuidelinesUrl, sdgSiteUrl } from '@/i18n/sdg';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/lib/icons/icons';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getStandardsCopy(locale);
 const sdgCopy = getSdgReferenceCopy(locale);
 // Scales, shield, eye, ledger: one line icon per commitment.
-const commitmentIcons = [
-  '<path d="M24 8v32M14 40h20M10 14h28M10 14 4 28h12zM38 14l-6 14h12z"/>',
-  '<path d="M24 6l16 6v12c0 10-7 15-16 18C15 39 8 34 8 24V12zM17 24l5 5 10-11"/>',
-  '<path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z"/><circle cx="24" cy="24" r="6"/>',
-  '<path d="M10 6h24l4 4v32H10zM16 16h16M16 23h16M16 30h10"/>',
-];
+const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
 ---
 
 <BaseLayout
@@ -74,7 +72,7 @@ const commitmentIcons = [
         <div class="sx-commit" role="list">
           {copy.commitments.map((commitment, index) => (
             <article role="listitem">
-              <svg viewBox="0 0 48 48" aria-hidden="true" set:html={commitmentIcons[index]} />
+              <span class="sx-commit__icon"><Icon name={commitmentIcons[index]} size="2.75rem" stroke={1.1} /></span>
               <h3><PhraseText text={commitment.title} /></h3>
               <p>{commitment.body}</p>
             </article>
@@ -93,6 +91,7 @@ const commitmentIcons = [
           {copy.standards.map((standard) => (
             <li><a class="sx-file" href={localizePath(standard.href, locale)}>
               <span class="sx-file__tab" aria-hidden="true">{standard.index}</span>
+              <span class="sx-file__icon"><Icon name={getPageIcon(standard.href) ?? 'journal'} size="1.75rem" stroke={1.4} /></span>
               <h3><PhraseText text={standard.title} /></h3>
               <p>{standard.description}</p>
               <span class="rd-go">{standard.action}</span>
@@ -164,7 +163,7 @@ const commitmentIcons = [
   .sx-commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(2.5rem, 5vw, 4rem); }
   .sx-commit article { padding-inline: 1.75rem; border-inline-start: 1px solid rgb(241 244 242 / 0.2); }
   .sx-commit article:first-child { padding-inline-start: 0; border: 0; }
-  .sx-commit svg { width: 2.75rem; height: 2.75rem; margin-bottom: 2rem; fill: none; stroke: #E58A6F; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sx-commit__icon { display: block; margin-block-end: 2rem; margin-inline-start: -0.3125rem; color: #E58A6F; line-height: 0; }
   .sx-commit p { margin: 0.75rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.6 var(--font-body); }
 
   .sx-files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5rem 1.75rem; margin: 5.5rem 0 0; padding: 0; list-style: none; }
@@ -172,6 +171,7 @@ const commitmentIcons = [
   .sx-file { position: relative; display: flex; flex: 1; flex-direction: column; gap: 0.75rem; min-height: 14rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border: 1px solid var(--border-strong); border-radius: 0 4px 4px; transition: transform var(--p-duration-base), background var(--p-duration-base); }
   .sx-file:dir(rtl) { border-radius: 4px 0 4px 4px; }
   .sx-file__tab { position: absolute; inset-block-end: 100%; inset-inline-start: -1px; display: grid; place-items: center; width: 5rem; height: 2rem; color: var(--text-accent); font: 600 0.8125rem/1 var(--font-body); background: inherit; border: 1px solid var(--border-strong); border-block-end: 0; border-radius: 4px 4px 0 0; }
+  .sx-file__icon { margin-inline-start: -0.25rem; color: var(--brand-primary); line-height: 0; }
   .sx-file:hover { background: var(--surface-raised); transform: translateY(-6px); }
   .sx-file h3 { font-size: 1.5rem; }
   .sx-file p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
@@ -213,7 +213,7 @@ const commitmentIcons = [
   @media (max-width: 40rem) {
     .sx-commit, .sx-files { grid-template-columns: minmax(0, 1fr); }
     .sx-commit article { padding-inline: 0; border: 0; }
-    .sx-commit svg { margin-bottom: 1rem; }
+    .sx-commit__icon { margin-block-end: 1rem; }
     .sx-file { min-height: 0; }
     .sx-help .rd-btn { width: 100%; }
   }

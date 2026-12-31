@@ -194,8 +194,8 @@ const disclosures = body.disclosures ?? [];
   .hb-disc details { border-bottom: 1px solid var(--border-strong); }
   .hb-disc summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4rem; padding-block: 0.75rem; cursor: pointer; list-style: none; }
   .hb-disc summary::-webkit-details-marker { display: none; }
-  .hb-disc summary::after { flex: none; color: var(--text-accent); font: 300 1.75rem/1 var(--font-body); content: '+'; }
-  .hb-disc details[open] summary::after { content: '−'; }
+  .hb-disc summary::after { flex: none; color: var(--text-accent); font-size: 1.375rem; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-plus) center / contain no-repeat; forced-color-adjust: none; }
+  .hb-disc details[open] summary::after { mask-image: var(--icon-minus); }
   .hb-disc summary:hover h3 { color: var(--interactive-default); }
   .hb-disc p { margin: 0 0 1.5rem; }
   .hb-rel { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 2rem 5rem; }
@@ -203,7 +203,7 @@ const disclosures = body.disclosures ?? [];
   .hb-rel__note :global(a) { color: var(--text-link); }
   .hb-rel nav { border-top: 1px solid var(--text-primary); }
   .hb-rel nav a { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; color: inherit; font: 400 1.5rem/1.3 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
-  .hb-rel nav a::after { color: var(--text-accent); content: '→'; transition: transform var(--p-duration-base); }
+  .hb-rel nav a::after { flex: none; color: var(--text-accent); font-size: 1.25rem; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; transition: transform var(--p-duration-base); }
   .hb-rel nav a:dir(rtl)::after { transform: scaleX(-1); }
   .hb-rel nav a:hover { color: var(--interactive-default); }
   @media (max-width: 56rem) {

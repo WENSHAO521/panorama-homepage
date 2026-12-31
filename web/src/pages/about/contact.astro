@@ -6,6 +6,8 @@ import { externalSystems, getOfficeDirectory, site } from '@/data/site';
 import { getContactCopy } from '@/i18n/group';
 import { getContent } from '@/i18n/content';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/lib/icons/icons';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getContactCopy(locale);
@@ -18,13 +20,8 @@ const routes = copy.routes.map((route, index) => ({
   external: index === 1,
 }));
 
-// Line icons drawn for the four routes: books on a shelf, a globe, linked nodes, two overlapping circles.
-const routeIcons = [
-  '<path d="M10 44V14l12-4v34"/><path d="M22 44V12h10v32"/><path d="M32 44l6-30 9 2-6 30"/><path d="M6 44h44"/><path d="M25 18h4M25 22h4"/>',
-  '<circle cx="28" cy="28" r="18"/><ellipse cx="28" cy="28" rx="8" ry="18"/><path d="M10 28h36M13 19h30M13 37h30"/><circle cx="40" cy="18" r="3" fill="#AE4329" stroke="none"/>',
-  '<rect x="8" y="8" width="12" height="12"/><rect x="36" y="8" width="12" height="12"/><rect x="22" y="36" width="12" height="12"/><path d="M20 14h16M14 20v10h14v6M42 20v10H28"/>',
-  '<circle cx="21" cy="28" r="13"/><circle cx="35" cy="28" r="13"/><path d="M28 17.5v21" stroke="#AE4329"/>',
-];
+// One icon per route, in copy order.
+const routeIcons: IconName[] = ['journal', 'flask', 'network', 'partners'];
 // City line drawings: Hong Kong's towers over the harbour; Nanjing's crenellated wall under Purple Mountain.
 const cityLines: Record<string, string> = {
   'hong-kong': '<path d="M0 70 L20 70 L20 48 L30 48 L30 70 L40 70 L40 30 L48 22 L56 30 L56 70 L66 70 L66 40 L78 40 L78 70 L88 70 L88 52 L96 52 L96 70 L110 70 L110 14 L116 6 L122 14 L122 70 L134 70 L134 44 L146 44 L146 70 L160 70 L160 34 L170 34 L170 70 L184 70 L184 56 L196 56 L196 70 L300 70" stroke-opacity=".7"/><path d="M200 70 Q240 36 300 50" stroke-opacity=".35"/><path d="M0 78h300M10 84h120M150 84h140" stroke-opacity=".25"/>',
@@ -52,9 +49,10 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
         <a class="ct-mail__address" href={`mailto:${site.email}`}>{site.email}</a>
         <p class="ct-mail__body">{copy.generalBody}</p>
         <div class="rd-actions ct-mail__actions">
-          <a class="rd-btn rd-btn--light" href={`mailto:${site.email}`}>{t('contact.emailGroup')}</a>
+          <a class="rd-btn rd-btn--light" href={`mailto:${site.email}`}><Icon name="mail" size="1.125rem" stroke={1.75} />{t('contact.emailGroup')}</a>
           <button class="rd-btn rd-btn--ghost" type="button" data-copy={site.email} data-copied={t('contact.copied')}>
-            <span>{t('contact.copyAddress')}</span>
+            <i class="ct-copy"><Icon name="copy" size="1.125rem" stroke={1.75} /></i><i class="ct-copied"><Icon name="check" size="1.125rem" /></i>
+            <span aria-live="polite">{t('contact.copyAddress')}</span>
           </button>
         </div>
       </div>
@@ -73,7 +71,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
       <div class="ct-routes__grid">
         {routes.map((route, index) => (
           <a class="ct-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
-            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={routeIcons[index]} />
+            <span class="ct-route__icon"><Icon name={routeIcons[index]} size="2.75rem" stroke={1.1} /></span>
             <h3>{route.title}</h3>
             <p>{route.body}</p>
             <span class="rd-go">{route.label}</span>
@@ -111,9 +109,9 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
         <p>{copy.closingBody}</p>
       </div>
       <nav class="ct-close__links" aria-labelledby="ct-close-title">
-        <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true">→</span></a>
-        <a href={localizePath('/standards/', locale)}>{copy.viewStandards} <span aria-hidden="true">→</span></a>
-        <a href={localizePath('/infrastructure/', locale)}>{copy.viewInfrastructure} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+        <a href={localizePath('/standards/', locale)}>{copy.viewStandards} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+        <a href={localizePath('/infrastructure/', locale)}>{copy.viewInfrastructure} <span aria-hidden="true"><Icon name="arrow" /></span></a>
       </nav>
     </div>
   </section>
@@ -127,7 +125,11 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
       try {
         await navigator.clipboard.writeText(button.dataset.copy ?? '');
         if (label) label.textContent = button.dataset.copied ?? original;
-        setTimeout(() => { if (label) label.textContent = original; }, 2000);
+        button.classList.add('is-copied');
+        setTimeout(() => {
+          if (label) label.textContent = original;
+          button.classList.remove('is-copied');
+        }, 2000);
       } catch {
         window.location.href = `mailto:${button.dataset.copy}`;
       }
@@ -151,6 +153,9 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-mail__body { position: relative; max-width: 26em; margin: 0; color: #C9D5D2; font: 400 0.9375rem/1.65 var(--font-body); }
   .ct-mail__actions { position: relative; margin-top: 0.625rem; }
   .ct-mail button { cursor: pointer; }
+  .ct-copy, .ct-copied { line-height: 0; }
+  .ct-copied, .is-copied .ct-copy { display: none; }
+  .is-copied .ct-copied { display: block; }
 
   .ct-routes { padding-bottom: clamp(4.5rem, 8vw, 7.5rem); }
   .ct-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
@@ -160,7 +165,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-route { display: flex; flex-direction: column; gap: 0.875rem; padding: 2rem 1.75rem 2rem 0; color: inherit; text-decoration: none; transition: transform var(--p-duration-base); }
   .ct-route + .ct-route { padding-inline-start: 1.75rem; border-inline-start: 1px solid var(--border-subtle); }
   .ct-route:hover { transform: translateY(-2px); }
-  .ct-route svg { width: 3.5rem; height: 3.5rem; color: var(--brand-primary); }
+  .ct-route__icon { margin-inline-start: -0.3125rem; color: var(--brand-primary); line-height: 0; }
   .ct-route h3 { margin: 0; font: 400 1.5rem/1.25 var(--font-display); }
   .ct-route p { flex: 1; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); }
   .ct-route:hover .rd-go::after { transform: translateX(3px); }

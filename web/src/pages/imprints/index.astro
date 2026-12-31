@@ -12,6 +12,7 @@ import { localizePath } from '@/i18n/utils';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import { getStandardsCopy } from '@/i18n/standards';
 import { getPublishingCopy } from '@/i18n/sections';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
@@ -75,7 +76,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
           <p class="im-band__scope">{imprint.scope}</p>
           <p class="im-band__desc">{imprint.description}</p>
           <ul class="im-band__tags">{imprint.disciplines?.map((discipline) => <li>{discipline}</li>)}</ul>
-          <a class="im-band__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <b aria-hidden="true">→</b></a>
+          <a class="im-band__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <b aria-hidden="true"><Icon name="arrow" /></b></a>
         </div>
         <div class="im-band__covers-wrap">
           <p class="im-band__count" data-imprint-summary={english ? imprint.slug : undefined}>{english ? statusSummary(journals) : journalWord(journals.length)}</p>
