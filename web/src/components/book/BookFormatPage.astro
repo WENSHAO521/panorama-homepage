@@ -1,0 +1,44 @@
+---
+// A small drawn page for each kind of book: one long text, many chapters,
+// a chart, margin notes, two columns, footnotes, overlapping fields.
+import type { BookFormatKind } from '@/i18n/sections';
+
+interface Props { kind: BookFormatKind }
+const { kind } = Astro.props;
+
+const INK = '#13292A';
+const RED = '#AE4329';
+const BLUE = '#46637F';
+const GREEN = '#4B6B45';
+const TEAL = '#326A64';
+const PLUM = '#8A5562';
+
+const line = (x: number, y: number, w: number, opacity = 0.38) =>
+  `<path d="M${x} ${y}h${w}" stroke="${INK}" stroke-opacity="${opacity}" stroke-width="1.6"/>`;
+const rect = (x: number, y: number, w: number, h: number, fill: string, opacity = 1) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" fill-opacity="${opacity}"/>`;
+// A paragraph whose last line is short.
+const text = (x: number, y: number, w: number, lines: number) =>
+  Array.from({ length: lines }, (_, i) => line(x, y + i * 8, i === lines - 1 ? w * 0.6 : w)).join('');
+const circle = (cx: number, cy: number, fill: string) =>
+  `<circle cx="${cx}" cy="${cy}" r="32" fill="${fill}" fill-opacity="0.82" style="mix-blend-mode:multiply"/>`;
+
+const pages: Record<BookFormatKind, string> = {
+  monograph: rect(20, 24, 24, 28, RED) + text(50, 28, 80, 4) + text(20, 60, 110, 15),
+  edited: ([[62, BLUE], [48, RED], [74, GREEN], [56, PLUM]] as const)
+    .map(([w, fill], i) => rect(20, 26 + i * 42, w, 5, fill) + text(20, 40 + i * 42, 110, 3)).join(''),
+  report: rect(20, 24, 70, 5, INK) + text(20, 40, 110, 3)
+    + [26, 44, 34, 62, 52].map((h, i) => rect(24 + i * 22, 138 - h, 14, h, i === 3 ? RED : BLUE)).join('')
+    + line(20, 138.5, 110, 0.9) + text(20, 154, 110, 4),
+  textbook: rect(20, 24, 56, 5, INK) + text(20, 40, 68, 6)
+    + `<circle cx="54" cy="112" r="20" fill="none" stroke="${GREEN}" stroke-width="2"/><path d="M54 92v40M34 112h40" stroke="${GREEN}" stroke-width="1.2"/>`
+    + text(20, 146, 68, 5) + rect(98, 40, 34, 54, GREEN, 0.16) + text(103, 50, 24, 5) + text(98, 112, 34, 3) + text(98, 150, 34, 3),
+  proceedings: rect(20, 22, 110, 6, INK) + rect(45, 34, 60, 3, TEAL) + text(20, 50, 50, 17)
+    + text(80, 50, 50, 6) + rect(80, 100, 50, 32, TEAL, 0.85) + text(80, 146, 50, 5),
+  thesis: rect(20, 24, 60, 5, INK) + text(20, 40, 110, 11) + line(20, 136, 40, 0.9)
+    + [102, 86, 96, 102, 60].map((w, i) => rect(20, 145 + i * 8, 3, 3, PLUM) + line(28, 146.5 + i * 8, w)).join(''),
+  interdisciplinary: circle(60, 66, BLUE) + circle(90, 66, RED) + circle(75, 92, '#C9A24A') + text(20, 146, 110, 5),
+};
+---
+
+<svg viewBox="0 0 150 200" width="150" height="200" fill="none" aria-hidden="true" focusable="false" set:html={pages[kind]} />
