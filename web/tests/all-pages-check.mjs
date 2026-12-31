@@ -41,12 +41,12 @@ const TRANSLATION_MARKERS = {
   ],
   '/news/website-ui-update/': [
     'On 15 September 2026, Panorama Scholarly Group completed a comprehensive update to the user interface of its website.',
-    'The update brings the Group website and its editorial imprints into a more consistent visual and navigational system.',
+    'The update establishes a more consistent visual identity and navigation system across the Group website and its publishing imprints.',
     'A more consistent visual language across the Group website and its editorial imprints.',
   ],
   '/news/dora-signatory-2026/': [
     'Panorama Scholarly Group Limited is pleased to announce that it has signed the San Francisco Declaration on Research Assessment (DORA).',
-    'As an organizational signatory, we support responsible research assessment.',
+    'As an organisational signatory, we support responsible research assessment.',
     'Recognising the varied contributions of authors, editors, reviewers, and research communities.',
   ],
 };
