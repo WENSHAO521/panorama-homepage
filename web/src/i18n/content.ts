@@ -499,7 +499,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'لا توجد دورية مطابقة لبحثك.',
   },
   'journals.submit': {
-    en: "Submit",
+    en: "Submit a manuscript",
     'zh-hans': "投稿",
     'zh-hant': "投稿",
     ja: "投稿する",
@@ -535,7 +535,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'دورياتنا',
   },
   'journals.title': {
-    en: 'Five editorial worlds. One commitment to scholarship.',
+    en: "Five publishing imprints. A shared commitment to scholarship.",
     'zh-hans': '五个学术领域，同一份学术坚守',
     'zh-hant': '五個學術領域，同一份學術堅守',
     ja: '5つの出版ブランド、1つの学術への姿勢',
@@ -547,7 +547,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'خمسة عوالم تحريرية. والتزام واحد بالعلم.',
   },
   'journals.lede': {
-    en: 'active journals spanning science, health, technology, society, and the humanities, united by rigorous standards and open scholarship.',
+    en: "journals across science, health, technology, society and the humanities.",
     'zh-hans': '种在办期刊，涵盖科学、健康、技术、社会与人文领域，同样坚持严谨标准与开放学术。',
     'zh-hant': '種現行期刊，涵蓋科學、健康、技術、社會與人文領域，同樣堅持嚴謹標準與開放學術。',
     ja: '誌を刊行中です。科学、健康、テクノロジー、社会、人文学の各分野で、厳格な基準とオープンな学術を共有しています。',
@@ -571,7 +571,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'الدوريات الجارية',
   },
   'journals.metaDescription': {
-    en: 'Explore the active journals published across the five imprints of Panorama Scholarly Group.',
+    en: "Explore active journals and journals in preparation across the five publishing imprints of Panorama Scholarly Group.",
     'zh-hans': '浏览 Panorama Scholarly Group 五个出版品牌旗下的在办期刊。',
     'zh-hant': '瀏覽 Panorama Scholarly Group 五個出版品牌旗下的現行期刊。',
     ja: 'Panorama Scholarly Groupの5つの出版ブランドが刊行する学術誌をご覧ください。',
@@ -583,7 +583,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'تصفّح الدوريات التي تصدرها علامات النشر الخمس في Panorama Scholarly Group.',
   },
   'journals.statText': {
-    en: 'Five imprints. A global community of researchers. A more open tomorrow.',
+    en: "Five imprints. A shared commitment to rigorous scholarship.",
     'zh-hans': '五大品牌，汇聚全球研究者，共同走向更开放的未来。',
     'zh-hant': '五大品牌，匯聚全球研究者，共同走向更開放的未來。',
     ja: '5つの出版ブランド。世界の研究者コミュニティ。より開かれた明日。',
