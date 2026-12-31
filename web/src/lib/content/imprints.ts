@@ -1,6 +1,6 @@
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
-import { getJournalsByImprint } from './journals';
+import { getJournalsByImprint, getJournalProgramme, hasJournalIssn } from './journals';
 
 const imprints = imprintsData as Imprint[];
 
@@ -18,4 +18,11 @@ export function getJournalsForImprint(imprintSlug: string, locale = 'en') {
   return getJournalsByImprint(imprintSlug)
     .filter((j) => j.status === 'active')
     .sort((a, b) => collator.compare(a.title, b.title) || a.slug.localeCompare(b.slug, 'en'));
+}
+
+/** English imprint programme: active titles first, followed by journals in preparation. */
+export function getImprintJournalProgramme(imprintSlug: string, locale = 'en') {
+  if (locale !== 'en') return getJournalsForImprint(imprintSlug, locale);
+  return getJournalProgramme().filter((j) => j.imprint === imprintSlug)
+    .sort((a, b) => Number(hasJournalIssn(b)) - Number(hasJournalIssn(a)) || a.title.localeCompare(b.title, 'en'));
 }
