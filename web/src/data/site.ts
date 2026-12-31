@@ -1,11 +1,13 @@
 // Single source of truth for organisation-level facts. Values below are
-// taken verbatim from the legacy site's own Organization JSON-LD
+// originally taken from the legacy site's own Organization JSON-LD
 // (git history: about.html, harvested before the legacy HTML was
 // removed from the working tree) -- not fabricated.
 
 export const site = {
   name: 'Panorama Scholarly Group',
-  legalName: 'Panorama Scholarly Group Ltd',
+  // Registered English and Chinese legal names confirmed by the Group.
+  legalName: 'Panorama Scholarly Group Limited',
+  legalNameZh: '全景學術集團有限公司',
   shortName: 'PSG',
   url: 'https://panorama-sg.com',
   email: 'contact@panorama-sg.com',
@@ -104,6 +106,11 @@ export interface LocalizedOffice {
   streetAddress: string;
   addressLocality: string;
   addressCountry: string;
+}
+
+/** Both Chinese locales preserve the exact registered Chinese spelling. */
+export function getLegalName(locale = 'en'): string {
+  return locale === 'zh-hans' || locale === 'zh-hant' ? site.legalNameZh : site.legalName;
 }
 
 /** Return office labels and addresses in the requested supported locale. */
