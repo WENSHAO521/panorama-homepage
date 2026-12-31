@@ -20,7 +20,7 @@ const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land
 const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
 ---
 <ImprintShell imprint={imprint} title="Verdant Science" description={tx('pageDescription')}>
-  <main>
+  <div>
     <section class="vd-top im-wrap">
       <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
       <div>
@@ -78,7 +78,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </ImprintShell>
 <style>
   .vd-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
