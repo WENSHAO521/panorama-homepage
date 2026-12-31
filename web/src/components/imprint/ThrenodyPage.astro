@@ -20,7 +20,7 @@ const fields = items({ prefix: 'field.', keys: ['humanities', 'arts', 'philosoph
 const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
 ---
 <ImprintShell imprint={imprint} title="Threnody" description={tx('pageDescription')}>
-  <main>
+  <div>
     <div class="im-dark td-night">
       <section class="td-top">
         <Image class="td-top__img" src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
@@ -93,7 +93,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </ImprintShell>
 <style>
   .td-night { background: #0D0D0F; }
