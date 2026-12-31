@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
 import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
+import { hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getImprintCopy, sortImprintJournals } from '@/lib/content/imprint-routes';
 import type { Imprint, Journal } from '@/types';
@@ -10,6 +11,7 @@ import wallpaper from '@/assets/wallpapers/charter-wallpaper-4k.jpg';
 
 interface Props { imprint: Imprint; journals: Journal[] }
 const { imprint } = Astro.props;
+const english = (Astro.currentLocale ?? 'en') === 'en';
 const journals = sortImprintJournals('charter', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('charter', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'], body: 'note' });
@@ -52,7 +54,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
                   {cover && <span class="im-cover" aria-hidden="true"><Image src={cover} alt="" widths={[120, 240]} sizes="96px" loading="lazy" /></span>}
                   <span class="ct-title">{journal.title}</span>
                   <span class="ct-label">{tx(`journal.${journal.slug}.label`)}</span>
-                  <span class="ct-issn">{journal.issn ? `ISSN ${journal.issn}` : ''}</span>
+                  <span class="ct-issn" data-journal-status={english ? (hasJournalIssn(journal) ? 'active' : 'preparation') : undefined}>{english ? (hasJournalIssn(journal) ? `Active · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : 'In preparation') : (journal.issn ? `ISSN ${journal.issn}` : '')}</span>
                 </a>
               </li>
             );
@@ -74,7 +76,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       </div>
     </section>
 
-    <ImprintLatest journals={journals} />
+    <ImprintLatest journals={english ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="ct-close im-dark">
       <div class="im-wrap ct-close__grid">
