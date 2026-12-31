@@ -283,7 +283,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ar: 'الفلسفة والثقافة والحوار العالمي.',
   },
   'home.researchOverline': {
-    en: "The Group’s research division",
+    en: "Panorama Research Institute",
     'zh-hans': 'Panorama Scholarly Group 旗下的研究机构',
     'zh-hant': 'Panorama Scholarly Group 旗下的研究機構',
     ja: 'Panorama Scholarly Groupの研究機関',
