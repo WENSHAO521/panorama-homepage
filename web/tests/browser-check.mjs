@@ -68,6 +68,9 @@ const ROUTES = [
   '/news/',
   '/about/',
   '/about/contact/',
+  '/about/governance/',
+  '/about/partnerships/',
+  '/about/logo/',
   '/privacy/',
   '/search/',
   '/specimen/typography/',
@@ -167,6 +170,40 @@ async function main() {
             const actual = await page.locator(`[${attr}]`).evaluateAll((links, name) => links.map((link) => link.getAttribute(name)).sort(), attr);
             const expected = submissions.map((j) => j.slug).sort();
             if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Incorrect submission links for ${route}`);
+          }
+        }
+        if (route === '/about/') {
+          const main = await page.locator('main').textContent();
+          if (!main?.includes('Panorama Scholarly Group Limited') || !main.includes('without separate legal personality') || !main.includes('journal-level indexing')) {
+            throw new Error('About copy must distinguish the legal entity, Institute and external services');
+          }
+        }
+        if (route === '/about/governance/') {
+          const main = await page.locator('main').textContent();
+          if (!main?.includes('independent academic judgement') || !main.includes('without separate legal personality') ||
+              await page.locator('main a[href="https://research.panorama-sg.com/charter/"]').count() !== 1) {
+            throw new Error('Governance copy must reflect the Institute charter');
+          }
+        }
+        if (route === '/about/partnerships/') {
+          const main = await page.locator('main').textContent();
+          const roles = await page.locator('.pt-cell__kind').allTextContents();
+          if (!main?.includes('journal-level indexing') || !main.includes('authorised representative of Panorama Scholarly Group Limited') ||
+              roles.filter((role) => role.trim() === 'Academic publishing organisation').length !== 3 ||
+              roles.length !== 6) {
+            throw new Error('Partnership copy must distinguish organisations from external services');
+          }
+        }
+        if (route === '/about/contact/') {
+          const main = await page.locator('main').textContent();
+          if (!main?.includes('What to include in your enquiry') || !main.includes('authorised representative')) {
+            throw new Error('Contact copy must identify enquiry and agreement routes');
+          }
+        }
+        if (route === '/about/logo/') {
+          const main = await page.locator('main').textContent();
+          if (!main?.includes('96 px on screen or 25 mm in print') || !main.includes('official Chinese legal name')) {
+            throw new Error('Logo guidelines must preserve dimensions and distinguish the wordmark from the legal name');
           }
         }
         if (route === '/research/') {
