@@ -36,6 +36,25 @@ const ROUTES = [
   '/imprints/health-nexus/research/',
   '/imprints/health-nexus/for-authors/',
   '/imprints/health-nexus/about/',
+  '/imprints/ridgeline/journals/',
+  '/imprints/ridgeline/research/',
+  '/imprints/ridgeline/for-authors/',
+  '/imprints/ridgeline/about/',
+  '/imprints/verdant-science/',
+  '/imprints/verdant-science/journals/',
+  '/imprints/verdant-science/research/',
+  '/imprints/verdant-science/for-authors/',
+  '/imprints/verdant-science/about/',
+  '/imprints/charter/',
+  '/imprints/charter/journals/',
+  '/imprints/charter/research/',
+  '/imprints/charter/for-authors/',
+  '/imprints/charter/about/',
+  '/imprints/threnody/',
+  '/imprints/threnody/journals/',
+  '/imprints/threnody/research/',
+  '/imprints/threnody/for-authors/',
+  '/imprints/threnody/about/',
   '/books/',
   '/research/',
   '/infrastructure/',
@@ -117,6 +136,33 @@ async function main() {
           await page.locator('[data-journal-status-filter="active"]').click();
           if (await page.locator('.jd-item:not([data-off])').count() !== activeCount) throw new Error('Active filter does not match journal records');
           await page.locator('[data-journal-status-filter=""]').click();
+        }
+        if (route === '/imprints/') {
+          for (const imprint of new Set(programme.map((j) => j.imprint))) {
+            const titles = programme.filter((j) => j.imprint === imprint);
+            const active = titles.filter(hasIssn).length;
+            const summary = (await page.locator(`[data-imprint-summary="${imprint}"]`).textContent())?.trim();
+            if (summary !== `${active} active · ${titles.length - active} in preparation`) throw new Error(`Incorrect imprint overview count: ${imprint}`);
+          }
+        }
+        const imprintMatch = route.match(/^\/imprints\/([^/]+)\/(journals\/|for-authors\/)?$/);
+        if (imprintMatch) {
+          const [, imprint, section] = imprintMatch;
+          const titles = programme.filter((j) => j.imprint === imprint);
+          const active = titles.filter(hasIssn);
+          const submissions = active.filter((j) => j.submissionUrl);
+          if (section !== 'for-authors/') {
+            if (await page.locator('[data-journal-status="active"]').count() !== active.length ||
+                await page.locator('[data-journal-status="preparation"]').count() !== titles.length - active.length) {
+              throw new Error(`Incorrect journal status labels for ${route}`);
+            }
+          }
+          if (section === 'journals/' || section === 'for-authors/') {
+            const attr = section === 'journals/' ? 'data-imprint-submit' : 'data-imprint-author-submit';
+            const actual = await page.locator(`[${attr}]`).evaluateAll((links, name) => links.map((link) => link.getAttribute(name)).sort(), attr);
+            const expected = submissions.map((j) => j.slug).sort();
+            if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Incorrect submission links for ${route}`);
+          }
         }
         overflow = await page.evaluate(() => {
           const doc = document.documentElement;
