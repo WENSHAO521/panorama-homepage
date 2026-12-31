@@ -5,7 +5,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { externalSystems } from '@/data/site';
 import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
-import { getActiveJournals, getFeaturedJournals } from '@/lib/content/journals';
+import { getActiveJournals, getFeaturedJournals, getJournalProgramme, hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getPublishingCopy } from '@/i18n/sections';
 import { countForm, sentenceBreak } from '@/i18n/plural';
@@ -16,14 +16,19 @@ import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 const locale = Astro.currentLocale ?? 'en';
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 const copy = getPublishingCopy(locale);
-const activeJournals = getActiveJournals();
-const imprints = getLocalizedImprints(getAllImprints(), locale).map((imprint) => ({
-  imprint,
-  count: getJournalsForImprint(imprint.slug, locale).length,
-}));
+const english = locale === 'en';
+const programme = english ? getJournalProgramme() : getActiveJournals();
+const activeCount = programme.filter(hasJournalIssn).length;
+const preparationCount = programme.length - activeCount;
+const imprints = getLocalizedImprints(getAllImprints(), locale).map((imprint) => {
+  const journals = english ? programme.filter((journal) => journal.imprint === imprint.slug) : getJournalsForImprint(imprint.slug, locale);
+  const active = journals.filter(hasJournalIssn).length;
+  return { imprint, count: journals.length, active, preparation: journals.length - active };
+});
 
 // Route pictures: a fan of four journal covers, a shelf of current books, a drawn seal for standards.
 const fanCovers = getFeaturedJournals()
+  .filter((journal) => !english || hasJournalIssn(journal))
   .flatMap((j) => { const cover = getJournalCoverAsset(j.cover); return cover ? [cover] : []; })
   .slice(0, 4);
 const books = ['/images/books/bk2.jpg', '/images/books/bk1.jpg', '/images/books/bk5.jpg'];
@@ -118,18 +123,26 @@ const routes = copy.routes.map((route, index) => ({
           <tr><th scope="col">{copy.imprintHeader}</th><th scope="col">{copy.scopeHeader}</th><th scope="col">{copy.programmeHeader}</th><th scope="col" class="is-num">{copy.activeJournalsLabel}</th></tr>
         </thead>
         <tbody>
-          {imprints.map(({ imprint, count }) => (
+          {imprints.map(({ imprint, count, active, preparation }) => (
             <tr style={`--c: var(--imprint-${imprint.slug})`}>
               <th scope="row"><a href={localizePath(`/imprints/${imprint.slug}/`, locale)}><span class="pb-dot" aria-hidden="true"></span>{imprint.name}</a></th>
               <td>{imprint.scope}</td>
               <td class="pb-ledger__desc">{imprint.description}</td>
-              <td class="is-num pb-ledger__count">{count}</td>
+              <td class:list={['is-num', 'pb-ledger__count', { 'pb-ledger__count--status': english }]} data-imprint-status={english ? imprint.slug : undefined}>
+                {english ? <>
+                  <span><strong>{active}</strong> active</span>
+                  <span><strong>{preparation}</strong> in preparation</span>
+                </> : count}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       <div class="pb-ledger__foot">
-        <p><strong>{activeJournals.length}</strong>{countJoin}{countForm(copy.activeJournals, activeJournals.length, locale)}{sentenceBreak(locale)}{copy.imprintsClosing}</p>
+        <p>
+          {english ? <><span class="pb-ledger__summary"><strong>{activeCount}</strong> {activeCount === 1 ? 'active journal' : 'active journals'} · <strong>{preparationCount}</strong> in preparation</span>{'. '}</> : <><strong>{programme.length}</strong>{countJoin}{countForm(copy.activeJournals, programme.length, locale)}{sentenceBreak(locale)}</>}
+          {copy.imprintsClosing}
+        </p>
         <a class="rd-btn rd-btn--line" href={localizePath('/imprints/', locale)}>{copy.exploreAllImprints}</a>
       </div>
     </div>
@@ -199,6 +212,9 @@ const routes = copy.routes.map((route, index) => ({
   .pb-ledger__desc { max-width: 28em; }
   .pb-ledger .is-num { text-align: end; }
   .pb-ledger__count { color: var(--text-primary) !important; font: 400 1.875rem var(--font-display) !important; font-variant-numeric: tabular-nums; }
+  .pb-ledger__count--status { font: 400 0.875rem/1.5 var(--font-body) !important; }
+  .pb-ledger__count--status span { display: block; }
+  .pb-ledger__count--status strong { font-variant-numeric: tabular-nums; }
   .pb-ledger__foot { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-top: 2rem; }
   .pb-ledger__foot p { max-width: 36em; margin: 0; font: italic 400 1.125rem/1.5 var(--font-display); }
   .pb-ledger__foot strong { font-style: normal; font-weight: 600; }
