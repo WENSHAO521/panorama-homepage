@@ -88,7 +88,7 @@ const ROUTES = [
   '/specimen/grid/',
 ];
 const CHINESE_ROUTES = ['zh-hans', 'zh-hant'].flatMap((locale) =>
-  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/books/',
+  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/books/', '/infrastructure/', '/standards/', '/standards/research-assessment/', '/search/',
     ...['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'].map((imprint) => `/imprints/${imprint}/`)]
     .map((route) => `/${locale}${route}`));
 ROUTES.push(...CHINESE_ROUTES);
@@ -136,6 +136,7 @@ async function main() {
           const preparationLabel = traditional ? '籌備中' : '筹备中';
           const unit = traditional ? '種' : '种';
           const summary = `${activeCount} ${unit}${activeLabel} · ${preparationCount} ${unit}${preparationLabel}`;
+          if (await page.locator('main').count() !== 1) throw new Error('Expected exactly one main landmark');
           const mainText = await page.locator('main').textContent();
           if (mainText?.includes('跨學研究究')) throw new Error('Chinese research typo remains');
           if (canonical === '/' || canonical === '/publishing/') {
@@ -157,6 +158,17 @@ async function main() {
                 await page.locator('.rs-charter a').count() !== 1) throw new Error('Chinese Institute charter or research areas missing');
           }
           if (canonical === '/books/' && await page.locator('.bk-shelf__status').count() !== 5) throw new Error('Chinese book statuses missing');
+          if (canonical === '/books/' && (await page.locator('.bk-stack li').count() !== 7 ||
+              !mainText?.includes(traditional ? '外部專家評審' : '外部专家评审'))) throw new Error('Chinese book scope or assessment pathway missing');
+          if (canonical === '/infrastructure/') {
+            const platforms = await page.locator('.nf-platforms a').count();
+            if (platforms !== 3 || !mainText?.includes('DataCite') ||
+                !mainText.includes(traditional ? '並不等同於整刊保存' : '并不等同于整刊保存') ||
+                !mainText.includes(traditional ? '不代表具體期刊已獲索引收錄' : '不代表具体期刊已获索引收录')) throw new Error('Chinese infrastructure disclosure missing');
+          }
+          if (canonical === '/standards/' && !mainText?.includes(traditional ? '外部審稿人' : '外部审稿人')) throw new Error('Chinese external review distinction missing');
+          if (canonical === '/standards/research-assessment/' &&
+              (!mainText?.includes('POSI') || !mainText.includes(traditional ? '並非認證標誌' : '并非认证标志'))) throw new Error('Chinese research assessment disclosure missing');
           const imprint = canonical.match(/^\/imprints\/([^/]+)\/$/)?.[1];
           if (imprint) {
             const titles = programme.filter((j) => j.imprint === imprint);
