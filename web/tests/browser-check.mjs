@@ -102,6 +102,8 @@ async function main() {
     const widths = route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
+      // Fail a missing locator promptly rather than waiting for the CI job timeout.
+      page.setDefaultTimeout(10000);
       const consoleErrors = [];
       const pageErrors = [];
       page.on('console', (msg) => {
@@ -116,8 +118,10 @@ async function main() {
         const response = await page.goto(BASE + route, { waitUntil: 'networkidle', timeout: 15000 });
         status = response ? response.status() : null;
         if (!route.startsWith('/specimen/')) {
-          const footer = await page.locator('footer.site-footer').textContent();
-          if (!footer?.includes('Panorama Scholarly Group Limited')) throw new Error('Incorrect English legal name in footer');
+          const footerLocator = page.locator('footer.site-footer, footer.imprint-footer');
+          if (await footerLocator.count() !== 1) throw new Error(`Expected one group or imprint footer: ${route}`);
+          const footer = await footerLocator.textContent({ timeout: 5000 });
+          if (!footer?.includes('Panorama Scholarly Group Limited')) throw new Error(`Incorrect English legal name in footer: ${route}`);
         }
         if (route === '/') {
           const summary = await page.locator('.featured__summary').textContent();
