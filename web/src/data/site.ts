@@ -151,13 +151,13 @@ export const corporateStructure = {
       id: 'publishing',
       name: 'Scholarly Publishing',
       path: '/publishing/',
-      description: 'Five editorial imprints and 24 peer-reviewed journals across the sciences, humanities, and policy.',
+      description: 'Five publishing imprints with active journals and titles in preparation across the sciences, humanities and policy.',
     },
     {
       id: 'research',
       name: 'Panorama Research Institute',
       path: '/research/',
-      description: "PSG's research division, operating independently at research.panorama-sg.com.",
+      description: "Panorama Research Institute operates under its own charter and maintains a dedicated research website.",
     },
     {
       id: 'infrastructure',
