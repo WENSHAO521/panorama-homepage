@@ -168,9 +168,13 @@ async function main() {
           const hero = await page.locator('.rs-hero__copy').textContent();
           const governance = await page.locator('.rs-statement').textContent();
           const principles = await page.locator('.rs-principles').textContent();
-          if (!hero?.includes('Panorama Research Institute') || !governance?.includes('Operates under its own charter') ||
-              !principles?.includes('The Institute’s own charter') || /research division/i.test(hero + governance + principles)) {
-            throw new Error('Research Institute governance wording is inconsistent');
+          const expectedFields = ["Scholarly Publishing Studies","Scholarly Indexing and Evaluation","Policy and Social Research","AI and Future Society","Education and Learning Research","Arts, Culture and Embodiment","Health and Medical Research"];
+          const fields = await page.locator('.rs-area h3').allTextContents();
+          if (!hero?.includes('Panorama Research Institute') || !hero.includes('without separate legal personality') ||
+              !governance?.includes('Not a separate legal entity') || !principles?.includes('independent academic judgement') ||
+              JSON.stringify(fields.map((field) => field.trim())) !== JSON.stringify(expectedFields) ||
+              await page.locator('.rs-charter a[href="https://research.panorama-sg.com/charter/"]').count() !== 1) {
+            throw new Error('Research Institute descriptions do not match Charter v1.2');
           }
         }
         overflow = await page.evaluate(() => {
