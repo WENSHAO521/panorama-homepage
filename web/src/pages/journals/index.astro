@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy, journalStatusSummary } from '@/i18n/journal-status';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -15,13 +16,14 @@ const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 
-const english = locale === 'en';
-const programme = english ? getJournalProgramme() : getActiveJournals();
+const showProgramme = hasProgrammeStatus(locale);
+const statusCopy = getJournalStatusCopy(locale);
+const programme = showProgramme ? getJournalProgramme() : getActiveJournals();
 const total = programme.length;
 const activeCount = programme.filter(hasJournalIssn).length;
 const preparationCount = total - activeCount;
 const groups = getLocalizedImprints(getAllImprints(), locale)
-  .map((imprint) => ({ imprint, journals: english ? programme.filter((journal) => journal.imprint === imprint.slug).sort((a, b) => a.title.localeCompare(b.title)) : getJournalsForImprint(imprint.slug, locale) }))
+  .map((imprint) => ({ imprint, journals: showProgramme ? programme.filter((journal) => journal.imprint === imprint.slug).sort((a, b) => a.title.localeCompare(b.title)) : getJournalsForImprint(imprint.slug, locale) }))
   .filter(({ journals }) => journals.length > 0);
 
 const entries = groups.flatMap(({ imprint, journals }) =>
@@ -32,10 +34,10 @@ const entries = groups.flatMap(({ imprint, journals }) =>
       imprint,
       subject,
       active: hasJournalIssn(journal),
-      search: [journal.title, journal.shortTitle, journal.issn, english ? journal.eissn : '', subject, ...journal.disciplines, imprint.name].filter(Boolean).join(' ').toLowerCase(),
+      search: [journal.title, journal.shortTitle, journal.issn, showProgramme ? journal.eissn : '', subject, ...journal.disciplines, imprint.name].filter(Boolean).join(' ').toLowerCase(),
     };
   }),
-).sort((a, b) => english ? Number(b.active) - Number(a.active) : 0);
+).sort((a, b) => showProgramme ? Number(b.active) - Number(a.active) : 0);
 ---
 
 <BaseLayout title={t('journals.overline')} description={t('journals.metaDescription')} path="/journals/" locale={locale}>
@@ -46,7 +48,7 @@ const entries = groups.flatMap(({ imprint, journals }) =>
       <h1><PhraseText text={t('journals.title')} /></h1>
       <div>
         <p>{`${total}${countJoin}${countForm(t('journals.lede'), total, locale)}`}</p>
-        {english && <p class="jd-summary">{activeCount} active · {preparationCount} in preparation</p>}
+        {showProgramme && <p class="jd-summary">{journalStatusSummary(locale, activeCount, preparationCount)}</p>}
       </div>
     </header>
 
@@ -66,10 +68,10 @@ const entries = groups.flatMap(({ imprint, journals }) =>
           ))}
         </div>
       </div>
-      {english && <div class="container-wide jd-status-row"><div class="jd-filters" role="group" aria-label="Filter by journal status">
-        <button type="button" aria-pressed="true" data-journal-status-filter="">All statuses <span>{total}</span></button>
-        <button type="button" aria-pressed="false" data-journal-status-filter="active">Active <span>{activeCount}</span></button>
-        <button type="button" aria-pressed="false" data-journal-status-filter="preparation">In preparation <span>{preparationCount}</span></button>
+      {showProgramme && <div class="container-wide jd-status-row"><div class="jd-filters" role="group" aria-label={statusCopy.filter}>
+        <button type="button" aria-pressed="true" data-journal-status-filter="">{statusCopy.all} <span>{total}</span></button>
+        <button type="button" aria-pressed="false" data-journal-status-filter="active">{statusCopy.active} <span>{activeCount}</span></button>
+        <button type="button" aria-pressed="false" data-journal-status-filter="preparation">{statusCopy.preparation} <span>{preparationCount}</span></button>
       </div></div>}
     </div>
 
@@ -78,15 +80,15 @@ const entries = groups.flatMap(({ imprint, journals }) =>
         {entries.map(({ journal, imprint, subject, search, active }, i) => {
           const cover = getJournalCoverAsset(journal.cover);
           return (
-            <li class="jd-item" data-imprint={imprint.slug} data-search={search} data-status={english ? (active ? 'active' : 'preparation') : undefined} style={`--c: var(--imprint-${imprint.slug})`}>
+            <li class="jd-item" data-imprint={imprint.slug} data-search={search} data-status={showProgramme ? (active ? 'active' : 'preparation') : undefined} style={`--c: var(--imprint-${imprint.slug})`}>
               <a class="jd-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
                 {cover && <Image src={cover} alt="" widths={[320, 480, 640]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 290px" loading={i < 4 ? 'eager' : 'lazy'} />}
               </a>
-              <p class="jd-meta">{imprint.name}{(journal.issn || (english && journal.eissn)) && <span>ISSN {journal.issn || journal.eissn}</span>}</p>
-              {english && <p class="jd-status">{active ? 'Active' : 'In preparation'}</p>}
+              <p class="jd-meta">{imprint.name}{(journal.issn || (showProgramme && journal.eissn)) && <span>ISSN {journal.issn || journal.eissn}</span>}</p>
+              {showProgramme && <p class="jd-status">{active ? statusCopy.active : statusCopy.preparation}</p>}
               <h2><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} (${t('common.opensNewTab')})`}>{journal.title}</a></h2>
               <p class="jd-subject">{subject}</p>
-              {journal.submissionUrl && (!english || active) && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
+              {journal.submissionUrl && (!showProgramme || active) && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
             </li>
           );
         })}
