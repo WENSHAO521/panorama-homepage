@@ -19,9 +19,15 @@
 import { setup, teardown, BASE } from './_helpers.mjs';
 import { readFile } from 'node:fs/promises';
 
-const programme = JSON.parse(await readFile(new URL('../src/data/journals.json', import.meta.url), 'utf8'))
-  .filter((journal) => journal.status === 'active' || journal.status === 'forthcoming');
+const catalogue = JSON.parse(await readFile(new URL('../src/data/journals.json', import.meta.url), 'utf8'));
+const programme = catalogue.filter((journal) => journal.status === 'active' || journal.status === 'forthcoming');
 const hasIssn = (journal) => Boolean(journal.issn?.trim() || journal.eissn?.trim());
+if (programme.some((journal) => journal.status !== (hasIssn(journal) ? 'active' : 'forthcoming'))) {
+  throw new Error('Journal catalogue status must match the assigned-ISSN rule');
+}
+if (catalogue.some((journal) => journal.status === 'retired' || journal.status === 'archived')) {
+  throw new Error('Retired or archived titles must not be retained in the public journal catalogue');
+}
 const activeCount = programme.filter(hasIssn).length;
 const preparationCount = programme.length - activeCount;
 
@@ -109,6 +115,10 @@ async function main() {
       try {
         const response = await page.goto(BASE + route, { waitUntil: 'networkidle', timeout: 15000 });
         status = response ? response.status() : null;
+        if (!route.startsWith('/specimen/')) {
+          const footer = await page.locator('footer.site-footer').textContent();
+          if (!footer?.includes('Panorama Scholarly Group Limited')) throw new Error('Incorrect English legal name in footer');
+        }
         if (route === '/') {
           const summary = await page.locator('.featured__summary').textContent();
           const expectedSummary = `${activeCount} ${activeCount === 1 ? 'active journal' : 'active journals'} · ${preparationCount} in preparation`;
@@ -271,6 +281,15 @@ async function main() {
           }
         }
         if (route === '/search/') {
+          const indexResponse = await page.request.get(BASE + '/search-index.json');
+          if (!indexResponse.ok()) throw new Error('Unable to load the public search index');
+          const journalRecords = (await indexResponse.json()).filter((record) => record.type === 'journal');
+          if (journalRecords.length !== programme.length) throw new Error('Search index journal count differs from the current programme');
+          for (const journal of programme) {
+            const record = journalRecords.find((item) => item.url === journal.journalUrl);
+            const label = hasIssn(journal) ? 'Active' : 'In preparation';
+            if (!record?.meta?.split(' / ').includes(label)) throw new Error(`Incorrect journal status in search index: ${journal.slug}`);
+          }
           const main = await page.locator('main').textContent();
           if (!main?.includes('Search the scholarly catalogue') || !main.includes('Enter a search term to begin.')) {
             throw new Error('Search copy must describe the catalogue and clear search instructions');
