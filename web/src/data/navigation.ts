@@ -54,7 +54,7 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
     label: 'Standards',
     items: [
       { label: 'Overview', path: '/standards/' },
-      { label: 'Editorial Standards', path: '/standards/editorial/', description: 'Editorial judgment, peer review, and the scholarly record' },
+      { label: 'Editorial Standards', path: '/standards/editorial/', description: 'Editorial judgement, assessment pathways and the scholarly record' },
       { label: 'Publication Ethics', path: '/standards/ethics/', description: 'Research integrity, concerns, and ethical practice' },
       { label: 'Open Access', path: '/standards/open-access/', description: 'Access, licensing, and reuse of scholarly work' },
       { label: 'Research Assessment', path: '/standards/research-assessment/', description: 'DORA, responsible metrics, and scholarly contribution' },
