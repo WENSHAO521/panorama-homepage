@@ -7,7 +7,7 @@ below). Types live in `web/src/types/`.
 
 ## Journals — `web/src/data/journals.json`
 
-Schema: `web/src/types/journal.ts` (`Journal`). **24 real journals**,
+Schema: `web/src/types/journal.ts` (`Journal`). **24 current programme titles: 14 active and 10 in preparation**,
 migrated from the legacy `data/journals.json` (harvested 2026-09-12
 from the journals' own OJS home pages) — not fabricated. Field
 mapping/decisions:
@@ -17,7 +17,7 @@ mapping/decisions:
   distinct from the legacy `journalUrl`/`submissionUrl`, which keep
   their **real, unmodified** OJS path segments — including two that
   are objectively inconsistent (`CSSR`'s OJS path is lowercase `cssr`;
-  `GRHAS`'s OJS path is the unrelated-looking `files`). Those
+  `GRHAS`'s historic OJS path was `files`). Those
   inconsistencies are carried forward verbatim with a `note` field
   flagging them, rather than silently "corrected" into a URL that
   might not actually resolve.
@@ -33,11 +33,7 @@ mapping/decisions:
 - Two journals carry a `note` documenting a cover/id filename mismatch
   found in the source data: `PEMR`'s cover file is `REMR.png`;
   `GRHAS`'s cover file is `GRAHS.png`. Not silently fixed.
-- `GPPGR` is kept with `status: "retired"` (not deleted) and a note
-  explaining it was succeeded by `GGSR` — matches the legacy data's own
-  retirement note and the project brief's "do not silently delete
-  historically indexed URLs" principle (§29), extended here to data,
-  not just routes.
+- The Group’s operational rule is `active` when an ISSN or eISSN is assigned and `forthcoming` (displayed as “In preparation”) otherwise. Retired or discontinued titles are excluded from the current public programme and search index. The browser checks enforce agreement between identifiers and status.
 - 3 journals (`HNCBT`, `JPOII`, `GGSR`) have `description: null` — the
   legacy source itself notes these are new journals still awaiting
   publisher copy. Left `null`, not filled in with invented text.
@@ -93,11 +89,9 @@ Cloudflare redirect rules.
 
 ## Site facts — `web/src/data/site.ts`
 
-Organisation name, email, registered address, and the 6-entry
+Brand name, confirmed legal names, contact email, office addresses, and the 6-entry
 `externalSystems` map (journals/books/research/posi/profiles/
-credentials subdomains) — every value taken verbatim from the legacy
-site's own `Organization` JSON-LD (`about.html`, read via
-`git show HEAD:about.html` since the file no longer exists on disk).
+credentials subdomains) — the legal names are Panorama Scholarly Group Limited and 全景學術集團有限公司, confirmed by the Group; other values are maintained from the corporate site's existing data.
 `profiles.panorama-sg.com` and `credentials.panorama-sg.com` were not
 mentioned in the Round 1 report's external-systems list — this is a
 new finding from re-reading the legacy JSON-LD directly.
