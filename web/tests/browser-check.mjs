@@ -72,6 +72,7 @@ const ROUTES = [
   '/about/partnerships/',
   '/about/logo/',
   '/privacy/',
+  '/terms/',
   '/search/',
   '/specimen/typography/',
   '/specimen/color/',
@@ -252,6 +253,19 @@ async function main() {
             throw new Error('Infrastructure claims or platform links do not match the reviewed English copy');
           }
         }
+        if (route === '/news/') {
+          const mast = await page.locator('.np-mast').textContent();
+          const featuredDate = await page.locator('.np-mast time').textContent().catch(() => null);
+          if (!mast?.includes('announcement source') || (featuredDate && !/^\s*\d{1,2} [A-Za-z]{3} \d{4}\s*$/.test(featuredDate))) {
+            throw new Error('Announcement summary or British date format is incorrect');
+          }
+        }
+        if (route === '/search/') {
+          const main = await page.locator('main').textContent();
+          if (!main?.includes('Search the scholarly catalogue') || !main.includes('Enter a search term to begin.')) {
+            throw new Error('Search copy must describe the catalogue and clear search instructions');
+          }
+        }
         const reviewedPolicyText = {
           '/standards/': ['appoint external reviewers where required', 'organisational signatory to DORA'],
           '/standards/editorial/': ['Distinguish editorial review from external peer review', 'does not necessarily require its own DOI', 'does not constitute membership'],
@@ -260,6 +274,8 @@ async function main() {
           '/standards/research-assessment/': ['Panorama Scholarly Group Limited is an organisational signatory', 'Panorama Open Scholarly Index (POSI)', 'not a regulator or accreditation body'],
           '/standards/doi-policy/': ['A separate DOI is not automatically required', 'article processing charge (APC)'],
           '/accessibility/': ['Level AA is our design target, not a claim of full conformance'],
+          '/privacy/': ['Panorama Scholarly Group Limited', 'request logs if that URL is accessed', 'Account-free access'],
+          '/terms/': ['Panorama Scholarly Group Limited', 'separately managed Group platforms', 'Third-party websites operate under the responsibility of their respective operators'],
         };
         if (reviewedPolicyText[route]) {
           const policyText = await page.locator('main').textContent();
