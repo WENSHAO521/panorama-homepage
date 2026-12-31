@@ -10,6 +10,7 @@ import { getInfrastructureCopy } from '@/i18n/infrastructure';
 import { localizePath } from '@/i18n/utils';
 import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import { getDoiPolicyCopy } from '@/i18n/doi-policy';
+import { externalSystems } from '@/data/site';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getInfrastructureCopy(locale);
@@ -93,6 +94,20 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
       </div>
     </section>
 
+    {locale === 'en' && (
+      <section class="nf-intro nf-platforms" aria-labelledby="group-platforms-title">
+        <div class="container-wide nf-intro__grid">
+          <h2 id="group-platforms-title">Group platforms</h2>
+          <div>
+            <p>These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page.</p>
+            <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers.</p>
+            <p><a href={externalSystems.profiles} target="_blank" rel="noopener noreferrer"><strong>Profiles</strong></a> — the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment.</p>
+            <p><a href={externalSystems.credentials} target="_blank" rel="noopener noreferrer"><strong>PSG Credentials</strong></a> — the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service.</p>
+          </div>
+        </div>
+      </section>
+    )}
+
     <section id="doi" class="nf-doi" aria-labelledby="doi-title">
       <div class="container-wide">
         <div class="nf-doi__head">
@@ -149,7 +164,7 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
         <ul class="nf-vault__stack" role="list">
           {preservationPartners.map((partner, index) => (
             <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <h3>{partner.name}</h3>
+              <h3>{locale === 'en' && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name}</h3>
               <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
               <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.id === 'pkp' ? '/indexes/PKP-inverse.svg' : partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
             </a></li>
@@ -232,6 +247,8 @@ const libraryPartner = getPartners(['hong-kong-library'])[0];
   .nf-end span { color: rgb(241 244 242 / 0.72); font: 400 0.875rem/1.5 var(--font-body); }
   .nf-end--doi { display: none; }
 
+  .nf-intro.nf-platforms { padding-block-start: 0; }
+  .nf-platforms a { text-decoration: underline; text-underline-offset: 0.15em; }
   .nf-intro { padding-block: clamp(4rem, 9vw, 8rem); }
   .nf-intro__grid, .nf-close__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem 5rem; }
   .nf-intro p { font: 400 1.25rem/1.6 var(--font-display); }
