@@ -9,6 +9,7 @@ import { getPrimaryNav } from '@/data/navigation';
 import type { NavItem } from '@/types';
 import MegaMenu from './MegaMenu.astro';
 import { getUiStrings } from '@/i18n/locales';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props {
   locale?: string;
@@ -28,7 +29,7 @@ const isCurrent = (item: NavItem): boolean =>
       <li class="desktop-nav__item" data-current={isCurrent(item) ? '' : undefined}>
         {item.children ? (
           <details class="js-dismissible desktop-nav__dropdown">
-            <summary class="desktop-nav__trigger">{item.label}<svg class="desktop-nav__chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+            <summary class="desktop-nav__trigger">{item.label}<span class="desktop-nav__chevron"><Icon name="chevron-down" size="0.875rem" /></span></summary>
             <div class="desktop-nav__panel">
               <MegaMenu item={item} />
             </div>
@@ -93,7 +94,7 @@ const isCurrent = (item: NavItem): boolean =>
   .desktop-nav__trigger:focus-visible,
   .desktop-nav__link:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -4px; }
 
-  .desktop-nav__chevron { display: none; opacity: 0.6; transition: transform var(--p-duration-fast) var(--p-ease-standard); }
+  .desktop-nav__chevron { display: none; line-height: 0; opacity: 0.6; transition: transform var(--p-duration-fast) var(--p-ease-standard); }
   .desktop-nav__dropdown[open] .desktop-nav__chevron { transform: rotate(180deg); }
   @media (min-width: 1440px) {
     .desktop-nav__chevron { display: block; }

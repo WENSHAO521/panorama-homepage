@@ -1,8 +1,12 @@
+import type { IconName } from '@/lib/icons/icons';
+
 export interface NavItem {
   label: string;
   /** Omit for a pure grouping node (a mega-menu column heading with no link of its own). */
   path?: string;
   description?: string;
+  /** Drawn beside the item in the header menus. */
+  icon?: IconName;
   /** True for a link to an independent PSG subdomain -- opens in a new tab (see ExternalLink.astro). */
   external?: boolean;
   /**

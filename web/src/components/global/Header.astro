@@ -5,6 +5,7 @@ import HeaderTools from '@/components/navigation/HeaderTools.astro';
 import MobileMenu from '@/components/navigation/MobileMenu.astro';
 import { localizePath } from '@/i18n/utils';
 import { getUiStrings } from '@/i18n/locales';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props {
   locale?: string;
@@ -24,9 +25,7 @@ const currentPath = new URL(Astro.request.url).pathname;
       <HeaderTools locale={locale} currentPath={currentPath} />
 
       <button type="button" class="mobile-nav-trigger" data-open-mobile-nav aria-haspopup="dialog" aria-controls="mobile-nav">
-        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" focusable="false">
-          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
+        <Icon name="menu" size="1.5rem" stroke={1.75} />
         <span class="visually-hidden">{getUiStrings(locale).menu}</span>
       </button>
     </div>

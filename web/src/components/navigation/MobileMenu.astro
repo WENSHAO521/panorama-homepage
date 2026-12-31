@@ -18,6 +18,7 @@ import ExternalLink from '@/components/ui/ExternalLink.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { getUiStrings } from '@/i18n/locales';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
 
 interface Props {
   currentLocale?: string;
@@ -37,9 +38,7 @@ function flattenChildren(item: NavItem): NavItem[] {
   <div class="mobile-nav__header">
     <Logo href={localizePath('/', currentLocale)} inverse />
     <button type="button" class="mobile-nav__close" data-close-mobile-nav aria-label={t.close}>
-      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-        <path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-      </svg>
+      <Icon name="close" size="1.375rem" stroke={1.75} />
     </button>
   </div>
 
@@ -54,9 +53,9 @@ function flattenChildren(item: NavItem): NavItem[] {
                 {flattenChildren(item).map((link) => (
                   <li>
                     {link.external ? (
-                      <ExternalLink href={link.path!} class="mobile-nav__sublink">{link.label}</ExternalLink>
+                      <ExternalLink href={link.path!} class="mobile-nav__sublink">{link.icon && <Icon name={link.icon} size="1.25rem" stroke={1.5} />}{link.label}</ExternalLink>
                     ) : (
-                      <a href={link.path} class="mobile-nav__sublink">{link.accent && <i style={`background: ${link.accent}`} aria-hidden="true"></i>}{link.label}</a>
+                      <a href={link.path} class="mobile-nav__sublink">{link.accent && <i style={`background: ${link.accent}`} aria-hidden="true"></i>}{link.icon && <Icon name={link.icon} size="1.25rem" stroke={1.5} />}{link.label}</a>
                     )}
                   </li>
                 ))}
@@ -148,16 +147,22 @@ function flattenChildren(item: NavItem): NavItem[] {
   }
   .mobile-nav__accordion-trigger::-webkit-details-marker { display: none; }
   .mobile-nav__accordion-trigger::after {
-    content: '+';
+    flex: none;
     color: var(--text-accent-inverse);
-    font: 300 1.5rem/1 var(--font-body);
+    font-size: 1.25rem;
+    content: '';
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    mask: var(--icon-plus) center / contain no-repeat;
+    forced-color-adjust: none;
   }
   details[open] > .mobile-nav__accordion-trigger {
     color: var(--text-accent-inverse);
   }
 
   details[open] > .mobile-nav__accordion-trigger::after {
-    content: '−';
+    mask-image: var(--icon-minus);
     color: var(--text-accent-inverse);
   }
   .mobile-nav__sublist {

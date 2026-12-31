@@ -4,6 +4,7 @@
 // component always prepends it. The final item renders as plain text
 // (aria-current="page"), not a link, since it's the page the user is on.
 import { breadcrumbJsonLd } from '@/lib/seo/structuredData';
+import Icon from '@/components/ui/Icon.astro';
 
 export interface Crumb {
   label: string;
@@ -26,7 +27,7 @@ const trail: Crumb[] = [{ label: 'Home', path: '/' }, ...items];
         ) : (
           <a href={crumb.path}>{crumb.label}</a>
         )}
-        {i < trail.length - 1 && <span class="breadcrumbs__sep" aria-hidden="true">›</span>}
+        {i < trail.length - 1 && <span class="breadcrumbs__sep" aria-hidden="true"><Icon name="chevron-end" size="0.875em" /></span>}
       </li>
     ))}
   </ol>

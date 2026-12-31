@@ -35,8 +35,8 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
     label: 'Publishing',
     items: [
       { label: 'Overview', path: '/publishing/' },
-      { label: 'Journals', path: '/journals/', description: '24 journals across five imprints' },
-      { label: 'Imprints', path: '/imprints/', description: 'Five editorial identities, one group' },
+      { label: 'Journals', path: '/journals/', icon: 'journal', description: '24 journals across five imprints' },
+      { label: 'Imprints', path: '/imprints/', icon: 'imprints', description: 'Five editorial identities, one group' },
     ],
   },
   // On-page anchors: Infrastructure is one long page, so its strip jumps
@@ -44,32 +44,32 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
   infrastructure: {
     label: 'Infrastructure',
     items: [
-      { label: 'DOI registration', path: '/infrastructure/#doi', description: 'Crossref and Zenodo DOI routes' },
-      { label: 'Discovery and indexing', path: '/infrastructure/#discovery', description: 'External discovery and indexing services; coverage varies by title' },
-      { label: 'Preservation', path: '/infrastructure/#preservation', description: 'Digital preservation networks and repository deposits' },
-      { label: 'Identifiers', path: '/infrastructure/#identifiers', description: 'Serial, name and bibliographic identifiers' },
+      { label: 'DOI registration', path: '/infrastructure/#doi', icon: 'link', description: 'Crossref and Zenodo DOI routes' },
+      { label: 'Discovery and indexing', path: '/infrastructure/#discovery', icon: 'compass', description: 'External discovery and indexing services; coverage varies by title' },
+      { label: 'Preservation', path: '/infrastructure/#preservation', icon: 'archive', description: 'Digital preservation networks and repository deposits' },
+      { label: 'Identifiers', path: '/infrastructure/#identifiers', icon: 'tag', description: 'Serial, name and bibliographic identifiers' },
     ],
   },
   standards: {
     label: 'Standards',
     items: [
       { label: 'Overview', path: '/standards/' },
-      { label: 'Editorial Standards', path: '/standards/editorial/', description: 'Editorial judgement, assessment pathways and the scholarly record' },
-      { label: 'Publication Ethics', path: '/standards/ethics/', description: 'Research integrity, concerns, and ethical practice' },
-      { label: 'Open Access', path: '/standards/open-access/', description: 'Access, licensing, and reuse of scholarly work' },
-      { label: 'Research Assessment', path: '/standards/research-assessment/', description: 'DORA, responsible metrics, and scholarly contribution' },
-      { label: 'DOI Allocation', path: '/standards/doi-policy/', description: 'When and how articles and datasets receive a DOI' },
-      { label: 'Accessibility', path: '/accessibility/', description: 'Accessible public information and digital publishing' },
+      { label: 'Editorial Standards', path: '/standards/editorial/', icon: 'edit', description: 'Editorial judgement, assessment pathways and the scholarly record' },
+      { label: 'Publication Ethics', path: '/standards/ethics/', icon: 'scales', description: 'Research integrity, concerns, and ethical practice' },
+      { label: 'Open Access', path: '/standards/open-access/', icon: 'unlock', description: 'Access, licensing, and reuse of scholarly work' },
+      { label: 'Research Assessment', path: '/standards/research-assessment/', icon: 'assessment', description: 'DORA, responsible metrics, and scholarly contribution' },
+      { label: 'DOI Allocation', path: '/standards/doi-policy/', icon: 'number', description: 'When and how articles and datasets receive a DOI' },
+      { label: 'Accessibility', path: '/accessibility/', icon: 'accessibility', description: 'Accessible public information and digital publishing' },
     ],
   },
   about: {
     label: 'About',
     items: [
       { label: 'About the Group', path: '/about/' },
-      { label: 'Governance', path: '/about/governance/', description: 'Accountability that protects independent work' },
-      { label: 'Partnerships', path: '/about/partnerships/', description: 'Relationships that extend scholarly reach' },
-      { label: 'Logo guidelines', path: '/about/logo/', description: 'How to use the Panorama wordmark and imprint logos' },
-      { label: 'Contact', path: '/about/contact/', description: 'Find the right team for your question' },
+      { label: 'Governance', path: '/about/governance/', icon: 'institution', description: 'Accountability that protects independent work' },
+      { label: 'Partnerships', path: '/about/partnerships/', icon: 'partners', description: 'Relationships that extend scholarly reach' },
+      { label: 'Logo guidelines', path: '/about/logo/', icon: 'mark', description: 'How to use the Panorama wordmark and imprint logos' },
+      { label: 'Contact', path: '/about/contact/', icon: 'mail', description: 'Find the right team for your question' },
     ],
   },
 };
@@ -77,9 +77,9 @@ export const sectionNav: Record<SectionKey, { label: string; items: NavItem[] }>
 const sectionChildren = (key: SectionKey) => sectionNav[key].items.slice(key === 'infrastructure' ? 0 : 1);
 
 const independentPlatforms: NavItem[] = [
-  { label: 'POSI', path: externalSystems.posi, external: true, description: 'Open citation index, journal directory and journal-level indicators' },
-  { label: 'Profiles', path: externalSystems.profiles, external: true, description: 'Public editorial directory and scholarly profiles' },
-  { label: 'Credentials', path: externalSystems.credentials, external: true, description: 'Verification of Group-issued certificates' },
+  { label: 'POSI', path: externalSystems.posi, external: true, icon: 'chart', description: 'Open citation index, journal directory and journal-level indicators' },
+  { label: 'Profiles', path: externalSystems.profiles, external: true, icon: 'person', description: 'Public editorial directory and scholarly profiles' },
+  { label: 'Credentials', path: externalSystems.credentials, external: true, icon: 'certificate', description: 'Verification of Group-issued certificates' },
 ];
 
 export const primaryNav: NavItem[] = [
@@ -205,6 +205,10 @@ export const legalNav: NavItem[] = [
   { label: 'Terms', path: '/terms/' },
   { label: 'Accessibility', path: '/accessibility/' },
 ];
+
+/** The icon a page carries in the menus, so other places that list it match. */
+export const getPageIcon = (path: string) =>
+  Object.values(sectionNav).flatMap((section) => section.items).find((item) => item.path === path)?.icon;
 
 function localizeItem(item: NavItem, locale: string): NavItem {
   const labels = getNavigationLabels(locale);

@@ -5,6 +5,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { externalSystems } from '@/data/site';
 import { getResearchCopy } from '@/i18n/pages';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/lib/icons/icons';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getResearchCopy(locale);
@@ -25,12 +27,11 @@ const path = cells.map(([x, y]) => dots[x * 12 + y]);
 const d = `M${path.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L')}`;
 const last = path[path.length - 1];
 
-const areaIcons = [
-  '<circle cx="24" cy="32" r="16"/><circle cx="40" cy="32" r="16"/>',
-  '<rect x="14" y="10" width="30" height="40"/><rect x="20" y="16" width="30" height="40"/><path d="M26 28h18M26 34h18M26 40h12"/>',
-  '<path d="M10 52h44M16 52V30M28 52V20M40 52V34M52 52V14"/><path d="M16 30l12-10 12 14 12-20"/>',
-  '<circle cx="32" cy="32" r="6"/><circle cx="12" cy="14" r="4"/><circle cx="52" cy="14" r="4"/><circle cx="12" cy="50" r="4"/><circle cx="52" cy="50" r="4"/><path d="M27 28L15 17M37 28l12-11M27 36L15 47M37 36l12 11"/>',
-];
+// The English page lists the seven areas of the Institute's charter; the other
+// locales describe four, so each list has its own icons, in copy order.
+const areaIcons: IconName[] = copy.areas.length === 7
+  ? ['papers', 'ranking', 'gavel', 'chip', 'learning', 'arts', 'health']
+  : ['overlap', 'papers', 'gavel', 'network'];
 ---
 
 <BaseLayout title={copy.title} description={copy.metaDescription} path="/research/" locale={locale}>
@@ -41,7 +42,7 @@ const areaIcons = [
         <h1 id="rs-title"><PhraseText text={copy.heroTitle} /></h1>
         <p>{copy.lede}</p>
         <div class="rd-actions">
-          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.infrastructure}</a>
         </div>
       </div>
@@ -60,7 +61,7 @@ const areaIcons = [
       <p class="rd-eyebrow">{copy.independentOverline}</p>
       <blockquote><p class="display-prose">{copy.statement}</p></blockquote>
       <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-      {locale === 'en' && <p class="rs-charter"><a href={`${externalSystems.research}/charter/`} target="_blank" rel="noopener noreferrer">Read the Institute Charter <span aria-hidden="true">↗</span><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
+      {locale === 'en' && <p class="rs-charter"><a href={`${externalSystems.research}/charter/`} target="_blank" rel="noopener noreferrer">Read the Institute Charter <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
     </div>
   </section>
 
@@ -76,7 +77,7 @@ const areaIcons = [
       <div class:list={["rs-areas__grid", { "rs-areas__grid--seven": locale === "en" }]}>
         {copy.areas.map((area, index) => (
           <article class="rs-area">
-            <svg viewBox="0 0 64 64" aria-hidden="true" set:html={areaIcons[index % areaIcons.length]} />
+            <span class="rs-area__icon"><Icon name={areaIcons[index]} size="2.75rem" stroke={1.1} /></span>
             <span class="rs-area__n">{String(index + 1).padStart(2, '0')}</span>
             <h3>{area.title}</h3>
             <p>{area.description}</p>
@@ -110,7 +111,7 @@ const areaIcons = [
       <div class="rs-close__text">
         <p>{copy.closingBody}</p>
         <div class="rd-actions">
-          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} ↗<span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
         </div>
       </div>
@@ -152,8 +153,8 @@ const areaIcons = [
   .rs-area::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--text-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
   .rs-area:hover { background: var(--surface-secondary); }
   .rs-area:hover::before { transform: scaleX(1); }
-  .rs-area svg { width: 4rem; height: 4rem; margin-top: 1.5rem; fill: none; stroke: var(--brand-primary); stroke-width: 1.5; transition: transform 0.4s; }
-  .rs-area:hover svg { transform: scale(1.08); }
+  .rs-area__icon { width: fit-content; margin-block-start: 2rem; margin-inline-start: -0.3125rem; color: var(--brand-primary); line-height: 0; transition: transform 0.4s; }
+  .rs-area:hover .rs-area__icon { transform: scale(1.08); }
   .rs-area__n { margin-top: 1.5rem; color: var(--text-muted); font: 500 0.8125rem var(--font-body); }
   .rs-area h3 { margin: 0; font: 400 1.625rem/1.2 var(--font-display); }
   .rs-area p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }

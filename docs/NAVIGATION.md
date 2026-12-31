@@ -61,7 +61,7 @@ components/global/Footer.astro       5 link groups + legal line
 components/navigation/DesktopNav.astro   primary nav, >=1024px
 components/navigation/MegaMenu.astro     dropdown panel content (1 or 2 columns)
 components/navigation/MobileMenu.astro   <dialog>-based full-screen panel, <1024px (Russian <1366px)
-components/navigation/LanguageSwitcher.astro  10 locales: full-width header panel, or a row in the mobile panel
+components/navigation/LanguageSwitcher.astro  10 locales: small card under the header button, or a row in the mobile panel
 web/src/scripts/nav-behavior.ts       ~90 lines of vanilla JS enhancement (see below)
 ```
 

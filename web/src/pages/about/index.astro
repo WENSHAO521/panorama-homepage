@@ -17,6 +17,7 @@ import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
 import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
 import cashlLogo from '@/assets/index-logos/library-logo.png';
 import cjwkLogo from '@/assets/index-logos/CJWK.png';
+import Icon from '@/components/ui/Icon.astro';
 
 const relationshipLogos = [
   { logo: taoistAssociationLogo },
@@ -177,9 +178,9 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
         <h2 id="about-closing-title"><PhraseText text={copy.closingTitle} locale={locale} /></h2>
         <p>{copy.closingBody}</p>
         <nav class="ab-close__links" aria-label={copy.continue}>
-          <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true">→</span></a>
-          <a href={localizePath('/research/', locale)}>{copy.visitInstitute} <span aria-hidden="true">→</span></a>
-          <a href={localizePath('/standards/editorial/', locale)}>{copy.readStandards} <span aria-hidden="true">→</span></a>
+          <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+          <a href={localizePath('/research/', locale)}>{copy.visitInstitute} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+          <a href={localizePath('/standards/editorial/', locale)}>{copy.readStandards} <span aria-hidden="true"><Icon name="arrow" /></span></a>
         </nav>
       </div>
     </div>
@@ -196,8 +197,8 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
   .ab-btn--line:hover { background: transparent; border-color: var(--text-primary); }
   .ab-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .ab-go { color: var(--text-accent); font: 500 0.875rem var(--font-body); white-space: nowrap; text-decoration: none; }
-  .ab-go::after { content: '→'; display: inline-block; margin-inline-start: 0.4rem; transition: transform var(--p-duration-base); }
-  .ab-go--out::after { content: '↗'; }
+  .ab-go::after { content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; display: inline-block; vertical-align: -0.125em; margin-inline-start: 0.4rem; transition: transform var(--p-duration-base); }
+  .ab-go--out::after { mask-image: var(--icon-out); }
   .ab-go:dir(rtl)::after { transform: scaleX(-1); }
   a:hover > .ab-tile__text .ab-go::after, .ab-go:hover::after { transform: translateX(3px); }
 
