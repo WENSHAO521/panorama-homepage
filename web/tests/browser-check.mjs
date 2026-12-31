@@ -88,6 +88,36 @@ async function main() {
           const actual = (await page.locator('.marquee--covers .marquee__group:not([aria-hidden="true"]) .marquee__status').allTextContents()).map((label) => label.trim()).sort();
           if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Homepage journal status labels do not match the ISSN records');
         }
+        if (route === '/publishing/') {
+          const summary = (await page.locator('.pb-ledger__summary').textContent())?.replace(/\s+/g, ' ').trim();
+          const expectedSummary = `${activeCount} ${activeCount === 1 ? 'active journal' : 'active journals'} · ${preparationCount} in preparation`;
+          if (summary !== expectedSummary) throw new Error(`Incorrect publishing journal summary: ${summary}`);
+          for (const imprint of new Set(programme.map((j) => j.imprint))) {
+            const journals = programme.filter((j) => j.imprint === imprint);
+            const active = journals.filter(hasIssn).length;
+            const labels = await page.locator(`[data-imprint-status="${imprint}"] span`).allTextContents();
+            const expected = [`${active} active`, `${journals.length - active} in preparation`];
+            if (JSON.stringify(labels.map((t) => t.trim())) !== JSON.stringify(expected)) throw new Error(`Incorrect imprint status: ${imprint}`);
+          }
+        }
+        if (route === '/journals/') {
+          const active = page.locator('.jd-item[data-status="active"]');
+          const preparation = page.locator('.jd-item[data-status="preparation"]');
+          if (await active.count() !== activeCount || await preparation.count() !== preparationCount) throw new Error('Journal directory counts do not match ISSN records');
+          if (await preparation.locator('.jd-submit').count() !== 0) throw new Error('A journal in preparation has a submission link');
+          if (await active.locator('.jd-submit').count() !== programme.filter((j) => hasIssn(j) && j.submissionUrl).length) throw new Error('Incorrect active journal submission links');
+          await page.locator('[data-journal-status-filter="preparation"]').click();
+          if (await page.locator('.jd-item:not([data-off])').count() !== preparationCount) throw new Error('Preparation filter does not match journal records');
+          const imprint = programme.find((j) => !hasIssn(j))?.imprint;
+          if (imprint) {
+            await page.locator(`[data-journal-filter="${imprint}"]`).click();
+            if (await page.locator('.jd-item:not([data-off])').count() !== programme.filter((j) => j.imprint === imprint && !hasIssn(j)).length) throw new Error('Combined journal filters do not match journal records');
+            await page.locator('[data-journal-filter=""]').click();
+          }
+          await page.locator('[data-journal-status-filter="active"]').click();
+          if (await page.locator('.jd-item:not([data-off])').count() !== activeCount) throw new Error('Active filter does not match journal records');
+          await page.locator('[data-journal-status-filter=""]').click();
+        }
         overflow = await page.evaluate(() => {
           const doc = document.documentElement;
           return doc.scrollWidth - doc.clientWidth;
