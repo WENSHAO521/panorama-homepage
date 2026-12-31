@@ -7,7 +7,7 @@ import type { Imprint } from '@/types';
 import { getAllImprints } from '@/lib/content/imprints';
 import { getLocalizedImprints } from '@/i18n/catalog';
 import { getContent } from '@/i18n/content';
-import { site } from '@/data/site';
+import { getLegalName, site } from '@/data/site';
 
 interface Props {
   imprint: Imprint;
@@ -51,7 +51,7 @@ const family = getLocalizedImprints(getAllImprints(), locale).filter((other) => 
 
     <div class="imprint-footer__bottom">
       <Logo href={localizePath('/', locale)} inverse />
-      <p>© {new Date().getFullYear()} {site.legalName}. {labels.allRightsReserved}</p>
+      <p>© {new Date().getFullYear()} {getLegalName(locale)}. {labels.allRightsReserved}</p>
       <nav aria-label={labels.legal}>
         {getLegalNav(locale).map((item) => <a href={item.path}>{item.label}</a>)}
       </nav>
