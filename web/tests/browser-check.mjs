@@ -87,6 +87,11 @@ const ROUTES = [
   '/specimen/spacing/',
   '/specimen/grid/',
 ];
+const CHINESE_ROUTES = ['zh-hans', 'zh-hant'].flatMap((locale) =>
+  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/books/',
+    ...['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'].map((imprint) => `/imprints/${imprint}/`)]
+    .map((route) => `/${locale}${route}`));
+ROUTES.push(...CHINESE_ROUTES);
 const DEFAULT_WIDTHS = [390, 768, 1440];
 const HOMEPAGE_WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1728, 1920];
 
@@ -99,7 +104,8 @@ async function main() {
   const results = [];
 
   for (const route of ROUTES) {
-    const widths = route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
+    const chinese = route.match(/^\/(zh-hans|zh-hant)(\/.*)$/);
+    const widths = chinese ? [390, 1440] : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       // Fail a missing locator promptly rather than waiting for the CI job timeout.
@@ -121,7 +127,42 @@ async function main() {
           const footerLocator = page.locator('footer.site-footer, footer.imprint-footer');
           if (await footerLocator.count() !== 1) throw new Error(`Expected one group or imprint footer: ${route}`);
           const footer = await footerLocator.textContent({ timeout: 5000 });
-          if (!footer?.includes('Panorama Scholarly Group Limited')) throw new Error(`Incorrect English legal name in footer: ${route}`);
+          if (!footer?.includes(chinese ? '全景學術集團有限公司' : 'Panorama Scholarly Group Limited')) throw new Error(`Incorrect legal name in footer: ${route}`);
+        }
+        if (chinese) {
+          const [, locale, canonical] = chinese;
+          const traditional = locale === 'zh-hant';
+          const activeLabel = traditional ? '營運中' : '运营中';
+          const preparationLabel = traditional ? '籌備中' : '筹备中';
+          const unit = traditional ? '種' : '种';
+          const summary = `${activeCount} ${unit}${activeLabel} · ${preparationCount} ${unit}${preparationLabel}`;
+          const mainText = await page.locator('main').textContent();
+          if (mainText?.includes('跨學研究究')) throw new Error('Chinese research typo remains');
+          if (canonical === '/' || canonical === '/publishing/') {
+            const selector = canonical === '/' ? '.featured__summary' : '.pb-ledger__summary';
+            if ((await page.locator(selector).textContent())?.trim() !== summary) throw new Error('Chinese journal summary differs from ISSN data');
+          }
+          if (canonical === '/journals/') {
+            if (await page.locator('.jd-item[data-status="active"]').count() !== activeCount ||
+                await page.locator('.jd-item[data-status="preparation"]').count() !== preparationCount ||
+                await page.locator('.jd-item[data-status="preparation"] .jd-submit').count() !== 0) {
+              throw new Error('Chinese journal directory status or submissions differ from ISSN data');
+            }
+            await page.locator('[data-journal-status-filter="preparation"]').click();
+            if (await page.locator('.jd-item:not([data-off])').count() !== preparationCount) throw new Error('Chinese preparation filter failed');
+          }
+          if (canonical === '/research/') {
+            if (await page.locator('.rs-area h3').count() !== 7 ||
+                !mainText?.includes(traditional ? '不具有獨立法人資格' : '不具有独立法人资格') ||
+                await page.locator('.rs-charter a').count() !== 1) throw new Error('Chinese Institute charter or research areas missing');
+          }
+          if (canonical === '/books/' && await page.locator('.bk-shelf__status').count() !== 5) throw new Error('Chinese book statuses missing');
+          const imprint = canonical.match(/^\/imprints\/([^/]+)\/$/)?.[1];
+          if (imprint) {
+            const titles = programme.filter((j) => j.imprint === imprint);
+            if (await page.locator('[data-journal-status="active"]').count() !== titles.filter(hasIssn).length ||
+                await page.locator('[data-journal-status="preparation"]').count() !== titles.filter((j) => !hasIssn(j)).length) throw new Error('Chinese imprint status missing');
+          }
         }
         if (route === '/') {
           const summary = await page.locator('.featured__summary').textContent();
