@@ -37,14 +37,14 @@ const en: PolicySet = {
     railTitle: 'Open access in practice', railText: 'Check the work’s access status and applicable licence. Free-to-read content is not necessarily open access, and the applicable licence determines the permissions granted.',
   },
   privacy: {
-    title: 'Privacy Policy', description: 'How Panorama Scholarly Group handles information connected with the public corporate website.', lede: 'A concise account of what this website receives, why it is used, and how to raise a privacy question.',
+    title: 'Privacy Policy', description: 'How Panorama Scholarly Group Limited handles personal data in connection with its corporate website.', lede: 'How we handle information received through this website, why we use it and how to raise a privacy enquiry.',
     sections: { scope: 'Scope and responsibility', information: 'Information we receive', use: 'How information is used', sharing: 'Sharing and external services', retention: 'Retention and security', choices: 'Your choices and requests', 'changes-contact': 'Changes and contact' },
-    railTitle: 'Privacy by design', railText: 'This corporate website provides public information without requiring an account or collecting data for advertising.',
+    railTitle: 'Account-free access', railText: 'This corporate website provides public information without requiring an account or collecting data for advertising.',
   },
   terms: {
-    title: 'Terms of Use', description: 'Terms that govern access to and use of the Panorama Scholarly Group website.', lede: 'The conditions for using this website and the public information provided by Panorama Scholarly Group.',
+    title: 'Terms of Use', description: 'Terms governing access to and use of the corporate website of Panorama Scholarly Group Limited.', lede: 'The conditions governing use of this corporate website and the public information provided by Panorama Scholarly Group Limited.',
     sections: { acceptance: 'Acceptance and scope', content: 'Scholarly content', 'permitted-use': 'Permitted use', rights: 'Intellectual property', external: 'External platforms', communications: 'User communications', disclaimer: 'Disclaimers and liability', 'changes-contact': 'Changes and contact' },
-    railTitle: 'Use with care', railText: 'The site supports discovery and communication. Publication, submission, licensing, and research services may have additional terms of their own.',
+    railTitle: 'Use with care', railText: 'The site supports discovery and communication. Publishing, submission, licensing and research services may have their own terms.',
   },
   accessibility: {
     title: 'Accessibility', description: 'Panorama Scholarly Group’s commitment to an accessible corporate website and digital publishing presence.', lede: 'We want scholarly information to be usable by as many people as possible, across devices, browsers, and assistive technologies.',
