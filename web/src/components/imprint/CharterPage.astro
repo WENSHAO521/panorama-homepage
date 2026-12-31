@@ -19,7 +19,7 @@ const { tx, join, items, href } = getImprintCopy('charter', Astro.currentLocale 
 const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'], body: 'note' });
 ---
 <ImprintShell imprint={imprint} title="Charter" description={tx('pageDescription')}>
-  <main>
+  <div>
     <section class="ct-top">
       <Image class="ct-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
       <div class="im-wrap ct-top__copy">
@@ -92,7 +92,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </ImprintShell>
 <style>
   h3 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
