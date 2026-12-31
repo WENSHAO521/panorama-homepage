@@ -16,7 +16,7 @@ interface Props {
 
 const { title, description, path, locale = 'en', publishDate } = Astro.props;
 const news = getNewsCopy(locale);
-const dateLocale = locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
+const dateLocale = locale === 'en' ? 'en-GB' : locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
 const formatDate = (date: Date) => date.toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const more = getAnnouncements(locale)
   .filter((post) => !post.href.includes(path))
