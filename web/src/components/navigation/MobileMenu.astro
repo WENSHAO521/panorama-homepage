@@ -53,9 +53,9 @@ function flattenChildren(item: NavItem): NavItem[] {
                 {flattenChildren(item).map((link) => (
                   <li>
                     {link.external ? (
-                      <ExternalLink href={link.path!} class="mobile-nav__sublink">{link.icon && <Icon name={link.icon} size="1.25rem" stroke={1.5} />}{link.label}</ExternalLink>
+                      <ExternalLink href={link.path!} class="mobile-nav__sublink">{link.label}</ExternalLink>
                     ) : (
-                      <a href={link.path} class="mobile-nav__sublink">{link.accent && <i style={`background: ${link.accent}`} aria-hidden="true"></i>}{link.icon && <Icon name={link.icon} size="1.25rem" stroke={1.5} />}{link.label}</a>
+                      <a href={link.path} class="mobile-nav__sublink">{link.accent && <i style={`background: ${link.accent}`} aria-hidden="true"></i>}{link.label}</a>
                     )}
                   </li>
                 ))}

@@ -6,9 +6,9 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { getContent } from '@/i18n/content';
 import { getStandardsCopy } from '@/i18n/standards';
-import { getPageIcon } from '@/data/navigation';
 import { localizePath } from '@/i18n/utils';
 import Icon from '@/components/ui/Icon.astro';
+import { policyIcons } from '@/lib/icons/icons';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
@@ -31,7 +31,7 @@ const picked = ['/standards/editorial/', '/standards/ethics/', '/standards/open-
       {picked.map((item) => (
         <li>
           <a href={localizePath(item.href, locale)}>
-            <span class="home-standards__icon"><Icon name={getPageIcon(item.href) ?? 'journal'} size="1.75rem" stroke={1.4} /></span>
+            <span class="home-standards__icon"><Icon name={policyIcons[item.href]} size="1.75rem" stroke={1.4} /></span>
             <span class="home-standards__name"><PhraseText text={item.title} locale={locale} /></span>
             <span class="home-standards__text">{item.description}</span>
             <span class="home-standards__go">{item.action} <span aria-hidden="true"><Icon name="arrow" /></span></span>
