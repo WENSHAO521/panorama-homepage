@@ -164,6 +164,15 @@ async function main() {
             if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Incorrect submission links for ${route}`);
           }
         }
+        if (route === '/research/') {
+          const hero = await page.locator('.rs-hero__copy').textContent();
+          const governance = await page.locator('.rs-statement').textContent();
+          const principles = await page.locator('.rs-principles').textContent();
+          if (!hero?.includes('Panorama Research Institute') || !governance?.includes('Operates under its own charter') ||
+              !principles?.includes('The Institute’s own charter') || /research division/i.test(hero + governance + principles)) {
+            throw new Error('Research Institute governance wording is inconsistent');
+          }
+        }
         overflow = await page.evaluate(() => {
           const doc = document.documentElement;
           return doc.scrollWidth - doc.clientWidth;
