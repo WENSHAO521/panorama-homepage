@@ -1,4 +1,5 @@
 ---
+import { hasProgrammeStatus, getJournalStatusCopy, journalStatusSummary } from '@/i18n/journal-status';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -15,10 +16,11 @@ import { getPublishingCopy } from '@/i18n/sections';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
-const english = locale === 'en';
+const showProgramme = hasProgrammeStatus(locale);
+const statusCopy = getJournalStatusCopy(locale);
 const statusSummary = (journals: ReturnType<typeof getImprintJournalProgramme>) => {
   const active = journals.filter(hasJournalIssn).length;
-  return `${active} active · ${journals.length - active} in preparation`;
+  return journalStatusSummary(locale, active, journals.length - active);
 };
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 const imprintGroups = getLocalizedImprints(getAllImprints(), locale).map((imprint, index) => ({
@@ -45,7 +47,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
         <p>{t('imprints.lede')}</p>
       </div>
       <nav class="im-index" aria-label={t('imprints.editorialImprints')}>
-        <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{english ? 'Journal status' : t('journals.active')}</span></p>
+        <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{showProgramme ? statusCopy.heading : t('journals.active')}</span></p>
         <ol>
           {imprintGroups.map(({ imprint, journals, index }) => (
             <li>
@@ -53,12 +55,12 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
                 <span class="im-index__n">{index}</span>
                 <span class="im-index__name">{imprint.name}</span>
                 <span class="im-index__scope">{imprint.scope}</span>
-                <span class:list={["im-index__count", {"im-index__count--status": english}]}>{english ? statusSummary(journals) : journals.length}</span>
+                <span class:list={["im-index__count", {"im-index__count--status": showProgramme}]}>{showProgramme ? statusSummary(journals) : journals.length}</span>
               </a>
             </li>
           ))}
         </ol>
-        <p class="im-index__total"><span>{english ? 'Total' : t('journals.active')}</span><span>{english ? `${totalActive} active · ${totalJournals - totalActive} in preparation` : totalJournals}</span></p>
+        <p class="im-index__total"><span>{showProgramme ? statusCopy.total : t('journals.active')}</span><span>{showProgramme ? journalStatusSummary(locale, totalActive, totalJournals - totalActive) : totalJournals}</span></p>
       </nav>
     </div>
   </section>
@@ -78,7 +80,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
           <a class="im-band__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <b aria-hidden="true">→</b></a>
         </div>
         <div class="im-band__covers-wrap">
-          <p class="im-band__count" data-imprint-summary={english ? imprint.slug : undefined}>{english ? statusSummary(journals) : journalWord(journals.length)}</p>
+          <p class="im-band__count" data-imprint-summary={showProgramme ? imprint.slug : undefined}>{showProgramme ? statusSummary(journals) : journalWord(journals.length)}</p>
           <ul class="im-band__covers" data-n={journals.length}>
             {journals.map((journal) => {
               const cover = getJournalCoverAsset(journal.cover);
@@ -87,7 +89,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
                   <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
                     {cover ? <Image src={cover} alt="" widths={[160, 320]} sizes="(max-width: 56rem) 45vw, 11rem" loading="lazy" /> : <span class="im-band__nocover">{journal.title}</span>}
                     <span class="im-band__title">{journal.shortTitle ?? journal.title}</span>
-                    {english && <span class="im-band__status" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
+                    {showProgramme && <span class="im-band__status" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
                     <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
                   </a>
                 </li>
