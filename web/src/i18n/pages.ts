@@ -29,11 +29,11 @@ const research: Record<LocaleCode, ResearchPageCopy> = {
     title: 'Panorama Research Institute',
     metaDescription: 'Explore Panorama Research Institute (PRI), its charter, academic governance and seven designated research areas.',
     heroTitle: 'Research for a more informed world',
-    lede: 'Panorama Research Institute (PRI) was established by Panorama Scholarly Group. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.',
+    lede: 'Panorama Research Institute (PRI) was established by Panorama Scholarly Group Limited. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.',
     visit: 'Visit the Research Institute', infrastructure: 'View scholarly infrastructure',
     independentOverline: 'The Institute and its charter',
     statement: 'Evidence, critical inquiry and responsible research.',
-    facts: ['Parent organisation', 'Panorama Scholarly Group', 'Academic governance', 'Under the Institute’s own charter', 'Legal status', 'Not a separate legal entity'],
+    facts: ['Parent organisation', 'Panorama Scholarly Group Limited', 'Academic governance', 'Under the Institute’s own charter', 'Legal status', 'Not a separate legal entity'],
     areasOverline: 'Research areas', areasTitle: 'Seven designated research areas',
     areasIntro: 'The Institute advances interdisciplinary scholarship, supports scholarly communication infrastructure and promotes openness, transparency and integrity in research and publishing. The seven fields below are designated in Article 6 of its charter; they are not a list of operational research centres.',
     areas: [
