@@ -152,6 +152,21 @@ async function main() {
             await page.locator('[data-journal-status-filter="preparation"]').click();
             if (await page.locator('.jd-item:not([data-off])').count() !== preparationCount) throw new Error('Chinese preparation filter failed');
           }
+          if (canonical === '/search/') {
+            const indexResponse = await page.request.get(BASE + '/search-index.json');
+            if (!indexResponse.ok()) throw new Error('Unable to load the Chinese search index');
+            const journalRecords = (await indexResponse.json()).filter((record) => record.type === 'journal');
+            if (journalRecords.length !== programme.length) throw new Error('Chinese search index contains duplicate or obsolete journals');
+            for (const journal of programme) {
+              const record = journalRecords.find((item) => item.url === journal.journalUrl);
+              const local = record?.localized?.[locale];
+              const label = hasIssn(journal) ? activeLabel : preparationLabel;
+              if (!local?.meta?.split(' / ').includes(label) || !local.keywords.includes(label) ||
+                  record.title !== journal.title) throw new Error(`Chinese search journal metadata differs from the programme: ${journal.slug}`);
+            }
+            await page.locator('[data-search-input]').fill(preparationLabel);
+            await page.locator('.search-result__meta').filter({ hasText: preparationLabel }).first().waitFor({ state: 'visible', timeout: 10000 });
+          }
           if (canonical === '/research/') {
             if (await page.locator('.rs-area h3').count() !== 7 ||
                 !mainText?.includes(traditional ? '不具有獨立法人資格' : '不具有独立法人资格') ||
