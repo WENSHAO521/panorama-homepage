@@ -88,7 +88,7 @@ const ROUTES = [
   '/specimen/grid/',
 ];
 const CHINESE_ROUTES = ['zh-hans', 'zh-hant'].flatMap((locale) =>
-  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/about/', '/about/contact/', '/about/partnerships/', '/books/', '/infrastructure/', '/standards/', '/standards/research-assessment/', '/search/',
+  ['/', '/journals/', '/publishing/', '/imprints/', '/research/', '/about/governance/', '/about/', '/about/contact/', '/about/partnerships/', '/books/', '/infrastructure/', '/standards/', '/standards/research-assessment/', '/standards/editorial/', '/standards/ethics/', '/standards/open-access/', '/standards/doi-policy/', '/privacy/', '/terms/', '/accessibility/', '/search/',
     ...['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'].flatMap((imprint) => [`/imprints/${imprint}/`, `/imprints/${imprint}/journals/`, `/imprints/${imprint}/research/`, `/imprints/${imprint}/for-authors/`, `/imprints/${imprint}/about/`])]
     .map((route) => `/${locale}${route}`));
 ROUTES.push(...CHINESE_ROUTES);
@@ -181,6 +181,7 @@ async function main() {
                 !mainText.includes(traditional ? '並不等同於整刊保存' : '并不等同于整刊保存') ||
                 !mainText.includes(traditional ? '不代表具體期刊已獲索引收錄' : '不代表具体期刊已获索引收录')) throw new Error('Chinese infrastructure disclosure missing');
           }
+          if (canonical === '/standards/open-access/' && !mainText?.includes(traditional ? '免費閱讀並不必然等同於開放取用' : '免费阅读并不必然等同于开放获取')) throw new Error('Chinese open-access summary must distinguish free-to-read content');
           if (canonical === '/standards/' && !mainText?.includes(traditional ? '外部審稿人' : '外部审稿人')) throw new Error('Chinese external review distinction missing');
           if (canonical === '/standards/research-assessment/' &&
               (!mainText?.includes('POSI') || !mainText.includes(traditional ? '並非認證標誌' : '并非认证标志'))) throw new Error('Chinese research assessment disclosure missing');
