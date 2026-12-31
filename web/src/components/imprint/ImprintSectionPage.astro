@@ -52,7 +52,7 @@ const name = { journals: labels.journals, research: labels.research, 'for-author
 const { fields, position, principles } = content.research;
 ---
 <ImprintShell imprint={imprint} title={`${name} | ${imprint.name}`} description={`${title} ${lede}`} section={section}>
-  <main>
+  <div>
     {section === 'journals' && (
       <Fragment>
         <section class="im-dark jh">
@@ -254,7 +254,7 @@ const { fields, position, principles } = content.research;
         <ImprintClosing slug={slug} closing={content.about.closing} />
       </Fragment>
     )}
-  </main>
+  </div>
 </ImprintShell>
 
 <style>
