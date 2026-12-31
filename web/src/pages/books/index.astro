@@ -2,20 +2,24 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getBooksCopy } from '@/i18n/sections';
 import { getContent } from '@/i18n/content';
+import { externalSystems } from '@/data/site';
 
-const bookPlatform = 'https://books.panorama-sg.com/';
+const bookPlatform = externalSystems.books;
+const bookCatalogue = `${bookPlatform}/books/`;
+const bookProposal = `${bookPlatform}/for-authors/`;
 const locale = Astro.currentLocale ?? 'en';
 const copy = getBooksCopy(locale);
 const t = getContent(locale);
 const newTab = ` (${t('common.opensNewTab')})`;
 
-// Current covers from books.panorama-sg.com, stood on one shelf.
+// Covers and publication statuses checked against the book platform catalogue (31 December 2026).
+// Keep these featured records aligned with the catalogue when a forthcoming title is published.
 const shelf = [
-  { src: '/images/books/bk1.jpg', title: '禪宗與佛教中國化論集' },
-  { src: '/images/books/bk2.jpg', title: 'The Weight of Institutions' },
-  { src: '/images/books/bk3.jpg', title: '中國發展戰略與政策實踐' },
-  { src: '/images/books/bk4.jpg', title: '中國官僚政治研究' },
-  { src: '/images/books/bk5.jpg', title: '近代中國的百年改革史 1912–2022' },
+  { src: '/images/books/bk1.jpg', title: '禅宗与佛教中国化论集', slug: 'chan-buddhism-sinicization-collected-essays-cn', status: 'published' },
+  { src: '/images/books/bk2.jpg', title: 'The Weight of Institutions', slug: 'weight-of-institutions', status: 'forthcoming' },
+  { src: '/images/books/bk3.jpg', title: '中国发展战略与政策实践', slug: 'china-development-strategy-policy-practice-cn', status: 'forthcoming' },
+  { src: '/images/books/bk4.jpg', title: '中國官僚政治研究', slug: 'chinese-bureaucratic-politics-study-tc', status: 'forthcoming' },
+  { src: '/images/books/bk5.jpg', title: '近代中國的百年改革史（1912–2022）', slug: 'century-of-reform-modern-china-1912-2022', status: 'forthcoming' },
 ];
 // Each format becomes a book spine in a stack; widths vary like real spines.
 const spineColours = ['#13292A', '#AE4329', 'var(--imprint-ridgeline)', 'var(--imprint-charter)', 'var(--imprint-verdant-science)'];
@@ -31,15 +35,19 @@ const spineWidths = [92, 84, 96, 78, 88];
         <h1 id="bk-title">{copy.heroTitle}</h1>
         <p>{copy.heroLede}</p>
         <div class="rd-actions" aria-label={copy.actionsAria}>
-          <a class="rd-btn" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.browseBooks} ↗<span class="visually-hidden">{newTab}</span></a>
-          <a class="rd-btn rd-btn--line" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.submitProposal}<span class="visually-hidden">{newTab}</span></a>
+          <a class="rd-btn" href={bookCatalogue} target="_blank" rel="noopener noreferrer">{copy.browseBooks} ↗<span class="visually-hidden">{newTab}</span></a>
+          <a class="rd-btn rd-btn--line" href={bookProposal} target="_blank" rel="noopener noreferrer">{copy.submitProposal}<span class="visually-hidden">{newTab}</span></a>
         </div>
       </div>
       <div class="bk-shelf">
         <ul>
           {shelf.map((book, i) => (
-            <li style={`--i: ${i}`}>
-              <a href={bookPlatform} target="_blank" rel="noopener noreferrer"><img src={book.src} alt={book.title} width="400" height="560" /></a>
+            <li style={`--i: ${i}`} data-book-status={book.status}>
+              <a href={`${bookCatalogue}${book.slug}/`} target="_blank" rel="noopener noreferrer">
+                <img src={book.src} alt={book.title} width="400" height="560" />
+                {locale === 'en' && <span class="bk-shelf__status">{book.status === 'published' ? 'Published' : 'Forthcoming'}</span>}
+                <span class="visually-hidden">{newTab}</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -52,13 +60,13 @@ const spineWidths = [92, 84, 96, 78, 88];
   <section class="bk-paths" aria-labelledby="bk-paths-title">
     <h2 class="visually-hidden" id="bk-paths-title">{copy.pathsTitle}</h2>
     <div class="container-wide bk-paths__grid">
-      <a class="bk-door bk-door--readers" href={bookPlatform} target="_blank" rel="noopener noreferrer">
+      <a class="bk-door bk-door--readers" href={bookCatalogue} target="_blank" rel="noopener noreferrer">
         <span class="bk-door__n">01</span>
         <h3>{copy.readersTitle}</h3>
         <p>{copy.readersBody}</p>
         <span class="bk-door__link">{copy.visitPlatform} <b aria-hidden="true">↗</b><span class="visually-hidden">{newTab}</span></span>
       </a>
-      <a class="bk-door bk-door--authors" href={bookPlatform} target="_blank" rel="noopener noreferrer">
+      <a class="bk-door bk-door--authors" href={bookProposal} target="_blank" rel="noopener noreferrer">
         <span class="bk-door__n">02</span>
         <h3>{copy.authorsTitle}</h3>
         <p>{copy.authorsBody}</p>
@@ -90,8 +98,8 @@ const spineWidths = [92, 84, 96, 78, 88];
     <div class="container-wide bk-cta__inner">
       <h2 id="bk-cta-title">{copy.ctaTitle}</h2>
       <div class="rd-actions">
-        <a class="rd-btn" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.exploreBooks} ↗<span class="visually-hidden">{newTab}</span></a>
-        <a class="rd-btn rd-btn--line" href={bookPlatform} target="_blank" rel="noopener noreferrer">{copy.submitProposal}<span class="visually-hidden">{newTab}</span></a>
+        <a class="rd-btn" href={bookCatalogue} target="_blank" rel="noopener noreferrer">{copy.exploreBooks} ↗<span class="visually-hidden">{newTab}</span></a>
+        <a class="rd-btn rd-btn--line" href={bookProposal} target="_blank" rel="noopener noreferrer">{copy.submitProposal}<span class="visually-hidden">{newTab}</span></a>
       </div>
     </div>
   </section>
@@ -111,6 +119,7 @@ const spineWidths = [92, 84, 96, 78, 88];
   .bk-shelf a { display: block; transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
   .bk-shelf a:hover { transform: translateY(-14px); }
   .bk-shelf img { display: block; width: 100%; height: auto; box-shadow: 0 2px 3px rgb(0 0 0 / 0.12), 0 16px 32px rgb(0 0 0 / 0.16); }
+  .bk-shelf__status { display: block; padding: 0.5rem 0.125rem; color: var(--text-secondary); font: 600 0.75rem/1.35 var(--font-body); overflow-wrap: anywhere; text-align: center; }
   .bk-shelf__board { display: block; height: 0.875rem; background: #151918; border-radius: 1px; box-shadow: 0 10px 24px rgb(0 0 0 / 0.18); }
   @keyframes bk-up { from { opacity: 0; transform: translateY(40px); } }
 
