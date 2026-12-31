@@ -2,7 +2,8 @@
 import PhraseText from '@/components/ui/PhraseText.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAllImprints, getJournalsForImprint } from '@/lib/content/imprints';
+import { getAllImprints, getImprintJournalProgramme } from '@/lib/content/imprints';
+import { hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
@@ -14,15 +15,21 @@ import { getPublishingCopy } from '@/i18n/sections';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
+const english = locale === 'en';
+const statusSummary = (journals: ReturnType<typeof getImprintJournalProgramme>) => {
+  const active = journals.filter(hasJournalIssn).length;
+  return `${active} active · ${journals.length - active} in preparation`;
+};
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 const imprintGroups = getLocalizedImprints(getAllImprints(), locale).map((imprint, index) => ({
   imprint,
-  journals: getJournalsForImprint(imprint.slug, locale),
+  journals: getImprintJournalProgramme(imprint.slug, locale),
   index: String(index + 1).padStart(2, '0'),
 }));
 const standards = getStandardsCopy(locale);
 const readStandards = getPublishingCopy(locale).routes[2].label;
 const totalJournals = imprintGroups.reduce((total, group) => total + group.journals.length, 0);
+const totalActive = imprintGroups.reduce((total, group) => total + group.journals.filter(hasJournalIssn).length, 0);
 const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journal') : countForm(t('common.journals'), n, locale)}`;
 ---
 
@@ -38,7 +45,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
         <p>{t('imprints.lede')}</p>
       </div>
       <nav class="im-index" aria-label={t('imprints.editorialImprints')}>
-        <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{t('journals.active')}</span></p>
+        <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{english ? 'Journal status' : t('journals.active')}</span></p>
         <ol>
           {imprintGroups.map(({ imprint, journals, index }) => (
             <li>
@@ -46,12 +53,12 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
                 <span class="im-index__n">{index}</span>
                 <span class="im-index__name">{imprint.name}</span>
                 <span class="im-index__scope">{imprint.scope}</span>
-                <span class="im-index__count">{journals.length}</span>
+                <span class:list={["im-index__count", {"im-index__count--status": english}]}>{english ? statusSummary(journals) : journals.length}</span>
               </a>
             </li>
           ))}
         </ol>
-        <p class="im-index__total"><span>{t('journals.active')}</span><span>{totalJournals}</span></p>
+        <p class="im-index__total"><span>{english ? 'Total' : t('journals.active')}</span><span>{english ? `${totalActive} active · ${totalJournals - totalActive} in preparation` : totalJournals}</span></p>
       </nav>
     </div>
   </section>
@@ -71,7 +78,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
           <a class="im-band__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <b aria-hidden="true">→</b></a>
         </div>
         <div class="im-band__covers-wrap">
-          <p class="im-band__count">{journalWord(journals.length)}</p>
+          <p class="im-band__count" data-imprint-summary={english ? imprint.slug : undefined}>{english ? statusSummary(journals) : journalWord(journals.length)}</p>
           <ul class="im-band__covers" data-n={journals.length}>
             {journals.map((journal) => {
               const cover = getJournalCoverAsset(journal.cover);
@@ -80,6 +87,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
                   <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
                     {cover ? <Image src={cover} alt="" widths={[160, 320]} sizes="(max-width: 56rem) 45vw, 11rem" loading="lazy" /> : <span class="im-band__nocover">{journal.title}</span>}
                     <span class="im-band__title">{journal.shortTitle ?? journal.title}</span>
+                    {english && <span class="im-band__status" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? 'Active' : 'In preparation'}</span>}
                     <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
                   </a>
                 </li>
@@ -154,6 +162,8 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
   .im-band__covers :global(img), .im-band__nocover { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 10px 24px rgb(0 0 0 / 0.08); transition: transform 0.3s cubic-bezier(.2, .7, .2, 1), box-shadow 0.3s; }
   .im-band__covers a:hover :global(img), .im-band__covers a:hover .im-band__nocover { transform: translateY(-4px); box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 18px 36px rgb(0 0 0 / 0.14); }
   .im-band__nocover { display: flex; align-items: end; padding: 1rem; color: #fff; font: 400 1.0625rem/1.25 var(--font-display); background: var(--c); }
+  .im-index__count--status { max-width: 11rem; font: 600 0.8125rem/1.5 var(--font-body); text-align: end; }
+  .im-band__status { color: var(--text-muted); font: 600 0.75rem/1.4 var(--font-body); }
   .im-band__title { font: 400 0.875rem/1.35 var(--font-body); overflow-wrap: anywhere; }
   .im-band__covers a:hover .im-band__title { color: var(--text-primary); }
 
