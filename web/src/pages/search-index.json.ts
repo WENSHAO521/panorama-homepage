@@ -178,9 +178,9 @@ const corePages: SearchRecord[] = [
   { type: 'page', title: 'Books', description: 'Published and forthcoming scholarly titles, book series and proposal guidelines from Panorama Scholarly Books.', url: '/books/', keywords: ['books', 'monographs'] },
   { type: 'page', title: 'Panorama Research Institute', description: 'Panorama Research Institute (PRI) was established by Panorama Scholarly Group. Under its charter, the Institute maintains its own academic governance and institutional identity within the Group’s legal and administrative framework, without separate legal personality.', url: '/research/', keywords: ['research', 'institute'] },
   { type: 'page', title: 'Scholarly Infrastructure', description: "Scholarly discovery, digital preservation, identifiers, DOI registration and dedicated Group platforms.", url: '/infrastructure/', keywords: ['infrastructure', 'posi', 'indexing', 'archiving'] },
-  { type: 'page', title: 'Announcements', description: 'Announcements from Panorama Scholarly Group and its scholarly platforms.', url: '/news/', keywords: ['news', 'announcements', 'updates'] },
-  { type: 'page', title: 'Privacy Policy', description: 'How Panorama Scholarly Group handles information connected with the public corporate website.', url: '/privacy/', keywords: ['privacy', 'personal data', 'information'] },
-  { type: 'page', title: 'Terms of Use', description: 'Terms that govern access to and use of the Panorama Scholarly Group website.', url: '/terms/', keywords: ['terms', 'use', 'website'] },
+  { type: 'page', title: 'Announcements', description: 'Notices, calls for papers and platform updates from Panorama Scholarly Group and its scholarly network.', url: '/news/', keywords: ['news', 'announcements', 'updates'] },
+  { type: 'page', title: 'Privacy Policy', description: 'How Panorama Scholarly Group Limited handles personal data in connection with its corporate website.', url: '/privacy/', keywords: ['privacy', 'personal data', 'information'] },
+  { type: 'page', title: 'Terms of Use', description: 'Terms governing access to and use of the corporate website of Panorama Scholarly Group Limited.', url: '/terms/', keywords: ['terms', 'use', 'website'] },
   { type: 'page', title: 'Accessibility', description: "Panorama Scholarly Group's accessibility statement.", url: '/accessibility/', keywords: ['accessibility', 'wcag'] },
 ];
 
