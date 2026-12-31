@@ -177,6 +177,25 @@ async function main() {
             throw new Error('Research Institute descriptions do not match Charter v1.2');
           }
         }
+        if (route === '/books/') {
+          const hero = await page.locator('.bk-hero__copy').textContent();
+          const authors = await page.locator('.bk-door--authors').textContent();
+          const statuses = await page.locator('.bk-shelf__status').allTextContents();
+          const bookLinks = await page.locator('.bk-shelf a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+          const expectedBookLinks = [
+            'chan-buddhism-sinicization-collected-essays-cn', 'weight-of-institutions',
+            'china-development-strategy-policy-practice-cn', 'chinese-bureaucratic-politics-study-tc',
+            'century-of-reform-modern-china-1912-2022'
+          ].map((slug) => `https://books.panorama-sg.com/books/${slug}/`);
+          if (!hero?.includes('Panorama Scholarly Group Limited') || !authors?.includes('external expert review where appropriate') ||
+              JSON.stringify(statuses) !== JSON.stringify(['Published', 'Forthcoming', 'Forthcoming', 'Forthcoming', 'Forthcoming']) ||
+              JSON.stringify(bookLinks) !== JSON.stringify(expectedBookLinks) ||
+              await page.locator('.bk-hero a[href="https://books.panorama-sg.com/books/"]').count() !== 1 ||
+              await page.locator('.bk-hero a[href="https://books.panorama-sg.com/for-authors/"]').count() !== 1 ||
+              await page.locator('.bk-stack li').count() !== 7) {
+            throw new Error('Books page does not match the verified catalogue, publishing scope or author guidance');
+          }
+        }
         if (route === '/infrastructure/') {
           const intro = await page.locator('.nf-intro').first().textContent();
           const doi = await page.locator('.nf-doi').textContent();
