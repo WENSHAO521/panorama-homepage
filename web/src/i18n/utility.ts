@@ -69,7 +69,7 @@ export interface NewsPageCopy {
   readAnnouncement: string;
   emptyTitle: string;
   emptyText: string;
-  typeLabels: { update: string; notice: string; 'call for papers': string };
+  typeLabels: { update: string; notice: string; 'call for papers': string; recruitment: string; correction: string; retraction: string; 'expression of concern': string };
   filterLabel: string;
   filterAll: string;
 }
@@ -149,7 +149,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'Read announcement',
       emptyTitle: 'New updates will appear here.',
       emptyText: 'No announcements are currently available.',
-      typeLabels: { update: 'Update', notice: 'Notice', 'call for papers': 'Call for papers' },
+      typeLabels: { update: 'Update', notice: 'Notice', 'call for papers': 'Call for papers', recruitment: 'Recruitment', correction: 'Correction', retraction: 'Retraction notice', 'expression of concern': 'Expression of concern' },
       filterLabel: 'Filter announcements',
       filterAll: 'All',
     },
@@ -223,7 +223,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: '阅读公告',
       emptyTitle: '最新动态将在此发布。',
       emptyText: '目前没有集团公告，请稍后再来查看。',
-      typeLabels: { update: '更新', notice: '通知', 'call for papers': '征稿' },
+      typeLabels: { update: '更新', notice: '通知', 'call for papers': '征稿', recruitment: '招募', correction: '更正公告', retraction: '撤稿公告', 'expression of concern': '关注声明' },
       filterLabel: '筛选公告',
       filterAll: '全部',
     },
@@ -297,7 +297,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: '閱讀公告',
       emptyTitle: '最新動態將在此發布。',
       emptyText: '目前沒有集團公告，請稍後再來查看。',
-      typeLabels: { update: '更新', notice: '通知', 'call for papers': '徵稿' },
+      typeLabels: { update: '更新', notice: '通知', 'call for papers': '徵稿', recruitment: '招募', correction: '更正公告', retraction: '撤稿公告', 'expression of concern': '關切聲明' },
       filterLabel: '篩選公告',
       filterAll: '全部',
     },
@@ -371,7 +371,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'お知らせを読む',
       emptyTitle: '新しいお知らせはここに掲載します。',
       emptyText: '現在、掲載されているお知らせはありません。',
-      typeLabels: { update: '更新', notice: 'お知らせ', 'call for papers': '論文募集' },
+      typeLabels: { update: '更新', notice: 'お知らせ', 'call for papers': '論文募集', recruitment: '募集', correction: '訂正通知', retraction: '撤回通知', 'expression of concern': '懸念表明' },
       filterLabel: 'お知らせを絞り込む',
       filterAll: 'すべて',
     },
@@ -445,7 +445,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: '공지 읽기',
       emptyTitle: '새 소식이 여기에 표시됩니다.',
       emptyText: '현재 게시된 공지가 없습니다.',
-      typeLabels: { update: '업데이트', notice: '공지', 'call for papers': '논문 모집' },
+      typeLabels: { update: '업데이트', notice: '공지', 'call for papers': '논문 모집', recruitment: '모집', correction: '정정 공지', retraction: '논문 철회 공지', 'expression of concern': '우려 표명' },
       filterLabel: '공지 필터',
       filterAll: '전체',
     },
@@ -519,7 +519,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'Mitteilung lesen',
       emptyTitle: "Neue Mitteilungen erscheinen hier.",
       emptyText: 'Zurzeit gibt es keine Mitteilungen der Gruppe. Schauen Sie bald wieder vorbei.',
-      typeLabels: { update: 'Aktualisierung', notice: 'Hinweis', 'call for papers': 'Aufruf zur Einreichung' },
+      typeLabels: { update: 'Aktualisierung', notice: 'Hinweis', 'call for papers': 'Aufruf zur Einreichung', recruitment: 'Personalsuche', correction: 'Korrekturhinweis', retraction: 'Rücknahmehinweis', 'expression of concern': 'Besorgnisbekundung' },
       filterLabel: 'Mitteilungen filtern',
       filterAll: 'Alle',
     },
@@ -593,7 +593,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'Lire l’annonce',
       emptyTitle: 'Les prochaines annonces paraîtront ici.',
       emptyText: 'Aucune annonce du groupe pour le moment. Revenez bientôt.',
-      typeLabels: { update: 'Mise à jour', notice: 'Avis', 'call for papers': 'Appel à contributions' },
+      typeLabels: { update: 'Mise à jour', notice: 'Avis', 'call for papers': 'Appel à contributions', recruitment: 'Recrutement', correction: 'Avis de correction', retraction: 'Avis de rétractation', 'expression of concern': 'Expression de préoccupation' },
       filterLabel: 'Filtrer les annonces',
       filterAll: 'Toutes',
     },
@@ -667,7 +667,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'Leer el anuncio',
       emptyTitle: 'Las próximas novedades aparecerán aquí.',
       emptyText: 'Ahora mismo no hay anuncios del grupo. Vuelva pronto.',
-      typeLabels: { update: 'Actualización', notice: 'Aviso', 'call for papers': 'Convocatoria de artículos' },
+      typeLabels: { update: 'Actualización', notice: 'Aviso', 'call for papers': 'Convocatoria de artículos', recruitment: 'Convocatoria de personal', correction: 'Aviso de corrección', retraction: 'Aviso de retractación', 'expression of concern': 'Expresión de preocupación' },
       filterLabel: 'Filtrar anuncios',
       filterAll: 'Todos',
     },
@@ -741,7 +741,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'Читать объявление',
       emptyTitle: 'Здесь появятся новые объявления.',
       emptyText: 'Сейчас объявлений группы нет. Загляните позже.',
-      typeLabels: { update: 'Новость', notice: 'Сообщение', 'call for papers': 'Приглашение к публикации' },
+      typeLabels: { update: 'Новость', notice: 'Сообщение', 'call for papers': 'Приглашение к публикации', recruitment: 'Набор сотрудников', correction: 'Уведомление об исправлении', retraction: 'Уведомление о ретракции', 'expression of concern': 'Выражение обеспокоенности' },
       filterLabel: 'Фильтр объявлений',
       filterAll: 'Все',
     },
@@ -815,7 +815,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       readAnnouncement: 'اقرأ الإعلان',
       emptyTitle: 'ستظهر المستجدات هنا.',
       emptyText: 'لا توجد إعلانات للمجموعة حاليًا. عُد إلينا قريبًا.',
-      typeLabels: { update: 'مستجدات', notice: 'إشعار', 'call for papers': 'دعوة لتقديم البحوث' },
+      typeLabels: { update: 'مستجدات', notice: 'إشعار', 'call for papers': 'دعوة لتقديم البحوث', recruitment: 'استقطاب', correction: 'إشعار تصحيح', retraction: 'إشعار سحب', 'expression of concern': 'إبداء القلق' },
       filterLabel: 'تصفية الإعلانات',
       filterAll: 'الكل',
     },
