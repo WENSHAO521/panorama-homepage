@@ -26,8 +26,8 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ko: 'Panorama Scholarly Group은 다섯 출판 브랜드를 중심으로 학술 출판, 연구 및 학술 인프라를 아우릅니다.',
     de: 'Panorama Scholarly Group vereint wissenschaftliches Publizieren, Forschung und wissenschaftliche Infrastruktur über fünf Verlagsimprints hinweg.',
     fr: 'Panorama Scholarly Group réunit l’édition scientifique, la recherche et les infrastructures scientifiques autour de cinq marques éditoriales.',
-    es: 'Panorama Scholarly Group reúne la edición académica, la investigación y la infraestructura académica en cinco sellos editoriales.',
-    ru: 'Panorama Scholarly Group объединяет научную издательскую деятельность, исследования и научную инфраструктуру в рамках пяти издательских импринтов.',
+    es: 'Panorama Scholarly Group reúne la edición académica, la investigación y la infraestructura científica, con cinco sellos editoriales.',
+    ru: 'Panorama Scholarly Group объединяет научное издательское дело, исследования и научную инфраструктуру. В группу входят пять издательских импринтов.',
     ar: 'Panorama Scholarly Group مؤسسة مستقلة تعمل في النشر العلمي والبحث والبنية التحتية، وتضم خمس علامات نشر و24 دورية محكّمة.',
   },
   'home.heroOverline': {
@@ -542,8 +542,8 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ko: '다섯 가지 편집 색깔, 학문을 향한 하나의 약속',
     de: 'Fünf redaktionelle Profile. Ein gemeinsamer wissenschaftlicher Anspruch.',
     fr: 'Cinq univers éditoriaux. Un même engagement scientifique.',
-    es: 'Cinco mundos editoriales. Un mismo compromiso con el conocimiento.',
-    ru: 'Пять редакционных миров. Общая преданность науке.',
+    es: 'Cinco sellos editoriales. Un compromiso común con el conocimiento académico.',
+    ru: 'Пять издательских импринтов. Общие принципы научного издательского дела.',
     ar: 'خمسة عوالم تحريرية. والتزام واحد بالعلم.',
   },
   'journals.lede': {
@@ -579,7 +579,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     de: 'Entdecken Sie die laufenden Zeitschriften und Titel in Vorbereitung der fünf Imprints von Panorama Scholarly Group.',
     fr: 'Découvrez les revues en activité et les titres en préparation des cinq marques éditoriales de Panorama Scholarly Group.',
     es: 'Conozca las revistas activas y los títulos en preparación de los cinco sellos editoriales de Panorama Scholarly Group.',
-    ru: 'Познакомьтесь с действующими журналами и изданиями в подготовке пяти издательских импринтов Panorama Scholarly Group.',
+    ru: 'Действующие и готовящиеся к выпуску журналы пяти издательских импринтов Panorama Scholarly Group.',
     ar: 'تصفّح الدوريات التي تصدرها علامات النشر الخمس في Panorama Scholarly Group.',
   },
   'journals.statText': {
