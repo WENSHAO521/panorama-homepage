@@ -1,6 +1,6 @@
 /** Locales with the complete active/preparation journal programme. */
 export function hasProgrammeStatus(locale: string): boolean {
-  return ['en', 'zh-hans', 'zh-hant'].includes(locale);
+  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale);
 }
 
 export function getJournalStatusCopy(locale: string) {
@@ -16,6 +16,18 @@ export function getJournalStatusCopy(locale: string) {
     beforeLink: '此處僅列出設有投稿連結的營運中期刊。期刊狀態及學科範圍請參閱',
     link: '期刊目錄', afterLink: '。', inPreparation: '（籌備中）',
   };
+  if (locale === 'ja') return {
+    active: '刊行中', preparation: '創刊準備中', all: 'すべての刊行状況', filter: '刊行状況で絞り込む',
+    heading: '刊行状況', total: '合計', activeJournals: '刊行中の学術誌',
+    beforeLink: 'ここでは投稿リンクのある刊行中の学術誌のみを掲載しています。刊行状況と対象範囲については、',
+    link: '学術誌一覧', afterLink: 'をご確認ください。', inPreparation: '（創刊準備中）',
+  };
+  if (locale === 'ko') return {
+    active: '발간 중', preparation: '창간 준비 중', all: '모든 발간 상태', filter: '학술지 발간 상태로 필터링',
+    heading: '발간 상태', total: '합계', activeJournals: '발간 중인 학술지',
+    beforeLink: '여기에는 투고 링크가 있는 발간 중인 학술지만 표시됩니다. 발간 상태 및 연구 범위는 ',
+    link: '학술지 목록', afterLink: '을 확인하시기 바랍니다.', inPreparation: ' (창간 준비 중)',
+  };
   return {
     active: 'Active', preparation: 'In preparation', all: 'All statuses', filter: 'Filter by journal status',
     heading: 'Journal status', total: 'Total', activeJournals: 'active journals',
@@ -27,5 +39,7 @@ export function getJournalStatusCopy(locale: string) {
 export function journalStatusSummary(locale: string, active: number, preparation: number, full = false): string {
   if (locale === 'zh-hans') return `${active} 种运营中 · ${preparation} 种筹备中`;
   if (locale === 'zh-hant') return `${active} 種營運中 · ${preparation} 種籌備中`;
+  if (locale === 'ja') return `刊行中 ${active}誌 · 創刊準備中 ${preparation}誌`;
+  if (locale === 'ko') return `발간 중 ${active}종 · 창간 준비 중 ${preparation}종`;
   return `${active} ${full ? (active === 1 ? 'active journal' : 'active journals') : 'active'} · ${preparation} in preparation`;
 }
