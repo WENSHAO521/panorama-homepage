@@ -171,7 +171,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-route:hover .rd-go::after { transform: translateX(3px); }
 
   .ct-write { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
-  .ct-write__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); }
+  .ct-write__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .ct-write__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .ct-write__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
   .ct-offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
@@ -182,7 +182,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-office address { color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); font-style: normal; }
 
   .ct-close { padding-block: clamp(4rem, 8vw, 7rem); }
-  .ct-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
+  .ct-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
   .ct-close__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .ct-close__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
   .ct-close__links { display: flex; flex-direction: column; }

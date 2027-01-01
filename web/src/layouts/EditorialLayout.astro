@@ -75,7 +75,7 @@ const more = getAnnouncements(locale)
   .ann-body > :global(p:first-child) { font-size: 1.5rem; line-height: 1.55; }
   .ann-body :global(h2) { margin: 3.5rem 0 0; padding-bottom: 1rem; font-size: clamp(1.625rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--text-primary); }
   .ann-body :global(ul) { margin: 0 0 2.5rem; padding: 0; counter-reset: n; list-style: none; }
-  .ann-body :global(li) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: 1.125rem; font: 400 1.0625rem/1.6 var(--font-display); border-bottom: 1px solid var(--border-subtle); counter-increment: n; }
+  .ann-body :global(li) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; padding-block: 1.125rem; font: 400 1.0625rem/1.6 var(--font-display); border-bottom: 1px solid var(--border-subtle); counter-increment: n; }
   .ann-body :global(li)::before { color: var(--text-accent); content: counter(n); }
   .ann-body :global(a) { color: var(--text-link); text-underline-offset: 0.2em; }
   .ann-more { padding-block: clamp(3.5rem, 7vw, 6rem); background: var(--surface-secondary); }

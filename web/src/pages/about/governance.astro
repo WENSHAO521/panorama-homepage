@@ -86,15 +86,15 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
 
   <!-- Responsibilities beside three nested rings: group, editorial teams, authors. -->
   <section class="gv-rings" aria-labelledby="gv-resp-title">
-    <div class="container-wide gv-split gv-split--center">
-      <svg class="gv-rings__art" viewBox="0 0 420 420" aria-hidden="true">
-        <circle cx="210" cy="210" r="200" fill={ringFills[0]} />
-        <circle cx="210" cy="210" r="140" fill={ringFills[1]} />
-        <circle cx="210" cy="210" r="80" fill={ringFills[2]} />
-        <text x="210" y="42" text-anchor="middle" class="is-light">{copy.responsibilities[0]?.title}</text>
-        <text x="210" y="102" text-anchor="middle" class="is-light">{copy.responsibilities[1]?.title}</text>
-        <text x="210" y="216" text-anchor="middle">{copy.responsibilities[2]?.title}</text>
-      </svg>
+    <div class="container-wide gv-split">
+      <div class="gv-rings__art" aria-hidden="true">
+        <svg viewBox="0 0 420 420">
+          <circle cx="210" cy="210" r="200" fill={ringFills[0]} />
+          <circle cx="210" cy="210" r="140" fill={ringFills[1]} />
+          <circle cx="210" cy="210" r="80" fill={ringFills[2]} />
+        </svg>
+        {copy.responsibilities.slice(0, 3).map((item) => <span>{item.title}</span>)}
+      </div>
       <div class="gv-rings__text">
         <p class="rd-eyebrow">{copy.sharedResponsibility}</p>
         <h2 class="rd-h2" id="gv-resp-title"><PhraseText text={copy.responsibilitiesTitle} /></h2>
@@ -148,8 +148,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-brief dd { margin: 0.4rem 0 0; font: 400 1.5rem/1.3 var(--font-display); }
 
   .gv-intro, .gv-rings { padding-block: clamp(4rem, 8vw, 7rem); }
-  .gv-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); }
-  .gv-split--center { align-items: center; }
+  .gv-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
   .gv-split__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .gv-intro__text { display: flex; flex-direction: column; gap: 1.125rem; padding-top: 1.75rem; }
   .gv-intro__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
@@ -162,21 +161,24 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-quad::before, .gv-quad::after { content: ''; position: absolute; background: var(--text-primary); }
   .gv-quad::before { inset-block: 0; inset-inline-start: 50%; width: 1px; }
   .gv-quad::after { inset-inline: 0; top: 50%; height: 1px; }
-  .gv-quad li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 3rem; transition: background var(--p-duration-base); }
+  .gv-quad li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: 3rem; transition: background var(--p-duration-base); }
   .gv-quad li:hover { background: rgb(255 255 255 / 0.5); }
   .gv-quad__n { color: transparent; font: 300 5.5rem/0.8 var(--font-display); -webkit-text-stroke: 1px var(--text-accent); }
   .gv-quad h3 { margin: 0; font: 400 1.75rem/1.2 var(--font-display); }
   .gv-quad p { margin: 0.625rem 0 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
 
-  .gv-rings__art { width: 100%; max-width: 26rem; height: auto; }
-  .gv-rings__art text { fill: var(--text-primary); font: 500 0.875rem var(--font-body); }
-  .gv-rings__art text.is-light { fill: #F1F4F2; }
+  .gv-rings__art { position: relative; width: 100%; max-width: 26rem; aspect-ratio: 1; }
+  .gv-rings__art svg { display: block; width: 100%; height: 100%; }
+  /* Each name sits in the middle of its own ring; the last one in the middle of the disc. */
+  .gv-rings__art span { position: absolute; inset-inline: 20%; top: 2.381%; display: grid; place-items: center; height: 14.286%; color: #F1F4F2; font: 500 0.875rem/1.4 var(--font-body); text-align: center; }
+  .gv-rings__art span:nth-of-type(2) { top: 16.667%; }
+  .gv-rings__art span:nth-of-type(3) { inset-inline: 33.5%; top: 30.952%; height: 38.095%; color: var(--text-primary); text-wrap: balance; }
   .gv-rings__text { display: flex; flex-direction: column; gap: 1rem; }
   .gv-rings__intro { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
   .gv-rings ol { margin: 1rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
-  .gv-rings li { display: grid; grid-template-columns: 1.5rem 12.5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; padding-block: 1.25rem; border-bottom: 1px solid var(--border-subtle); }
+  .gv-rings li { display: grid; grid-template-columns: 1.5rem 10.5rem minmax(0, 1fr); gap: 1rem; align-items: center; padding-block: 1.25rem; border-bottom: 1px solid var(--border-subtle); }
   .gv-rings li i { display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(21 25 24 / 0.2); }
-  .gv-rings li strong { font: 400 1.375rem var(--font-display); }
+  .gv-rings li strong { font: 400 1.375rem/1.3 var(--font-display); }
   .gv-rings li span { color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
 
   .gv-close { padding-block: clamp(4rem, 7vw, 6rem); color: #E5ECEA; background: var(--surface-inverse); }
