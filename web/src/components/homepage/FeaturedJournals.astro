@@ -131,7 +131,10 @@ const logos = [
   .featured__link:hover span { transform: translateX(3px); }
   .featured__link span:dir(rtl) { transform: scaleX(-1); }
 
+  /* Positioned so the covers' hidden labels are clipped here too; otherwise they
+     widen the whole page when the band is a plain scroller (reduced motion). */
   .marquee {
+    position: relative;
     overflow: hidden;
     padding-block: 0.9rem 0.5rem;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
