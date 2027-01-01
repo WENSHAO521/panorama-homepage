@@ -282,7 +282,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
   },
   es: {
     title: 'Normas', metaDescription: 'Normas editoriales, éticas, de acceso abierto y de accesibilidad de Panorama Scholarly Group para una edición académica responsable.',
-    heroEyebrow: 'Normas de publicación', heroTitle: 'La confianza en la investigación empieza por unas normas claras', heroLede: 'Nuestras normas orientan el criterio editorial, la integridad de la investigación, el acceso y el cuidado del registro académico en todo Panorama Scholarly Group.',
+    heroEyebrow: 'Normas de publicación', heroTitle: 'La confianza en la investigación empieza por unas normas claras', heroLede: 'Nuestras normas orientan el criterio editorial, la integridad de la investigación, el acceso y el preservación del registro académico en todo Panorama Scholarly Group.',
     readEditorial: 'Leer las normas editoriales', exploreFramework: 'Conocer el marco', asideAria: 'Resumen del marco de normas', asideLabel: 'Un marco común', asideStatement: 'Criterio independiente. Prácticas responsables. Publicaciones fiables.', asideMeta: 'Para autores, editores, revisores y lectores de revistas, libros y trabajos académicos.', navLabel: 'Normas', navOverview: 'Resumen',
     standards: [
       { index: '01', title: 'Normas editoriales', description: 'Cómo se gestionan las decisiones editoriales, la revisión por pares, la autoría, las declaraciones y las correcciones.', href: links.editorial, action: 'Leer las normas editoriales' },
@@ -310,7 +310,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
   },
   ru: {
     title: 'Стандарты', metaDescription: 'Редакционные и этические стандарты Panorama Scholarly Group, правила открытого доступа и доступности для ответственного научного издательства.',
-    heroEyebrow: 'Издательские стандарты', heroTitle: 'Доверие к исследованиям начинается с ясных стандартов', heroLede: 'Наши стандарты помогают принимать редакционные решения, соблюдать научную добросовестность, открывать доступ и беречь научную литературу во всей Panorama Scholarly Group.',
+    heroEyebrow: 'Издательские стандарты', heroTitle: 'Доверие к исследованиям начинается с ясных стандартов', heroLede: 'Наши стандарты помогают принимать редакционные решения, соблюдать научную добросовестность, обеспечивать доступ и сохранность научных публикаций во всей Panorama Scholarly Group.',
     readEditorial: 'Редакционные стандарты', exploreFramework: 'Как это устроено', asideAria: 'Коротко о стандартах', asideLabel: 'Общие правила', asideStatement: 'Независимые суждения. Ответственная практика. Достоверная научная литература.', asideMeta: 'Для авторов, редакторов, рецензентов и читателей журналов, книг и научных работ.', navLabel: 'Стандарты', navOverview: 'Обзор',
     standards: [
       { index: '01', title: 'Редакционные стандарты', description: 'Как принимаются редакционные решения, проходит рецензирование, определяется авторство, раскрываются сведения и вносятся исправления.', href: links.editorial, action: 'Читать редакционные стандарты' },

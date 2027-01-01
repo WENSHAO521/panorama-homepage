@@ -26,8 +26,8 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ko: 'Panorama Scholarly Group은 다섯 출판 브랜드를 중심으로 학술 출판, 연구 및 학술 인프라를 아우릅니다.',
     de: 'Panorama Scholarly Group vereint wissenschaftliches Publizieren, Forschung und wissenschaftliche Infrastruktur über fünf Verlagsimprints hinweg.',
     fr: 'Panorama Scholarly Group réunit l’édition scientifique, la recherche et les infrastructures scientifiques autour de cinq marques éditoriales.',
-    es: 'Panorama Scholarly Group es una organización independiente dedicada a la edición académica, la investigación y la infraestructura. Reúne cinco sellos editoriales y 24 revistas con revisión por pares.',
-    ru: 'Panorama Scholarly Group — независимая организация, которая занимается научным издательством, исследованиями и инфраструктурой. В неё входят пять импринтов и 24 рецензируемых журнала.',
+    es: 'Panorama Scholarly Group reúne la edición académica, la investigación y la infraestructura académica en cinco sellos editoriales.',
+    ru: 'Panorama Scholarly Group объединяет научную издательскую деятельность, исследования и научную инфраструктуру в рамках пяти издательских импринтов.',
     ar: 'Panorama Scholarly Group مؤسسة مستقلة تعمل في النشر العلمي والبحث والبنية التحتية، وتضم خمس علامات نشر و24 دورية محكّمة.',
   },
   'home.heroOverline': {
@@ -566,7 +566,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ko: '발행 중인 학술지',
     de: 'Laufende Zeitschriften',
     fr: 'Revues en cours',
-    es: 'Revistas en curso',
+    es: 'Revistas activas',
     ru: 'Действующие журналы',
     ar: 'الدوريات الجارية',
   },
@@ -708,7 +708,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     de: 'Fünf redaktionelle Profile, ein gemeinsamer Anspruch: sorgfältige, offene und international ausgerichtete Wissenschaft.',
     fr: 'Cinq univers éditoriaux réunis par un même engagement : une recherche rigoureuse, ouverte et tournée vers le monde.',
     es: 'Cinco mundos editoriales unidos por un mismo compromiso con una investigación rigurosa, abierta y en contacto con el mundo.',
-    ru: 'Пять редакционных миров объединяет общая преданность строгой, открытой и обращённой к миру науке.',
+    ru: 'Пять издательских направлений объединяет стремление к строгой, открытой и обращённой к миру науке.',
     ar: 'خمسة عوالم تحريرية يجمعها التزام واحد ببحث رصين ومفتوح على العالم.',
   },
   'imprints.editorialImprints': {

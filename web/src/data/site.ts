@@ -67,8 +67,8 @@ export const site = {
         ko: '중국 사무소',
         de: 'Büro China',
         fr: 'Bureau de Chine',
-        es: 'Oficina de China',
-        ru: 'Офис в Китае',
+        es: 'Oficina de Nanjing',
+        ru: 'Офис в Нанкине',
         ar: 'مكتب الصين',
       },
       streetAddress: {
