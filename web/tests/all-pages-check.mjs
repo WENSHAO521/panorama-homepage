@@ -105,6 +105,13 @@ async function main() {
             const footer = page.locator('footer.site-footer, footer.imprint-footer');
             if (await footer.count() && !(await footer.first().textContent())?.includes(legalName)) throw new Error(`Incorrect legal name in footer: ${expected}`);
             if (['/privacy/', '/terms/', '/accessibility/'].includes(canonicalRoute) && !(await page.locator('.legal-page').textContent())?.includes(legalName)) throw new Error(`Incorrect legal name in policy: ${expected}`);
+            if (canonicalRoute === '/privacy/' && ['ja', 'ko'].includes(expected)) {
+              const privacy = await page.locator('.legal-page').textContent();
+              const markers = expected === 'ja'
+                ? ['サイト内検索', 'リクエストログ', '第三者サービス', '利用者の選択と各種請求', '英語版が優先']
+                : ['사이트 내 검색 활동', '요청 로그', '제3자 서비스', '이용자의 선택 및 요청', '영어본이 우선'];
+              for (const marker of markers) if (!privacy?.includes(marker)) throw new Error(`Missing localised privacy wording: ${expected}: ${marker}`);
+            }
           }
           audit = await page.evaluate(({ translationMarkers, koreanCopyErrors }) => {
             const doc = document.documentElement;
