@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { getContent } from '@/i18n/content';
+import { hasProgrammeStatus } from '@/i18n/journal-status';
+import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
+import atriLogo from '@/assets/partners/asia-technology-research-institute-logo.png';
+import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
+import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
+import taoistLogo from '@/assets/partners/taoist-association-korea-logo.png';
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = getContent(locale);
+const logos = [
+  { name: 'Asia Technology Research Institute', src: atriLogo },
+  { name: 'Shiharr Publishing', src: shiharrLogo, invert: true },
+  { name: 'J&L Academic Group', src: jandlLogo },
+  { name: 'Taoist Association of Korea', src: taoistLogo },
+  ...['Crossref.svg', 'Google_Scholar.png', 'OpenAlex.png', 'Dimensions.png', 'CLOCKSS.png', 'LOCKSS.png', 'ISSN.png', 'ISNI.png',
+    'DOI_Foundation.png', 'Zenodo.svg', 'OpenAIRE.svg', 'PKP.svg', 'PhilPapers.svg', 'Semantic_Scholar.png', 'BASE.png'].flatMap((file) => {
+    const src = getIndexLogoAsset(`/indexes/${file}`);
+    return src ? [{ name: file.replace(/\.\w+$/, '').replace(/_/g, ' '), src, invert: false }] : [];
+  }),
+];
+---
+<section class="cpartners" aria-labelledby="partners-title">
+  <div class="container-wide">
+    <h2 id="partners-title">{t('home.partnersLabel')}</h2>
+    <ul role="list">
+      {logos.map((logo) => <li class:list={[{ 'is-inverse': logo.invert }]}><Image src={logo.src} alt={logo.name} height={112} widths={[240, 480]} sizes="10rem" loading="lazy" /></li>)}
+    </ul>
+    {hasProgrammeStatus(locale) && <p>{locale === 'zh-hans' ? '各出版物的参与、注册、索引及长期保存安排有所不同。标志展示并不代表相关机构的背书或覆盖集团全部出版物。' : locale === 'zh-hant' ? '各出版物的參與、註冊、索引及長期保存安排有所不同。標誌展示並不代表相關機構的背書或涵蓋集團全部出版物。' : locale === 'ja' ? '参加、登録、索引収録、長期保存の状況は出版物によって異なります。ロゴの掲載は、各機関による推奨やグループの全出版物への適用を意味するものではありません。' : locale === 'ko' ? '참여, 등록, 색인 등재 및 장기 보존 현황은 출판물마다 다릅니다. 로고 표시는 해당 기관의 보증이나 그룹의 모든 출판물에 대한 적용을 의미하지 않습니다.' : 'Participation, registration, indexing and preservation arrangements vary by publication. Logos do not imply endorsement or group-wide coverage.'}</p>}
+  </div>
+</section>
+<style>
+  .cpartners { padding-block: 4rem 4.5rem; }
+  h2 { margin: 0; font: 600 1.125rem/1.5 var(--font-body); letter-spacing: 0; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 2rem 2.5rem; align-items: center; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+  li { display: grid; place-items: center; height: 3rem; }
+  li :global(img) { width: auto; max-width: 100%; height: auto; max-height: 2.5rem; filter: grayscale(1); opacity: 0.72; }
+  li.is-inverse :global(img) { filter: grayscale(1) invert(1); }
+  p { max-width: 46rem; margin: 1.75rem 0 0; color: #5e6865; font-size: 0.8125rem; line-height: 1.6; }
+  @media (max-width: 47.99rem) { ul { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } li :global(img) { max-height: 2rem; } }
+</style>

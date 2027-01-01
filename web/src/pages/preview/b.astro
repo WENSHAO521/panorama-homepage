@@ -1,0 +1,10 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Concept from '@/components/concepts/ConceptB.astro';
+import { getContent } from '@/i18n/content';
+const locale = Astro.currentLocale ?? 'en';
+const t = getContent(locale);
+---
+<BaseLayout title={t('home.title')} description={t('home.metaDescription')} path="/preview/b/" locale={locale} robots="noindex, nofollow">
+  <Concept locale={locale} />
+</BaseLayout>

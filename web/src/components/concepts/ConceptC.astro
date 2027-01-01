@@ -1,0 +1,218 @@
+---
+// Direction C: search and new research first, like a journal platform's front page.
+import { Image } from 'astro:assets';
+import PhraseText from '@/components/ui/PhraseText.astro';
+import { latinTitleClass } from '@/lib/text/latin';
+import { getSearchCopy } from '@/i18n/utility';
+import SearchForm from './SearchForm.astro';
+import Partners from './Partners.astro';
+import { art, homeModel } from './data';
+interface Props { locale: string }
+const { locale } = Astro.props;
+const m = homeModel(locale);
+const { t, nav, path, ext } = m;
+const [lead, ...side] = m.front;
+---
+<div class="cc">
+  <section class="top" aria-labelledby="hero-title">
+    <div class="container-wide top__grid">
+      <div><h1 id="hero-title"><PhraseText text={t('home.heroStatement')} locale={locale} /></h1><p>{t('home.heroLede')}</p></div>
+      <SearchForm action={path('/search/')} label={t('home.searchLabel')} button={nav.search} />
+    </div>
+  </section>
+
+  <section class="container-wide front" aria-labelledby="articles-title">
+    <h2 id="articles-title" class="visually-hidden">{t('home.selectedArticles')}</h2>
+    <a class="front__lead" href={lead.url} {...ext}>
+      <Image src={lead.art} alt="" widths={[700, 1100, 1600]} sizes="(min-width: 64rem) 60vw, 100vw" loading="eager" fetchpriority="high" />
+      <span class="front__text"><small>{lead.journal}</small><strong class={latinTitleClass(lead.title)} dir="auto">{lead.title}</strong><span><bdi>{lead.byline}</bdi><time datetime={lead.publishedAt}>{lead.dateLabel}</time></span></span><span class="visually-hidden">{m.newTab}</span>
+    </a>
+    <ul role="list">
+      {side.map((article) => (
+        <li><a href={article.url} {...ext}>
+          <Image src={article.art} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 20vw, 46vw" loading="lazy" />
+          <small>{article.journal}</small><strong class={latinTitleClass(article.title)} dir="auto">{article.title}</strong><time datetime={article.publishedAt}>{article.dateLabel}</time><span class="visually-hidden">{m.newTab}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="journals" aria-labelledby="journals-title">
+    <div class="container-wide">
+      <header class="head"><h2 id="journals-title"><PhraseText text={t('home.featuredJournals')} locale={locale} /></h2><a href={path('/journals/')}>{t('common.browseJournals')}</a></header>
+      <div class="tabs" role="tablist" aria-labelledby="journals-title">
+        {m.imprints.map((imprint, i) => (
+          <button type="button" role="tab" id={`tab-${imprint.slug}`} aria-controls={`panel-${imprint.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--imprint: var(--imprint-${imprint.slug})`}>
+            <strong>{imprint.name}</strong><span>{imprint.scope}</span>
+          </button>
+        ))}
+      </div>
+      {m.imprints.map((imprint, i) => (
+        <div class:list={['panel', { 'is-on': i === 0 }]} role="tabpanel" id={`panel-${imprint.slug}`} aria-labelledby={`tab-${imprint.slug}`}>
+          <div class="panel__about" style={`--imprint: var(--imprint-${imprint.slug})`}>
+            <img src={imprint.logoLight} alt={imprint.name} loading="lazy" />
+            <p>{imprint.description}</p><small>{imprint.count}</small>
+            <a href={imprint.href}>{t('common.exploreImprint')}</a>
+          </div>
+          <ul role="list">
+            {imprint.journals.slice(0, 8).map((journal) => (
+              <li><a href={journal.journalUrl} {...ext}>
+                <Image src={journal.cover} alt="" width={424} height={600} widths={[212, 424]} sizes="(min-width: 64rem) 13rem, 40vw" loading="lazy" />
+                <strong dir="auto">{journal.title}</strong>{m.showProgramme && <small>{journal.status}</small>}<span class="visually-hidden">{m.newTab}</span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-wide duo">
+    <div aria-labelledby="books-title">
+      <header class="head"><h2 id="books-title">{m.booksCopy.title}</h2><a href={m.catalogue} {...ext}>{m.booksCopy.browseBooks}<span class="visually-hidden">{m.newTab}</span></a></header>
+      <ul class="duo__books" role="list">{m.books.slice(0, 4).map((book) => <li><a href={book.href} {...ext}><img src={book.src} alt="" width="400" height="560" loading="lazy" /><strong lang={book.lang} dir="auto">{book.title}</strong><small>{book.statusLabel}</small><span class="visually-hidden">{m.newTab}</span></a></li>)}</ul>
+    </div>
+    <div aria-labelledby="news-title">
+      <header class="head"><h2 id="news-title"><PhraseText text={t('home.latestAnnouncements')} locale={locale} /></h2><a href={path('/news/')}>{t('common.viewAllAnnouncements')}</a></header>
+      <ol role="list">{m.announcements.slice(0, 5).map((item) => <li><a {...item.link}><time datetime={item.date}>{item.dateLabel}</time><strong class={latinTitleClass(item.title)} dir="auto">{item.title}</strong>{item.external && <span class="visually-hidden">{m.newTab}</span>}</a></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="container-wide institute" aria-labelledby="institute-title">
+    <Image src={art('j-csgs')!} alt="" widths={[800, 1171]} sizes="(min-width: 64rem) 50vw, 100vw" loading="lazy" />
+    <div><h2 id="institute-title"><PhraseText text={t('home.researchTitle')} locale={locale} /></h2><p>{t('home.researchLede')}</p>
+      <a class="btn" href={m.research} {...ext}>{t('common.visitResearch')}<span class="visually-hidden">{m.newTab}</span></a></div>
+  </section>
+
+  <section class="container-wide standards" aria-labelledby="standards-title">
+    <h2 id="standards-title"><PhraseText text={t('home.standardsTitle')} locale={locale} /></h2>
+    <ul role="list">{m.standards.map((item) => <li><a href={item.href}><strong>{item.title}</strong><span>{item.description}</span></a></li>)}</ul>
+  </section>
+  <Partners locale={locale} />
+</div>
+
+<script>
+  const list = document.querySelector<HTMLElement>('.cc [role=tablist]');
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const pick = (tab: HTMLButtonElement, focus = false) => {
+      for (const other of tabs) {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+        document.getElementById(other.getAttribute('aria-controls')!)!.classList.toggle('is-on', on);
+      }
+      if (focus) tab.focus();
+    };
+    list.addEventListener('click', (e) => { const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('[role=tab]'); if (tab) pick(tab); });
+    list.addEventListener('keydown', (e) => {
+      const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const dir = document.documentElement.dir === 'rtl' ? -1 : 1;
+      const step = e.key === 'ArrowRight' ? dir : e.key === 'ArrowLeft' ? -dir : 0;
+      if (at >= 0 && step) { e.preventDefault(); pick(tabs[(at + step + tabs.length) % tabs.length], true); }
+    });
+  }
+</script>
+
+<style>
+  .cc { background: #fff; color: #151918; font-family: var(--font-body); }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #ae4329; outline-offset: 3px; }
+  strong { font-weight: 600; }
+  strong, strong:global([class]) { font-family: var(--font-body) !important; }
+  small, time { color: #5e6865; font-size: 0.8125rem; line-height: 1.5; }
+  a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  h2 { margin: 0; font: 650 clamp(1.625rem, 2.3vw, 2rem)/1.25 var(--font-body); letter-spacing: -0.02em; }
+  h2:is(:lang(zh), :lang(ja), :lang(ko), :lang(ar)) { letter-spacing: 0; line-height: 1.4; }
+  section { padding-block: clamp(3rem, 5vw, 4.5rem); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.75rem; }
+  .head a { padding-block: 0.5rem; color: #244344; font-size: 0.9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+  .btn { display: inline-flex; align-items: center; min-height: 3rem; margin-top: 1.75rem; padding-inline: 1.5rem; border-radius: 4px; background: #244344; color: #fff; font-size: 0.9375rem; font-weight: 600; }
+  .btn:hover { background: #13292a; }
+
+  .top { background: #244344; color: #fff; padding-block: clamp(2rem, 3.4vw, 3rem) clamp(5rem, 7vw, 7rem); --hs-button: #ae4329; --hs-hover: #8a321d; }
+  .top__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
+  .top :global(.hsearch) { max-width: none; }
+  h1 { margin: 0; color: #fff; font: 650 clamp(1.875rem, 3vw, 2.625rem)/1.15 var(--font-body); letter-spacing: -0.025em; }
+  h1:is(:lang(zh), :lang(ja), :lang(ko), :lang(ar)) { letter-spacing: 0; line-height: 1.4; }
+  .top p { max-width: 38rem; margin: 0.625rem 0 0; color: rgb(255 255 255 / 0.85); line-height: 1.6; }
+
+  .front { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.5rem; margin-top: clamp(-5rem, -4vw, -3rem); padding-block: 0 clamp(3rem, 5vw, 4.5rem); }
+  .front__lead { position: relative; display: grid; align-items: end; min-height: 34rem; overflow: hidden; border-radius: 4px; background: #13292a; color: #fff; }
+  .front__lead > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .front__text { position: relative; display: grid; gap: 0.75rem; padding: 12rem clamp(1.5rem, 3vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem); background: linear-gradient(0deg, rgb(6 20 22 / 0.95), rgb(6 20 22 / 0.86) 45%, rgb(6 20 22 / 0.45) 75%, transparent); }
+  .front__text small, .front__text time, .front__text span { color: rgb(255 255 255 / 0.86); font-size: 0.875rem; }
+  .front__text small { color: #f2a890; font-weight: 600; }
+  .front__text strong { font-size: clamp(1.5rem, 2.3vw, 2.125rem); line-height: 1.25; letter-spacing: -0.015em; text-wrap: pretty; }
+  .front__text > span { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .front ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .front li { background: #fff; border-radius: 4px 4px 0 0; }
+  .front li a { display: grid; gap: 0.375rem; align-content: start; }
+  .front li :global(img) { width: 100%; height: auto; margin-bottom: 0.375rem; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 4px; }
+  .front li small { color: #ae4329; font-weight: 600; }
+  .front li strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 1rem; line-height: 1.4; }
+
+  .journals { background: #f3f4f2; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-bottom: 2rem; }
+  .tabs button { display: grid; gap: 0.125rem; align-content: start; padding: 1rem 1.125rem; border: 0; border-radius: 4px; background: #fff; color: #151918; font: inherit; text-align: start; cursor: pointer; transition: background 200ms, color 200ms; }
+  .tabs strong { font-size: 1.0625rem; line-height: 1.4; color: var(--imprint); }
+  .tabs span { color: #5e6865; font-size: 0.8125rem; line-height: 1.45; }
+  .tabs button:hover { background: #e6edeb; }
+  .tabs button[aria-selected='true'] { background: var(--imprint); }
+  .tabs button[aria-selected='true'] :is(strong, span) { color: #fff; }
+  .panel { display: none; }
+  .panel.is-on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: 2rem; align-items: start; }
+  .panel__about { display: grid; align-content: start; gap: 1rem; min-height: 20rem; height: 100%; max-height: 24rem; padding: 2rem; border-radius: 4px; background: var(--imprint); color: #fff; }
+  .panel__about img { width: auto; max-width: 100%; height: 3rem; object-fit: contain; object-position: 0 0; margin-bottom: 0.5rem; }
+  :global([dir='rtl']) .panel__about img { object-position: 100% 0; }
+  .panel__about p { margin: 0; line-height: 1.6; }
+  .panel__about small { color: rgb(255 255 255 / 0.88); }
+  .panel__about a { align-self: end; padding-block: 0.5rem; font-size: 0.9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+  .panel ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.75rem 1.5rem; }
+  .panel li a { display: grid; gap: 0.25rem; }
+  .panel li :global(img) { width: 100%; height: auto; margin-bottom: 0.625rem; border-radius: 2px; box-shadow: 0 12px 24px -14px rgb(19 41 42 / 0.5); }
+  .panel li strong { font-size: 0.9375rem; line-height: 1.4; }
+
+  .duo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); }
+  .duo__books { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .duo__books a { display: grid; gap: 0.25rem; }
+  .duo__books img { width: 100%; height: auto; aspect-ratio: 5 / 7; object-fit: cover; margin-bottom: 0.5rem; border-radius: 2px; box-shadow: 0 12px 24px -14px rgb(19 41 42 / 0.5); }
+  .duo__books strong { font-size: 0.9375rem; line-height: 1.4; }
+  .duo ol { display: grid; gap: 1.125rem; }
+  .duo ol a { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: baseline; }
+  .duo ol strong { font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+
+  .institute { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-top: 0; }
+  .institute > :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+  .institute p { margin: 1rem 0 0; color: #434b49; line-height: 1.7; }
+
+  .standards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: clamp(2rem, 5vw, 5rem); padding-top: 0; }
+  .standards ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 3rem; }
+  .standards a { display: grid; gap: 0.25rem; }
+  .standards strong { font-size: 1.0625rem; line-height: 1.5; }
+  .standards span { color: #434b49; font-size: 0.9375rem; line-height: 1.6; }
+
+  @media (max-width: 63.99rem) {
+    .top__grid, .front, .duo, .institute, .standards { grid-template-columns: 1fr; }
+    .front__lead { min-height: 28rem; }
+    .tabs { display: flex; margin-inline: calc(-1 * var(--p-gutter-tablet)); padding-inline: var(--p-gutter-tablet); overflow-x: auto; position: relative; }
+    .tabs button { flex: 0 0 13rem; }
+    .panel.is-on { grid-template-columns: 1fr; }
+    .panel__about { min-height: 0; height: auto; max-height: none; }
+  }
+  @media (max-width: 47.99rem) {
+    .front__lead { margin-inline: calc(-1 * var(--p-gutter-mobile)); border-radius: 0; min-height: 30rem; }
+    .front { margin-top: 0; }
+    .top { padding-bottom: 2rem; }
+    .front ul { grid-template-columns: 1fr; }
+    .front li a { grid-template-columns: 7.5rem 1fr; column-gap: 1rem; }
+    .front li :global(img) { grid-row: 1 / span 3; margin: 0; aspect-ratio: 1; }
+    .tabs { margin-inline: calc(-1 * var(--p-gutter-mobile)); padding-inline: var(--p-gutter-mobile); }
+    .tabs button { flex-basis: 11.5rem; }
+    .panel ul, .duo__books { grid-template-columns: 1fr 1fr; }
+    .duo ol a { grid-template-columns: 1fr; gap: 0.125rem; }
+    .standards ul { grid-template-columns: 1fr; }
+  }
+</style>
+<style is:global>body.group-site { background: #fff; } body .site-header { background: #fff; }</style>
