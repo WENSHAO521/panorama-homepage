@@ -554,8 +554,8 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ko: '종의 학술지(창간 준비 중인 학술지 포함)가 과학, 보건, 기술, 사회, 인문학 분야에서 엄밀한 연구와 열린 학문을 지향합니다.',
     de: 'Zeitschriften (einschließlich Titeln in Vorbereitung) aus Naturwissenschaften, Gesundheit, Technologie, Gesellschaft und Geisteswissenschaften.',
     fr: 'revues (y compris les titres en préparation) dans les domaines des sciences, de la santé, de la technologie, de la société et des sciences humaines.',
-    es: 'revistas en curso de publicación sobre ciencia, salud, tecnología, sociedad y humanidades, unidas por el rigor y la apertura de la investigación.',
-    ru: 'действующий журнал о науке, здоровье, технологиях, обществе и гуманитарном знании. Все наши журналы объединяют строгие стандарты и открытость.|действующих журнала о науке, здоровье, технологиях, обществе и гуманитарном знании. Их объединяют строгие стандарты и открытость.|действующих журналов о науке, здоровье, технологиях, обществе и гуманитарном знании. Их объединяют строгие стандарты и открытость.',
+    es: 'revistas (incluidos los títulos en preparación) de ciencia, salud, tecnología, sociedad y humanidades.',
+    ru: 'журнал (включая издания в подготовке) в области науки, здоровья, технологий, общества и гуманитарных наук.|журнала (включая издания в подготовке) в области науки, здоровья, технологий, общества и гуманитарных наук.|журналов (включая издания в подготовке) в области науки, здоровья, технологий, общества и гуманитарных наук.',
     ar: 'دورية جارية في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعها المعايير الصارمة والانفتاح العلمي.|دوريتان جاريتان في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعهما المعايير الصارمة والانفتاح العلمي.|دوريات جارية في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعها المعايير الصارمة والانفتاح العلمي.|دورية جارية في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعها المعايير الصارمة والانفتاح العلمي.',
   },
   'journals.active': {
@@ -578,8 +578,8 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     ko: "Panorama Scholarly Group의 다섯 출판 브랜드에서 발간 중이거나 창간 준비 중인 학술지를 살펴보세요.",
     de: 'Entdecken Sie die laufenden Zeitschriften und Titel in Vorbereitung der fünf Imprints von Panorama Scholarly Group.',
     fr: 'Découvrez les revues en activité et les titres en préparation des cinq marques éditoriales de Panorama Scholarly Group.',
-    es: 'Conozca las revistas que publican los cinco sellos de Panorama Scholarly Group.',
-    ru: 'Познакомьтесь с журналами, которые выпускают пять импринтов Panorama Scholarly Group.',
+    es: 'Conozca las revistas activas y los títulos en preparación de los cinco sellos editoriales de Panorama Scholarly Group.',
+    ru: 'Познакомьтесь с действующими журналами и изданиями в подготовке пяти издательских импринтов Panorama Scholarly Group.',
     ar: 'تصفّح الدوريات التي تصدرها علامات النشر الخمس في Panorama Scholarly Group.',
   },
   'journals.statText': {
