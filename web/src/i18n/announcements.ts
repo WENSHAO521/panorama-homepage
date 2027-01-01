@@ -103,13 +103,13 @@ const websiteUiUpdateCopy: Record<LocaleCode, WebsiteUiUpdateCopy> = {
     intro: 'Am 15. September 2026 hat die Panorama Scholarly Group die umfassende Überarbeitung ihrer Website-Oberfläche abgeschlossen.',
     paragraphs: [
       'Gestaltung und Navigation der Gruppenwebsite und ihrer Imprints sind jetzt aus einem Guss. Auch wie Verlagsarbeit, Forschung, Infrastruktur, Standards und die wissenschaftlichen Dienste der Gruppe zusammenhängen, ist nun leichter zu erkennen.',
-      'Zudem haben wir die responsiven Layouts und die Darstellung wichtiger Funktionen und Informationen verbessert. Autorinnen und Autoren, Herausgeberinnen und Herausgeber, Forschende und Lesende finden sich dadurch auf allen Geräten besser zurecht.',
+      'Zudem haben wir die responsiven Layouts und die Darstellung wichtiger Funktionen und Informationen verbessert. Ziel ist es, Autorinnen und Autoren, Redaktionen, Forschenden und Lesenden die Orientierung auf verschiedenen Geräten zu erleichtern.',
     ],
     changesTitle: 'Die wichtigsten Neuerungen',
     changes: [
       'Einheitlichere Gestaltung der Gruppenwebsite und ihrer Imprints',
       'Klarere Navigation und Informationsstruktur in den zentralen Bereichen',
-      'Responsive Layouts, die auf jeder Bildschirmgröße zuverlässig funktionieren',
+      'Responsive Layouts für eine möglichst zuverlässige Nutzung auf unterschiedlichen Bildschirmgrößen',
       'Einheitlichere Darstellung wichtiger Funktionen, Mitteilungen und wissenschaftlicher Ressourcen',
     ],
     closing: 'Wir werden die Website mit dem Ausbau unseres Publikations- und Forschungsnetzwerks laufend prüfen und verbessern.',
@@ -120,13 +120,13 @@ const websiteUiUpdateCopy: Record<LocaleCode, WebsiteUiUpdateCopy> = {
     intro: 'Le 15 septembre 2026, Panorama Scholarly Group a achevé la refonte complète de l’interface de son site.',
     paragraphs: [
       'Le site du groupe et ceux de ses marques éditoriales partagent désormais une même identité visuelle et une même navigation. Les liens entre l’édition, la recherche, les infrastructures, les normes et les services scientifiques du groupe apparaissent aussi plus clairement.',
-      'Nous avons également amélioré l’adaptation des pages aux différents écrans ainsi que la présentation des fonctions et des informations essentielles. Auteurs, rédacteurs, chercheurs et lecteurs s’orientent plus facilement, quel que soit l’appareil utilisé.',
+      'Nous avons également amélioré l’adaptation des pages aux différents écrans ainsi que la présentation des fonctions et des informations essentielles. L’objectif est de faciliter la navigation des auteurs, des équipes éditoriales, des chercheurs et des lecteurs sur différents appareils.',
     ],
     changesTitle: 'Ce qui change',
     changes: [
       'Une identité visuelle plus homogène sur le site du groupe et ceux de ses marques éditoriales.',
       'Une navigation et une hiérarchie de l’information plus claires dans les principales rubriques.',
-      'Des pages qui s’adaptent de façon plus fiable à toutes les tailles d’écran.',
+      'Des mises en page adaptatives conçues pour une utilisation plus fiable sur différentes tailles d’écran.',
       'Une présentation unifiée des principales fonctions, des annonces et des ressources scientifiques.',
     ],
     closing: 'Nous continuerons d’évaluer et d’améliorer le site à mesure que le réseau d’édition et de recherche de Panorama Scholarly Group se développe.',
@@ -337,7 +337,7 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
       { label: 'DORA-Unterzeichner ansehen', href: signersUrl },
       { label: 'Hinweise zum DORA-Badge', href: badgesUrl },
     ],
-    closing: 'Die DORA-Erklärung und die offiziellen Informationen zu den Unterzeichnern finden Sie unten. Wir freuen uns auf den weiteren Austausch über eine faire, transparente und verantwortungsvolle Forschungsbewertung.',
+    closing: 'Die DORA-Erklärung und die offiziellen Informationen für Unterzeichnende finden Sie bei den weiterführenden Informationen. Wir freuen uns auf den weiteren Austausch über eine faire, transparente und verantwortungsvolle Forschungsbewertung.',
   },
   fr: {
     title: 'Panorama Scholarly Group signe la déclaration DORA',
@@ -360,7 +360,7 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
       { label: 'Voir les signataires de la DORA', href: signersUrl },
       { label: 'Consignes d’utilisation du badge DORA', href: badgesUrl },
     ],
-    closing: 'Vous trouverez ci-dessous la déclaration DORA et les ressources officielles destinées aux signataires. Nous souhaitons poursuivre le dialogue sur une évaluation de la recherche équitable, transparente et responsable.',
+    closing: 'Vous trouverez la déclaration DORA et les ressources officielles destinées aux signataires dans la rubrique des ressources utiles. Nous souhaitons poursuivre le dialogue sur une évaluation de la recherche équitable, transparente et responsable.',
   },
   es: {
     title: 'Panorama Scholarly Group firma la declaración DORA',
