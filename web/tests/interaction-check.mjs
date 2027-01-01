@@ -125,6 +125,28 @@ async function main() {
     await page.close();
   }
 
+  // ---- Japanese and Korean infrastructure and policy routes ----
+  for (const locale of ['ja', 'ko']) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const japanese = locale === 'ja';
+    await page.goto(BASE + `/${locale}/infrastructure/`, { waitUntil: 'domcontentloaded' });
+    const infra = await page.locator('main').textContent();
+    const markers = japanese
+      ? ['Crossref', 'Zenodo', 'DataCite', '個別学術誌の索引収録', '長期保存ネットワークではありません']
+      : ['Crossref', 'Zenodo', 'DataCite', '개별 학술지의 색인 등재', '장기 보존 네트워크는 아닙니다'];
+    record(`${locale} infrastructure differentiates DOI routes and coverage`, markers.every((marker) => infra?.includes(marker)));
+    record(`${locale} infrastructure lists three Group platforms`, await page.locator('.nf-platforms a').count() === 3);
+    const doiLink = page.locator('#doi a[href="/' + locale + '/standards/doi-policy/"]');
+    await doiLink.click();
+    await page.waitForURL('**/' + locale + '/standards/doi-policy/');
+    const doiCopy = await page.locator('main').textContent();
+    record(`${locale} DOI policy clarifies linked notices`, doiCopy?.includes(japanese ? '別個のDOIを一律に付与する必要はなく' : '별도의 DOI를 일률적으로 부여하지 않으며') === true);
+    await page.goto(BASE + `/${locale}/standards/research-assessment/`, { waitUntil: 'domcontentloaded' });
+    const dora = await page.locator('main').textContent();
+    record(`${locale} DORA statement covers POSI and non-accreditation`, Boolean(dora?.includes('POSI') && dora.includes(japanese ? '認証機関でもありません' : '인증 기관이 아니며')));
+    await page.close();
+  }
+
   await teardown({ server, browser });
 
   const failed = checks.filter((c) => !c.pass);
