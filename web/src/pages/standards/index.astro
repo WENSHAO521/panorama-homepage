@@ -28,7 +28,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
         <div class="sx-hero__copy rd-enter">
           <p class="rd-eyebrow">{copy.heroEyebrow}</p>
           <h1 id="standards-title"><PhraseText text={copy.heroTitle} /></h1>
-          <p class="sx-hero__lede">{copy.heroLede}</p>
+          <p class="sx-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
           <div class="rd-actions">
             <a class="rd-btn" href={localizePath('/standards/editorial/', locale)}>{copy.readEditorial}</a>
             <a class="rd-btn rd-btn--line" href="#standards-framework">{copy.exploreFramework}</a>
@@ -107,7 +107,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
           <p>{copy.workflowBody}</p>
         </div>
         <ol class="sx-loop" role="list">
-          {copy.workflow.map((stage) => <li><h3>{stage.title}</h3><p>{stage.body}</p></li>)}
+          {copy.workflow.map((stage) => <li><h3><PhraseText text={stage.title} /></h3><p>{stage.body}</p></li>)}
         </ol>
         <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M875 0V30Q875 58 847 58H68Q40 58 40 30V4" /></svg>
       </div>
@@ -132,8 +132,9 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
     </section>
 
     <section class="sx-help" aria-labelledby="contact-title">
-      <div class="container-wide sx-help__row">
-        <div><h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2><p>{copy.contactBody}</p></div>
+      <div class="container-wide rd-center">
+        <h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2>
+        <p><PhraseText flow text={copy.contactBody} /></p>
         <a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a>
       </div>
     </section>
@@ -193,9 +194,8 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   .sx-sdg__links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
 
   .sx-help { padding-block: clamp(2.5rem, 5vw, 4rem); color: #F1F4F2; background: var(--brand-primary); }
-  .sx-help__row { display: flex; gap: 2rem 4rem; align-items: center; justify-content: space-between; }
-  .sx-help p { max-width: 40rem; margin: 0.75rem 0 0; color: rgb(255 255 255 / 0.85); font: 400 1rem/1.6 var(--font-body); }
-  .sx-help .rd-btn { flex: none; }
+  .sx-help p { color: rgb(255 255 255 / 0.85); font: 400 1rem/1.6 var(--font-body); }
+  .sx-help .rd-btn { margin-top: 0.75rem; }
 
   @media (max-width: 56rem) {
     .sx-commit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0; }
@@ -207,7 +207,6 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
     .sx-loop p { padding-inline-start: 2.75rem; }
     .sx-return { display: none; }
     .sx-sdg { grid-template-columns: minmax(0, 1fr); }
-    .sx-help__row { flex-direction: column; align-items: flex-start; }
   }
   @media (max-width: 40rem) {
     .sx-commit, .sx-files { grid-template-columns: minmax(0, 1fr); }

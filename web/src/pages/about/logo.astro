@@ -47,7 +47,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
         <div class="lg-hero__copy rd-enter">
           <p class="rd-eyebrow">{copy.overline}</p>
           <h1 id="logo-title"><PhraseText text={copy.heroTitle} /></h1>
-          <p>{copy.heroLede}</p>
+          <p><PhraseText flow text={copy.heroLede} /></p>
           <dl class="lg-hero__facts" aria-label={copy.briefLabel}>
             {copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
           </dl>
@@ -125,9 +125,9 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
         </div>
         <div class="lb-do">
           <div class="lb-do__tile"><img src={`${wordmarkDir}/panorama-wordmark.svg`} alt="" width="618" height="148" /></div>
-          <div><h3>{copy.doLabel}</h3><ul>{copy.dos.map((item) => <li>{item}</li>)}</ul></div>
+          <div><h3><PhraseText text={copy.doLabel} /></h3><ul>{copy.dos.map((item) => <li>{item}</li>)}</ul></div>
         </div>
-        <h3 class="lb-dont-title">{copy.dontLabel}</h3>
+        <h3 class="lb-dont-title"><PhraseText text={copy.dontLabel} /></h3>
         <ul class="lb-donts" role="list">
           {misuses.map((misuse) => (
             <li>
@@ -163,14 +163,14 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
       <div class="container-wide lb-close">
         <div>
           <h2 id="logo-closing-title"><PhraseText text={copy.closingTitle} /></h2>
-          <p>{copy.closingBody}</p>
+          <p><PhraseText flow text={copy.closingBody} /></p>
           <div class="rd-actions">
             <a class="rd-btn" href={localizePath('/about/contact/', locale)}>{copy.contact}</a>
             <a class="rd-btn rd-btn--line" href={localizePath('/about/partnerships/', locale)}>{copy.partnerships}</a>
           </div>
         </div>
         <div>
-          <h3>{copy.termsLabel}</h3>
+          <h3><PhraseText text={copy.termsLabel} /></h3>
           <ol>{copy.terms.map((term) => <li>{term}</li>)}</ol>
         </div>
       </div>

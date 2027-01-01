@@ -1,4 +1,5 @@
 ---
+import PhraseText from '@/components/ui/PhraseText.astro';
 import LegalPage from '@/components/legal/LegalPage.astro';
 import { getPolicyCopy } from '@/i18n/policies';
 import { getPolicyBody, renderPolicyHtml } from '@/i18n/policy-body';
@@ -34,7 +35,7 @@ const sections = [
 >
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
-      <h2><span>{romans[index]}</span>{section.label}</h2>
+      <h2><span>{romans[index]}</span><PhraseText text={section.label} /></h2>
       <div class="legal-section__body" set:html={render(body.sections[section.id])} />
     </section>
   ))}

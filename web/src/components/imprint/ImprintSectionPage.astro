@@ -59,7 +59,7 @@ const { fields, position, principles } = content.research;
           <ImprintArt slug={slug} seed={1} class="jh__art" />
           <div class="im-wrap jh__copy">
             <h1 class="im-h1"><PhraseText text={title} /></h1>
-            <p class="im-lede">{lede}</p>
+            <p class="im-lede"><PhraseText flow text={lede} /></p>
           </div>
         </section>
         <section class="im-sec" aria-label={labels.journals}>
@@ -67,7 +67,7 @@ const { fields, position, principles } = content.research;
             {content.journals.intro && (
               <div class="jl-intro">
                 <h2 class="im-h2"><PhraseText text={tx(content.journals.intro.title)} /></h2>
-                <p class="im-text">{tx(content.journals.intro.body)}</p>
+                <p class="im-text"><PhraseText flow text={tx(content.journals.intro.body)} /></p>
               </div>
             )}
             {showProgramme && <p class="im-text" data-imprint-summary={slug}>{journalStatusSummary(locale, activeJournals.length, journals.length - activeJournals.length)}</p>}
@@ -115,21 +115,21 @@ const { fields, position, principles } = content.research;
         <section class="rh">
           <div class="im-wrap rh__copy">
             <h1 class="im-h1"><PhraseText text={title} /></h1>
-            <p class="im-lede">{lede}</p>
+            <p class="im-lede"><PhraseText flow text={lede} /></p>
           </div>
           <div class="rh__band"><ImprintArt slug={slug} seed={2} /></div>
         </section>
         {position && (
           <section class="im-sec im-wrap rp">
             <h2 class="im-h2"><PhraseText text={tx(position.title)} /></h2>
-            <div>{position.bodies.map((key) => <p class="im-text">{tx(key)}</p>)}</div>
+            <div>{position.bodies.map((key) => <p class="im-text"><PhraseText flow text={tx(key)} /></p>)}</div>
           </section>
         )}
         <section class:list={['im-sec', position && 'im-tint']} aria-labelledby="fields-title">
           <div class="im-wrap">
             <div class="rf__head">
               <h2 class="im-h2" id="fields-title"><PhraseText text={tx(fields.kicker)} /></h2>
-              <p class="im-text">{tx(fields.meta)}</p>
+              <p class="im-text"><PhraseText flow text={tx(fields.meta)} /></p>
             </div>
             <ul class="rf" role="list">
               {items(fields).map((field) => {
@@ -152,7 +152,7 @@ const { fields, position, principles } = content.research;
             <div class="im-wrap">
               <div class="rf__head">
                 <h2 class="im-h2"><PhraseText text={tx(principles.title)} /></h2>
-                {principles.lede && <p class="im-text">{tx(principles.lede)}</p>}
+                {principles.lede && <p class="im-text"><PhraseText flow text={tx(principles.lede)} /></p>}
               </div>
               <ul class="rq" role="list" data-count={principles.keys.length}>
                 {items(principles).map((item) => <li><h3><PhraseText text={item.title} /></h3><p>{item.body}</p></li>)}
@@ -181,11 +181,11 @@ const { fields, position, principles } = content.research;
           <div class="im-wrap ah__grid">
             <div class="ah__copy">
               <h1 class="im-h1"><PhraseText text={title} /></h1>
-              <p class="im-lede">{lede}</p>
+              <p class="im-lede"><PhraseText flow text={lede} /></p>
             </div>
             <div class="ah__desk im-dark" id="submit">
               <ImprintArt slug={slug} seed={3} class="ah__art" />
-              <h2>{tx('section.authors.submitKicker')}</h2>
+              <h2><PhraseText text={tx('section.authors.submitKicker')} /></h2>
               <ul role="list">
                 {submissionJournals.map((journal) => (
                   <li><a data-imprint-author-submit={showProgramme ? journal.slug : undefined} href={journal.submissionUrl ?? journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('openSubmission')}: ${journal.title} ${newTab}`}><span>{journal.title}</span><i aria-hidden="true"><Icon name="out" /></i></a></li>
@@ -199,7 +199,7 @@ const { fields, position, principles } = content.research;
           <div class="im-wrap">
             <div class="rf__head">
               <h2 class="im-h2"><PhraseText text={tx('section.authors.processTitle')} /></h2>
-              <p class="im-text">{tx('section.authors.processBody')}</p>
+              <p class="im-text"><PhraseText flow text={tx('section.authors.processBody')} /></p>
             </div>
             <ol class="as" role="list" style={`--n: ${content.authors.steps.length}`}>
               {items({ prefix: 'section.step.', keys: content.authors.steps }).map((step, i) => (
@@ -230,21 +230,21 @@ const { fields, position, principles } = content.research;
           <ImprintArt slug={slug} seed={4} class="bh__art" />
           <div class="im-wrap bh__copy">
             <h1 class="im-h1"><PhraseText text={title} /></h1>
-            <p class="im-lede">{lede}</p>
+            <p class="im-lede"><PhraseText flow text={lede} /></p>
           </div>
         </section>
         <section class="im-sec">
           <div class="im-wrap bs">
-            <h2 class="im-label">{tx(content.about.statement.kicker)}</h2>
+            <h2 class="im-label"><PhraseText text={tx(content.about.statement.kicker)} /></h2>
             <p class="bs__title display-prose"><PhraseText text={tx(content.about.statement.title)} /></p>
-            <div class="bs__body">{content.about.statement.bodies.map((key) => <p class="im-text">{tx(key)}</p>)}</div>
+            <div class="bs__body">{content.about.statement.bodies.map((key) => <p class="im-text"><PhraseText flow text={tx(key)} /></p>)}</div>
           </div>
         </section>
         <section class="im-tint im-sec">
           <div class="im-wrap bc">
             <div class="bc__head">
               <h2 class="im-h2"><PhraseText text={tx(content.about.items.kicker)} /></h2>
-              <p class="im-text">{tx(content.about.items.lead)}</p>
+              <p class="im-text"><PhraseText flow text={tx(content.about.items.lead)} /></p>
             </div>
             <ul role="list">
               {items(content.about.items).map((item) => <li><h3><PhraseText text={item.title} /></h3><p>{item.body}</p></li>)}

@@ -27,7 +27,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
         <div class="im-wrap td-top__copy">
           <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
           <div>
-            <p class="im-lede">{tx('heroLede')}</p>
+            <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
             <div class="im-actions">
               <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
               <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('forAuthors')}</a>
@@ -39,7 +39,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
       <section class="im-sec" aria-labelledby="td-journals">
         <div class="im-wrap">
           <h2 class="im-h2 td-center" id="td-journals"><PhraseText text={tx('journalsTitle')} /></h2>
-          <p class="im-text td-center td-soft">{tx('journalsBody')}</p>
+          <p class="im-text td-center td-soft"><PhraseText flow text={tx('journalsBody')} /></p>
         </div>
         <!-- Six covers on one shelf; the row scrolls where it does not fit. -->
         <ul class="td-shelf" role="list">
@@ -65,7 +65,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
       <div class="im-wrap td-research">
         <div>
           <h2 class="im-h2" id="td-research"><PhraseText text={tx('researchTitle')} /></h2>
-          <p class="im-text">{tx('researchBody')}</p>
+          <p class="im-text"><PhraseText flow text={tx('researchBody')} /></p>
         </div>
         <dl>
           {fields.map((field) => <div><dt><PhraseText text={field.title} /></dt><dd>{field.body}</dd></div>)}
@@ -78,15 +78,15 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
     <section class="im-sec">
       <div class="im-wrap td-about">
         <h2 class="im-h2"><PhraseText text={tx('aboutTitle')} /></h2>
-        <p class="im-lede">{tx('aboutBodyOne')}</p>
-        <p class="im-lede">{tx('aboutBodyTwo')}</p>
+        <p class="im-lede"><PhraseText flow text={tx('aboutBodyOne')} /></p>
+        <p class="im-lede"><PhraseText flow text={tx('aboutBodyTwo')} /></p>
       </div>
     </section>
 
     <section class="im-dark im-sec">
       <div class="im-wrap td-close">
         <h2 class="im-h1"><PhraseText text={tx('authorsTitle')} /></h2>
-        <p class="im-text td-soft">{tx('authorsBody')}</p>
+        <p class="im-text td-soft"><PhraseText flow text={tx('authorsBody')} /></p>
         <div class="im-actions">
           <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitManuscript')}</a>
           <a class="im-btn im-btn--line" href={href('/standards/editorial/')}>{tx('editorialStandards')}</a>

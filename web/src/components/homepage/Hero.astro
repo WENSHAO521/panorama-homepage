@@ -35,7 +35,7 @@ const audiences: { icon: IconName; title: string; text: string; href: string }[]
     <div class="hero__copy">
       <p class="hero__eyebrow">{t('home.heroOverline')}</p>
       <h1 id="hero-title" class="hero__title"><PhraseText text={t('home.heroStatement')} locale={locale} /></h1>
-      <p class="hero__lede">{t('home.heroLede')}</p>
+      <p class="hero__lede"><PhraseText flow text={t('home.heroLede')} /></p>
 
       <form action={localizePath('/search/', locale)} method="get" role="search" class="hero__form">
         <label for="hero-search" class="visually-hidden">{t('home.searchLabel')}</label>
@@ -49,7 +49,7 @@ const audiences: { icon: IconName; title: string; text: string; href: string }[]
           <a href={audience.href}>
             <i class="hero__icon"><Icon name={audience.icon} size="1.5rem" stroke={1.5} /></i>
             <strong>{audience.title} <span class="hero__arrow" aria-hidden="true"><Icon name="arrow" /></span></strong>
-            <span>{audience.text}</span>
+            <span><PhraseText flow text={audience.text} /></span>
           </a>
         ))}
       </nav>

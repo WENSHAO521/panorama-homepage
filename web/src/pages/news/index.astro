@@ -1,17 +1,18 @@
 ---
+import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getAnnouncements } from '@/data/announcements';
 import { getNewsCopy } from '@/i18n/utility';
 import { localizePath } from '@/i18n/utils';
-import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
 import type { Announcement } from '@/data/announcements';
-import { getNavigationLabels } from '@/i18n/navigation';
+import { getAllJournals } from '@/lib/content/journals';
+import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
+import { hasCjk, latinTitleClass } from '@/lib/text/latin';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getNewsCopy(locale);
-const t = getContent(locale);
 
 // Same-day notices with the same title and type (e.g. several journals
 // announcing a website update) are listed once, with each source linked.
@@ -25,23 +26,34 @@ for (const post of sorted) {
   }
   else entries.push({ post, items: [post] });
 }
-const shown = entries.slice(0, 10);
-const posts = shown.flatMap((entry) => entry.items);
+const posts = entries.flatMap((entry) => entry.items);
 
-const [{ post: featured } = { post: undefined }, ...recent] = shown;
-const isCallForPapers = (post: Announcement) => post.type.toLowerCase() === 'call for papers';
-// The ink band gathers the latest calls for papers from the whole archive.
-const calls = sorted.filter(isCallForPapers).slice(0, 3);
-const navLabels = getNavigationLabels(locale);
-// Archive filters. Each matches on type (calls) or on the announcement source,
-// and only filters with at least one matching entry are offered.
-const filters = [
-  { key: 'all', label: copy.filterAll },
-  { key: 'cfp', label: copy.typeLabels['call for papers'] },
-  { key: 'group', label: navLabels.footerGroup },
-  { key: 'journals', label: navLabels.journals },
-  { key: 'research', label: navLabels.researchInstitute },
-].filter(({ key }) => key === 'all' || shown.some(({ post }) => key === 'cfp' ? isCallForPapers(post) : post.source === key));
+// The newest notice is featured; every other one gets a row.
+const [featured, ...rest] = entries;
+
+// A notice is pictured by the cover of the journal that issued it, or by the platform's mark.
+const journals = new Map(getAllJournals().map((journal) => [journal.title, journal]));
+const coverOf = (post: Announcement) => {
+  const cover = journals.get(post.sourceLabel)?.cover;
+  return cover ? getJournalCoverAsset(cover) : undefined;
+};
+const platformMarks: Record<string, string> = {
+  posi: '/brand/psg/platforms/posi-logo.svg',
+  group: '/brand/psg/logo.svg',
+  research: '/brand/psg/platforms/research-institute-logo-tight.svg?v=2',
+  books: '/brand/psg/platforms/books-logo.svg',
+};
+
+// Journals publish their notices in English: marked as such they get the Latin face.
+const titleAttrs = (post: Announcement) => ({
+  class: latinTitleClass(post.title),
+  lang: post.fallback || hasCjk(post.title) ? undefined : 'en',
+});
+// Harvested summaries can stop mid-sentence; the featured one ends at its last full sentence.
+const wholeSentences = (text: string) => (/(…|\.{3})\s*$/.test(text) ? text.match(/^[\s\S]*[.!?。！？](?=\s|$)(?=[\s\S]*(…|\.{3})\s*$)/)?.[0] ?? text : text);
+
+// Filters by type; only types that occur are offered.
+const types = [...new Set(posts.map((post) => post.type.toLowerCase()))];
 const sourceCount = new Set(posts.map((post) => post.sourceLabel)).size;
 const countNoSpace = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale);
 const countJoin = countNoSpace ? '' : ' ';
@@ -57,8 +69,6 @@ function formatDate(value: string) {
 }
 
 const dateLocale = locale === 'en' ? 'en-GB' : locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
-const formatMonth = (value: string) => new Intl.DateTimeFormat(dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
-const formatDay = (value: string) => new Intl.DateTimeFormat(dateLocale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
 const typeLabel = (post: Announcement) => copy.typeLabels[post.type.toLowerCase() as keyof typeof copy.typeLabels] ?? post.type;
 
 function displaySource(value: string) {
@@ -72,6 +82,11 @@ function announcementHref(value: string) {
 function isExternal(value: string) {
   return /^https?:\/\//i.test(value);
 }
+
+const linkProps = (post: Announcement) => ({
+  href: announcementHref(post.href),
+  ...(isExternal(post.href) && { target: '_blank', rel: 'noopener noreferrer' }),
+});
 ---
 
 <BaseLayout
@@ -82,93 +97,82 @@ function isExternal(value: string) {
 >
   <div class="np rp">
     <header class="np-mast">
-      <div class="container-wide">
-        <p class="np-rule"><span>Panorama Scholarly Group</span>{featured && <time datetime={featured.date}>{formatDate(featured.date)}</time>}</p>
-        <h1>{copy.title}</h1>
-        <p class="np-mast__lede">{copy.heroLede}</p>
-        <p class="np-rule np-rule--double"><span>{sourceSummary}</span><a href={localizePath('/news/feed.xml', 'en')}>RSS</a></p>
+      <div class="container-wide rd-enter">
+        <h1><PhraseText text={copy.title} /></h1>
+        <p class="np-mast__lede"><PhraseText flow text={copy.heroLede} /></p>
+        <p class="np-mast__facts">
+          {featured && <span>{copy.latestAnnouncement} <time datetime={featured.post.date}>{formatDate(featured.post.date)}</time></span>}
+          <span>{sourceSummary}</span>
+          <a href={localizePath('/news/feed.xml', 'en')}>RSS</a>
+        </p>
       </div>
     </header>
 
     {featured ? (
       <>
         <section class="np-front" aria-labelledby="latest-announcement-title">
-          <div class="container-wide np-front__grid">
+          <div class="container-wide">
             <article class="np-lead">
-              <p class="np-meta"><span>{displaySource(featured.sourceLabel)}</span><span>{typeLabel(featured)}</span></p>
-              <h2 id="latest-announcement-title"><PhraseText text={featured.title} /></h2>
-              <p class="np-lead__text">{featured.summary}</p>
-              <a class="rd-btn" href={announcementHref(featured.href)} target={isExternal(featured.href) ? '_blank' : undefined} rel={isExternal(featured.href) ? 'noopener noreferrer' : undefined} aria-label={`${copy.readFullAnnouncement}: ${featured.title}`}>{copy.readFullAnnouncement}</a>
+              {coverOf(featured.post) && (
+                <div class="np-lead__cover" aria-hidden="true">
+                  <Image src={coverOf(featured.post)!} alt="" widths={[260, 520, 780]} sizes="(max-width: 56rem) 11rem, 17rem" loading="eager" />
+                </div>
+              )}
+              <div class="np-lead__copy">
+                <p class="np-meta"><span>{typeLabel(featured.post)}</span><time datetime={featured.post.date}>{formatDate(featured.post.date)}</time></p>
+                <h2 id="latest-announcement-title" {...titleAttrs(featured.post)}><span dir="auto"><PhraseText text={featured.post.title} /></span></h2>
+                <p class="np-lead__text"><span dir="auto">{wholeSentences(featured.post.summary)}</span></p>
+                {featured.items.length === 1 ? (
+                  <>
+                    <p class="np-lead__source">{displaySource(featured.post.sourceLabel)}</p>
+                    <a class="rd-btn rd-btn--light" {...linkProps(featured.post)} aria-label={`${copy.readFullAnnouncement}: ${featured.post.title}`}>{copy.readFullAnnouncement}</a>
+                  </>
+                ) : (
+                  <p class="np-sources">{featured.items.map((item) => <a {...linkProps(item)}>{displaySource(item.sourceLabel)}</a>)}</p>
+                )}
+              </div>
             </article>
-            <div class="np-side">
-              <h2 class="np-side__title">{copy.recentUpdates}</h2>
-              {recent.slice(0, 3).map(({ post }) => (
-                <a href={announcementHref(post.href)} target={isExternal(post.href) ? '_blank' : undefined} rel={isExternal(post.href) ? 'noopener noreferrer' : undefined}>
-                  <span class="np-meta"><span>{displaySource(post.sourceLabel)}</span><time datetime={post.date}>{formatDate(post.date)}</time></span>
-                  <strong><PhraseText text={post.title} /></strong>
-                </a>
-              ))}
-            </div>
           </div>
         </section>
 
-        {calls.length > 0 && (
-          <section class="rp-sec rp-sec--dark" aria-labelledby="news-calls-title">
-            <div class="container-wide np-calls">
-              <h2 id="news-calls-title">{copy.typeLabels['call for papers']}</h2>
-              <ul role="list">
-                {calls.map((call) => (
-                  <li><a href={announcementHref(call.href)} target={isExternal(call.href) ? '_blank' : undefined} rel={isExternal(call.href) ? 'noopener noreferrer' : undefined}>
-                    <span>{displaySource(call.sourceLabel)}</span>
-                    <h3><PhraseText text={call.title} /></h3>
-                    <time datetime={call.date}>{formatDate(call.date)}</time>
-                  </a></li>
-                ))}
+        {rest.length > 0 && (
+          <section class="rp-sec rp-sec--tint" aria-labelledby="recent-updates-title">
+            <div class="container-wide">
+              <div class="np-head">
+                <h2 id="recent-updates-title"><PhraseText text={copy.recentUpdates} /></h2>
+                <p><PhraseText flow text={copy.archiveText} /></p>
+                {/* Shown by the script below; without it every entry stays listed. */}
+                <div class="np-filters" role="group" aria-label={copy.filterLabel} data-news-filters hidden>
+                  <button type="button" data-filter="" aria-pressed="true">{copy.filterAll}</button>
+                  {types.filter((type) => rest.some(({ post }) => post.type.toLowerCase() === type)).map((type) => (
+                    <button type="button" data-filter={type} aria-pressed="false">{copy.typeLabels[type as keyof typeof copy.typeLabels] ?? type}</button>
+                  ))}
+                </div>
+              </div>
+              <ul class="np-list" role="list" data-news-list>
+                {rest.map(({ post, items }) => {
+                  const cover = coverOf(post);
+                  return (
+                    <li data-type={post.type.toLowerCase()}>
+                      <div class:list={['np-thumb', { 'np-thumb--mark': !cover }]} aria-hidden="true">
+                        {cover ? <Image src={cover} alt="" widths={[88, 176, 264]} sizes="5.5rem" loading="lazy" /> : <img src={platformMarks[post.source] ?? platformMarks.group} alt="" loading="lazy" />}
+                      </div>
+                      <div class="np-row">
+                        {items.length === 1 && <p class="np-row__source">{displaySource(post.sourceLabel)}</p>}
+                        <h3 {...titleAttrs(post)}>{items.length === 1 ? <a {...linkProps(post)} dir="auto"><PhraseText text={post.title} /></a> : <span dir="auto"><PhraseText text={post.title} /></span>}</h3>
+                        {items.length > 1 && <p class="np-sources">{items.map((item) => <a {...linkProps(item)}>{displaySource(item.sourceLabel)}</a>)}</p>}
+                      </div>
+                      <p class="np-row__side"><time datetime={post.date}>{formatDate(post.date)}</time><span>{typeLabel(post)}</span></p>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </section>
         )}
-
-        <section class="rp-sec rp-sec--tint" aria-labelledby="recent-updates-title">
-          <div class="container-wide">
-            <div class="rp-head">
-              <h2 id="recent-updates-title"><PhraseText text={copy.archiveTitle} /></h2>
-              <p>{copy.archiveText}</p>
-            </div>
-            {/* Shown by the script below; without it every entry stays listed. */}
-            <div class="np-filters" role="group" aria-label={copy.filterLabel} data-news-filters hidden>
-              {filters.map(({ key, label }) => (
-                <button type="button" data-filter={key} aria-pressed={key === 'all' ? 'true' : 'false'}>{label}</button>
-              ))}
-            </div>
-            <ol class="np-line" role="list" data-news-list>
-              {shown.map(({ post, items }, index) => (
-                <li data-source={post.source} data-cfp={isCallForPapers(post) ? '' : undefined} data-month={post.date.slice(0, 7)} class:list={[(index === 0 || shown[index - 1].post.date.slice(0, 7) !== post.date.slice(0, 7)) && 'is-first']}>
-                  <span class="np-line__month">{formatMonth(post.date)}</span>
-                  <time datetime={post.date}>{formatDay(post.date)}</time>
-                  <div>
-                    {items.length === 1 ? (
-                      <>
-                        <span class="np-meta"><span>{displaySource(post.sourceLabel)}</span></span>
-                        <h3><a href={announcementHref(post.href)} target={isExternal(post.href) ? '_blank' : undefined} rel={isExternal(post.href) ? 'noopener noreferrer' : undefined}><PhraseText text={post.title} /></a></h3>
-                      </>
-                    ) : (
-                      <>
-                        <span class="np-meta"><span>{items.length}{countJoin}{countForm(t('common.journals'), items.length, locale)}</span></span>
-                        <h3><PhraseText text={post.title} /></h3>
-                        <p class="np-line__sources">{items.map((item) => <a href={announcementHref(item.href)} target={isExternal(item.href) ? '_blank' : undefined} rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}>{displaySource(item.sourceLabel)}</a>)}</p>
-                      </>
-                    )}
-                  </div>
-                  <span class="np-line__type">{typeLabel(post)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
       </>
     ) : (
-      <section class="rp-sec" aria-labelledby="empty-news-title">
+      <section class="rp-sec np-empty" aria-labelledby="empty-news-title">
         <div class="container-wide">
           <h2 id="empty-news-title"><PhraseText text={copy.emptyTitle} /></h2>
           <p>{copy.emptyText}</p>
@@ -187,81 +191,77 @@ function isExternal(value: string) {
     bar.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-filter]');
       if (!button) return;
-      const key = button.dataset.filter;
+      const type = button.dataset.filter;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      // The month is printed once, on the first entry of that month still visible.
-      let month: string | undefined;
-      rows.forEach((row) => {
-        row.hidden = key !== 'all' && (key === 'cfp' ? !row.hasAttribute('data-cfp') : row.dataset.source !== key);
-        if (row.hidden) return;
-        row.classList.toggle('is-first', row.dataset.month !== month);
-        month = row.dataset.month;
-      });
+      rows.forEach((row) => { row.hidden = Boolean(type) && row.dataset.type !== type; });
     });
   }
 </script>
 
 <style>
-  .np-mast { padding-top: clamp(2rem, 4vw, 3.5rem); }
-  .np-rule { display: flex; justify-content: space-between; gap: 1.5rem; max-width: none; margin: 0; padding-block: 0.75rem; color: var(--text-secondary); font: 500 0.8125rem/1.5 var(--font-body); border-block: 1px solid var(--text-primary); }
-  .np-rule--double { margin-top: 2rem; border-top: 4px double var(--text-primary); }
-  .np-rule a { color: var(--text-accent); }
-  .np-mast h1 { margin: 1.5rem 0 0; font: 400 clamp(2.125rem, 10.5vw, 9rem)/1.13 var(--font-display); letter-spacing: 0; text-align: center; }
-  .np-mast h1:lang(de), .np-mast h1:lang(ru) { font-size: clamp(1.875rem, 8.5vw, 7.5rem); }
-  .np-mast h1:lang(zh), .np-mast h1:lang(ja), .np-mast h1:lang(ko) { line-height: 1.3; }
-  .np-mast h1:lang(ar) { line-height: 1.45; }
-  .np-mast__lede { max-width: 38rem; margin: 0.75rem auto 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); text-align: center; }
+  /* Opening: the same centred arrangement as the Books page. */
+  .np-mast { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2.25rem, 4vw, 3.5rem); text-align: center; }
+  .np-mast h1 { margin: 0; font: 400 clamp(2.625rem, 5.4vw, 4.25rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
+  .np-mast h1:lang(zh), .np-mast h1:lang(ja), .np-mast h1:lang(ko) { line-height: 1.3; letter-spacing: 0; }
+  .np-mast h1:lang(ar) { line-height: 1.45; letter-spacing: 0; }
+  .np-mast__lede { max-width: 34em; margin: 1.25rem auto 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); text-wrap: balance; }
+  .np-mast__facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; max-width: none; margin: 1.5rem auto 0; color: var(--text-secondary); font: 500 0.875rem/1.6 var(--font-body); }
+  .np-mast__facts a { color: var(--text-accent); text-underline-offset: 0.25em; }
 
-  .np-front { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem); }
-  .np-front__grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 3rem; }
-  .np-lead { padding-inline-end: 3rem; border-inline-end: 1px solid var(--border-strong); }
-  .np-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; color: var(--text-muted); font: 500 0.8125rem/1.5 var(--font-body); }
-  .np-meta > :first-child { color: var(--text-accent); }
-  .np-lead h2 { margin-top: 1rem; font-size: clamp(2.125rem, 4.6vw, 4rem); }
-  .np-lead__text { max-width: none; margin: 1.5rem 0 2rem; columns: 2; column-gap: 2rem; color: var(--text-secondary); font: 400 1.125rem/1.7 var(--font-display); }
-  .np-lead__text:is(:lang(en), :lang(de), :lang(fr), :lang(es), :lang(ru))::first-letter { float: left; margin: 0.3rem 0.5rem 0 0; color: var(--text-accent); font-size: 3.6rem; line-height: 0.8; }
-  .np-side__title { max-width: none; padding-bottom: 0.75rem; font: 600 0.9375rem/1.5 var(--font-body) !important; border-bottom: 2px solid var(--text-primary); }
-  .np-side a { display: block; padding-block: 1.25rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-subtle); }
-  .np-side strong { display: block; margin-top: 0.375rem; font: 400 1.25rem/1.4 var(--font-display); }
-  .np-side a:hover strong { color: var(--interactive-default); }
+  /* The newest notice. */
+  .np-front { padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .np-lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; color: #F1F4F2; background: var(--surface-inverse); border-radius: 4px; }
+  .np-lead:not(:has(.np-lead__cover)) { grid-template-columns: minmax(0, 1fr); }
+  .np-lead__cover { display: grid; place-items: center; padding: clamp(2rem, 4vw, 3.5rem); }
+  .np-lead__cover :global(img) { display: block; width: min(100%, 17rem); height: auto; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -12px rgb(0 0 0 / 0.55); }
+  .np-lead__copy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(2rem, 4vw, 3.5rem); padding-inline-start: 0; }
+  .np-lead:not(:has(.np-lead__cover)) .np-lead__copy { padding-inline-start: clamp(2rem, 4vw, 3.5rem); }
+  .np-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; color: rgb(241 244 242 / 0.78); font: 500 0.875rem/1.5 var(--font-body); }
+  .np-meta > :first-child { color: var(--text-accent-inverse); }
+  .np-lead h2 { margin-top: 0.875rem; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.2; }
+  .np-lead__text { max-width: 38rem; margin: 1.25rem 0 0; color: rgb(241 244 242 / 0.85); font: 400 1.0625rem/1.65 var(--font-display); }
+  .np-lead__source { margin: 1.25rem 0 1.75rem; color: rgb(241 244 242 / 0.78); font: 500 0.875rem/1.5 var(--font-body); }
+  .np-lead .np-sources a { color: #fff; }
 
-  .np-calls { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem 4rem; }
-  .np-calls ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgb(241 244 242 / 0.4); }
-  .np-calls a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem 2rem; padding-block: 1.5rem; color: inherit; text-decoration: none; border-bottom: 1px solid rgb(241 244 242 / 0.2); }
-  .np-calls a span { grid-column: 1 / -1; color: var(--text-accent-inverse); font: 500 0.8125rem/1.5 var(--font-body); }
-  .np-calls h3 { font-size: 1.5rem; }
-  .np-calls a:hover h3 { text-decoration: underline 1px; text-underline-offset: 0.2em; }
-  .np-calls time { color: rgb(241 244 242 / 0.75); font: 400 0.875rem/1.9 var(--font-body); }
-
-  .np-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  /* Every other notice: a centred head over one ruled list. */
+  .np-head { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; text-align: center; }
+  .np-head > p { max-width: 34em; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); text-wrap: balance; }
+  .np-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.875rem; }
   .np-filters[hidden] { display: none; }
-  .np-filters button { min-height: 2.75rem; padding-inline: 1.125rem; color: var(--text-primary); font: 500 0.875rem/1 var(--font-body); background: transparent; border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; }
+  .np-filters button { min-height: 2.75rem; padding-inline: 1.25rem; color: var(--text-primary); font: 500 0.9375rem/1 var(--font-body); background: transparent; border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; }
   .np-filters button:hover { border-color: var(--text-primary); }
   .np-filters button[aria-pressed='true'] { color: #F1F4F2; background: var(--surface-inverse); border-color: var(--surface-inverse); }
-  .np-line { margin: 3rem 0 0; padding: 0; list-style: none; }
-  .np-line li { display: grid; grid-template-columns: 12rem 7rem minmax(0, 1fr) auto; gap: 0 1.5rem; }
-  .np-line li[hidden] { display: none; }
-  .np-line__month { padding-block: 1.25rem; font: 400 1.375rem/1.4 var(--font-display); visibility: hidden; }
-  .np-line .is-first .np-line__month { visibility: visible; }
-  .np-line time { position: relative; padding: 1.5rem 0; padding-inline-start: 1.75rem; color: var(--text-secondary); font: 500 0.875rem/1.5 var(--font-body); border-inline-start: 1px solid var(--text-primary); }
-  .np-line time::before { position: absolute; inset-block-start: 1.75rem; inset-inline-start: -0.375rem; width: 0.6875rem; height: 0.6875rem; background: var(--surface-secondary); border: 1px solid var(--text-primary); border-radius: 50%; content: ''; }
-  .np-line li:hover time::before { background: var(--text-accent); border-color: var(--text-accent); }
-  .np-line div, .np-line__type { padding-block: 1.25rem; border-bottom: 1px solid var(--border-strong); }
-  .np-line h3 { margin-top: 0.25rem; font-size: 1.3125rem; line-height: 1.4; }
-  .np-line h3 a { color: inherit; text-decoration: none; }
-  .np-line h3 a:hover { color: var(--interactive-default); text-decoration: underline 1px; text-underline-offset: 0.2em; }
-  .np-line__type { margin-inline-start: -1.5rem; padding-inline-start: 1.5rem; color: var(--text-secondary); font: 500 0.8125rem/2 var(--font-body); }
-  .np-line__sources { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.625rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
-  .np-line__sources a { color: var(--text-link); text-underline-offset: 0.2em; }
+  .np-list { max-width: 64rem; margin: clamp(2rem, 4vw, 3rem) auto 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
+  .np-list li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: 0 2rem; align-items: center; padding-block: 1.5rem; border-bottom: 1px solid var(--border-strong); }
+  .np-list li[hidden] { display: none; }
+  .np-thumb :global(img) { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(20 25 24 / 0.16), 0 8px 16px -8px rgb(20 25 24 / 0.35); }
+  .np-thumb--mark { display: grid; place-items: center; aspect-ratio: 416 / 588; background: #fff; border: 1px solid var(--border-subtle); }
+  /* The square mark at the start of the platform's logo. */
+  .np-thumb--mark img { width: 3rem; height: 3rem; object-fit: cover; object-position: 0 50%; box-shadow: none; }
+  .np-row__source { margin: 0 0 0.375rem; color: var(--text-accent); font: 500 0.875rem/1.5 var(--font-body); }
+  .np-row h3 { max-width: 40rem; font-size: 1.375rem; line-height: 1.35; text-wrap: pretty; }
+  .np-row h3 a { color: inherit; text-decoration: none; }
+  /* The whole row opens the notice. */
+  .np-row h3 a::after { position: absolute; inset: 0; content: ''; }
+  .np-row h3 a:hover { color: var(--interactive-default); text-decoration: underline 1px; text-underline-offset: 0.2em; }
+  .np-row__side { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; color: var(--text-secondary); font: 400 0.875rem/1.5 var(--font-body); text-align: end; white-space: nowrap; }
+  .np-sources { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.625rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
+  .np-sources a { color: var(--text-link); text-underline-offset: 0.2em; }
+  .np-empty { text-align: center; }
+  .np-empty p { margin-inline: auto; }
 
   @media (max-width: 56rem) {
-    .np-front__grid, .np-calls { grid-template-columns: minmax(0, 1fr); }
-    .np-lead { padding: 0 0 2.5rem; border: 0; border-bottom: 1px solid var(--border-strong); }
-    .np-lead__text { columns: 1; }
-    .np-line li { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 1rem; }
-    .np-line__month { display: none; }
-    .np-line .is-first .np-line__month { display: block; grid-column: 1 / -1; padding-block: 1.5rem 0.75rem; }
-    .np-line time { padding-inline-start: 1.125rem; }
-    .np-line__type { display: none; }
+    .np-lead { grid-template-columns: minmax(0, 1fr); }
+    .np-lead__cover { padding-bottom: 0; }
+    .np-lead__cover :global(img) { width: 11rem; }
+    .np-lead__copy { align-items: center; padding-inline: clamp(1.25rem, 5vw, 3rem) !important; text-align: center; }
+    .np-lead .np-meta { justify-content: center; }
+  }
+  @media (max-width: 40rem) {
+    .np-lead .rd-btn { width: 100%; }
+    .np-list li { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.625rem 1.125rem; align-items: start; }
+    .np-thumb { grid-row: 1 / span 2; }
+    .np-row h3 { font-size: 1.1875rem; }
+    .np-row__side { flex-direction: row; gap: 1rem; }
   }
 </style>

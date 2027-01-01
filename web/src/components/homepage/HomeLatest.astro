@@ -42,7 +42,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
       <div class="home-latest__head">
         <div>
           <h2 id="home-articles-title"><PhraseText text={t('home.selectedArticles')} locale={locale} /></h2>
-          <p>{t('home.selectedArticlesLede')}</p>
+          <p><PhraseText flow text={t('home.selectedArticlesLede')} /></p>
         </div>
         <a class="home-latest__more" href={localizePath('/journals/', locale)}>{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
       </div>
@@ -53,7 +53,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
               <time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               <span class="home-latest__body">
                 <span class="home-latest__journal">{article.journal}</span>
-                <span class:list={['home-latest__title', latinTitleClass(article.title)]} dir="auto">{article.title}</span>
+                <span class:list={['home-latest__title', latinTitleClass(article.title)]} dir="auto"><PhraseText text={article.title} /></span>
                 <span class="home-latest__authors">{formatAuthors(article.authors)}</span>
               </span>
               <span class="visually-hidden">({t('common.opensNewTab')})</span>
@@ -74,7 +74,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
               rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
             >
               <time datetime={item.date}>{formatDate(item.date)}</time>
-              <span class={latinTitleClass(item.title)} dir="auto">{item.title}</span>
+              <span class={latinTitleClass(item.title)} dir="auto"><PhraseText text={item.title} /></span>
               {isExternal(item.href) && <span class="visually-hidden">({t('common.opensNewTab')})</span>}
             </a>
           </li>

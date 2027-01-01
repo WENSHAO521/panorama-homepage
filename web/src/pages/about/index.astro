@@ -50,7 +50,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
         <h1 id="about-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
       </div>
       <div class="ab-hero__side">
-        <p>{copy.heroLede}</p>
+        <p><PhraseText flow text={copy.heroLede} /></p>
         <div class="ab-actions">
           <a class="ab-btn" href={localizePath('/publishing/', locale)}>{copy.exploreGroup}</a>
           <a class="ab-btn ab-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
@@ -63,7 +63,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
           <img src={`/images/art/a${index + 1}.svg`} alt="" loading="eager" />
           <span class="ab-paths__text">
             <strong>{imprint.name}</strong>
-            <span>{imprint.scope}</span>
+            <span><PhraseText flow text={imprint.scope} /></span>
           </span>
         </a>
       ))}
@@ -134,7 +134,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
         {copy.commitments.map((commitment, index) => (
           <li>
             <span class="ab-common__n">{String(index + 1).padStart(2, '0')}</span>
-            <h3>{commitment.title}</h3>
+            <h3><PhraseText text={commitment.title} /></h3>
             <p>{commitment.body}</p>
           </li>
         ))}
@@ -176,7 +176,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
       <div class="ab-close__body">
         <p class="ab-eyebrow">{copy.continue}</p>
         <h2 id="about-closing-title"><PhraseText text={copy.closingTitle} locale={locale} /></h2>
-        <p>{copy.closingBody}</p>
+        <p><PhraseText flow text={copy.closingBody} /></p>
         <nav class="ab-close__links" aria-label={copy.continue}>
           <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true"><Icon name="arrow" /></span></a>
           <a href={localizePath('/research/', locale)}>{copy.visitInstitute} <span aria-hidden="true"><Icon name="arrow" /></span></a>

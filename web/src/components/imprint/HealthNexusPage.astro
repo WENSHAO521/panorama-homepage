@@ -26,7 +26,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
       <div class="im-wrap hx-top__grid">
         <div class="hx-top__copy">
           <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
-          <p class="im-lede">{tx('heroLede')}</p>
+          <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
           <div class="im-actions">
             <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
             <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
@@ -38,8 +38,8 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
     <section class="im-sec">
       <div class="im-wrap">
         <div class="hx-head">
-          <h2 class="im-h2">{tx('journalsTitleOne')}<br />{tx('journalsTitleTwo')}</h2>
-          <p class="im-text">{tx('journalsBody')}</p>
+          <h2 class="im-h2"><PhraseText text={tx('journalsTitleOne')} /><br /><PhraseText text={tx('journalsTitleTwo')} /></h2>
+          <p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p>
         </div>
         <ul class="hx-journals" role="list">
           {journals.map((journal) => {
@@ -76,7 +76,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
             {fields.map((field) => <li><h3><PhraseText text={field.title} /></h3><p>{field.body}</p></li>)}
           </ul>
         </div>
-        <div class="hx-why"><p class="im-lede">{tx('purposeBody')}</p><a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a></div>
+        <div class="hx-why"><p class="im-lede"><PhraseText flow text={tx('purposeBody')} /></p><a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a></div>
       </div>
     </section>
 
@@ -85,7 +85,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
     <section class="hx-close">
       <div class="im-wrap hx-close__box im-dark">
         <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
-        <p class="im-text">{tx('authorsBody')}</p>
+        <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
         <div class="im-actions">
           <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
           <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
@@ -108,7 +108,7 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
   /* The flagship title at full height, its two companions beside it. */
   .hx-journals { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 6vw, 5rem); margin: 0; padding: 0; list-style: none; }
   .hx-journals li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
-  .hx-journals li:first-child { grid-row: span 2; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: end; }
+  .hx-journals li:first-child { grid-row: span 2; grid-template-columns: minmax(0, 24rem) minmax(10rem, 1fr); align-items: end; }
   .hx-journals li:first-child h3 { font-size: 2.25rem; line-height: 1.22; }
   .hx-journals li h3:lang(ar) { line-height: 1.45; }
   .hx-journals .im-label { margin-bottom: 0.5rem; }

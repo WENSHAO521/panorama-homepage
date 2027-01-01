@@ -120,10 +120,15 @@ h1, h2, h3, h4 { text-wrap: balance; }
   max-width: 100%;
   word-break: keep-all;
 }
+/* Chinese pages carry a <wbr> between words (lib/text/chineseWords.ts); Chrome finds Japanese phrases itself. */
+:root[lang^='zh'] :is(main, footer) { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
+:root[lang^='ja'] :is(main, footer) { word-break: auto-phrase; line-break: strict; }
+/* Chinese or Japanese words in running text or in a Latin title: break only between words. */
+.whole-words { word-break: keep-all; line-break: strict; }
 /* English titles on CJK pages: the Latin serif first, so apostrophes and
    quotation marks keep their own width (see lib/text/latin.ts). */
-.latin-title:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-family: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif !important;
+:root:is([lang^='zh'], [lang^='ja'], [lang^='ko']) .latin-title {
+  font-family: 'Source Serif 4 Variable', 'Source Serif 4', var(--font-display) !important;
 }
 p, li, figcaption, blockquote { text-wrap: pretty; }
 
@@ -328,7 +333,7 @@ p + p {
 }
 
 :root[lang^='zh'] body:is(.group-site, .standalone-site) main :is(p, li, blockquote, figcaption):not(.text-overline, .text-caption, [class*='kicker'], [class*='eyebrow'], [class*='label'], [class*='meta']) {
-  word-break: normal;
+  word-break: keep-all;
   line-break: strict;
   hyphens: none;
 }
@@ -390,6 +395,12 @@ p + p {
 
 :root:is([lang^='zh'], [lang^='ja'], [lang^='ko']) [data-imprint-theme] main :is([class*='kicker'], [class*='eyebrow']):has(+ :is(h1, h2, h3)) {
   margin-block-end: 0.5rem;
+}
+
+/* English titles on these pages are longer than CJK ones: no 18em cap, no extra tracking. */
+:root:is([lang^='zh'], [lang^='ja'], [lang^='ko']) body:is(.group-site, .standalone-site) .latin-title:is(h1, h2, h3, h4) {
+  max-width: min(100%, 36em);
+  letter-spacing: 0;
 }
 
 /* See lib/text/phrases.ts. */

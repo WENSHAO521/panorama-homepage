@@ -1,4 +1,5 @@
 ---
+import PhraseText from '@/components/ui/PhraseText.astro';
 import LegalPage from '@/components/legal/LegalPage.astro';
 import { doiSectionIds, getDoiPolicyCopy } from '@/i18n/doi-policy';
 import { getNavigationLabels } from '@/i18n/navigation';
@@ -31,15 +32,15 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
     <div class="container-wide">
       <p class="doi-fork__root"><span>DOI</span></p>
       <div class="doi-fork__routes">
-        <a href={`#${sections[1].id}`}><em>Crossref</em><strong>{sections[1].label}</strong><code dir="ltr">10.63802/…</code></a>
-        <a href={`#${sections[2].id}`}><em>Zenodo · DataCite</em><strong>{sections[2].label}</strong><code dir="ltr">10.5281/zenodo.…</code></a>
+        <a href={`#${sections[1].id}`}><em>Crossref</em><strong><PhraseText flow text={sections[1].label} /></strong><code dir="ltr">10.63802/…</code></a>
+        <a href={`#${sections[2].id}`}><em>Zenodo · DataCite</em><strong><PhraseText flow text={sections[2].label} /></strong><code dir="ltr">10.5281/zenodo.…</code></a>
       </div>
       <p class="doi-fork__note">{copy.resolution}</p>
     </div>
   </div>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
-      <h2><span>§{index + 1}</span>{section.label}</h2>
+      <h2><span>§{index + 1}</span><PhraseText text={section.label} /></h2>
       <div class="legal-section__body"><p>{copy.paragraphs[index]}</p></div>
     </section>
   ))}

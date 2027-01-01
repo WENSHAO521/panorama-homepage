@@ -1,4 +1,5 @@
 ---
+import { latinTitleClass } from '@/lib/text/latin';
 import PhraseText from '@/components/ui/PhraseText.astro';
 // Shared detail shell for group announcements: title, a wide drawing, one reading column, then more notices.
 import BaseLayout from './BaseLayout.astro';
@@ -29,7 +30,7 @@ const more = getAnnouncements(locale)
     <header class="container-wide ann-head rd-enter">
       <a class="ann-back" href={localizePath('/news/', locale)}>{news.title}</a>
       <h1><PhraseText text={title} /></h1>
-      <p class="ann-lede">{description}</p>
+      <p class="ann-lede"><PhraseText flow text={description} /></p>
       <p class="ann-by"><span>Panorama Scholarly Group</span>{publishDate && <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>}</p>
     </header>
     {Astro.slots.has('art') && <div class="container-wide ann-art" aria-hidden="true"><slot name="art" /></div>}
@@ -38,14 +39,14 @@ const more = getAnnouncements(locale)
   {more.length > 0 && (
     <aside class="ann-more rp" aria-labelledby="more-title">
       <div class="container-wide">
-        <div class="ann-more__head"><h2 id="more-title">{news.recentUpdates}</h2><a class="rd-go" href={localizePath('/news/', locale)}>{news.title}</a></div>
+        <div class="ann-more__head"><h2 id="more-title"><PhraseText text={news.recentUpdates} /></h2><a class="rd-go" href={localizePath('/news/', locale)}>{news.title}</a></div>
         <ul role="list">
           {more.map((post) => {
             const external = /^https?:/i.test(post.href);
             return (
               <li><a href={external ? post.href : localizePath(post.href, locale)} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
                 <time datetime={post.date}>{formatDate(new Date(`${post.date}T00:00:00Z`))}</time>
-                <h3><PhraseText text={post.title} /></h3>
+                <h3 class={latinTitleClass(post.title)}><PhraseText text={post.title} /></h3>
                 <span>{post.sourceLabel.replace(/[—–]/g, ' / ')}</span>
               </a></li>
             );
@@ -57,16 +58,16 @@ const more = getAnnouncements(locale)
 </BaseLayout>
 
 <style>
-  .ann-head { max-width: 60rem; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  .ann-head { max-width: 60rem; text-align: center; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
   .ann-back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); text-decoration: none; }
   .ann-back::before { content: '←'; }
   .ann-back:dir(rtl)::before { transform: scaleX(-1); }
   .ann-back:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-  .ann-head h1 { margin: 0.75rem 0 0; font: 400 clamp(2.5rem, 5.8vw, 5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .ann-head h1 { margin: 0.75rem 0 0; font: 400 clamp(2.25rem, 4.6vw, 4rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
   .ann-head h1:lang(zh), .ann-head h1:lang(ja), .ann-head h1:lang(ko) { line-height: 1.3; }
   .ann-head h1:lang(ar) { line-height: 1.45; }
-  .ann-lede { margin: 1.5rem 0 0; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
-  .ann-by { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; max-width: none; margin: 2rem 0 0; padding-top: 1rem; font: 500 0.9375rem/1.5 var(--font-body); border-top: 1px solid var(--text-primary); }
+  .ann-lede { max-width: 42rem; margin: 1.5rem auto 0; text-wrap: balance; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
+  .ann-by { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 2rem; max-width: 42rem; margin: 2rem auto 0; padding-top: 1rem; font: 500 0.9375rem/1.5 var(--font-body); border-top: 1px solid var(--text-primary); }
   .ann-by time { color: var(--text-secondary); }
   .ann-art :global(img), .ann-art :global(svg) { display: block; width: 100%; height: auto; }
   .ann-body { width: min(100% - 2.5rem, 42rem); margin-inline: auto; padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }

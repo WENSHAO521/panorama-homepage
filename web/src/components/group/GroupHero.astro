@@ -23,7 +23,7 @@ const {
     <div class="group-hero__copy">
       <p class="group-hero__eyebrow text-overline">{eyebrow}</p>
       <h1 id={titleId} class="group-hero__title"><PhraseText text={title} /></h1>
-      {lede && <p class="group-hero__lede">{lede}</p>}
+      {lede && <p class="group-hero__lede"><PhraseText flow text={lede} /></p>}
       {Astro.slots.has('actions') && <div class="group-hero__actions"><slot name="actions" /></div>}
     </div>
 

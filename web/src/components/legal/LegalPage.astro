@@ -83,7 +83,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
         <div class="legal-hero__copy rd-enter">
           <p class="rd-eyebrow">{localizedEyebrow}</p>
           <h1><PhraseText text={title} /></h1>
-          <p class="legal-hero__lede">{lede}</p>
+          <p class="legal-hero__lede"><PhraseText flow text={lede} /></p>
           {variant === 'document' && (
             <button class="legal-print rd-btn rd-btn--line" type="button" data-print>{getContent(locale)('legal.print')}</button>
           )}
@@ -231,7 +231,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
     line-height: 1.05;
   }
 
-  .legal-content :global(.legal-section h2 span) {
+  .legal-content :global(.legal-section h2 > span:first-child) {
     display: block;
     margin-bottom: 0.75rem;
     color: var(--text-accent);
@@ -333,7 +333,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
   .legal-page--doi .legal-content { border-top: 1px solid var(--text-primary); }
   .legal-page--doi .legal-toc { margin-bottom: 2.5rem; }
   .legal-page--doi .legal-content :global(.legal-section h2) { display: grid; grid-template-columns: 5rem minmax(0, 1fr); font-size: clamp(1.5rem, 2.2vw, 1.875rem); }
-  .legal-page--doi .legal-content :global(.legal-section h2 span) { margin: 0; font: 400 1.5rem/1.4 var(--font-display); }
+  .legal-page--doi .legal-content :global(.legal-section h2 > span:first-child) { margin: 0; font: 400 1.5rem/1.4 var(--font-display); }
 
   /* Terms: one printed column with a contents list and drop capitals. */
   .legal-page--document .legal-hero__inner { grid-template-columns: minmax(0, 1fr); text-align: center; }
@@ -348,7 +348,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
   .legal-page--document .legal-toc a { gap: 1.25rem; margin: 0; padding: 0; color: var(--text-primary); font: 400 1.125rem/1.35 var(--font-display); border: 0; border-bottom: 1px dotted var(--border-strong); }
   .legal-page--document .legal-toc a span { width: 2.5rem; color: var(--text-accent); }
   .legal-page--document .legal-content :global(.legal-section) { margin: 0; padding-block: clamp(2.5rem, 5vw, 4rem) 0; border: 0; }
-  .legal-page--document .legal-content :global(.legal-section h2 span) { font: 400 1.5rem/1.2 var(--font-display); }
+  .legal-page--document .legal-content :global(.legal-section h2 > span:first-child) { font: 400 1.5rem/1.2 var(--font-display); }
   .legal-page--document .legal-content :global(.legal-section:is(:lang(en), :lang(de), :lang(fr), :lang(es), :lang(ru)) .legal-section__body > p:first-child::first-letter) { float: left; margin: 0.35rem 0.6rem 0 0; color: var(--text-accent); font-size: 3.4rem; line-height: 0.8; }
   .legal-page--document .legal-rail { padding-top: 3rem; border-top: 3px double var(--text-primary); }
 
@@ -358,7 +358,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
   .legal-page--keys .legal-content :global(.legal-section) { margin: 0; padding: clamp(1.5rem, 3vw, 2.5rem); border: 2px solid var(--text-primary); border-radius: 8px; }
   .legal-page--keys .legal-content :global(.legal-section:nth-of-type(3)) { grid-column: 1 / -1; background: #FBEFC4; }
   .legal-page--keys .legal-content :global(.legal-section:last-of-type) { grid-column: 1 / -1; }
-  .legal-page--keys .legal-content :global(.legal-section h2 span) { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 1.5rem; color: #fff; font: 600 1.125rem/1 var(--font-body); background: var(--text-primary); border-radius: 50%; }
+  .legal-page--keys .legal-content :global(.legal-section h2 > span:first-child) { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 1.5rem; color: #fff; font: 600 1.125rem/1 var(--font-body); background: var(--text-primary); border-radius: 50%; }
   .legal-page--keys .legal-content :global(.legal-section__body > *) { color: var(--text-primary); font-size: 1.1875rem; }
 
   @media (max-width: 72rem) {
@@ -386,4 +386,5 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
     .legal-progress, .legal-toc, .legal-rail, .legal-print, .legal-hero__art { display: none !important; }
     .legal-body { display: block; }
   }
+  @media (max-width: 30rem) { .legal-hero .legal-hero__copy h1:lang(ja) { font-size: 2.25rem; } }
 </style>

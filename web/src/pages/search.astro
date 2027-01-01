@@ -27,7 +27,7 @@ const copy = getSearchCopy(locale);
       </svg>
       <div class="container-wide sr-hero__inner rd-enter">
         <h1 id="search-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p class="sr-hero__lede">{copy.heroLede}</p>
+        <p class="sr-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
         <form class="search-form" data-search-form role="search">
           <label for="site-search-input">{copy.inputLabel}</label>
           <div class="search-form__controls">
@@ -52,7 +52,7 @@ const copy = getSearchCopy(locale);
       <div class="container-wide">
         <div class="search-results-shell">
           <div class="search-results-head">
-            <h2 id="search-results-title">{copy.resultsLabel}</h2>
+            <h2 id="search-results-title"><PhraseText text={copy.resultsLabel} /></h2>
             <p class="search-results-status" data-search-status aria-live="polite">
               {copy.client.initialStatus}
             </p>

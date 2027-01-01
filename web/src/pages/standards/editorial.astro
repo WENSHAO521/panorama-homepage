@@ -45,7 +45,7 @@ const disclosures = body.disclosures ?? [];
         <div class="ed-hero__copy rd-enter">
           <p class="rd-eyebrow">{locale === 'en' ? 'Panorama Scholarly Group / Standards' : `Panorama Scholarly Group / ${policy.title}`}</p>
           <h1><PhraseText text={policy.title} /></h1>
-          <p class="ed-hero__lede">{policy.lede}</p>
+          <p class="ed-hero__lede"><PhraseText flow text={policy.lede} /></p>
           <p class="ed-hero__scope"><strong>{policy.scopeLabel}</strong> {policy.scopeText}</p>
         </div>
         <nav class="ed-chapters" aria-label={legalUi.onThisPage}>
@@ -115,7 +115,7 @@ const disclosures = body.disclosures ?? [];
         <h2><PhraseText text={policy.sections['transparency']} /></h2>
         <div class="hb-prose" set:html={render(body.sections['transparency'])} />
         <div class="hb-disc">
-          {disclosures.map((item, index) => <details open={index === 0}><summary><h3>{item.title}</h3></summary><p>{item.body}</p></details>)}
+          {disclosures.map((item, index) => <details open={index === 0}><summary><h3><PhraseText text={item.title} /></h3></summary><p>{item.body}</p></details>)}
         </div>
       </div>
     </div></section>

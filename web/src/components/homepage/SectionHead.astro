@@ -18,7 +18,7 @@ const { id, title, lede, href, linkLabel, locale = Astro.currentLocale ?? 'en' }
 <div class="section-head">
   <div class="section-head__text">
     <h2 id={id} class="section-head__title"><PhraseText text={title} locale={locale} /></h2>
-    {lede && <p class="section-head__lede">{lede}</p>}
+    {lede && <p class="section-head__lede"><PhraseText flow text={lede} /></p>}
   </div>
   {href && linkLabel && <a class="action-link" href={href}>{linkLabel}</a>}
 </div>

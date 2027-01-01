@@ -1,4 +1,5 @@
 ---
+import PhraseText from '@/components/ui/PhraseText.astro';
 // Editorial section heading: small uppercase eyebrow + heading + one
 // optional supporting line. Used across the homepage so section intros
 // share one typographic rhythm instead of each section inventing its
@@ -16,7 +17,7 @@ const { eyebrow, title, lede, level: Tag = 'h2', align = 'start' } = Astro.props
 <div class={`section-heading section-heading--${align}`}>
   {eyebrow && <p class="text-overline">{eyebrow}</p>}
   <Tag class="section-heading__title">{title}</Tag>
-  {lede && <p class="section-heading__lede text-body-lg u-text-muted measure-reading">{lede}</p>}
+  {lede && <p class="section-heading__lede text-body-lg u-text-muted measure-reading"><PhraseText flow text={lede} /></p>}
 </div>
 
 <style>

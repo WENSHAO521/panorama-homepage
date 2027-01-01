@@ -24,7 +24,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       <Image class="ct-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
       <div class="im-wrap ct-top__copy">
         <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
-        <p class="im-lede">{tx('heroLede')}</p>
+        <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
         <div class="im-actions">
           <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
           <a class="im-btn im-btn--line" href={href('about/')}>{tx('aboutCharter')}</a>
@@ -34,9 +34,9 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
 
     <section class="im-dark im-sec">
       <div class="im-wrap ct-purpose">
-        <h2 class="im-h1">{tx('purposeTitleOne')}<br />{tx('purposeTitleTwo')}</h2>
-        <p class="im-text">{tx('purposeBodyOne')}</p>
-        <p class="im-text">{tx('purposeBodyTwo')}</p>
+        <h2 class="im-h1"><PhraseText text={tx('purposeTitleOne')} /><br /><PhraseText text={tx('purposeTitleTwo')} /></h2>
+        <p class="im-text"><PhraseText flow text={tx('purposeBodyOne')} /></p>
+        <p class="im-text"><PhraseText flow text={tx('purposeBodyTwo')} /></p>
       </div>
     </section>
 
@@ -45,7 +45,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       <div class="im-wrap">
         <div class="ct-head">
           <h2 class="im-h2" id="ct-journals"><PhraseText text={tx('journalsTitle')} /></h2>
-          <p class="im-text">{tx('journalsBody')}</p>
+          <p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p>
         </div>
         <ul class="ct-register" role="list">
           {journals.map((journal) => {
@@ -70,7 +70,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       <div class="im-wrap">
         <div class="ct-head">
           <h2 class="im-h2" id="ct-fields"><PhraseText text={tx('manifestoTitle')} /></h2>
-          <p class="im-text">{tx('manifestoBody')}</p>
+          <p class="im-text"><PhraseText flow text={tx('manifestoBody')} /></p>
         </div>
         <ul class="ct-fields" role="list">
           {fields.map((field) => <li><h3><PhraseText text={field.title} /></h3><p>{field.body}</p></li>)}
@@ -84,7 +84,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       <div class="im-wrap ct-close__grid">
         <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
         <div>
-          <p class="im-text">{tx('authorsBody')}</p>
+          <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
           <div class="im-actions">
             <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitManuscript')}</a>
             <a class="im-btn im-btn--line" href={href('/standards/editorial/')}>{tx('editorialStandards')}</a>
@@ -133,5 +133,5 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
     :global(.ct-top__img) { object-position: 72% 100%; }
     .ct-top__copy { min-height: 52rem; }
   }
-  @media (max-width: 40rem) { .ct-fields li { min-height: 0; padding: 0.75rem; } .ct-fields h3 { font-size: 1.0625rem; } }
+  @media (max-width: 40rem) { .ct-fields li { min-height: 0; padding: 0.75rem; } .ct-fields h3 { font-size: 1.0625rem; } .ct-fields h3:lang(ja) { font-size: 0.9375rem; } }
 </style>

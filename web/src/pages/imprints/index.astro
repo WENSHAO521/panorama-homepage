@@ -44,8 +44,8 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
     <div class="container-wide im-hero__grid">
       <div class="im-hero__copy rd-enter">
         <p class="rd-eyebrow">{t('imprints.overline')}</p>
-        <h1 id="im-title"><span>{t('imprints.titleOne')}</span> <span class="im-hero__second">{t('imprints.titleTwo')}</span></h1>
-        <p>{t('imprints.lede')}</p>
+        <h1 id="im-title"><span><PhraseText text={t('imprints.titleOne')} /></span> <span class="im-hero__second"><PhraseText text={t('imprints.titleTwo')} /></span></h1>
+        <p><PhraseText flow text={t('imprints.lede')} /></p>
       </div>
       <nav class="im-index" aria-label={t('imprints.editorialImprints')}>
         <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{showProgramme ? statusCopy.heading : t('journals.active')}</span></p>
@@ -66,7 +66,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
     </div>
   </section>
 
-  <h2 class="visually-hidden">{t('imprints.systemTitle')}</h2>
+  <h2 class="visually-hidden"><PhraseText text={t('imprints.systemTitle')} /></h2>
   {imprintGroups.map(({ imprint, journals, index }) => (
     <section class="im-band" id={`imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug})`} aria-labelledby={`im-band-${imprint.slug}`}>
       <div class="im-band__grid">

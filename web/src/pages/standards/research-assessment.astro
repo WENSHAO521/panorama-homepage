@@ -42,7 +42,7 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
         <div class="ra-hero__copy rd-enter">
           <p class="rd-eyebrow">{copy.heroEyebrow}</p>
           <h1><PhraseText text={copy.heroTitle} /></h1>
-          <p class="ra-hero__lede">{copy.heroLede}</p>
+          <p class="ra-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
           <p class="ra-hero__scope"><strong>{copy.scopeLabel}</strong> {copy.scopeText} <a class="rd-go" href="#purpose">{copy.scopeLink}</a></p>
         </div>
         <svg class="ra-art" viewBox="0 0 480 340" aria-hidden="true">
@@ -107,7 +107,7 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
       </div>
       <div class="rp-head ra-relhead"><h2><PhraseText text={copy.relatedTitle} /></h2><p>{copy.relatedIntro}</p></div>
       <nav class="ra-rel" aria-label={copy.relatedTitle}>
-        {relatedLinks.map((link) => <a href={link.href}><strong>{link.title}</strong><span>{link.body}</span></a>)}
+        {relatedLinks.map((link) => <a href={link.href}><strong>{link.title}</strong><span><PhraseText flow text={link.body} /></span></a>)}
       </nav>
       <p class="ra-foot">{copy.footer}</p>
     </div></section>

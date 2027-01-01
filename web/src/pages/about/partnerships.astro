@@ -66,7 +66,7 @@ const n = (v: number) => v.toFixed(0);
       <div class="pt-hero__copy rd-enter">
         <p class="rd-eyebrow">{copy.overline}</p>
         <h1 id="pt-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p>{copy.heroLede}</p>
+        <p><PhraseText flow text={copy.heroLede} /></p>
         <div class="rd-actions"><a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.conversation}</a></div>
       </div>
     </div>
@@ -144,12 +144,10 @@ const n = (v: number) => v.toFixed(0);
   </section>
 
   <section class="pt-close" aria-labelledby="pt-close-title">
-    <div class="container-wide pt-close__inner">
-      <div>
+    <div class="container-wide rd-center">
         <p class="rd-eyebrow">{copy.conversation}</p>
         <h2 class="rd-h2" id="pt-close-title"><PhraseText text={copy.closingTitle} /></h2>
-        <p>{copy.closingBody}</p>
-      </div>
+        <p><PhraseText flow text={copy.closingBody} /></p>
       <div class="rd-actions">
         <a class="rd-btn" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
         <a class="rd-btn rd-btn--line" href={localizePath('/about/', locale)}>{copy.aboutGroup}</a>
@@ -210,10 +208,7 @@ const n = (v: number) => v.toFixed(0);
   .pt-path li p { max-width: 22em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
 
   .pt-close { padding-block: clamp(4rem, 8vw, 6.5rem); }
-  .pt-close__inner { display: flex; justify-content: space-between; align-items: end; gap: 3rem; }
-  .pt-close__inner > div:first-child { display: flex; flex-direction: column; gap: 0.875rem; max-width: 42rem; }
-  .pt-close__inner > div:first-child > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
-  .pt-close .rd-actions { flex: none; }
+  .pt-close p:not(.rd-eyebrow) { color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
 
   @media (max-width: 56rem) {
     .pt-hero { min-height: 0; }
@@ -227,7 +222,6 @@ const n = (v: number) => v.toFixed(0);
     .pt-cell { min-height: 0; padding: 1.75rem 0; border-inline: 0; }
     .pt-path__steps { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
     .pt-path__steps::before { display: none; }
-    .pt-close__inner { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { .pt-spoke { animation: none; stroke-dashoffset: 0; } }
 </style>

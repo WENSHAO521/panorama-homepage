@@ -40,7 +40,7 @@ const areaIcons: IconName[] = copy.areas.length === 7
       <div class="rs-hero__copy rd-enter">
         <p class="rd-eyebrow">Panorama Research Institute</p>
         <h1 id="rs-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p>{copy.lede}</p>
+        <p><PhraseText flow text={copy.lede} /></p>
         <div class="rd-actions">
           <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.infrastructure}</a>
@@ -79,7 +79,7 @@ const areaIcons: IconName[] = copy.areas.length === 7
           <article class="rs-area">
             <span class="rs-area__icon"><Icon name={areaIcons[index]} size="2.75rem" stroke={1.1} /></span>
             <span class="rs-area__n">{String(index + 1).padStart(2, '0')}</span>
-            <h3>{area.title}</h3>
+            <h3><PhraseText text={area.title} /></h3>
             <p>{area.description}</p>
           </article>
         ))}
@@ -96,25 +96,21 @@ const areaIcons: IconName[] = copy.areas.length === 7
       </div>
       <ol>
         {copy.principles.map(([number, title, body]) => (
-          <li><span class="rs-principles__n" aria-hidden="true">{number}</span><div><h3>{title}</h3><p>{body}</p></div></li>
+          <li><span class="rs-principles__n" aria-hidden="true">{number}</span><div><h3><PhraseText text={title} /></h3><p>{body}</p></div></li>
         ))}
       </ol>
     </div>
   </section>
 
   <section class="rs-close" aria-labelledby="rs-close-title">
-    <div class="container-wide rs-close__grid">
-      <div class="rs-close__head">
+    <div class="container-wide rd-center">
         <p class="rd-eyebrow">{copy.closingOverline}</p>
         <h2 class="rd-h2" id="rs-close-title"><PhraseText text={copy.closingTitle} /></h2>
-      </div>
-      <div class="rs-close__text">
-        <p>{copy.closingBody}</p>
+        <p><PhraseText flow text={copy.closingBody} /></p>
         <div class="rd-actions">
           <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
         </div>
-      </div>
     </div>
   </section>
 </BaseLayout>
@@ -170,14 +166,11 @@ const areaIcons: IconName[] = copy.areas.length === 7
   .rs-principles li p { margin: 0.75rem 0 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
 
   .rs-close { padding-block: clamp(4rem, 8vw, 6.5rem); }
-  .rs-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
-  .rs-close__head { display: flex; flex-direction: column; gap: 0.75rem; }
-  .rs-close__text { display: flex; flex-direction: column; gap: 1.25rem; }
-  .rs-close__text p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+  .rs-close p:not(.rd-eyebrow) { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
 
   @media (max-width: 64rem) { .rs-areas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-area { border-bottom: 1px solid var(--border-subtle); } }
   @media (max-width: 56rem) {
-    .rs-hero__grid, .rs-principles__grid, .rs-close__grid { grid-template-columns: minmax(0, 1fr); }
+    .rs-hero__grid, .rs-principles__grid { grid-template-columns: minmax(0, 1fr); }
     .rs-statement dl { grid-template-columns: minmax(0, 1fr); }
     .rs-head { flex-direction: column; align-items: flex-start; }
     .rs-areas__grid { grid-template-columns: minmax(0, 1fr); }

@@ -23,7 +23,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
       <div class="gv-hero__copy rd-enter">
         <p class="rd-eyebrow">{copy.overline}</p>
         <h1 id="gv-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p>{copy.heroLede}</p>
+        <p><PhraseText flow text={copy.heroLede} /></p>
       </div>
       <div class="gv-diagram" aria-hidden="true">
         <div class="gv-diagram__group">Panorama Scholarly Group</div>
@@ -109,12 +109,10 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   </section>
 
   <section class="gv-close" aria-labelledby="gv-close-title">
-    <div class="container-wide gv-close__inner">
-      <div>
+    <div class="container-wide rd-center">
         <p class="rd-eyebrow">{copy.standardsOverline}</p>
         <h2 class="rd-h2" id="gv-close-title"><PhraseText text={copy.closingTitle} /></h2>
-        <p>{copy.closingBody}</p>
-      </div>
+        <p><PhraseText flow text={copy.closingBody} /></p>
       <div class="rd-actions">
         <a class="rd-btn rd-btn--light" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
         <a class="rd-btn rd-btn--ghost" href={localizePath('/standards/ethics/', locale)}>{copy.publicationEthics}</a>
@@ -182,12 +180,9 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-rings li span { color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
 
   .gv-close { padding-block: clamp(4rem, 7vw, 6rem); color: #E5ECEA; background: var(--surface-inverse); }
-  .gv-close__inner { display: flex; justify-content: space-between; align-items: end; gap: 3rem; }
-  .gv-close__inner > div:first-child { display: flex; flex-direction: column; gap: 0.75rem; max-width: 40rem; }
   .gv-close .rd-eyebrow { color: var(--text-accent-inverse); }
   .gv-close h2 { color: #fff; }
-  .gv-close p:not(.rd-eyebrow) { margin: 0; color: #C9D5D2; font: 400 1.0625rem/1.6 var(--font-body); }
-  .gv-close .rd-actions { flex: none; }
+  .gv-close p:not(.rd-eyebrow) { color: #C9D5D2; font: 400 1.0625rem/1.6 var(--font-body); }
 
   @media (max-width: 56rem) {
     .gv-hero__grid, .gv-split { grid-template-columns: minmax(0, 1fr); }
@@ -208,7 +203,6 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
     .gv-rings__art { max-width: 20rem; margin-inline: auto; }
     .gv-rings li { grid-template-columns: 1.25rem minmax(0, 1fr); }
     .gv-rings li span { grid-column: 2; }
-    .gv-close__inner { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { .gv-diagram__imprints span { animation: none; } }
 </style>

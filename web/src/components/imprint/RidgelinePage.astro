@@ -25,7 +25,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
       <Image class="rg-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
       <div class="im-wrap rg-top__copy">
         <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo', 'heroTitleThree'])} /></h1>
-        <p class="im-lede">{tx('heroLede')}</p>
+        <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
         <div class="im-actions">
           <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
           <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
@@ -36,8 +36,8 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
     <section class="im-sec">
       <div class="im-wrap">
         <div class="rg-head">
-          <h2 class="im-h2">{tx('journalsTitleOne')}<br />{tx('journalsTitleTwo')}</h2>
-          <p class="im-text">{tx('journalsLede')}</p>
+          <h2 class="im-h2"><PhraseText text={tx('journalsTitleOne')} /><br /><PhraseText text={tx('journalsTitleTwo')} /></h2>
+          <p class="im-text"><PhraseText flow text={tx('journalsLede')} /></p>
         </div>
         <ul class="rg-journals" role="list">
           {journals.map((journal) => {
@@ -66,7 +66,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
     <section class="im-sec">
       <div class="im-wrap rg-head">
         <h2 class="im-h2"><PhraseText text={join(['purposeTitleOne', 'purposeTitleTwo', 'purposeTitleThree'])} /></h2>
-        <div><p class="im-text">{tx('purposeBody')}</p><a class="im-go" href={href('about/')}>{tx('learnMore')}</a></div>
+        <div><p class="im-text"><PhraseText flow text={tx('purposeBody')} /></p><a class="im-go" href={href('about/')}>{tx('learnMore')}</a></div>
       </div>
       <div class="im-wrap">
         <ul class="rg-areas" role="list">
@@ -81,7 +81,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
       <div class="im-wrap rg-close">
         <div>
           <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
-          <p class="im-text">{tx('authorsBody')}</p>
+          <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
         </div>
         <div class="im-actions">
           <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>

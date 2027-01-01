@@ -53,7 +53,7 @@ const routes = copy.routes.map((route, index) => ({
       <div class="pb-hero__copy rd-enter">
         <p class="rd-eyebrow">{copy.overline}</p>
         <h1 id="pb-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
-        <p class="pb-hero__lede">{copy.heroLede}</p>
+        <p class="pb-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
         <div class="rd-actions">
           <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.exploreJournals}</a>
           <a class="rd-btn rd-btn--line" href="#imprints">{copy.meetImprints}</a>
@@ -89,7 +89,7 @@ const routes = copy.routes.map((route, index) => ({
           <a class="pb-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
             <span class="pb-route__n" aria-hidden="true">{route.number}</span>
             <span class="pb-route__text">
-              <h3>{route.title}</h3>
+              <h3><PhraseText text={route.title} /></h3>
               <p>{route.description}</p>
               <span class="pb-route__link">{route.label} <b aria-hidden="true"><Icon name={route.external ? 'out' : 'arrow'} /></b></span>
               {route.external && <span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span>}
@@ -119,7 +119,7 @@ const routes = copy.routes.map((route, index) => ({
           <p class="rd-eyebrow">{copy.imprintsOverline}</p>
           <h2 class="rd-h2" id="pb-imprints-title"><PhraseText text={copy.imprintsTitle} locale={locale} /></h2>
         </div>
-        <p>{copy.imprintsLede}</p>
+        <p><PhraseText flow text={copy.imprintsLede} /></p>
       </header>
       <table aria-label={copy.tableAria}>
         <thead>
@@ -155,7 +155,7 @@ const routes = copy.routes.map((route, index) => ({
     <div class="container-wide pb-next__inner">
       <p class="rd-eyebrow">{copy.nextOverline}</p>
       <h2 id="pb-next-title"><PhraseText text={copy.nextTitle} locale={locale} /></h2>
-      <p>{copy.nextBody}</p>
+      <p><PhraseText flow text={copy.nextBody} /></p>
       <div class="rd-actions">
         <a class="rd-btn rd-btn--light" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
         <a class="rd-btn rd-btn--ghost" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>

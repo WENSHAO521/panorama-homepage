@@ -1,8 +1,9 @@
 ---
 // Renders text with CJK-safe line-break hints (see lib/text/phrases.ts).
-import { phraseHtml } from '@/lib/text/phrases';
+// `flow` is for running text: words stay whole, clauses are not kept together.
+import { flowHtml, phraseHtml } from '@/lib/text/phrases';
 
-interface Props { text: string; locale?: string }
-const { text, locale = Astro.currentLocale ?? 'en' } = Astro.props;
+interface Props { text: string; locale?: string; flow?: boolean }
+const { text, locale = Astro.currentLocale ?? 'en', flow = false } = Astro.props;
 ---
-<Fragment set:html={phraseHtml(text, locale)} />
+<Fragment set:html={flow ? flowHtml(text, locale) : phraseHtml(text, locale)} />

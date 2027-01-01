@@ -70,7 +70,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   .imprint-rows__list li { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
   .imprint-rows__list a {
     display: grid;
-    grid-template-columns: 6px minmax(10rem, 15rem) minmax(0, 1fr) 7rem 10.5rem;
+    grid-template-columns: 6px minmax(10rem, 15rem) minmax(0, 1fr) auto 10.5rem;
     column-gap: 1.5rem;
     align-items: center;
     padding-block: 1.1rem;
@@ -83,7 +83,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   .imprint-rows__bar { height: 4rem; background: var(--imprint); border-radius: 1px; }
   .imprint-rows__name { color: var(--imprint); font: 600 1.5rem/1.1 var(--font-body); letter-spacing: -0.01em; }
   .imprint-rows__scope { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
-  .imprint-rows__count { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .imprint-rows__count { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .imprint-rows__covers { display: flex; justify-content: flex-end; gap: 0.5rem; }
   .imprint-rows__covers :global(img) { width: 3rem; height: auto; aspect-ratio: 400 / 566; object-fit: cover; border-radius: 1px; box-shadow: 0 1px 3px rgb(20 25 24 / 0.25); transition: transform var(--p-duration-base); }
   .imprint-rows__list a:hover .imprint-rows__covers :global(img) { transform: translateY(-3px); }

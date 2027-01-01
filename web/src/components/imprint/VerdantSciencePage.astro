@@ -24,7 +24,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
     <section class="vd-top im-wrap">
       <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
       <div>
-        <p class="im-lede">{tx('heroLede')}</p>
+        <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
         <div class="im-actions">
           <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
           <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitManuscript')}</a>
@@ -50,7 +50,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
       </ul></div>
       <div class="im-wrap vd-head">
         <h2 class="im-h2" id="vd-journals"><PhraseText text={tx('journalsTitle')} /></h2>
-        <div><p class="im-text">{tx('journalsBody')}</p><a class="im-go" href={href('journals/')}>{tx('viewAllJournals')}</a></div>
+        <div><p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p><a class="im-go" href={href('journals/')}>{tx('viewAllJournals')}</a></div>
       </div>
     </section>
 
@@ -70,7 +70,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
       <div class="im-wrap vd-close">
         <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
         <div>
-          <p class="im-text">{tx('authorsBody')}</p>
+          <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
           <div class="im-actions">
             <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitManuscript')}</a>
             <a class="im-btn im-btn--line" href={href('/standards/editorial/')}>{tx('editorialStandards')}</a>

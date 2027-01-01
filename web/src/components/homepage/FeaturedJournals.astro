@@ -59,7 +59,7 @@ const logos = [
   <div class="container-wide featured__head">
     <div>
       <h2 id="featured-title" class="featured__title"><PhraseText text={t('home.featuredJournals')} locale={locale} /></h2>
-      <p class="featured__lede">{t('home.featuredLede')}</p>
+      <p class="featured__lede"><PhraseText flow text={t('home.featuredLede')} /></p>
       {hasProgrammeStatus(locale) && <p class="featured__summary">{journalStatusSummary(locale, activeCount, preparationCount, true)}</p>}
     </div>
     <a href={localizePath('/journals/', locale)} class="featured__link">{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
@@ -161,7 +161,8 @@ const logos = [
 
   .marquee__status { color: var(--text-secondary); font-size: 0.75rem; line-height: 1.35; }
 
-  .featured__partners { margin-top: 3.5rem; }
+  .featured__partners { margin-top: 3.5rem; text-align: center; }
+  .featured__partners p { max-width: none; text-wrap: balance; }
   .featured__partners p { margin: 0; color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
 
   .featured__partners .featured__disclosure { margin-top: 0.35rem; font-weight: 400; }

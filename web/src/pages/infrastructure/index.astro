@@ -69,7 +69,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
       <div class="container-wide">
         <div class="nf-hero__copy rd-enter">
           <h1 id="infrastructure-title"><PhraseText text={copy.heroTitle} /></h1>
-          <p>{copy.heroLede}</p>
+          <p><PhraseText flow text={copy.heroLede} /></p>
         </div>
         <div class="nf-route">
           <svg class="nf-route__map" viewBox="0 0 760 360" aria-hidden="true">
@@ -100,7 +100,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
     {['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && (
       <section class="nf-intro nf-platforms" aria-labelledby="group-platforms-title">
         <div class="container-wide nf-intro__grid">
-          <h2 id="group-platforms-title">{locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : locale === 'ja' ? "グループの学術プラットフォーム" : locale === 'ko' ? "그룹 학술 플랫폼" : "Group platforms"}</h2>
+          <h2 id="group-platforms-title"><PhraseText text={locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : locale === 'ja' ? "グループの学術プラットフォーム" : locale === 'ko' ? "그룹 학술 플랫폼" : "Group platforms"} /></h2>
           <div>
             <p>{locale === 'zh-hans' ? "全景学术集团的专属平台各具功能，与本页列出的外部服务有所区别。" : locale === 'zh-hant' ? "全景學術集團的專屬平台各具功能，與本頁列出的外部服務有所區別。" : locale === 'ja' ? "Panorama Scholarly Groupが運営する各プラットフォームは固有の機能を持ち、本ページに掲載する外部サービスとは区別されます。" : locale === 'ko' ? "Panorama Scholarly Group이 운영하는 각 플랫폼은 고유한 기능을 갖추고 있으며 이 페이지에 소개된 외부 서비스와 구분됩니다." : "These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page."}</p>
             <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — {locale === 'zh-hans' ? "提供开放引文索引、期刊目录及期刊层面的引文分析。其收录及指标不构成独立认证，也不代表对个别研究人员的评价。" : locale === 'zh-hant' ? "提供開放引文索引、期刊目錄及期刊層面的引文分析。其收錄及指標不構成獨立認證，亦不代表對個別研究人員的評估。" : locale === 'ja' ? "オープンな引用索引、学術誌目録および学術誌単位の引用分析サービスです。収録や指標は独立した認定を意味せず、個々の研究者の評価を示すものでもありません。" : locale === 'ko' ? "개방형 인용 색인, 학술지 목록 및 학술지 단위의 인용 분석 서비스입니다. 등재 및 지표는 독립적인 인증이나 개별 연구자의 평가를 의미하지 않습니다." : "an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers."}</p>
@@ -115,7 +115,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
       <div class="container-wide">
         <div class="nf-doi__head">
           <h2 id="doi-title"><PhraseText text={copy.doiTitle} /></h2>
-          <p>{copy.doiLede}</p>
+          <p><PhraseText flow text={copy.doiLede} /></p>
         </div>
         <a class="nf-doi__sample" dir="ltr" href={`https://doi.org/${sampleDoi}`} target="_blank" rel="noopener noreferrer"><span>doi.org/</span><b>10.63802</b>{doiSuffix && <span>/{doiSuffix}</span>}</a>
         <ol class="nf-steps" role="list">
@@ -137,7 +137,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
       <div class="container-wide nf-disc__grid">
         <div class="nf-disc__copy">
           <h2 id="discovery-title"><PhraseText text={copy.discoveryTitle} /></h2>
-          <p>{copy.discoveryLede}</p>
+          <p><PhraseText flow text={copy.discoveryLede} /></p>
         </div>
         <ul class="nf-wall" role="list" aria-label={copy.discoveryAria}>
           {discoveryPartners.map((partner) => (
@@ -148,7 +148,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
         </ul>
       </div>
       <div class="container-wide nf-region">
-        <div class="nf-region__copy"><h3>{copy.regionalOverline}</h3><p>{copy.regionalBody}</p></div>
+        <div class="nf-region__copy"><h3><PhraseText text={copy.regionalOverline} /></h3><p>{copy.regionalBody}</p></div>
         {[{ partner: cashlPartner, body: copy.cashlBody, name: 'China Academic Social Sciences and Humanities Library (CASHL)', dark: false }, { partner: cjwkPartner, body: copy.cjwkBody, name: 'Changjiang Wenku (CJWK)', dark: true }].map(({ partner, body, name, dark }) => partner && (
           <a class:list={['nf-region__card', dark && 'nf-region__card--dark']} href={partner.url} target="_blank" rel="noopener noreferrer">
             <Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[240, 360, 480]} sizes="240px" loading="lazy" />
@@ -167,7 +167,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
         <ul class="nf-vault__stack" role="list">
           {preservationPartners.map((partner, index) => (
             <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <h3>{['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name}</h3>
+              <h3><PhraseText text={['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name} /></h3>
               <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
               <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.id === 'pkp' ? '/indexes/PKP-inverse.svg' : partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
             </a></li>
@@ -180,7 +180,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
       <div class="container-wide">
         <div class="nf-ids__head">
           <h2 id="identifiers-title"><PhraseText text={copy.identifiersTitle} /></h2>
-          <p>{copy.identifiersLede}</p>
+          <p><PhraseText flow text={copy.identifiersLede} /></p>
         </div>
         <ul class="nf-ids__list" role="list">
           {identifierPartners.map((partner) => (
@@ -194,7 +194,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
           {libraryPartner && (
             <li class="nf-ids__library"><div>
               <span class="nf-ids__mark"><Image src={getIndexLogoAsset(libraryPartner.logo)!} alt="" widths={[120, 180, 240]} sizes="112px" loading="lazy" /></span>
-              <h3>{copy.libraryOverline}</h3>
+              <h3><PhraseText text={copy.libraryOverline} /></h3>
               <span class="nf-ids__detail">{copy.libraryBody}</span>
             </div></li>
           )}
@@ -203,16 +203,14 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
     </section>
 
     <section class="nf-close">
-      <div class="container-wide nf-close__grid">
+      <div class="container-wide rd-center">
         <h2><PhraseText text={copy.noteTitle} /></h2>
-        <div>
-          <p>{copy.noteBody}</p>
+          <p><PhraseText flow text={copy.noteBody} /></p>
           <div class="rd-actions">
             <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.browseJournals}</a>
             <a class="rd-btn rd-btn--line" href={localizePath('/standards/open-access/', locale)}>{copy.openAccess}</a>
             <a class="rd-btn rd-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
           </div>
-        </div>
       </div>
     </section>
   </div>
@@ -253,7 +251,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   .nf-intro.nf-platforms { padding-block-start: 0; }
   .nf-platforms a { text-decoration: underline; text-underline-offset: 0.15em; }
   .nf-intro { padding-block: clamp(4rem, 9vw, 8rem); }
-  .nf-intro__grid, .nf-close__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem 5rem; }
+  .nf-intro__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem 5rem; }
   .nf-intro p { font: 400 1.25rem/1.6 var(--font-display); }
   .nf-intro p + p { margin-top: 1.25rem; color: var(--text-secondary); font: 400 1rem/1.7 var(--font-body); }
 
@@ -316,7 +314,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   .nf-ids__list a:hover .nf-ids__go { transform: translate(2px, -2px); }
 
   .nf-close { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
-  .nf-close p { margin-bottom: 2rem; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
+  .nf-close p { color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
 
   @media (max-width: 75rem) {
     .nf-route { display: block; }
@@ -329,7 +327,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
     .nf-end strong { font-size: 1.5rem; }
   }
   @media (max-width: 56rem) {
-    .nf-hero__copy, .nf-intro__grid, .nf-close__grid, .nf-doi__head, .nf-ids__head, .nf-disc__grid { grid-template-columns: minmax(0, 1fr); }
+    .nf-hero__copy, .nf-intro__grid, .nf-doi__head, .nf-ids__head, .nf-disc__grid { grid-template-columns: minmax(0, 1fr); }
     .nf-region { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nf-region__copy { grid-column: 1 / -1; }
     .nf-steps { grid-template-columns: minmax(0, 1fr); gap: 2rem; }

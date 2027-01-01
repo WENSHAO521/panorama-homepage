@@ -38,7 +38,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
       <div class="ct-hero__copy rd-enter">
         <p class="rd-eyebrow">{copy.overline}</p>
         <h1 id="ct-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p>{copy.heroLede}</p>
+        <p><PhraseText flow text={copy.heroLede} /></p>
       </div>
       <div class="ct-mail rd-enter">
         <svg class="ct-mail__art" viewBox="0 0 340 340" fill="none" stroke="#D5E3DF" aria-hidden="true">
@@ -72,7 +72,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
         {routes.map((route, index) => (
           <a class="ct-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
             <span class="ct-route__icon"><Icon name={routeIcons[index]} size="2.75rem" stroke={1.1} /></span>
-            <h3>{route.title}</h3>
+            <h3><PhraseText text={route.title} /></h3>
             <p>{route.body}</p>
             <span class="rd-go">{route.label}</span>
           </a>
@@ -106,7 +106,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
       <div class="ct-close__head">
         <p class="rd-eyebrow">{copy.beforeOverline}</p>
         <h2 class="rd-h2" id="ct-close-title"><PhraseText text={copy.closingTitle} /></h2>
-        <p>{copy.closingBody}</p>
+        <p><PhraseText flow text={copy.closingBody} /></p>
       </div>
       <nav class="ct-close__links" aria-labelledby="ct-close-title">
         <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true"><Icon name="arrow" /></span></a>
