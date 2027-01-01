@@ -102,8 +102,8 @@ const copies: Record<LocaleCode, DoiPolicyCopy> = {
   },
   fr: {
     title: 'Politique d’attribution des DOI',
-    summary: 'Les principaux articles scientifiques reçoivent en principe un DOI Crossref portant le préfixe PSG 10.63802. Certains contenus publiés gratuitement et évalués par la rédaction peuvent recevoir un DOI Zenodo enregistré auprès de DataCite.',
-    resolution: 'Les DOI Crossref renvoient à la page de l’article dans la revue. Les DOI Zenodo renvoient à une notice de l’archive ouverte, elle-même reliée à la publication officielle dans la revue.',
+    summary: 'Les principaux articles scientifiques reçoivent en principe un DOI Crossref portant le préfixe PSG 10.63802. Certains contenus publiés sans frais et évalués par la rédaction peuvent recevoir un DOI Zenodo enregistré auprès de DataCite.',
+    resolution: 'Les DOI Crossref renvoient à la page de l’article dans la revue. Les DOI Zenodo renvoient à une notice de dépôt liée à la publication officielle dans la revue.',
     updated: '4 octobre 2026',
     labels: ['Champ d’application et mise en œuvre', 'Contenus scientifiques principaux', 'Rubriques sans frais', 'Catégories au cas par cas et avis', 'Identifiants existants', 'Notices de publication et transparence'],
     paragraphs: [
