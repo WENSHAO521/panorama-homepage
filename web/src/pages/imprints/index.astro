@@ -56,7 +56,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
                 <span class="im-index__n">{index}</span>
                 <span class="im-index__name">{imprint.name}</span>
                 <span class="im-index__scope">{imprint.scope}</span>
-                <span class:list={["im-index__count", {"im-index__count--status": showProgramme}]}>{showProgramme ? statusSummary(journals) : journals.length}</span>
+                <span class:list={["im-index__count", {"im-index__count--status": showProgramme}]}>{showProgramme ? statusSummary(journals).split(' · ').map((part, n) => <>{n > 0 && <i> · </i>}<b>{part}</b></>) : journals.length}</span>
               </a>
             </li>
           ))}
@@ -165,6 +165,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
   .im-band__covers :global(img), .im-band__nocover { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 10px 24px rgb(0 0 0 / 0.08); transition: transform 0.3s cubic-bezier(.2, .7, .2, 1), box-shadow 0.3s; }
   .im-band__covers a:hover :global(img), .im-band__covers a:hover .im-band__nocover { transform: translateY(-4px); box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 18px 36px rgb(0 0 0 / 0.14); }
   .im-band__nocover { display: flex; align-items: end; padding: 1rem; color: #fff; font: 400 1.0625rem/1.25 var(--font-display); background: var(--c); }
+  .im-index__count :is(i, b) { font: inherit; }
   .im-index__count--status { max-width: 11rem; font: 600 0.8125rem/1.5 var(--font-body); text-align: end; }
   .im-band__status { color: var(--text-muted); font: 600 0.75rem/1.4 var(--font-body); }
   .im-band__title { font: 400 0.875rem/1.35 var(--font-body); overflow-wrap: anywhere; }
@@ -182,7 +183,9 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
     .im-hero__grid, .im-system__grid { grid-template-columns: minmax(0, 1fr); }
     .im-band__grid { grid-template-columns: minmax(0, 1fr); }
     .im-index__name { white-space: nowrap; }
-    .im-index__count { max-width: 5.5em; text-align: end; }
+    .im-index__count { text-align: end; }
+    .im-index__count i { display: none; }
+    .im-index__count b { display: block; white-space: nowrap; }
     .im-band__side { min-height: 0; padding: 2rem 1.5rem; }
     .im-band__covers, .im-band__covers[data-n='9'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .im-band__covers-wrap { padding: 2rem 1.5rem 3rem; }
