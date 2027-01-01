@@ -57,9 +57,9 @@ const areaIcons: IconName[] = copy.areas.length === 7
 
   <!-- The institute's one-line statement set large on the dark field, with its three facts beneath. -->
   <section class="rs-statement" aria-label={copy.independentOverline}>
-    <div class="container-wide">
+    <div class="container-wide rd-center">
       <p class="rd-eyebrow">{copy.independentOverline}</p>
-      <blockquote><p class="display-prose">{copy.statement}</p></blockquote>
+      <blockquote><p class="display-prose"><PhraseText text={copy.statement} /></p></blockquote>
       <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
       {['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && <p class="rs-charter"><a href={`${externalSystems.research}${locale === 'zh-hans' ? '/zh-cn/charter/' : '/charter/'}`} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : locale === 'ja' ? '研究所の憲章を読む（英語）' : locale === 'ko' ? '연구소 헌장 읽기(영어)' : 'Read the Institute Charter'} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
     </div>
@@ -103,18 +103,14 @@ const areaIcons: IconName[] = copy.areas.length === 7
   </section>
 
   <section class="rs-close" aria-labelledby="rs-close-title">
-    <div class="container-wide rs-close__grid">
-      <div class="rs-close__head">
+    <div class="container-wide rd-center">
         <p class="rd-eyebrow">{copy.closingOverline}</p>
         <h2 class="rd-h2" id="rs-close-title"><PhraseText text={copy.closingTitle} /></h2>
-      </div>
-      <div class="rs-close__text">
         <p>{copy.closingBody}</p>
         <div class="rd-actions">
           <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
         </div>
-      </div>
     </div>
   </section>
 </BaseLayout>
@@ -134,14 +130,14 @@ const areaIcons: IconName[] = copy.areas.length === 7
 
   .rs-statement { padding-block: clamp(4rem, 8vw, 6.5rem); color: #F1F4F2; background: var(--surface-inverse); }
   .rs-statement .rd-eyebrow { color: var(--text-accent-inverse); }
-  .rs-statement blockquote { margin: 1.25rem 0 3.5rem; }
-  .rs-statement blockquote p { max-width: 18em; margin: 0; font: italic 400 clamp(2rem, 4.6vw, 3.625rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
-  .rs-statement dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid rgb(241 244 242 / 0.25); }
-  .rs-statement dl div { padding: 1.5rem 1.5rem 0 0; }
+  .rs-statement blockquote { margin: 0 0 2.5rem; }
+  .rs-statement blockquote p { max-width: 20em; margin: 0; text-wrap: balance; font: italic 400 clamp(2rem, 4.6vw, 3.625rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
+  .rs-statement dl { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid rgb(241 244 242 / 0.25); }
+  .rs-statement dl div { padding: 1.5rem 0.75rem 0; }
   .rs-statement dt { color: rgb(241 244 242 / 0.6); font: 600 0.75rem var(--font-body); }
   .rs-statement dd { margin: 0.5rem 0 0; font: 400 1.25rem/1.35 var(--font-display); }
 
-  .rs-charter { margin: 1.75rem 0 0; }
+  .rs-statement .rs-charter { margin-top: 1rem; }
   .rs-charter a { color: inherit; text-underline-offset: 0.2em; }
   .rs-areas { padding-block: clamp(4rem, 8vw, 7rem); }
   .rs-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 3rem; }
@@ -150,6 +146,13 @@ const areaIcons: IconName[] = copy.areas.length === 7
   .rs-areas__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-inline-start: 1px solid var(--border-subtle); }
   .rs-area { position: relative; display: flex; flex-direction: column; gap: 0.875rem; padding: 0.5rem 1.75rem 2rem; border-inline-end: 1px solid var(--border-subtle); transition: background var(--p-duration-slow, 0.3s); }
   .rs-areas__grid--seven .rs-area { border-bottom: 1px solid var(--border-subtle); }
+  /* Seven fields: four, then three, and both rows reach the page edges. */
+  @media (min-width: 64.01rem) {
+    .rs-areas__grid--seven { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .rs-areas__grid--seven .rs-area { grid-column: span 3; }
+    .rs-areas__grid--seven .rs-area:nth-child(n + 5) { grid-column: span 4; }
+  }
+  @media (min-width: 56.01rem) and (max-width: 64rem) { .rs-areas__grid--seven .rs-area:last-child { grid-column: 1 / -1; } }
   .rs-area::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--text-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
   .rs-area:hover { background: var(--surface-secondary); }
   .rs-area:hover::before { transform: scaleX(1); }
@@ -170,14 +173,11 @@ const areaIcons: IconName[] = copy.areas.length === 7
   .rs-principles li p { margin: 0.75rem 0 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
 
   .rs-close { padding-block: clamp(4rem, 8vw, 6.5rem); }
-  .rs-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
-  .rs-close__head { display: flex; flex-direction: column; gap: 0.75rem; }
-  .rs-close__text { display: flex; flex-direction: column; gap: 1.25rem; }
-  .rs-close__text p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+  .rs-close p:not(.rd-eyebrow) { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
 
   @media (max-width: 64rem) { .rs-areas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-area { border-bottom: 1px solid var(--border-subtle); } }
   @media (max-width: 56rem) {
-    .rs-hero__grid, .rs-principles__grid, .rs-close__grid { grid-template-columns: minmax(0, 1fr); }
+    .rs-hero__grid, .rs-principles__grid { grid-template-columns: minmax(0, 1fr); }
     .rs-statement dl { grid-template-columns: minmax(0, 1fr); }
     .rs-head { flex-direction: column; align-items: flex-start; }
     .rs-areas__grid { grid-template-columns: minmax(0, 1fr); }

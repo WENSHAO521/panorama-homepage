@@ -76,14 +76,14 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
             {fields.map((field) => <li><h3><PhraseText text={field.title} /></h3><p>{field.body}</p></li>)}
           </ul>
         </div>
-        <div class="hx-why"><p class="im-lede">{tx('purposeBody')}</p><a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a></div>
+        <div class="hx-why rd-center"><p class="im-lede">{tx('purposeBody')}</p><a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a></div>
       </div>
     </section>
 
     <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="hx-close">
-      <div class="im-wrap hx-close__box im-dark">
+      <div class="im-wrap hx-close__box im-dark rd-center">
         <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
         <p class="im-text">{tx('authorsBody')}</p>
         <div class="im-actions">
@@ -120,15 +120,14 @@ const wallpaper = '/images/publishing/health-nexus-wallpaper-4k.jpg';
   .hx-core { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: clamp(15rem, 25vw, 20rem); aspect-ratio: 1; padding: 2rem; color: #fff; text-align: center; background: var(--imprint-primary); border-radius: 50%; box-shadow: 0 0 0 14px var(--imprint-tint), 0 0 0 15px var(--imprint-primary); transform: translate(-50%, -50%); }
   .hx-core .im-h2 { font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.25; }
   .hx-core .im-h2:lang(ar) { line-height: 1.45; }
+  .hx-core .im-h2:lang(zh) { font-size: clamp(1.25rem, 1.65vw, 1.65rem); line-height: 1.4; }
   .hx-system ul { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 27.5%)); grid-template-rows: repeat(3, 13.75rem); grid-auto-flow: column; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
   .hx-system li { align-self: center; padding: 1.25rem 1.375rem; background: var(--imprint-paper); border: 1px solid var(--imprint-line); }
   .hx-system li p { margin: 0.375rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.55 var(--font-body); }
-  .hx-why { max-width: 44rem; margin: 2.5rem auto 0; text-align: center; }
-  .hx-why .im-go { margin-top: 0.75rem; }
+  .hx-why { max-width: 44rem; margin: 2.5rem auto 0; }
   .hx-close { padding-bottom: clamp(4rem, 8vw, 7rem); }
-  .hx-close__box { width: min(100% - 2 * var(--p-gutter-mobile), 76rem); padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 6vw, 5rem); text-align: center; }
-  .hx-close__box .im-text { max-width: 40rem; margin: 1.25rem auto 2rem; color: rgb(255 255 255 / 0.86); }
-  .hx-close__box .im-actions { justify-content: center; }
+  .hx-close__box { width: min(100% - 2 * var(--p-gutter-mobile), 76rem); padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 6vw, 5rem); }
+  .hx-close__box .im-text { color: rgb(255 255 255 / 0.86); }
   @media (max-width: 56rem) {
     .hx-head, .hx-journals { grid-template-columns: minmax(0, 1fr); }
     .hx-journals li:first-child { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; }

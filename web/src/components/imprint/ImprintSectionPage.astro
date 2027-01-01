@@ -320,10 +320,10 @@ const { fields, position, principles } = content.research;
   .at li a::after { flex: none; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; }
   .at li a:dir(rtl)::after { scale: -1 1; }
   .as { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
-  .as li { position: relative; padding-top: 4rem; }
-  .as li::before { content: ''; position: absolute; top: 1.3125rem; inset-inline: 0 -2rem; height: 1px; background: var(--imprint-primary); }
-  .as li:last-child::before { inset-inline-end: 0; }
-  .as b { position: absolute; top: 0; inset-inline-start: 0; display: grid; place-items: center; width: 2.6875rem; height: 2.6875rem; color: var(--imprint-on-primary); font: 400 1.125rem var(--font-display); background: var(--imprint-primary); border-radius: 50%; }
+  .as li { position: relative; padding-top: 4rem; text-align: center; }
+  .as li::before { content: ''; position: absolute; top: 1.3125rem; inset-inline: 50% calc(-50% - 2rem); height: 1px; background: var(--imprint-primary); }
+  .as li:last-child::before { display: none; }
+  .as b { position: absolute; top: 0; inset-inline: 0; margin-inline: auto; display: grid; place-items: center; width: 2.6875rem; height: 2.6875rem; color: var(--imprint-on-primary); font: 400 1.125rem var(--font-display); background: var(--imprint-primary); border-radius: 50%; }
   .at { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
   .at .im-text { margin-top: 1.25rem; color: rgb(255 255 255 / 0.85); }
 
@@ -358,9 +358,9 @@ const { fields, position, principles } = content.research;
     .rf li > p:last-child:nth-child(2) { grid-column: 1; }
     .rq, .rq[data-count='3'] { grid-template-columns: minmax(0, 1fr); }
     .as { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .as li { padding: 0 0 2rem; padding-inline-start: 4rem; }
-    .as li::before, .as li:last-child::before { inset-block: 0; inset-inline: 1.3125rem auto; width: 1px; height: auto; }
-    .as li:last-child::before { display: none; }
+    .as li { padding: 0 0 2rem; padding-inline-start: 4rem; text-align: start; }
+    .as b { margin-inline: 0; }
+    .as li::before { inset-block: 0; inset-inline: 1.3125rem auto; width: 1px; height: auto; }
   }
   @media (max-width: 40rem) {
     :global(.jh__art) { width: 100%; opacity: 0.28; -webkit-mask-image: none; mask-image: none; }

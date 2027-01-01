@@ -57,7 +57,8 @@ const more = getAnnouncements(locale)
 </BaseLayout>
 
 <style>
-  .ann-head { max-width: 60rem; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  /* Title, by-line and text share one column: 42rem plus the gutters the head sits in. */
+  .ann-head { max-width: calc(46rem + 2 * var(--p-gutter-desktop)); padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
   .ann-back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); text-decoration: none; }
   .ann-back::before { content: '←'; }
   .ann-back:dir(rtl)::before { transform: scaleX(-1); }
@@ -69,10 +70,10 @@ const more = getAnnouncements(locale)
   .ann-by { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; max-width: none; margin: 2rem 0 0; padding-top: 1rem; font: 500 0.9375rem/1.5 var(--font-body); border-top: 1px solid var(--text-primary); }
   .ann-by time { color: var(--text-secondary); }
   .ann-art :global(img), .ann-art :global(svg) { display: block; width: 100%; height: auto; }
-  .ann-body { width: min(100% - 2.5rem, 42rem); margin-inline: auto; padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
+  .ann-body { width: min(100% - 2.5rem, 46rem); margin-inline: auto; padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
   .ann-body :global(p) { margin: 0 0 1.375rem; font: 400 1.1875rem/1.75 var(--font-display); }
   .ann-body > :global(p:first-child) { font-size: 1.5rem; line-height: 1.55; }
-  .ann-body :global(h2) { margin: 3.5rem 0 0; padding-bottom: 1rem; font-size: clamp(1.625rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--text-primary); }
+  .ann-body :global(h2) { max-width: none !important; margin: 3.5rem 0 0; padding-bottom: 1rem; font-size: clamp(1.625rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--text-primary); }
   .ann-body :global(ul) { margin: 0 0 2.5rem; padding: 0; counter-reset: n; list-style: none; }
   .ann-body :global(li) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: 1.125rem; font: 400 1.0625rem/1.6 var(--font-display); border-bottom: 1px solid var(--border-subtle); counter-increment: n; }
   .ann-body :global(li)::before { color: var(--text-accent); content: counter(n); }

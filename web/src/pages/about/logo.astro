@@ -30,6 +30,9 @@ const swatches = [
 ];
 
 const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].map((kind, index) => ({ kind, caption: copy.donts[index] }));
+// The imprint files carry empty space after the lettering. These shifts (share of the
+// drawn width, measured from the artwork) put the visible mark in the middle of its tile.
+const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.8, 'verdant-science': 33.3, charter: 19.7, threnody: 19.3 };
 ---
 
 <BaseLayout
@@ -149,7 +152,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
         </div>
         <ul class="lb-imprints" role="list">
           {imprints.map((imprint) => (
-            <li style={`--c: var(--imprint-${imprint.slug})`}>
+            <li style={`--c: var(--imprint-${imprint.slug}); --nudge: ${logoNudge[imprint.slug] ?? 0}%`}>
               <h3>{imprint.name}</h3>
               <a class="lb-half" href={imprint.logo} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onLight}, SVG`}><img src={imprint.logo} alt="" loading="lazy" /><small>{copy.onLight}</small></a>
               <a class="lb-half lb-half--dark" href={imprint.logoLight} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onDark}, SVG`}><img src={imprint.logoLight} alt="" loading="lazy" /><small>{copy.onDark}</small></a>
@@ -200,8 +203,9 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
   .logo-page p { color: var(--text-secondary); }
   .lb-top { padding-block: clamp(4rem, 8vw, 7rem) clamp(2.5rem, 5vw, 4rem); }
 
-  .lb-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border-subtle); }
-  .lb-version { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; min-height: 30rem; padding: clamp(1.5rem, 3vw, 3rem); }
+  /* Marks share one row and captions the next, so a longer caption never lifts its mark. */
+  .lb-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(19rem, 1fr) auto; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border-subtle); }
+  .lb-version { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 3rem; padding: clamp(1.5rem, 3vw, 3rem); }
   .lb-version > img { width: min(100%, 21rem); height: auto; margin: auto; }
   .lb-version p { max-width: 22rem; margin: 0.5rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
   .lb-version--paper { background: var(--surface-secondary); }
@@ -253,7 +257,7 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
   .lb-imprints h3 { align-self: center; }
   .lb-half { position: relative; display: grid; place-items: center; min-height: 9rem; padding: 1.5rem 1.5rem 2.25rem; color: var(--text-secondary); text-decoration: none; background: #fff; }
   .lb-half--dark { color: #fff; background: var(--c); }
-  .lb-half img { width: 12rem; max-width: 100%; height: 3rem; object-fit: contain; }
+  .lb-half img { width: 12rem; max-width: 100%; height: 3rem; object-fit: contain; translate: var(--nudge) 0; }
   .lb-half small { position: absolute; inset-block-end: 0.75rem; inset-inline-start: 1rem; font: 500 0.75rem/1.4 var(--font-body); }
   .lb-half small::after { display: inline-block; margin-inline-start: 0.375rem; vertical-align: -0.125em; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-down) center / contain no-repeat; forced-color-adjust: none; }
   .lb-half:hover small { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -266,7 +270,8 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
 
   @media (max-width: 56rem) {
     .lb-versions, .lb-space, .lb-do, .lb-close { grid-template-columns: minmax(0, 1fr); }
-    .lb-version { min-height: 22rem; }
+    .lb-versions { grid-template-rows: none; }
+    .lb-version { grid-row: auto; grid-template-rows: minmax(0, 1fr) auto; min-height: 22rem; }
     .lb-inks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lb-inks li { min-height: 11rem; }
     .lb-donts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
