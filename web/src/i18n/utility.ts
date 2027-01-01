@@ -72,6 +72,8 @@ export interface NewsPageCopy {
   typeLabels: { update: string; notice: string; 'call for papers': string };
   filterLabel: string;
   filterAll: string;
+  /** The source menu's first option, and its accessible name. */
+  filterAllSources: string;
 }
 
 const searchClient = (
@@ -152,6 +154,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: 'Update', notice: 'Notice', 'call for papers': 'Call for papers' },
       filterLabel: 'Filter announcements',
       filterAll: 'All',
+      filterAllSources: 'All sources',
     },
   },
   'zh-hans': {
@@ -226,6 +229,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: '更新', notice: '通知', 'call for papers': '征稿' },
       filterLabel: '筛选公告',
       filterAll: '全部',
+      filterAllSources: '全部来源',
     },
   },
   'zh-hant': {
@@ -300,6 +304,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: '更新', notice: '通知', 'call for papers': '徵稿' },
       filterLabel: '篩選公告',
       filterAll: '全部',
+      filterAllSources: '全部來源',
     },
   },
   ja: {
@@ -374,6 +379,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: '更新', notice: 'お知らせ', 'call for papers': '論文募集' },
       filterLabel: 'お知らせを絞り込む',
       filterAll: 'すべて',
+      filterAllSources: 'すべての発信元',
     },
   },
   ko: {
@@ -448,6 +454,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: '업데이트', notice: '공지', 'call for papers': '논문 모집' },
       filterLabel: '공지 필터',
       filterAll: '전체',
+      filterAllSources: '모든 출처',
     },
   },
   de: {
@@ -522,6 +529,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: 'Aktualisierung', notice: 'Hinweis', 'call for papers': 'Call for Papers' },
       filterLabel: 'Mitteilungen filtern',
       filterAll: 'Alle',
+      filterAllSources: 'Alle Quellen',
     },
   },
   fr: {
@@ -596,6 +604,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: 'Mise à jour', notice: 'Avis', 'call for papers': 'Appel à contributions' },
       filterLabel: 'Filtrer les annonces',
       filterAll: 'Toutes',
+      filterAllSources: 'Toutes les sources',
     },
   },
   es: {
@@ -670,6 +679,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: 'Actualización', notice: 'Aviso', 'call for papers': 'Convocatoria de artículos' },
       filterLabel: 'Filtrar anuncios',
       filterAll: 'Todos',
+      filterAllSources: 'Todas las fuentes',
     },
   },
   ru: {
@@ -744,6 +754,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: 'Новость', notice: 'Сообщение', 'call for papers': 'Приглашение к публикации' },
       filterLabel: 'Фильтр объявлений',
       filterAll: 'Все',
+      filterAllSources: 'Все источники',
     },
   },
   ar: {
@@ -818,6 +829,7 @@ const copy: Record<LocaleCode, { search: SearchPageCopy; news: NewsPageCopy }> =
       typeLabels: { update: 'مستجدات', notice: 'إشعار', 'call for papers': 'دعوة لتقديم البحوث' },
       filterLabel: 'تصفية الإعلانات',
       filterAll: 'الكل',
+      filterAllSources: 'كل المصادر',
     },
   },
 };
