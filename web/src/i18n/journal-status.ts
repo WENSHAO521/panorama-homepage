@@ -1,6 +1,6 @@
 /** Locales with the complete active/preparation journal programme. */
 export function hasProgrammeStatus(locale: string): boolean {
-  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr'].includes(locale);
+  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr', 'es', 'ru'].includes(locale);
 }
 
 export function getJournalStatusCopy(locale: string) {
@@ -40,6 +40,18 @@ export function getJournalStatusCopy(locale: string) {
     beforeLink: 'Seules les revues en activité disposant d’un lien de soumission sont présentées ici. Pour connaître leur statut et leur périmètre, consultez le ',
     link: 'répertoire des revues', afterLink: '.', inPreparation: ' (en préparation)',
   };
+  if (locale === 'es') return {
+    active: 'En actividad', preparation: 'En preparación', all: 'Todos los estados', filter: 'Filtrar por estado de la revista',
+    heading: 'Estado de las revistas', total: 'Total', activeJournals: 'revistas activas',
+    beforeLink: 'Aquí solo se muestran las revistas activas que disponen de un enlace de envío. Consulte el estado y el ámbito de las revistas en el ',
+    link: 'directorio de revistas', afterLink: '.', inPreparation: ' (en preparación)',
+  };
+  if (locale === 'ru') return {
+    active: 'Выпускается', preparation: 'В подготовке', all: 'Все статусы', filter: 'Фильтровать по статусу журнала',
+    heading: 'Статус журналов', total: 'Всего', activeJournals: 'действующих журналов',
+    beforeLink: 'Здесь представлены только действующие журналы со ссылкой для подачи рукописи. Статус и тематику журналов можно уточнить в ',
+    link: 'каталоге журналов', afterLink: '.', inPreparation: ' (в подготовке)',
+  };
   return {
     active: 'Active', preparation: 'In preparation', all: 'All statuses', filter: 'Filter by journal status',
     heading: 'Journal status', total: 'Total', activeJournals: 'active journals',
@@ -55,5 +67,11 @@ export function journalStatusSummary(locale: string, active: number, preparation
   if (locale === 'ko') return `발간 중 ${active}종 · 창간 준비 중 ${preparation}종`;
   if (locale === 'de') return `${active} ${full ? (active === 1 ? 'laufende Zeitschrift' : 'laufende Zeitschriften') : 'laufend'} · ${preparation} in Vorbereitung`;
   if (locale === 'fr') return `${active} ${full ? (active === 1 ? 'revue en activité' : 'revues en activité') : 'en activité'} · ${preparation} en préparation`;
+  if (locale === 'es') return `${active} ${full ? (active === 1 ? 'revista activa' : 'revistas activas') : (active === 1 ? 'activa' : 'activas')} · ${preparation} en preparación`;
+  if (locale === 'ru') {
+    const form = new Intl.PluralRules('ru').select(active);
+    const journal = form === 'one' ? 'действующий журнал' : form === 'few' ? 'действующих журнала' : 'действующих журналов';
+    return `${active} ${journal} · ${preparation} в подготовке`;
+  }
   return `${active} ${full ? (active === 1 ? 'active journal' : 'active journals') : 'active'} · ${preparation} in preparation`;
 }

@@ -274,7 +274,7 @@ function buildLocalizedRecords(locale: LocaleCode): SearchRecord[] {
       const localizedSectionLabels: Record<string, string> = {
         about: nav.about, 'for-authors': nav.forAuthors, journals: nav.journals, research: nav.research,
       };
-      const sectionLabel = (locale === 'zh-hans' || locale === 'zh-hant' ? localizedSectionLabels[section] : imprintSectionLabels[section]) ?? section;
+      const sectionLabel = (['zh-hans', 'zh-hant', 'es', 'ru'].includes(locale) ? localizedSectionLabels[section] : imprintSectionLabels[section]) ?? section;
       return makePageRecord(
         locale,
         path,
@@ -296,7 +296,7 @@ function buildSharedRecords(): SearchRecord[] {
     const statusLabel = active ? 'Active' : 'In preparation';
     const identifiers = [journal.issn, journal.eissn].filter(Boolean).join(' / ');
     const localized: NonNullable<SearchRecord['localized']> = {};
-    for (const locale of ['zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr'] as const) {
+    for (const locale of ['zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr', 'es', 'ru'] as const) {
       const copy = getJournalStatusCopy(locale);
       const label = active ? copy.active : copy.preparation;
       const localizedImprint = imprint ? getLocalizedImprint(imprint, locale) : undefined;

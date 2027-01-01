@@ -242,6 +242,52 @@ async function main() {
     await page.close();
   }
 
+  // ES/RU journal programme parity: derive counts from assigned ISSN records.
+  {
+    const page = await browser.newPage();
+    const { readFile } = await import('node:fs/promises');
+    const catalogue = JSON.parse(await readFile(new URL('../src/data/journals.json', import.meta.url), 'utf8'))
+      .filter(journal => journal.status === 'active' || journal.status === 'forthcoming');
+    const active = journal => Boolean(journal.issn?.trim() || journal.eissn?.trim());
+    for (const [locale, preparation, thesis] of [
+      ['es', 'En preparación', 'Libros basados en tesis doctorales'],
+      ['ru', 'В подготовке', 'Книги на основе докторских диссертаций'],
+    ]) {
+      const root = BASE + '/' + locale;
+      let response = await page.goto(root + '/journals/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' directory: complete programme and no preparation submission links',
+        Boolean(response?.ok()) &&
+        await page.locator('.jd-item[data-status="active"]').count() === catalogue.filter(active).length &&
+        await page.locator('.jd-item[data-status="preparation"]').count() === catalogue.filter(journal => !active(journal)).length &&
+        await page.locator('.jd-item[data-status="preparation"] .jd-submit').count() === 0);
+      await page.locator('[data-journal-status-filter="preparation"]').click();
+      record(locale + ' directory: preparation filter', await page.locator('.jd-item:not([data-off])').count() === catalogue.filter(journal => !active(journal)).length);
+      for (const slug of new Set(catalogue.map(journal => journal.imprint))) {
+        const titles = catalogue.filter(journal => journal.imprint === slug);
+        const expected = titles.filter(journal => active(journal) && journal.submissionUrl).map(journal => journal.slug).sort();
+        response = await page.goto(root + '/imprints/' + slug + '/journals/', { waitUntil: 'domcontentloaded' });
+        const journalLinks = await page.locator('[data-imprint-submit]').evaluateAll(links => links.map(link => link.dataset.imprintSubmit).sort());
+        record(locale + ' ' + slug + ' journals: status and submission eligibility',
+          Boolean(response?.ok()) &&
+          await page.locator('[data-journal-status="preparation"]').count() === titles.filter(journal => !active(journal)).length &&
+          JSON.stringify(journalLinks) === JSON.stringify(expected));
+        response = await page.goto(root + '/imprints/' + slug + '/for-authors/', { waitUntil: 'domcontentloaded' });
+        const authorLinks = await page.locator('[data-imprint-author-submit]').evaluateAll(links => links.map(link => link.dataset.imprintAuthorSubmit).sort());
+        record(locale + ' ' + slug + ' authors: only active submission links',
+          Boolean(response?.ok()) && JSON.stringify(authorLinks) === JSON.stringify(expected));
+      }
+      response = await page.goto(root + '/books/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' books: seven formats and revised thesis category',
+        Boolean(response?.ok()) && await page.locator('.bk-stack > li').count() === 7 &&
+        (await page.locator('main').textContent()).includes(thesis));
+      response = await page.goto(root + '/search/', { waitUntil: 'domcontentloaded' });
+      await page.locator('[data-search-input]').fill(preparation);
+      await page.locator('.search-result__meta').filter({ hasText: preparation }).first().waitFor({ state: 'visible', timeout: 10000 });
+      record(locale + ' search: localised preparation status', Boolean(response?.ok()));
+    }
+    await page.close();
+  }
+
   // ---- Footer: major internal links resolve ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
