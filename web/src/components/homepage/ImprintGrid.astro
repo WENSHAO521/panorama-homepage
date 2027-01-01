@@ -88,8 +88,8 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
     .spines__shelf::-webkit-scrollbar { display: none; }
     .spine { flex: 0 0 min(66vw, 17rem); padding: 6.75rem 1.25rem 1.5rem; border-radius: 50vw 50vw 0 0; scroll-snap-align: start; display: flex; flex-direction: column; padding-bottom: 0; }
     .spine__titles { padding-bottom: 1.5rem; }
-    .spine__cover { display: block; flex: 1 1 0; min-height: 0; overflow: hidden; }
-    .spine__cover :global(img) { display: block; width: 100%; height: auto; border-radius: 1px 1px 0 0; }
+    .spine__cover { display: flex; flex-direction: column; justify-content: safe flex-end; flex: 1 1 0; min-height: 0; overflow: hidden; }
+    .spine__cover :global(img) { flex: none; width: 100%; height: auto; border-radius: 1px 1px 0 0; }
   }
 
   @media (min-width: 48rem) and (max-width: 79.99rem) {

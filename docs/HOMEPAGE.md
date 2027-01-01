@@ -1,5 +1,32 @@
 # Homepage
 
+## Current design (January 2027)
+
+The page opens on the programme itself and gives each section its own
+composition. Wording is unchanged from the previous version; every string is an
+existing key, so all ten locales are complete.
+
+| Section | Component | What it does |
+|---|---|---|
+| Opening | `Hero.astro` | Statement, search and the curved wall of every journal cover. The wall is a plain horizontal list with native scrolling; `animation-timeline: view(x)` turns and enlarges each cover with its distance from the middle. Without support, or with reduced motion, it is a flat row. Two buttons (labels from `getSearchCopy().client`) move it half a screen. |
+| Imprints | `ImprintGrid.astro` | Five spines in the imprint colours. Each lists its titles, so its height is the size of its list. Swiped sideways on phones, stacked bands on tablets. |
+| Articles | `HomeArticles.astro` | The newest article at full scale beside its journal's cover, then four more. |
+| Announcements | `HomeAnnouncements.astro` | Date and title, one line each. |
+| Books | `HomeBooks.astro` | The shelf from `data/book-shelf.ts`, shared with the Books page. |
+| Research | `ResearchInfrastructure.astro` | The Institute and the office map, the page's one dark band. |
+| Standards | `StandardsSection.astro` | Four policies, read from the Standards page copy. |
+| Partners | `HomePartners.astro` | All logos at rest, with the participation note. |
+
+Nothing on the page moves by itself. `styles/home.css` holds the three things the
+sections share: heading scale, text link, cover shadow.
+
+The CSS minifier folds `animation` + `animation-timeline` into one shorthand that
+browsers reject, so the wall uses the animation longhands.
+
+---
+
+The notes below describe earlier versions.
+
 Version 2 replaced the Round 1 "foundation prototype" placeholder at
 `/` with the real homepage (`web/src/pages/index.astro`). The token/
 layout specimens it used to link to still exist at `/specimen/*`, now

@@ -143,7 +143,7 @@ async function main() {
           const titles = programme.filter((j) => j.imprint === 'verdant-science');
           const activeTitles = titles.filter(hasIssn);
           if (canonical === '/' || canonical === '/publishing/') {
-            const selector = canonical === '/' ? '.featured__summary' : '.pb-ledger__summary';
+            const selector = canonical === '/' ? '.hero__count' : '.pb-ledger__summary';
             if ((await page.locator(selector).textContent())?.trim() !== summaryFor(activeCount, preparationCount)) throw new Error('JA/KO programme summary differs from ISSN data');
           }
           if (canonical === '/journals/') {
@@ -173,7 +173,7 @@ async function main() {
           const mainText = await page.locator('main').textContent();
           if (mainText?.includes('跨學研究究')) throw new Error('Chinese research typo remains');
           if (canonical === '/' || canonical === '/publishing/') {
-            const selector = canonical === '/' ? '.featured__summary' : '.pb-ledger__summary';
+            const selector = canonical === '/' ? '.hero__count' : '.pb-ledger__summary';
             if ((await page.locator(selector).textContent())?.trim() !== summary) throw new Error('Chinese journal summary differs from ISSN data');
           }
           if (canonical === '/journals/') {
@@ -236,12 +236,12 @@ async function main() {
           }
         }
         if (route === '/') {
-          const summary = await page.locator('.featured__summary').textContent();
+          const summary = await page.locator('.hero__count').textContent();
           const expectedSummary = `${activeCount} ${activeCount === 1 ? 'active journal' : 'active journals'} · ${preparationCount} in preparation`;
           if (summary?.trim() !== expectedSummary) throw new Error(`Incorrect homepage journal summary: ${summary}`);
-          const expected = programme.filter((j) => j.cover).map((j) => hasIssn(j)
-            ? `Active · ISSN ${j.issn?.trim() || j.eissn?.trim()}` : 'In preparation').sort();
-          const actual = (await page.locator('.marquee--covers .marquee__group:not([aria-hidden="true"]) .marquee__status').allTextContents()).map((label) => label.trim()).sort();
+          const expected = programme.map((j) => `${j.title}: ${hasIssn(j) ? j.issn?.trim() || j.eissn?.trim() : 'In preparation'}`).sort();
+          const actual = await page.locator('.spine__titles li').evaluateAll((items) => items.map((li) =>
+            `${li.querySelector('span').textContent.trim()}: ${li.dataset.journalIssn ?? li.querySelector('small')?.textContent.trim()}`).sort());
           if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Homepage journal status labels do not match the ISSN records');
         }
         if (route === '/publishing/') {
