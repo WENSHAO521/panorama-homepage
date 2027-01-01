@@ -43,6 +43,7 @@ function words(clause: string, ja: boolean): string[] {
   const seg = new Intl.Segmenter(ja ? 'ja' : 'zh', { granularity: 'word' });
   const out: string[] = [];
   let carry = '';
+  let loose = false; // the last item is a run of single characters
   for (const { segment } of seg.segment(clause)) {
     const single = [...segment].length === 1;
     const previous = out[out.length - 1] ?? '';
@@ -52,7 +53,11 @@ function words(clause: string, ja: boolean): string[] {
       || (/\d$/.test(previous) && DATE_UNIT.test(segment));
     if (suffix && !carry && out.length) { out[out.length - 1] += segment; continue; }
     if (OPENING.test(segment) || (single && (ja ? JA_PREFIX : ZH_PREFIX).has(segment))) { carry += segment; continue; }
+    // Single characters in a row are a word the dictionary lacks ("涵蓋", "彌敦道"): keep them together.
+    const han = !ja && single && /[\u3400-\u9fff]/.test(segment);
+    if (han && loose && !carry && !PUNCT.test(previous.slice(-1)) && size(previous) < 5) { out[out.length - 1] += segment; continue; }
     out.push(carry + segment);
+    loose = han && !carry;
     carry = '';
   }
   if (carry) out.push(carry);
