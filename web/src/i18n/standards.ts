@@ -282,7 +282,7 @@ const copy: Record<LocaleCode, StandardsPageCopy> = {
   },
   es: {
     title: 'Normas', metaDescription: 'Normas editoriales, éticas, de acceso abierto y de accesibilidad de Panorama Scholarly Group para una edición académica responsable.',
-    heroEyebrow: 'Normas de publicación', heroTitle: 'La confianza en la investigación empieza por unas normas claras', heroLede: 'Nuestras normas orientan el criterio editorial, la integridad de la investigación, el acceso y el preservación del registro académico en todo Panorama Scholarly Group.',
+    heroEyebrow: 'Normas de publicación', heroTitle: 'La confianza en la investigación empieza por unas normas claras', heroLede: 'Nuestras normas orientan el criterio editorial, la integridad de la investigación, el acceso y la preservación del registro académico en todo Panorama Scholarly Group.',
     readEditorial: 'Leer las normas editoriales', exploreFramework: 'Conocer el marco', asideAria: 'Resumen del marco de normas', asideLabel: 'Un marco común', asideStatement: 'Criterio independiente. Prácticas responsables. Publicaciones fiables.', asideMeta: 'Para autores, editores, revisores y lectores de revistas, libros y trabajos académicos.', navLabel: 'Normas', navOverview: 'Resumen',
     standards: [
       { index: '01', title: 'Normas editoriales', description: 'Cómo se gestionan las decisiones editoriales, la revisión por pares, la autoría, las declaraciones y las correcciones.', href: links.editorial, action: 'Leer las normas editoriales' },

@@ -214,6 +214,34 @@ async function main() {
     await page.close();
   }
 
+  // ES/RU: charter and DOI policy must match the group-level source policy.
+  {
+    const page = await browser.newPage();
+    const cases = [
+      ['es', 'artículo 6', 'No se exige automáticamente un DOI separado', 'Su inclusión no acredita'],
+      ['ru', 'статьёй 6', 'Отдельный DOI не требуется автоматически', 'Само по себе их упоминание не подтверждает'],
+    ];
+    for (const [locale, charterRef, separateDoi, coverageCaveat] of cases) {
+      const root = BASE + '/' + locale;
+      let response = await page.goto(root + '/research/', { waitUntil: 'domcontentloaded' });
+      const institute = await page.locator('main').textContent();
+      record(locale + ' research: seven charter-designated fields and parent organisation',
+        Boolean(response?.ok()) && (await page.locator('.rs-area').count()) === 7 &&
+        institute.includes(charterRef) && institute.includes('Panorama Scholarly Group Limited'));
+      response = await page.goto(root + '/standards/doi-policy/', { waitUntil: 'domcontentloaded' });
+      const doi = await page.locator('main').textContent();
+      record(locale + ' DOI policy: linked notices need no automatic separate DOI',
+        Boolean(response?.ok()) && doi.includes(separateDoi) &&
+        doi.includes('10.63802') && doi.includes('Zenodo') && doi.includes('DataCite'));
+      response = await page.goto(root + '/infrastructure/', { waitUntil: 'domcontentloaded' });
+      const infrastructure = await page.locator('main').textContent();
+      record(locale + ' infrastructure: qualifications and both registration routes',
+        Boolean(response?.ok()) && infrastructure.includes(coverageCaveat) &&
+        infrastructure.includes('Crossref') && infrastructure.includes('Zenodo') && infrastructure.includes('PKP PN'));
+    }
+    await page.close();
+  }
+
   // ---- Footer: major internal links resolve ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
