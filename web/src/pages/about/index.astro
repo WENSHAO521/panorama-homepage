@@ -110,7 +110,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
             )}
             {division.id === 'partnerships' && (
               <div class="ab-tile__pic ab-tile__pic--partners" aria-hidden="true">
-                {[atriLogo, taoistAssociationLogo, jandlLogo, cashlLogo].map((logo) => <Image src={logo} alt="" widths={[200, 400]} sizes="12rem" loading="lazy" />)}
+                {[atriLogo, taoistAssociationLogo, jandlLogo, cashlLogo].map((logo) => <Image src={logo} alt="" widths={[400, 800]} sizes="17rem" loading="lazy" />)}
               </div>
             )}
             <div class="ab-tile__text">
@@ -157,7 +157,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
           return (
             <li>
               <span class:list={['ab-rel__logo', { 'ab-rel__logo--dark': logo.inverse }]}>
-                <Image src={logo.logo} alt={relationship.alt} widths={[160, 320]} sizes="10rem" loading="lazy" />
+                <Image src={logo.logo} alt={relationship.alt} widths={[320, 640]} sizes="10rem" loading="lazy" />
               </span>
               <span class="ab-rel__name"><span>{relationship.kind}</span><strong><PhraseText text={relationship.name} locale={locale} /></strong></span>
               <p>{relationship.description}</p>
