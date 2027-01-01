@@ -24,9 +24,8 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   <article class="standards-page rp">
     <!-- Hero: the policies drawn as an orbit around the scholarly record; the outer ring turns slowly. -->
     <header class="sx-hero">
-      <div class="container-wide sx-hero__grid">
+      <div class="container-wide ax-hero">
         <div class="sx-hero__copy rd-enter">
-          <p class="rd-eyebrow">{copy.heroEyebrow}</p>
           <h1 id="standards-title"><PhraseText text={copy.heroTitle} /></h1>
           <p class="sx-hero__lede">{copy.heroLede}</p>
           <div class="rd-actions">
@@ -55,7 +54,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
           </svg>
           <figcaption>
             <span>{copy.asideLabel}</span>
-            <strong>{copy.asideStatement}</strong>
+            <strong><PhraseText text={copy.asideStatement} /></strong>
           </figcaption>
         </figure>
       </div>
@@ -109,7 +108,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
         <ol class="sx-loop" role="list">
           {copy.workflow.map((stage) => <li><h3>{stage.title}</h3><p>{stage.body}</p></li>)}
         </ol>
-        <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M875 0V30Q875 58 847 58H153Q125 58 125 30V0" /></svg>
+        <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M790 0V30Q790 58 762 58H68Q40 58 40 30V4" /></svg>
       </div>
     </section>
 
@@ -132,7 +131,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
     </section>
 
     <section class="sx-help" aria-labelledby="contact-title">
-      <div class="container-wide rd-center">
+      <div class="container-wide rd-ax">
         <h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2>
         <p>{copy.contactBody}</p>
         <div class="rd-actions"><a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a></div>
@@ -143,21 +142,21 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
 
 <style>
   .sx-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
-  .sx-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  .sx-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
-  .sx-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.8vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .sx-hero__lede { max-width: 32em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .sx-orbit { position: relative; margin: 0; }
-  .sx-orbit svg { display: block; width: 100%; max-width: 28rem; height: auto; margin-inline: auto; }
+
+
+
+
+  .sx-orbit { display: grid; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; margin: 0; }
+  @media (min-width: 48rem) { .sx-orbit { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); } }
+  .sx-orbit svg { display: block; width: 100%; max-width: 28rem; height: auto; }
   .sx-orbit__spin { transform-origin: 220px 220px; animation: sx-spin 60s linear infinite; }
   @keyframes sx-spin { to { transform: rotate(360deg); } }
   .sx-orbit__node { transform-box: fill-box; transform-origin: center; animation: sx-pop 0.6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--d)); transition: fill var(--p-duration-base); }
   @keyframes sx-pop { from { transform: scale(0); } }
   .sx-orbit__n { fill: #244344; font: 600 13px var(--font-body); }
-  .sx-orbit figcaption { display: flex; flex-direction: column; gap: 0.25rem; max-width: 24rem; margin: 1rem auto 0; text-align: center; }
+  .sx-orbit figcaption { display: flex; flex-direction: column; gap: 0.75rem; }
   .sx-orbit figcaption span { color: var(--text-accent); font: 600 0.75rem var(--font-body); }
-  .sx-orbit figcaption strong { font: italic 400 1.125rem/1.4 var(--font-display); }
-  @media (max-width: 56rem) { .sx-hero__grid { grid-template-columns: minmax(0, 1fr); } }
+  .sx-orbit figcaption strong { font: 400 clamp(1.375rem, 2vw, 1.75rem)/1.4 var(--font-display); }
   @media (prefers-reduced-motion: reduce) { .sx-orbit__spin, .sx-orbit__node { animation: none; } }
 
   .sx-commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(2.5rem, 5vw, 4rem); }
@@ -178,15 +177,15 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   .sx-file .rd-go { margin-top: auto; padding-top: 0.75rem; }
 
   .sx-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
-  .sx-loop li { position: relative; padding-inline: 1rem; text-align: center; }
-  .sx-loop h3 { position: relative; z-index: 1; width: fit-content; margin-inline: auto; padding: 0.5rem 1.375rem; background: var(--surface-primary); border: 1px solid var(--text-primary); border-radius: 999px; }
-  .sx-loop li:not(:last-child)::before { position: absolute; inset-block-start: 1.4rem; inset-inline: 50% -50%; height: 1px; background: var(--text-accent); content: ''; }
+  .sx-loop li { position: relative; padding-inline-end: 2rem; }
+  .sx-loop h3 { position: relative; z-index: 1; width: fit-content; padding: 0.5rem 1.375rem; background: var(--surface-primary); border: 1px solid var(--text-primary); border-radius: 999px; }
+  .sx-loop li:not(:last-child)::before { position: absolute; inset-block-start: 1.4rem; inset-inline: 0; height: 1px; background: var(--text-accent); content: ''; }
   .sx-loop p { margin: 1.25rem 0 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
   .sx-return { display: block; width: 100%; height: 3.75rem; margin-top: 1.5rem; overflow: visible; }
   .sx-return path { fill: none; stroke: var(--text-accent); stroke-width: 1; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
   .sx-return:dir(rtl) { transform: scaleX(-1); }
 
-  .sx-sdg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 5rem; align-items: center; }
+  .sx-sdg { display: grid; grid-template-columns: var(--ax); gap: 2.5rem var(--ax-gap); align-items: start; }
   .sx-sdg figure { margin: 0; }
   .sx-sdg img { display: block; width: 100%; height: auto; }
   .sx-sdg figcaption { margin-top: 1.25rem; color: var(--text-muted); font: 400 0.8125rem/1.55 var(--font-body); }
@@ -201,8 +200,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
     .sx-commit article:nth-child(odd) { padding-inline-start: 0; border: 0; }
     .sx-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sx-loop { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .sx-loop li { padding-inline: 0; text-align: start; }
-    .sx-loop h3 { margin-inline: 0; }
+    .sx-loop li { padding-inline: 0; }
     .sx-loop li:not(:last-child)::before { inset-block: 1rem -2rem; inset-inline: 1.375rem auto; width: 1px; height: auto; opacity: 0.4; }
     .sx-loop p { padding-inline-start: 2.75rem; }
     .sx-return { display: none; }

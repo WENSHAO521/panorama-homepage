@@ -1,6 +1,9 @@
 ---
 import { latinTitleClass } from '@/lib/text/latin';
 import PhraseText from '@/components/ui/PhraseText.astro';
+import { Image } from 'astro:assets';
+import { getJournalProgramme } from '@/lib/content/journals';
+import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import articleData from '@/data/articles.json';
 import { isRetractedArticle } from '@/lib/articleFilter.mjs';
 import { getAnnouncements } from '@/data/announcements';
@@ -18,6 +21,10 @@ const articles = [...articleData.articles]
   .filter((article) => !isRetractedArticle(article))
   .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   .slice(0, 5);
+
+// The newest article leads the list beside the cover of its journal.
+const leadJournal = getJournalProgramme().find((journal) => journal.title === articles[0]?.journal);
+const leadCover = leadJournal && getJournalCoverAsset(leadJournal.cover);
 
 const announcements = getAnnouncements(locale)
   .sort((a, b) => b.date.localeCompare(a.date))
@@ -37,19 +44,18 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
 ---
 
 <section class="home-latest" aria-label={`${t('home.selectedArticles')} · ${t('home.latestAnnouncements')}`}>
-  <div class="container-wide home-latest__grid">
-    <div class="home-latest__articles">
-      <div class="home-latest__head">
-        <div>
+  <div class="container-wide">
+    <div class="ax">
+      <div class="ax-side ax-side--stick">
           <h2 id="home-articles-title"><PhraseText text={t('home.selectedArticles')} locale={locale} /></h2>
           <p>{t('home.selectedArticlesLede')}</p>
-        </div>
         <a class="home-latest__more" href={localizePath('/journals/', locale)}>{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
       </div>
       <ol class="home-latest__list" role="list">
-        {articles.map((article) => (
-          <li>
+        {articles.map((article, index) => (
+          <li class:list={[{ 'is-lead': index === 0 && leadCover }]}>
             <a href={article.url} target="_blank" rel="noopener noreferrer">
+              {index === 0 && leadCover && <Image class="home-latest__cover" src={leadCover} alt="" widths={[176, 352]} sizes="11rem" loading="lazy" />}
               <time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               <span class="home-latest__body">
                 <span class="home-latest__journal">{article.journal}</span>
@@ -63,8 +69,11 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
       </ol>
     </div>
 
-    <aside class="home-latest__news" aria-labelledby="home-announcements-title">
+    <aside class="ax home-latest__news" aria-labelledby="home-announcements-title">
+      <div class="ax-side">
       <h2 id="home-announcements-title" class="home-latest__news-title"><PhraseText text={t('home.latestAnnouncements')} locale={locale} /></h2>
+      <a class="home-latest__more" href={localizePath('/news/', locale)}>{t('common.viewAllAnnouncements')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+      </div>
       <ol role="list">
         {announcements.map((item) => (
           <li>
@@ -80,19 +89,18 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
           </li>
         ))}
       </ol>
-      <a class="home-latest__more" href={localizePath('/news/', locale)}>{t('common.viewAllAnnouncements')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
     </aside>
   </div>
 </section>
 
 <style>
   .home-latest { background: var(--surface-primary); padding-block: clamp(3rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
-  .home-latest__grid { display: grid; gap: 3rem; }
-  .home-latest__articles, .home-latest__news { min-width: 0; }
 
-  .home-latest__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+
+
+
   .home-latest h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
-  .home-latest__head p { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
+
   .home-latest__more { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
   .home-latest__more span { display: inline-block; transition: transform var(--p-duration-base); }
   .home-latest__more:hover span { transform: translateX(3px); }
@@ -110,21 +118,29 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
   .home-latest__list a:hover .home-latest__title { color: var(--text-accent); }
   .home-latest__authors { color: var(--text-muted); font-size: 0.8125rem; }
 
-  .home-latest__news-title { padding-bottom: 0.9rem; border-bottom: var(--p-border-strong) solid var(--text-primary); font-size: clamp(1.5rem, 2.4vw, 1.875rem) !important; }
+
   .home-latest__news li { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
   .home-latest__news li a { display: flex; flex-direction: column; gap: 0.4rem; padding-block: 1.1rem; color: var(--text-primary); text-decoration: none; }
   .home-latest__news time { color: var(--text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
   .home-latest__news li span { font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.35; transition: color var(--p-duration-base); }
   .home-latest__news li a:hover span { color: var(--text-accent); }
-  .home-latest__news > .home-latest__more { display: inline-block; margin-top: 1.25rem; }
+
   .home-latest a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
 
-  @media (min-width: 1024px) {
-    .home-latest__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
-    .home-latest__articles { grid-column: 1 / span 8; }
-    .home-latest__news { grid-column: 10 / span 3; }
-  }
   @media (max-width: 639px) {
     .home-latest__list a { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+  }
+  .home-latest__news { margin-top: clamp(3.5rem, 6vw, 6rem); }
+  .home-latest__news ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; border-top: 1px solid var(--text-primary); }
+  .home-latest__news li:nth-last-child(2):nth-child(odd) { border-bottom: 0; } .home-latest__news li:last-child { border-bottom: 0; }
+  .is-lead a { grid-template-columns: 11rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0.5rem 2rem; padding-block: 1.75rem 2rem; }
+  .home-latest__cover { grid-row: 1 / span 2; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(20 25 24 / 0.14), 0 14px 28px -14px rgb(20 25 24 / 0.4); }
+  .is-lead time { align-self: end; }
+  .is-lead .home-latest__body { gap: 0.6rem; }
+  .is-lead .home-latest__title { font-size: clamp(1.375rem, 2.3vw, 2rem); font-weight: 400; line-height: 1.22; }
+  @media (max-width: 639px) {
+    .home-latest__news ol { grid-template-columns: minmax(0, 1fr); }
+    .home-latest__news li:nth-child(n):not(:last-child) { border-bottom: 1px solid var(--border-subtle); }
+    .is-lead a { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1.25rem; }
   }
 </style>

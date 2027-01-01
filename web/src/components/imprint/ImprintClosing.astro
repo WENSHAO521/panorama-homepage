@@ -11,7 +11,7 @@ const { slug, closing } = Astro.props;
 const { tx, join, href } = getImprintCopy(slug, Astro.currentLocale ?? 'en');
 ---
 <section class="im-dark im-sec closing">
-  <div class="im-wrap rd-center">
+  <div class="im-wrap rd-ax">
     {closing.kicker && <p class="im-label">{tx(closing.kicker)}</p>}
     <h2 class="im-h2"><PhraseText text={join(closing.title)} /></h2>
     {closing.body && <p class="im-text">{tx(closing.body)}</p>}

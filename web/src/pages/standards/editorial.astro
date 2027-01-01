@@ -41,11 +41,11 @@ const disclosures = body.disclosures ?? [];
   <article class="editorial-policy rp">
     <!-- Hero: a handbook opening. Title on the left; the chapter list on the right, each with an outlined number. -->
     <header class="ed-hero">
-      <div class="container-wide ed-hero__grid">
-        <div class="ed-hero__copy rd-enter">
+      <div class="container-wide ax-hero">
+        <div class="rd-enter">
           <p class="rd-eyebrow">{locale === 'en' ? 'Panorama Scholarly Group / Standards' : `Panorama Scholarly Group / ${policy.title}`}</p>
           <h1><PhraseText text={policy.title} /></h1>
-          <p class="ed-hero__lede">{policy.lede}</p>
+          <p >{policy.lede}</p>
           <p class="ed-hero__scope"><strong>{policy.scopeLabel}</strong> {policy.scopeText}</p>
         </div>
         <nav class="ed-chapters" aria-label={legalUi.onThisPage}>
@@ -62,7 +62,7 @@ const disclosures = body.disclosures ?? [];
 
 
     <section class="hb-creed" aria-label={policy.railLabel}>
-      <div class="container-wide rd-center">
+      <div class="container-wide rd-ax">
         <p class="display-prose"><PhraseText text={policy.railStatement ?? ''} /></p>
         <small><strong>{policy.railMeta}</strong> {policy.railNote}</small>
       </div>
@@ -153,20 +153,17 @@ const disclosures = body.disclosures ?? [];
 
 <style>
   .ed-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem); background: var(--surface-secondary); border-bottom: 1px solid var(--border-subtle); }
-  .ed-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .ed-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
-  .ed-hero h1 { margin: 0; font-size: clamp(2.75rem, 5.4vw, 4.5rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.025em; }
-  .ed-hero__lede { max-width: 32em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .ed-hero__scope { max-width: 34em; margin: 0; padding-top: 1rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); border-top: 1px solid var(--border-strong); }
+  .ed-hero .ed-hero__scope { max-width: 34em; margin: 0; padding-top: 1rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); border-top: 1px solid var(--border-strong); }
   .ed-hero__scope strong { display: block; margin-bottom: 0.25rem; color: var(--text-accent); font-size: 0.75rem; }
   .ed-chapters { padding: 1.75rem; background: var(--surface-primary); border: 1px solid var(--border-subtle); }
   .ed-chapters > p { margin: 0 0 0.5rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); }
-  .ed-chapters ol { margin: 0; padding: 0; list-style: none; }
+  .ed-chapters ol { columns: 2; column-gap: 2.5rem; margin: 0; padding: 0; list-style: none; }
+  .ed-chapters li { break-inside: avoid; }
+  @media (max-width: 40rem) { .ed-chapters ol { columns: 1; } }
   .ed-chapters a { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; min-height: 3rem; color: var(--text-primary); font: 400 1.0625rem/1.3 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--border-subtle); transition: padding var(--p-duration-base), color var(--p-duration-fast); }
   .ed-chapters li:last-child a { border-bottom: 0; }
   .ed-chapters a span { color: transparent; font: 300 1.875rem/1 var(--font-display); -webkit-text-stroke: 1px var(--text-accent); }
   .ed-chapters a:hover { padding-inline-start: 0.375rem; color: var(--text-accent); }
-  @media (max-width: 56rem) { .ed-hero__grid { grid-template-columns: minmax(0, 1fr); } }
 
   .hb-creed { padding-block: clamp(3rem, 6vw, 5rem); color: #F1F4F2; background: var(--surface-inverse); }
   .hb-creed p { max-width: 26em; margin: 0; font: italic 400 clamp(1.625rem, 3.2vw, 2.75rem)/1.3 var(--font-display); text-wrap: balance; }
@@ -174,7 +171,7 @@ const disclosures = body.disclosures ?? [];
   .hb-creed small { display: block; max-width: 44rem; color: rgb(241 244 242 / 0.78); font: 400 0.9375rem/1.6 var(--font-body); }
   .hb-ch { padding-block: clamp(3rem, 6vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
   .hb-ch:nth-of-type(odd) { background: var(--surface-secondary); }
-  .hb-ch__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 2rem; }
+  .hb-ch__grid { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); }
   .hb-ch__n { position: sticky; inset-block-start: 8rem; align-self: start; color: transparent; font: 300 clamp(6rem, 13vw, 12rem)/0.8 var(--font-display); font-variant-numeric: lining-nums; -webkit-text-stroke: 1.25px var(--text-accent); }
   .hb-prose { max-width: 42rem; margin-top: 1.5rem; }
   .hb-prose :global(p) { margin: 0 0 1.125rem; color: var(--text-primary); font: 400 1.125rem/1.7 var(--font-display); }
@@ -198,7 +195,7 @@ const disclosures = body.disclosures ?? [];
   .hb-disc details[open] summary::after { mask-image: var(--icon-minus); }
   .hb-disc summary:hover h3 { color: var(--interactive-default); }
   .hb-disc p { margin: 0 0 1.5rem; }
-  .hb-rel { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 2rem 5rem; }
+  .hb-rel { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); }
   .hb-rel p { max-width: 34rem; margin: 1rem 0 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
   .hb-rel__note :global(a) { color: var(--text-link); }
   .hb-rel nav { border-top: 1px solid var(--text-primary); }

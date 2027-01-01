@@ -26,30 +26,64 @@
 .rd-go--out::after { mask-image: var(--icon-out); }
 .rd-go:dir(rtl)::after { transform: scaleX(-1); }
 .rd-go:hover::after { transform: translateX(3px); }
-/* Statements and closing calls sit on the page's centre line. Flex, not margins: headings carry
-   their own max-width (18em in CJK) and would otherwise stay at the left of a centred block. */
-.rd-center { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
-.rd-center > * { margin-block: 0; }
-.rd-center > :is(.rd-actions, .im-actions) { justify-content: center; margin-top: 1rem; }
-.rd-center :is(h2, p) { text-wrap: balance !important; }
-.rd-center > p:not(.rd-eyebrow, .display-prose) { max-width: 42rem; }
+/* The page axis: a margin column for the section's title, then the text column. */
+.ax { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--ax-gap); align-items: start; }
+.ax > * { min-width: 0; }
+.ax-side { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.ax-side > * { margin: 0; }
+.ax-side > p:not(.rd-eyebrow) { max-width: 26rem; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
+/* Statements and closing calls: a label (or, without one, the title) in the margin, the rest on the axis. */
+.rd-ax { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem var(--ax-gap); align-items: start; }
+.rd-ax > * { min-width: 0; margin-block: 0; }
+.rd-ax > .rd-actions, .rd-ax > .im-actions { margin-top: 0.75rem; }
+.rd-ax > p:not(.rd-eyebrow, .display-prose) { max-width: 42rem; }
+@media (min-width: 64rem) {
+  .ax, .rd-ax { grid-template-columns: var(--ax); }
+  .ax-side--stick { position: sticky; top: 7.5rem; }
+  .rd-ax > * { grid-column: 2; }
+  .rd-ax > :is(.rd-eyebrow, .im-label) { grid-area: 1 / 1; padding-top: 0.6em; }
+  .rd-ax > :is(.rd-eyebrow, .im-label) + * { grid-row: 1; }
+  .rd-ax:not(:has(> :is(.rd-eyebrow, .im-label))) > h2 { grid-area: 1 / 1 / span 3; }
+}
 .rd-h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.75rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
 .rd-enter { animation: rd-rise 0.9s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes rd-rise { from { opacity: 0; transform: translateY(14px); } }
-@media (max-width: 40rem) { .rd-center > :is(.rd-actions, .im-actions) { align-self: stretch; } .rd-actions { flex-direction: column; } .rd-actions .rd-btn { width: 100%; } }
+@media (max-width: 40rem) { .rd-actions { flex-direction: column; } .rd-actions .rd-btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .rd-enter { animation: none; } }
 
 /* Shared page typography for rebuilt group pages: headings, leading per script, reading text. */
 .rp h2, .rp h3 { margin: 0; color: inherit; font-family: var(--font-display); font-weight: 400; letter-spacing: 0; text-wrap: balance; }
-.rp h2 { font-size: clamp(1.875rem, 3.5vw, 3rem); line-height: 1.15; }
+.rp h2 { font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.15; }
 .rp h3 { font-size: 1.375rem; line-height: 1.25; }
 .rp h2:lang(zh), .rp h2:lang(ja), .rp h2:lang(ko), .rp h3:lang(zh), .rp h3:lang(ja), .rp h3:lang(ko) { line-height: 1.35; }
 .rp h2:lang(ar), .rp h3:lang(ar) { line-height: 1.5; }
 .rp section[id] { scroll-margin-top: 8rem; }
-.rp-sec { padding-block: clamp(4rem, 8vw, 7rem); }
+.rp-sec { padding-block: clamp(3.5rem, 6.5vw, 6rem); }
 .rp-sec--tint { background: var(--surface-secondary); }
 .rp-sec--dark { color: #F1F4F2; background: var(--surface-inverse); }
-.rp-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem 5rem; align-items: end; }
-.rp-head > p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+.rp-head { display: grid; grid-template-columns: var(--ax); gap: 1.25rem var(--ax-gap); align-items: end; }
+.rp-head > p { max-width: 44rem; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
 .rp-sec--dark .rp-head > p { color: rgb(241 244 242 / 0.8); }
-@media (max-width: 56rem) { .rp-head { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 63.99rem) { .rp-head { grid-template-columns: minmax(0, 1fr); } }
+/* A section head on the axis: title in the margin, its note above the text column. */
+.ax-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem var(--ax-gap); align-items: end; margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+.ax-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
+.ax-head :is(h2, p) { margin: 0; }
+.ax-head > p { max-width: 42rem; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+/* Page openings: the title runs the full width, the introduction sits in the margin column and
+   the page's own drawing or index starts on the axis. The copy wrapper dissolves into the grid. */
+.ax-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem var(--ax-gap); }
+.ax-hero h1 { margin: 0; font-weight: var(--fw-regular); font-size: clamp(2.625rem, 5.4vw, 5rem); line-height: 1.06; }
+.ax-hero > :first-child { display: flex; flex-direction: column; gap: 1.5rem; }
+.ax-hero > :first-child > p:not(.rd-eyebrow) { max-width: 34rem; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.65 var(--font-display); }
+@media (min-width: 64rem) {
+  .ax-head, .ax-hero { grid-template-columns: var(--ax); }
+  .ax-hero { grid-template-rows: auto auto minmax(0, 1fr) auto; row-gap: 1.5rem; }
+  .ax-hero > :first-child { display: contents; }
+  .ax-hero > :first-child > .rd-eyebrow { grid-column: 1 / -1; margin-bottom: -0.5rem; }
+  .ax-hero h1 { grid-column: 1 / -1; margin-bottom: clamp(1rem, 3vw, 2.5rem); }
+  .ax-hero > :first-child > p:not(.rd-eyebrow) { grid-column: 1; grid-row: 3; }
+  .ax-hero > :first-child > p:not(.rd-eyebrow) + p { grid-row: 4; align-self: end; }
+  .ax-hero > :first-child > .rd-actions { grid-column: 1; grid-row: 4; align-self: end; }
+  .ax-hero > :nth-child(2) { grid-area: 3 / 2 / span 2; min-width: 0; }
+}
