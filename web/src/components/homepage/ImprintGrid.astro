@@ -81,7 +81,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   .imprint-rows__list a:hover { background: var(--surface-raised); }
   .imprint-rows__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
   .imprint-rows__name img { display: block; width: auto; max-width: 100%; height: 2.875rem; object-fit: contain; object-position: 0 50%; }
-  .imprint-rows__name img:dir(rtl) { object-position: 100% 50%; }
+  :global([dir='rtl']) .imprint-rows__name img { object-position: 100% 50%; }
   .imprint-rows__scope { color: var(--text-primary); font-size: 1rem; line-height: 1.5; }
   .imprint-rows__count { color: var(--text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
   .imprint-rows__covers { display: flex; justify-content: flex-end; gap: 0.5rem; }

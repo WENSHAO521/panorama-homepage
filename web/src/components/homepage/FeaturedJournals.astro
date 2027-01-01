@@ -150,6 +150,8 @@ const journals = [...programme]
   .marquee__imprint { color: var(--imprint); font-size: 0.8125rem; font-weight: 600; }
   .marquee__name { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; unicode-bidi: plaintext; }
 
+  :global([dir='rtl']) .marquee__name { text-align: right; }
+
   .marquee__status { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.35; }
 
   @media (max-width: 767px) {
