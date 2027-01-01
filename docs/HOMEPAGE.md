@@ -168,3 +168,17 @@ journals). Bands alternate paper / tint down the page.
   (`journalSlug` → `getJournalBySlug`).
 - Announcement types: routine updates are a plain label; only a call for
   papers keeps the accent tag.
+
+## January 2027 refinement
+
+Same layout, colours and type; only the handling changed.
+
+- The five spines in the hero carry their imprint's name instead of a second
+  Panorama wordmark. On phones the title and search come before the drawing.
+- Journal covers no longer scroll by themselves. They are one native scroller
+  (active titles first, imprints taking turns) with previous and next buttons
+  from 768px up.
+- Imprint rows lead with each imprint's own logo.
+- Partner and service logos stand still in `HomePartners.astro` at the foot of
+  the page, with the same disclosure text.
+- Small print starts at 13px, and arrow links underline the words only.

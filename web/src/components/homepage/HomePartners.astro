@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import { getContent } from '@/i18n/content';
+import { hasProgrammeStatus } from '@/i18n/journal-status';
+import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
+import atriLogo from '@/assets/partners/asia-technology-research-institute-logo.png';
+import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
+import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
+import taoistLogo from '@/assets/partners/taoist-association-korea-logo.png';
+
+interface Props { locale?: string }
+const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
+const t = getContent(locale);
+
+const logoPaths = [
+  '/indexes/Crossref.svg', '/indexes/Google_Scholar.png', '/indexes/OpenAlex.png', '/indexes/Dimensions.png',
+  '/indexes/CLOCKSS.png', '/indexes/LOCKSS.png', '/indexes/ISSN.png', '/indexes/ISNI.png',
+  '/indexes/DOI_Foundation.png', '/indexes/Zenodo.svg', '/indexes/OpenAIRE.svg', '/indexes/PKP.svg',
+  '/indexes/PhilPapers.svg', '/indexes/Semantic_Scholar.png', '/indexes/BASE.png',
+];
+const logos = [
+  { name: 'Asia Technology Research Institute', src: atriLogo },
+  { name: 'Shiharr Publishing', src: shiharrLogo, invert: true },
+  { name: 'J&L Academic Group', src: jandlLogo },
+  { name: 'Taoist Association of Korea', src: taoistLogo },
+  ...logoPaths.flatMap((path) => {
+    const src = getIndexLogoAsset(path);
+    const name = path.split('/').pop()!.replace(/\.\w+$/, '').replace(/_/g, ' ');
+    return src ? [{ name, src }] : [];
+  }),
+];
+---
+
+<section class="partners" aria-labelledby="partners-title">
+  <div class="container-wide ax">
+    <div class="ax-side">
+      <h2 id="partners-title">{t('home.partnersLabel')}</h2>
+      {hasProgrammeStatus(locale) && <p>{locale === 'zh-hans' ? '各出版物的参与、注册、索引及长期保存安排有所不同。标志展示并不代表相关机构的背书或覆盖集团全部出版物。' : locale === 'zh-hant' ? '各出版物的參與、註冊、索引及長期保存安排有所不同。標誌展示並不代表相關機構的背書或涵蓋集團全部出版物。' : locale === 'ja' ? '参加、登録、索引収録、長期保存の状況は出版物によって異なります。ロゴの掲載は、各機関による推奨やグループの全出版物への適用を意味するものではありません。' : locale === 'ko' ? '참여, 등록, 색인 등재 및 장기 보존 현황은 출판물마다 다릅니다. 로고 표시는 해당 기관의 보증이나 그룹의 모든 출판물에 대한 적용을 의미하지 않습니다.' : 'Participation, registration, indexing and preservation arrangements vary by publication. Logos do not imply endorsement or group-wide coverage.'}</p>}
+    </div>
+    <ul role="list">
+      {logos.map((logo) => (
+        <li class:list={[{ 'is-inverse': 'invert' in logo && logo.invert }]}><Image src={logo.src} alt={logo.name} height={112} widths={[240, 480]} sizes="10rem" loading="lazy" /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .partners { background: var(--surface-primary); padding-block: 0 clamp(3.5rem, 6vw, 5rem); }
+  h2 { font-size: 1.375rem; font-weight: var(--fw-regular); line-height: 1.35; }
+  .ax-side > p { color: var(--text-muted); font-size: 0.875rem; line-height: 1.6; }
+  ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.75rem 2.25rem; margin: 0; padding: 0; list-style: none; }
+  li { display: grid; place-items: center; height: 3rem; }
+  li :global(img) { width: auto; max-width: 100%; height: auto; max-height: 2.5rem; filter: grayscale(1); opacity: 0.8; mix-blend-mode: multiply; }
+  li.is-inverse :global(img) { filter: grayscale(1) invert(1); }
+  @media (max-width: 639px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 1.5rem; } li :global(img) { max-height: 2rem; } }
+</style>

@@ -34,15 +34,15 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   <div class="container-wide ax">
     <div class="ax-side ax-side--stick">
       <h2 id="imprint-rows-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
-      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+      <p>{t('home.imprintsLede')}</p>
+      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')}<span aria-hidden="true"><Icon name="arrow" /></span></a>
     </div>
 
     <ul class="imprint-rows__list" role="list">
       {imprints.map(({ imprint, count, active, preparation, covers }) => (
         <li>
           <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug})`}>
-            <span class="imprint-rows__bar" aria-hidden="true"></span>
-            <span class="imprint-rows__name">{imprint.name}</span>
+            <span class="imprint-rows__name"><img src={imprint.logo} alt={imprint.name} loading="lazy" /></span>
             <span class="imprint-rows__scope">{imprint.scope}</span>
             <span class:list={['imprint-rows__count', { 'imprint-rows__count--status': hasProgrammeStatus(locale) }]}>
               {hasProgrammeStatus(locale) ? journalStatusSummary(locale, active, preparation) : `${count}${countJoin}${countForm(t('common.journals'), count, locale)}`}
@@ -58,9 +58,10 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
 </section>
 
 <style>
-  .imprint-rows { background: var(--surface-primary); padding-block: clamp(3.5rem, 6vw, 5.5rem); }
+  .imprint-rows { background: var(--surface-primary); padding-block: clamp(3rem, 5vw, 4.5rem); }
   .imprint-rows h2 { font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
   .imprint-rows__link { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
+  .imprint-rows__link span { margin-inline-start: 0.4em; }
   .imprint-rows__link span { display: inline-block; transition: transform var(--p-duration-base); }
   .imprint-rows__link:hover span { transform: translateX(3px); }
   .imprint-rows__link span:dir(rtl) { transform: scaleX(-1); }
@@ -69,7 +70,7 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   .imprint-rows__list li { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
   .imprint-rows__list a {
     display: grid;
-    grid-template-columns: 6px 13rem minmax(0, 1fr) auto;
+    grid-template-columns: 13rem minmax(0, 1fr) auto;
     gap: 0.25rem 1.5rem;
     align-items: center;
     padding-block: 1.1rem;
@@ -79,31 +80,30 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
   }
   .imprint-rows__list a:hover { background: var(--surface-raised); }
   .imprint-rows__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
-  .imprint-rows__bar { height: 4rem; background: var(--imprint); border-radius: 1px; }
-  .imprint-rows__name { color: var(--imprint); font: 600 1.5rem/1.1 var(--font-body); letter-spacing: -0.01em; }
-  .imprint-rows__scope { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
-  .imprint-rows__count { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .imprint-rows__name img { display: block; width: auto; max-width: 100%; height: 2.875rem; object-fit: contain; object-position: 0 50%; }
+  .imprint-rows__name img:dir(rtl) { object-position: 100% 50%; }
+  .imprint-rows__scope { color: var(--text-primary); font-size: 1rem; line-height: 1.5; }
+  .imprint-rows__count { color: var(--text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
   .imprint-rows__covers { display: flex; justify-content: flex-end; gap: 0.5rem; }
   .imprint-rows__covers :global(img) { width: 3rem; height: auto; aspect-ratio: 400 / 566; object-fit: cover; border-radius: 1px; box-shadow: 0 1px 3px rgb(20 25 24 / 0.25); transition: transform var(--p-duration-base); }
   .imprint-rows__list a:hover .imprint-rows__covers :global(img) { transform: translateY(-3px); }
 
   @media (min-width: 768px) {
-    .imprint-rows__bar, .imprint-rows__name, .imprint-rows__covers { grid-row: 1 / 3; }
-    .imprint-rows__scope { grid-area: 1 / 3; align-self: end; }
-    .imprint-rows__count { grid-area: 2 / 3; align-self: start; }
-    .imprint-rows__covers { grid-column: 4; }
+    .imprint-rows__name, .imprint-rows__covers { grid-row: 1 / 3; }
+    .imprint-rows__scope { grid-area: 1 / 2; align-self: end; }
+    .imprint-rows__count { grid-area: 2 / 2; align-self: start; }
+    .imprint-rows__covers { grid-column: 3; }
   }
-  @media (min-width: 1280px) { .imprint-rows__covers :global(img) { width: 4.25rem; } .imprint-rows__bar { height: 6rem; } .imprint-rows__name { font-size: 1.625rem; } }
+  @media (min-width: 1280px) { .imprint-rows__covers :global(img) { width: 4.25rem; } }
 
   @media (max-width: 767px) {
-    .imprint-rows__list a { grid-template-columns: 6px minmax(0, 1fr) auto; row-gap: 0.35rem; column-gap: 1rem; }
-    .imprint-rows__bar { grid-row: 1 / 3; height: 3.5rem; }
-    .imprint-rows__name { font-size: 1.25rem; }
-    .imprint-rows__scope { grid-column: 2; }
+    .imprint-rows__list a { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.35rem; column-gap: 1rem; }
+    .imprint-rows__name img { height: 2.25rem; }
+    .imprint-rows__scope { grid-column: 1; }
     .imprint-rows__count { display: none; }
-    .imprint-rows__count--status { display: block; grid-column: 2; }
-    .imprint-rows__covers { grid-column: 3; grid-row: 1 / 3; gap: 0.25rem; }
-    .imprint-rows__covers :global(img) { width: 2.1rem; }
+    .imprint-rows__count--status { display: block; grid-column: 1; }
+    .imprint-rows__covers { grid-column: 2; grid-row: 1 / 4; gap: 0.375rem; }
+    .imprint-rows__covers :global(img) { width: 3.25rem; }
     .imprint-rows__covers :global(img:nth-child(3)) { display: none; }
   }
 </style>

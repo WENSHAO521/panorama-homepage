@@ -6,6 +6,7 @@ import ImprintGrid from '@/components/homepage/ImprintGrid.astro';
 import HomeLatest from '@/components/homepage/HomeLatest.astro';
 import ResearchInfrastructure from '@/components/homepage/ResearchInfrastructure.astro';
 import StandardsSection from '@/components/homepage/StandardsSection.astro';
+import HomePartners from '@/components/homepage/HomePartners.astro';
 import { getContent } from '@/i18n/content';
 
 const locale = Astro.currentLocale ?? 'en';
@@ -29,4 +30,6 @@ const t = getContent(locale);
   <ResearchInfrastructure locale={locale} />
 
   <StandardsSection locale={locale} />
+
+  <HomePartners locale={locale} />
 </BaseLayout>
