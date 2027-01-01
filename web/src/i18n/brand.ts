@@ -419,7 +419,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     ],
     versionsOverline: 'Versionen',
     versionsTitle: 'Drei Versionen, eine Wortmarke',
-    versionsIntro: 'Wählen Sie die Version nach dem Hintergrund, nicht nach Geschmack. Alle Dateien enthalten dieselbe Zeichnung und sind in Pfade umgewandelt; Schriften werden nicht benötigt.',
+    versionsIntro: 'Wählen Sie die freigegebene Version entsprechend dem Hintergrund. Die bereitgestellten SVG-Vektordateien und PNG-Rasterdateien benötigen keine Originalschriften.',
     versions: [
       { name: 'Standard', use: 'Für weiße und papierfarbene Hintergründe. Verwenden Sie nach Möglichkeit diese Version.' },
       { name: 'Negativ', use: 'Für dunkle Hintergründe wie Tintenschwarz, Marineblau oder dunkle Fotos.' },
@@ -430,7 +430,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     spaceTitle: 'Mit Freiraum gut lesbar',
     clearSpace: 'Halten Sie rund um die Wortmarke einen Schutzraum der Größe X ein; X entspricht der Höhe des Versal-P in PANORAMA. Text, Seitenränder und andere Logos dürfen nicht hineinragen.',
     clearSpaceCaption: 'X = Höhe des großen P',
-    minimumSize: 'Unterhalb dieser Breiten ist SCHOLARLY GROUP nicht mehr lesbar. Die Wortmarke wird deshalb nie kleiner gesetzt.',
+    minimumSize: 'Damit die Wortmarke lesbar bleibt, darf sie am Bildschirm nicht kleiner als 96 px und im Druck nicht kleiner als 25 mm dargestellt werden.',
     minimumSizeLabel: 'Mindestgröße',
     onScreen: 'Bildschirm',
     inPrint: 'Druck',
@@ -445,7 +445,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     dos: [
       'Die Dateien von dieser Seite unverändert verwenden.',
       'Auf hellem Grund die Standardversion, auf dunklem die Negativversion verwenden.',
-      'Den Namen in allen Sprachfassungen auf Englisch belassen.',
+      'Den englischen Schriftzug im freigegebenen Logo in allen Sprachfassungen unverändert lassen. Dies schränkt weder Übersetzungen gewöhnlicher Texte noch die Verwendung des offiziellen chinesischen Firmennamens ein.',
     ],
     dontLabel: 'Falsch',
     donts: [
@@ -463,7 +463,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onDark: 'Dunkle Hintergründe',
     closingOverline: 'Genehmigungen',
     closingTitle: 'Sie brauchen das Logo für etwas anderes?',
-    closingBody: 'Partner, Indexierungsdienste und Presse dürfen diese Dateien nutzen, um auf die Gruppe hinzuweisen und auf ihre Publikationen zu verlinken. Für Co-Branding, Sponsoring, Veranstaltungen oder Merchandise sprechen Sie uns bitte vorher an.',
+    closingBody: 'Partner, Indexierungsdienste und Presse dürfen diese Dateien nutzen, um auf die Gruppe hinzuweisen und auf ihre Publikationen zu verlinken. Für Co-Branding, Sponsoring, Veranstaltungen oder Merchandising ist vorab die Genehmigung der Gruppe einzuholen.',
     termsLabel: 'Nutzungsbedingungen',
     terms: [
       'Die Verwendung des Logos bedeutet weder eine Empfehlung durch die Gruppe noch eine Partnerschaft mit ihr.',
@@ -489,7 +489,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     ],
     versionsOverline: 'Versions',
     versionsTitle: 'Trois versions, un seul logotype',
-    versionsIntro: 'Choisissez la version en fonction du fond, et non de vos goûts. Tous les fichiers contiennent le même dessin, entièrement vectorisé : aucune police n’est nécessaire.',
+    versionsIntro: 'Choisissez la version approuvée en fonction du fond. Les fichiers vectoriels SVG et les images matricielles PNG fournis ne nécessitent pas les polices d’origine.',
     versions: [
       { name: 'Principale', use: 'Pour les fonds blancs ou couleur papier. À privilégier chaque fois que possible.' },
       { name: 'Négative', use: 'Pour les fonds sombres : noir d’encre, bleu marine ou photographies sombres.' },
@@ -500,7 +500,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     spaceTitle: 'De l’espace pour rester lisible',
     clearSpace: 'Ménagez autour du logotype une zone de protection égale à X, soit la hauteur du P majuscule de PANORAMA. Ni texte, ni bord de page, ni autre logo ne doit y empiéter.',
     clearSpaceCaption: 'X = hauteur du P majuscule',
-    minimumSize: 'En dessous de ces largeurs, SCHOLARLY GROUP n’est plus lisible : le logotype n’est donc jamais utilisé à une taille inférieure.',
+    minimumSize: 'Pour préserver sa lisibilité, ne reproduisez pas le logotype à une largeur inférieure à 96 px à l’écran ou à 25 mm à l’impression.',
     minimumSizeLabel: 'Taille minimale',
     onScreen: 'À l’écran',
     inPrint: 'À l’impression',
@@ -515,7 +515,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     dos: [
       'Utiliser les fichiers de cette page sans les modifier.',
       'Utiliser la version principale sur fond clair et la version négative sur fond sombre.',
-      'Conserver le nom en anglais dans toutes les versions linguistiques.',
+      'Conserver le libellé anglais du logo approuvé dans toutes les versions linguistiques. Cette règle ne limite ni la traduction du texte courant ni l’utilisation de la dénomination sociale chinoise officielle.',
     ],
     dontLabel: 'À éviter',
     donts: [
@@ -533,7 +533,7 @@ const copy: Record<LocaleCode, LogoGuidelinesCopy> = {
     onDark: 'Fonds sombres',
     closingOverline: 'Autorisations',
     closingTitle: 'Besoin du logo pour un autre usage ?',
-    closingBody: 'Les partenaires, les services d’indexation et la presse peuvent utiliser ces fichiers pour désigner le groupe et renvoyer à ses publications. Pour une opération de comarquage, un parrainage, un événement ou des produits dérivés, contactez-nous au préalable.',
+    closingBody: 'Les partenaires, les services d’indexation et la presse peuvent utiliser ces fichiers pour désigner le groupe et renvoyer à ses publications. Pour une utilisation conjointe des marques, un parrainage, un événement ou des produits dérivés, demandez au préalable l’autorisation du groupe.',
     termsLabel: 'Conditions d’utilisation',
     terms: [
       'L’utilisation du logo ne signifie pas que le groupe apporte sa caution ou qu’il existe un partenariat avec lui.',

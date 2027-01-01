@@ -98,7 +98,7 @@ const JA_KO_ROUTES = ['ja', 'ko'].flatMap((locale) =>
 ROUTES.push(...JA_KO_ROUTES);
 const DE_FR_IMPRINTS = ['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'];
 const DE_FR_ROUTES = ['de', 'fr'].flatMap((locale) =>
-  ['/', '/journals/', '/publishing/', '/imprints/', '/search/', ...DE_FR_IMPRINTS.flatMap((imprint) => [`/imprints/${imprint}/journals/`, `/imprints/${imprint}/for-authors/`])]
+  ['/', '/journals/', '/publishing/', '/imprints/', '/search/', '/books/', '/infrastructure/', '/privacy/', '/terms/', '/accessibility/', '/about/logo/', '/news/', '/news/dora-signatory-2026/', '/news/website-ui-update/', ...DE_FR_IMPRINTS.flatMap((imprint) => [`/imprints/${imprint}/journals/`, `/imprints/${imprint}/for-authors/`])]
     .map((route) => `/${locale}${route}`));
 ROUTES.push(...DE_FR_ROUTES);
 const DEFAULT_WIDTHS = [390, 768, 1440];
@@ -181,6 +181,18 @@ async function main() {
               const actual = await page.locator('[data-imprint-author-submit]').evaluateAll((links) => links.map((link) => link.dataset.imprintAuthorSubmit).sort());
               if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('DE/FR author links differ from active journal data');
             }
+          }
+          if (['/privacy/', '/terms/', '/accessibility/', '/about/logo/', '/books/', '/infrastructure/'].includes(canonical)) {
+            const content = await page.locator('main').innerText();
+            const expected = {
+              '/privacy/': german ? ['Anfrageprotokollen', 'gesonderten Suchdienst'] : ['journaux de requêtes', 'service de recherche distinct'],
+              '/terms/': german ? ['Plattformen der Gruppe', 'Websites Dritter'] : ['plateformes du groupe', 'sites tiers'],
+              '/accessibility/': german ? ['Stufe AA ist unser Gestaltungsziel', 'keine unabhängige Zertifizierung'] : ['objectif de conception', 'certification indépendante'],
+              '/about/logo/': german ? ['SVG-Vektordateien', 'PNG-Rasterdateien', '96 px', '25 mm'] : ['fichiers vectoriels SVG', 'images matricielles PNG', '96 px', '25 mm'],
+              '/books/': german ? ['Tagungsbände', 'Dissertationen', 'endgültige Freigabe'] : ['Actes de colloques', 'thèses de doctorat', 'approbation finale'],
+              '/infrastructure/': german ? ['10.63802', 'DataCite', 'Repositoriumseintrag'] : ['10.63802', 'DataCite', 'notice de dépôt'],
+            }[canonical];
+            if (expected.some((phrase) => !content.includes(phrase))) throw new Error(`DE/FR translated policy or auxiliary copy missing: ${route}`);
           }
           if (canonical === '/search/') {
             const label = german ? 'In Vorbereitung' : 'En préparation';
