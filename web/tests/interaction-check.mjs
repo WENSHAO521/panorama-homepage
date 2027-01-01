@@ -75,6 +75,28 @@ async function main() {
     await page.close();
   }
 
+  // ---- JA/KO imprint copy: separate active journals from titles in preparation ----
+  {
+    const page = await browser.newPage();
+    const locales = [
+      ['ja', '刊行中の学術誌と創刊準備中の学術誌', '刊行中の各学術誌', '刊行中の学術誌を選び'],
+      ['ko', '발간 중인 학술지와 창간 준비 중인 학술지', '발간 중인 각 학술지', '발간 중인 학술지를 선택하고'],
+    ];
+    for (const [locale, programme, guidance, choose] of locales) {
+      for (const imprint of ['ridgeline', 'health-nexus', 'charter', 'threnody']) {
+        const route = '/' + locale + '/imprints/' + imprint;
+        let response = await page.goto(BASE + route + '/journals/', { waitUntil: 'domcontentloaded' });
+        record(route + ' journal programme distinguishes active and preparation',
+          Boolean(response?.ok()) && (await page.locator('main').innerText()).includes(programme));
+        response = await page.goto(BASE + route + '/for-authors/', { waitUntil: 'domcontentloaded' });
+        const body = await page.locator('main').innerText();
+        record(route + ' author guidance directs submissions to active journals',
+          Boolean(response?.ok()) && body.includes(guidance) && body.includes(choose));
+      }
+    }
+    await page.close();
+  }
+
   // ---- Mobile: nav open, nested accordion, close ----
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
