@@ -165,7 +165,7 @@ const routes = copy.routes.map((route, index) => ({
 </BaseLayout>
 
 <style>
-  .pb-hero { padding-block: clamp(3rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
+  .pb-hero { padding-block: var(--hero-top) var(--sec-half); }
   .pb-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .pb-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
   .pb-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
@@ -177,7 +177,7 @@ const routes = copy.routes.map((route, index) => ({
   .pb-circles text { fill: var(--text-secondary); font: 500 0.9375rem var(--font-body); }
   .pb-circles figcaption { margin-top: 0.5rem; text-align: center; font: var(--italic, italic) 400 1.25rem/1.4 var(--font-display); }
 
-  .pb-routes { padding-block: clamp(4rem, 8vw, 6.5rem); border-top: 1px solid var(--border-subtle); }
+  .pb-routes { padding-block: var(--sec-half) var(--sec); border-top: 1px solid var(--border-subtle); }
   .pb-routes__head { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2.5rem; }
   .pb-routes__head h2 { max-width: 16em; }
   .pb-routes__rows { border-top: 1px solid var(--text-primary); }
@@ -199,7 +199,7 @@ const routes = copy.routes.map((route, index) => ({
   .pb-seal { display: block; width: 7.5rem; height: 7.5rem; margin: 1rem auto 0; transition: transform 0.5s; }
   .pb-route:hover .pb-seal { transform: rotate(-12deg); }
 
-  .pb-ledger { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); }
+  .pb-ledger { padding-block: var(--sec); background: var(--surface-secondary); }
   .pb-ledger__head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; margin-bottom: 2.25rem; }
   .pb-ledger__head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .pb-ledger__head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
@@ -223,7 +223,7 @@ const routes = copy.routes.map((route, index) => ({
   .pb-ledger__foot p { max-width: 36em; margin: 0; font: var(--italic, italic) 400 1.125rem/1.5 var(--font-display); }
   .pb-ledger__foot strong { font-style: normal; font-weight: 600; }
 
-  .pb-next { padding-block: clamp(4.5rem, 8vw, 7rem); color: #F1F4F2; text-align: center; background: var(--surface-inverse); }
+  .pb-next { padding-block: var(--sec); color: #F1F4F2; text-align: center; background: var(--surface-inverse); }
   .pb-next__inner { display: flex; flex-direction: column; align-items: center; gap: 1.125rem; }
   .pb-next .rd-eyebrow { color: var(--text-accent-inverse); }
   .pb-next h2 { max-width: 14em; margin: 0; color: #fff; font-size: clamp(2.25rem, 4.4vw, 3.25rem); font-weight: var(--fw-regular); line-height: 1.08; letter-spacing: -0.02em; }

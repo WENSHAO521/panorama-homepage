@@ -122,7 +122,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
 </BaseLayout>
 
 <style>
-  .im-hero { padding-block: clamp(3rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
+  .im-hero { padding-block: var(--hero-top) var(--hero-bottom); }
   .im-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
   .im-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; }
   .im-hero h1 { display: flex; flex-direction: column; margin: 0; font-size: clamp(2.75rem, 5.6vw, 4.75rem); font-weight: var(--fw-regular); line-height: 1; letter-spacing: -0.03em; }
@@ -170,7 +170,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
   .im-band__title { font: 400 0.875rem/1.35 var(--font-body); overflow-wrap: anywhere; }
   .im-band__covers a:hover .im-band__title { color: var(--text-primary); }
 
-  .im-system { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); border-top: 1px solid var(--text-primary); }
+  .im-system { padding-block: var(--sec); background: var(--surface-secondary); border-top: 1px solid var(--text-primary); }
   .im-system__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
   .im-system__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .im-system__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }

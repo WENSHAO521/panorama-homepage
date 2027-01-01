@@ -123,7 +123,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
 </BaseLayout>
 
 <style>
-  .gv-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .gv-hero { padding-block: var(--hero-top) var(--hero-bottom); border-bottom: 1px solid var(--border-subtle); }
   .gv-hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .gv-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
   .gv-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
@@ -147,13 +147,13 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-brief dt { color: var(--text-accent); font: 600 0.75rem var(--font-body); }
   .gv-brief dd { margin: 0.4rem 0 0; font: 400 1.5rem/1.3 var(--font-display); }
 
-  .gv-intro, .gv-rings { padding-block: clamp(4rem, 8vw, 7rem); }
+  .gv-intro, .gv-rings { padding-block: var(--sec); }
   .gv-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
   .gv-split__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .gv-intro__text { display: flex; flex-direction: column; gap: 1.125rem; padding-top: 1.75rem; }
   .gv-intro__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
 
-  .gv-quad-wrap { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .gv-quad-wrap { padding-block: var(--sec); background: var(--surface-secondary); }
   .gv-head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; margin-bottom: 3rem; }
   .gv-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .gv-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
@@ -181,7 +181,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-rings li strong { font: 400 1.375rem/1.3 var(--font-display); }
   .gv-rings li span { color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
 
-  .gv-close { padding-block: clamp(4rem, 7vw, 6rem); color: #E5ECEA; background: var(--surface-inverse); }
+  .gv-close { padding-block: var(--sec); color: #E5ECEA; background: var(--surface-inverse); }
   .gv-close .rd-eyebrow { color: var(--text-accent-inverse); }
   .gv-close h2 { color: #fff; }
   .gv-close p:not(.rd-eyebrow) { color: #C9D5D2; font: 400 1.0625rem/1.6 var(--font-body); }

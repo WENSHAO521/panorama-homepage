@@ -216,6 +216,15 @@
   --logo-inverse:     #F6F1E8;
   --logo-inverse-sub: rgba(246, 241, 232, 0.7);
 
+  /* ───────────────────────── SEMANTIC: SECTION SPACE ─────────────────
+     One vertical rhythm for every page. --sec sits above and below a section
+     that changes background. Two neighbours on the same background share one
+     gap, so each side takes --sec-half. Page openings use the hero pair. */
+  --sec:         clamp(4rem, 7.25vw, 6.5rem);
+  --sec-half:    clamp(2.75rem, 4.75vw, 4.25rem);
+  --hero-top:    clamp(3rem, 6vw, 4.5rem);
+  --hero-bottom: clamp(3.5rem, 7vw, 5.5rem);
+
   /* ───────────────────────── SEMANTIC: SHADOW ────────────────────────── */
   --shadow-raised:  var(--p-shadow-sm); /* sticky header after scroll, open dropdown panels */
   --shadow-overlay: var(--p-shadow-md); /* mobile nav dialog only */

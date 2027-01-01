@@ -138,7 +138,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
 </script>
 
 <style>
-  .ct-hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(4rem, 7vw, 6rem); }
+  .ct-hero { padding-block: var(--hero-top) var(--hero-bottom); }
   .ct-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: stretch; }
   .ct-hero__copy { display: flex; flex-direction: column; justify-content: center; gap: 1.375rem; }
   .ct-hero h1 { max-width: 9em; margin: 0; font-size: clamp(2.75rem, 5.2vw, 4.5rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.024em; }
@@ -157,7 +157,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-copied, .is-copied .ct-copy { display: none; }
   .is-copied .ct-copied { display: block; }
 
-  .ct-routes { padding-bottom: clamp(4.5rem, 8vw, 7.5rem); }
+  .ct-routes { padding-bottom: var(--sec); }
   .ct-head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
   .ct-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .ct-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
@@ -170,7 +170,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-route p { flex: 1; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); }
   .ct-route:hover .rd-go::after { transform: translateX(3px); }
 
-  .ct-write { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
+  .ct-write { padding-block: var(--sec); background: var(--surface-secondary); }
   .ct-write__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .ct-write__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .ct-write__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
@@ -181,7 +181,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-office__city { margin: 0; font: 400 2.5rem/1 var(--font-display); letter-spacing: -0.02em; }
   .ct-office address { color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); font-style: normal; }
 
-  .ct-close { padding-block: clamp(4rem, 8vw, 7rem); }
+  .ct-close { padding-block: var(--sec); }
   .ct-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
   .ct-close__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .ct-close__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }

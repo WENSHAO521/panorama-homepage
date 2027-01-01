@@ -200,7 +200,7 @@ const linkProps = (post: Announcement) => ({
 
 <style>
   /* Opening: the same centred arrangement as the Books page. */
-  .np-mast { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2.25rem, 4vw, 3.5rem); text-align: center; }
+  .np-mast { padding-block: var(--hero-top) clamp(2.25rem, 4vw, 3.5rem); text-align: center; }
   .np-mast h1 { margin: 0; font: 400 clamp(2.625rem, 5.4vw, 4.25rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
   .np-mast h1:lang(zh), .np-mast h1:lang(ja), .np-mast h1:lang(ko) { line-height: 1.3; letter-spacing: 0; }
   .np-mast h1:lang(ar) { line-height: 1.45; letter-spacing: 0; }
@@ -209,7 +209,7 @@ const linkProps = (post: Announcement) => ({
   .np-mast__facts a { color: var(--text-accent); text-underline-offset: 0.25em; }
 
   /* The newest notice. */
-  .np-front { padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .np-front { padding-bottom: var(--hero-bottom); }
   .np-lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; color: #F1F4F2; background: var(--surface-inverse); border-radius: 4px; }
   .np-lead:not(:has(.np-lead__cover)) { grid-template-columns: minmax(0, 1fr); }
   .np-lead__cover { display: grid; place-items: center; padding: clamp(2rem, 4vw, 3.5rem); }

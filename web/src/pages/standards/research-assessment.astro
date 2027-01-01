@@ -115,7 +115,7 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
 </BaseLayout>
 
 <style>
-  .ra-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem); border-bottom: 1px solid var(--border-subtle); }
+  .ra-hero { padding-block: var(--hero-top) var(--hero-bottom); border-bottom: 1px solid var(--border-subtle); }
   .ra-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .ra-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
   .ra-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.8vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
@@ -128,13 +128,13 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
   @media (max-width: 56rem) { .ra-hero__grid { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .ra-art__strike { animation: none; stroke-dashoffset: 0; } }
 
-  .ra-creed { padding-block: clamp(3.5rem, 7vw, 6rem); color: #FFF7F2; background: #A33C24; }
+  .ra-creed { padding-block: var(--hero-bottom); color: #FFF7F2; background: #A33C24; }
   .ra-creed p { max-width: 20em; margin: 0; font: var(--italic, italic) 400 clamp(2rem, 5vw, 4rem)/1.18 var(--font-display); text-wrap: balance; }
   .ra-creed p:lang(zh), .ra-creed p:lang(ja), .ra-creed p:lang(ko), .ra-creed p:lang(ar) { font-style: normal; line-height: 1.45; }
   .ra-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 5rem; align-items: center; }
   .ra-prose p { margin: 0 0 1.125rem; font: 400 1.125rem/1.7 var(--font-display); }
   .ra-prose h2 { margin-bottom: 1.5rem; }
-  .ra-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: clamp(3rem, 6vw, 5rem); }
+  .ra-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
   .ra-cards svg { width: 5rem; height: 5rem; margin-bottom: 1.75rem; fill: none; stroke: #E58A6F; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .ra-cards h3 { font-size: 1.625rem; }
   .ra-cards p { margin: 0.75rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.65 var(--font-body); }
@@ -147,11 +147,11 @@ const relatedLinks = copy.relatedLinks.map((link, index) => ({
   .ra-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 5rem; }
   .ra-pair h2 { font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
   .ra-pair > div { scroll-margin-top: 8rem; }
-  .ra-dora { display: grid; grid-template-columns: 13rem minmax(0, 1fr) auto; gap: 2rem 3.5rem; align-items: center; padding-bottom: clamp(3rem, 6vw, 5rem); border-bottom: 1px solid var(--border-strong); }
+  .ra-dora { display: grid; grid-template-columns: 13rem minmax(0, 1fr) auto; gap: 2rem 3.5rem; align-items: center; padding-bottom: var(--sec-half); border-bottom: 1px solid var(--border-strong); }
   .ra-dora img { display: block; width: 13rem; height: auto; }
   .ra-dora p { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
   .ra-dora nav { display: flex; flex-direction: column; gap: 0.875rem; }
-  .ra-relhead { margin-top: clamp(3rem, 6vw, 5rem); }
+  .ra-relhead { margin-top: var(--sec-half); }
   .ra-rel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 2.5rem; }
   .ra-rel a { display: flex; flex-direction: column; gap: 0.625rem; padding-block: 1.25rem; color: inherit; text-decoration: none; border-top: 1px solid var(--text-primary); }
   .ra-rel strong { font: 400 1.375rem/1.3 var(--font-display); }
