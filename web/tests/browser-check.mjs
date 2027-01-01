@@ -96,6 +96,11 @@ const JA_KO_ROUTES = ['ja', 'ko'].flatMap((locale) =>
   ['/', '/journals/', '/publishing/', '/imprints/', '/imprints/verdant-science/journals/', '/imprints/verdant-science/research/', '/imprints/verdant-science/for-authors/']
     .map((route) => `/${locale}${route}`));
 ROUTES.push(...JA_KO_ROUTES);
+const DE_FR_IMPRINTS = ['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'];
+const DE_FR_ROUTES = ['de', 'fr'].flatMap((locale) =>
+  ['/', '/journals/', '/publishing/', '/imprints/', '/search/', ...DE_FR_IMPRINTS.flatMap((imprint) => [`/imprints/${imprint}/journals/`, `/imprints/${imprint}/for-authors/`])]
+    .map((route) => `/${locale}${route}`));
+ROUTES.push(...DE_FR_ROUTES);
 const DEFAULT_WIDTHS = [390, 768, 1440];
 const HOMEPAGE_WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1728, 1920];
 
@@ -110,7 +115,8 @@ async function main() {
   for (const route of ROUTES) {
     const chinese = route.match(/^\/(zh-hans|zh-hant)(\/.*)$/);
     const jaKo = route.match(/^\/(ja|ko)(\/.*)$/);
-    const widths = jaKo ? [390, 1440] : chinese ? (/^\/imprints\/[^/]+\/(journals|research|for-authors|about)\/$/.test(chinese[2]) ? [390] : [390, 1440]) : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
+    const deFr = route.match(/^\/(de|fr)(\/.*)$/);
+    const widths = deFr ? [390] : jaKo ? [390, 1440] : chinese ? (/^\/imprints\/[^/]+\/(journals|research|for-authors|about)\/$/.test(chinese[2]) ? [390] : [390, 1440]) : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       // Fail a missing locator promptly rather than waiting for the CI job timeout.
@@ -133,6 +139,54 @@ async function main() {
           if (await footerLocator.count() !== 1) throw new Error(`Expected one group or imprint footer: ${route}`);
           const footer = await footerLocator.textContent({ timeout: 5000 });
           if (!footer?.includes(chinese ? '全景學術集團有限公司' : 'Panorama Scholarly Group Limited')) throw new Error(`Incorrect legal name in footer: ${route}`);
+        }
+        if (deFr) {
+          const [, locale, canonical] = deFr;
+          const german = locale === 'de';
+          const summaryFor = (active, preparation, full = false) => german
+            ? `${active} ${full ? (active === 1 ? 'laufende Zeitschrift' : 'laufende Zeitschriften') : 'laufend'} · ${preparation} in Vorbereitung`
+            : `${active} ${full ? (active === 1 ? 'revue en activité' : 'revues en activité') : 'en activité'} · ${preparation} en préparation`;
+          if (canonical === '/' || canonical === '/publishing/') {
+            const selector = canonical === '/' ? '.featured__summary' : '.pb-ledger__summary';
+            if ((await page.locator(selector).textContent())?.trim() !== summaryFor(activeCount, preparationCount, true)) throw new Error('DE/FR programme summary differs from ISSN data');
+          }
+          if (canonical === '/journals/') {
+            if ((await page.locator('.jd-summary').textContent())?.trim() !== summaryFor(activeCount, preparationCount) ||
+                await page.locator('.jd-item[data-status="active"]').count() !== activeCount ||
+                await page.locator('.jd-item[data-status="preparation"]').count() !== preparationCount ||
+                await page.locator('.jd-item[data-status="preparation"] .jd-submit').count() !== 0) throw new Error('DE/FR journal status differs from ISSN data');
+            await page.locator('[data-journal-status-filter="preparation"]').click();
+            if (await page.locator('.jd-item:not([data-off])').count() !== preparationCount) throw new Error('DE/FR preparation filter failed');
+          }
+          if (canonical === '/imprints/') {
+            for (const slug of DE_FR_IMPRINTS) {
+              const titles = programme.filter((journal) => journal.imprint === slug);
+              const active = titles.filter(hasIssn).length;
+              if ((await page.locator(`[data-imprint-summary="${slug}"]`).textContent())?.trim() !== summaryFor(active, titles.length - active)) throw new Error('DE/FR imprint overview summary differs from ISSN data');
+            }
+          }
+          const imprintRoute = canonical.match(/^\/imprints\/([^/]+)\/(journals|for-authors)\/$/);
+          if (imprintRoute) {
+            const [, slug, section] = imprintRoute;
+            const titles = programme.filter((journal) => journal.imprint === slug);
+            const active = titles.filter(hasIssn);
+            const expected = active.filter((journal) => journal.submissionUrl).map((journal) => journal.slug).sort();
+            if (section === 'journals') {
+              if ((await page.locator(`[data-imprint-summary="${slug}"]`).textContent())?.trim() !== summaryFor(active.length, titles.length - active.length) ||
+                  await page.locator('[data-journal-status="active"]').count() !== active.length ||
+                  await page.locator('[data-journal-status="preparation"]').count() !== titles.length - active.length) throw new Error('DE/FR imprint journal status differs from ISSN data');
+              const actual = await page.locator('[data-imprint-submit]').evaluateAll((links) => links.map((link) => link.dataset.imprintSubmit).sort());
+              if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('DE/FR imprint journal submission links differ from ISSN data');
+            } else {
+              const actual = await page.locator('[data-imprint-author-submit]').evaluateAll((links) => links.map((link) => link.dataset.imprintAuthorSubmit).sort());
+              if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('DE/FR author links differ from active journal data');
+            }
+          }
+          if (canonical === '/search/') {
+            const label = german ? 'In Vorbereitung' : 'En préparation';
+            await page.locator('[data-search-input]').fill(label);
+            await page.locator('.search-result__meta').filter({ hasText: label }).first().waitFor({ state: 'visible', timeout: 10000 });
+          }
         }
         if (jaKo) {
           const [, locale, canonical] = jaKo;

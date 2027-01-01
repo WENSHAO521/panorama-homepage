@@ -1,6 +1,6 @@
 /** Locales with the complete active/preparation journal programme. */
 export function hasProgrammeStatus(locale: string): boolean {
-  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale);
+  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr'].includes(locale);
 }
 
 export function getJournalStatusCopy(locale: string) {
@@ -28,6 +28,18 @@ export function getJournalStatusCopy(locale: string) {
     beforeLink: '여기에는 투고 링크가 있는 발간 중인 학술지만 표시됩니다. 발간 상태 및 연구 범위는 ',
     link: '학술지 목록', afterLink: '을 확인하시기 바랍니다.', inPreparation: ' (창간 준비 중)',
   };
+  if (locale === 'de') return {
+    active: 'Laufend', preparation: 'In Vorbereitung', all: 'Alle Status', filter: 'Nach Zeitschriftenstatus filtern',
+    heading: 'Zeitschriftenstatus', total: 'Gesamt', activeJournals: 'laufende Zeitschriften',
+    beforeLink: 'Hier sind nur laufende Zeitschriften mit einem Einreichungslink aufgeführt. Status und Fachprofil der Zeitschriften finden Sie im ',
+    link: 'Zeitschriftenverzeichnis', afterLink: '.', inPreparation: ' (in Vorbereitung)',
+  };
+  if (locale === 'fr') return {
+    active: 'En activité', preparation: 'En préparation', all: 'Tous les statuts', filter: 'Filtrer par statut de revue',
+    heading: 'Statut des revues', total: 'Total', activeJournals: 'revues en activité',
+    beforeLink: 'Seules les revues en activité disposant d’un lien de soumission sont présentées ici. Pour connaître leur statut et leur périmètre, consultez le ',
+    link: 'répertoire des revues', afterLink: '.', inPreparation: ' (en préparation)',
+  };
   return {
     active: 'Active', preparation: 'In preparation', all: 'All statuses', filter: 'Filter by journal status',
     heading: 'Journal status', total: 'Total', activeJournals: 'active journals',
@@ -41,5 +53,7 @@ export function journalStatusSummary(locale: string, active: number, preparation
   if (locale === 'zh-hant') return `${active} 種營運中 · ${preparation} 種籌備中`;
   if (locale === 'ja') return `刊行中 ${active}誌 · 創刊準備中 ${preparation}誌`;
   if (locale === 'ko') return `발간 중 ${active}종 · 창간 준비 중 ${preparation}종`;
+  if (locale === 'de') return `${active} ${full ? (active === 1 ? 'laufende Zeitschrift' : 'laufende Zeitschriften') : 'laufend'} · ${preparation} in Vorbereitung`;
+  if (locale === 'fr') return `${active} ${full ? (active === 1 ? 'revue en activité' : 'revues en activité') : 'en activité'} · ${preparation} en préparation`;
   return `${active} ${full ? (active === 1 ? 'active journal' : 'active journals') : 'active'} · ${preparation} in preparation`;
 }
