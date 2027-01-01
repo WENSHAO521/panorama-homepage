@@ -8,12 +8,19 @@ const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr
 // Often flex or grid boxes, where a bare <wbr> could cut the text into several items.
 const BOX = /^(?:a|button|summary|label|li)$/;
 
+// Text put together from an English pattern: no space between two Chinese characters, and a Chinese full stop.
+const HAN = '\\u3400-\\u9fff';
+const SPACE = new RegExp(`(?<=[${HAN}]) +(?=[${HAN}])`, 'g');
+const STOP = new RegExp(`(?<=[${HAN}])\\. +(?=[${HAN}])`, 'g');
+const tidy = (value: string) => value.replace(STOP, '。').replace(SPACE, '');
+
 /** Adds <wbr> between the words of Chinese text; typography.css forbids every other break. */
 export function wrapChineseWords(html: string): string {
   const start = html.search(/<body\b/);
   if (start < 0) return html;
   const open: string[] = [];
-  const text = (value: string) => {
+  const text = (raw: string) => {
+    const value = tidy(raw);
     if (!CHINESE.test(value)) return value;
     // Entities such as &amp; are left alone.
     const broken = value.split(/(&[#\w]+;)/).map((part, i) => (i % 2 ? part : breakable(part))).join('');

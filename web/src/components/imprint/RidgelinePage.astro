@@ -60,7 +60,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
 
     <section class="rg-quote">
       <ImprintArt slug="ridgeline" seed={5} class="rg-quote__art" />
-      <div class="im-wrap"><p class="im-h1 display-prose">{tx('quote')}</p></div>
+      <div class="im-wrap"><p class="im-h1 display-prose"><PhraseText text={tx('quote')} /></p></div>
     </section>
 
     <section class="im-sec">
@@ -101,9 +101,11 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
   .rg-top__copy .im-lede { max-width: 32rem; margin-block: 1.5rem 2rem; }
   .rg-top__copy .im-btn--line { background: rgb(251 249 244 / 0.7); }
   .rg-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
-  .rg-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+  .rg-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
   .rg-journals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .rg-panel { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 1.5rem; background: var(--imprint-tint-strong); transition: background 0.3s; }
+  .rg-journals li { display: flex; flex-direction: column; align-items: flex-start; }
+  .rg-journals li > a:last-child { margin-top: auto; }
+  .rg-panel { align-self: stretch; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 1.5rem; background: var(--imprint-tint-strong); transition: background 0.3s; }
   .rg-panel .im-cover { width: 52%; }
   .rg-panel:hover { background: var(--imprint-accent-light); }
   .rg-panel:hover .im-cover { transform: translateY(-6px); }
@@ -114,7 +116,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
   .rg-quote .im-h1 { max-width: 12em; font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
   .rg-areas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
   .rg-areas li { padding-top: 1rem; border-top: 2px solid var(--imprint-primary); }
-  .rg-close { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: end; }
+  .rg-close { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: center; }
   .rg-close .im-text { max-width: 36rem; margin-top: 1rem; color: rgb(255 255 255 / 0.85); }
   @media (max-width: 64rem) { .rg-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 48rem) {

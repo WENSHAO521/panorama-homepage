@@ -20,7 +20,14 @@ const PUNCT = /[，、；：。！？,;:!?]/;
 const CLOSING = /^[，、；：。！？,;:!?.）)」』】》〉”’…]+$/;
 const OPENING = /^[（(「『【《〈“‘]+$/;
 // Chinese: function words that belong to the NEXT word / the PREVIOUS word.
-const ZH_PREFIX = new Set([...'更很最不没沒在为為向从從与與和及对對把被將将使让讓给給于於以各']);
+const ZH_PREFIX = new Set([...'更很最不没沒在为為向从從与與和及对對把被將将使让讓给給于於以各並并且亦應应請请由經经該该本可視视仍須须']);
+// Words the browser's dictionary cuts in two ("負|責任", "元|資料").
+const ZH_WORDS = [
+  '負責任', '负责任', '元資料', '元数据', '可持續', '可持续', '跨學科', '跨学科', '跨領域', '跨领域', '單一', '单一',
+  '舉報', '举报', '審稿人', '审稿人', '典藏庫', '典藏库', '第三方', '出版方', '合作方', '資助方', '资助方', '簽署方', '签署方',
+  '服務商', '服务商', '匯於一體', '汇于一体', '之日起', '合在一起', '每一項', '每一项', '私隱', '隐私', '研究院', '出版物', '識別碼', '识别码',
+];
+const ZH_WORD = new RegExp(ZH_WORDS.join('|'), 'g');
 const ZH_SUFFIX = new Set([...'的了着著过過之地得性者']);
 // Japanese: one-kanji endings that belong to the previous word, and prefixes.
 const JA_SUFFIX = new Set([...'的者誌性化館版']);
@@ -39,12 +46,23 @@ export function isPhraseLocale(locale: string): boolean {
 
 const size = (word: string) => [...word].filter((ch) => !PUNCT.test(ch)).length;
 
+function segments(clause: string, ja: boolean): string[] {
+  const cuts = new Set<number>();
+  for (const { index } of new Intl.Segmenter(ja ? 'ja' : 'zh', { granularity: 'word' }).segment(clause)) cuts.add(index);
+  if (!ja) for (const match of clause.matchAll(ZH_WORD)) {
+    const end = match.index + match[0].length;
+    for (let i = match.index + 1; i < end; i++) cuts.delete(i);
+    cuts.add(match.index).add(end);
+  }
+  const at = [...cuts].sort((a, b) => a - b);
+  return at.map((from, i) => clause.slice(from, at[i + 1])).filter(Boolean);
+}
+
 function words(clause: string, ja: boolean): string[] {
-  const seg = new Intl.Segmenter(ja ? 'ja' : 'zh', { granularity: 'word' });
   const out: string[] = [];
   let carry = '';
   let loose = false; // the last item is a run of single characters
-  for (const { segment } of seg.segment(clause)) {
+  for (const segment of segments(clause, ja)) {
     const single = [...segment].length === 1;
     const previous = out[out.length - 1] ?? '';
     const suffix = CLOSING.test(segment)

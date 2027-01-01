@@ -126,7 +126,7 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
   .im-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
   .im-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; }
   .im-hero h1 { display: flex; flex-direction: column; margin: 0; font-size: clamp(2.75rem, 5.6vw, 4.75rem); font-weight: var(--fw-regular); line-height: 1; letter-spacing: -0.03em; }
-  .im-hero__second { color: var(--text-muted); font-style: italic; }
+  .im-hero__second { color: var(--text-muted); font-style: var(--italic, italic); }
   .im-hero__copy > p:last-child { max-width: 28em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
 
   .im-index__head, .im-index__total { display: flex; justify-content: space-between; margin: 0; padding-bottom: 0.625rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); border-bottom: 1px solid var(--text-primary); }

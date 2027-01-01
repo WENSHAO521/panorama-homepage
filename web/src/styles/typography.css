@@ -309,6 +309,8 @@ p + p {
 /* Headlines break between words, never inside one. German keeps automatic
    hyphenation: its compounds outgrow narrow heading columns. */
 :root { --heading-hyphens: manual; }
+/* These scripts have no italic: a browser would only slant the letters. */
+:root:is(:lang(zh), :lang(ja), :lang(ko), :lang(ar)) { --italic: normal; }
 :root[lang='de'] { --heading-hyphens: auto; }
 
 :root[lang^='zh'] body:is(.group-site, .standalone-site) :is(h1, h2, h3, h4),
@@ -405,3 +407,6 @@ p + p {
 
 /* See lib/text/phrases.ts. */
 .compound { white-space: nowrap; }
+
+/* An address never breaks at its hyphen. */
+a[href^='mailto:'] { white-space: nowrap; }

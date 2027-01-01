@@ -375,7 +375,7 @@ const localizedHref = (href: string) => href.startsWith('/') ? localizePath(href
     :is(.legal-page--pages, .legal-page--shield, .legal-page--doi) .legal-content :global(.legal-section) { grid-template-columns: minmax(0, 1fr); }
     .legal-page--pages .legal-content :global(#licenses .legal-section__body) { grid-template-columns: minmax(0, 1fr); }
     .legal-page--pages .legal-content :global(#licenses li) { margin-block: 1.25rem 0; }
-    .legal-page--pages .legal-content :global(#licenses ul + p) { margin-top: 1.5rem; }
+    .legal-page--pages .legal-content :global(#licenses .legal-section__body > ul + p) { margin-top: 1.5rem; }
     .legal-page--document .legal-toc ol, .legal-page--keys .legal-content { grid-template-columns: minmax(0, 1fr); }
     .legal-page:not(.legal-page--ledger) .legal-rail { grid-template-columns: minmax(0, 1fr); }
   }

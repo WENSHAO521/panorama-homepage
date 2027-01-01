@@ -204,6 +204,8 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
   .lb-version { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; min-height: 30rem; padding: clamp(1.5rem, 3vw, 3rem); }
   .lb-version > img { width: min(100%, 21rem); height: auto; margin: auto; }
   .lb-version p { max-width: 22rem; margin: 0.5rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
+  /* Two lines of text in every column, so the three wordmarks stand on one line. */
+  @media (min-width: 64.01rem) { .lb-version p { min-height: 3.2em; } }
   .lb-version--paper { background: var(--surface-secondary); }
   .lb-version--white { background: #fff; }
   .lb-version--ink { color: #F1F4F2; background: var(--surface-inverse); }

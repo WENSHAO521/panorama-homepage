@@ -175,7 +175,7 @@ const routes = copy.routes.map((route, index) => ({
   .pb-circles__c { transform-box: fill-box; transform-origin: center; animation: pb-pop 1.1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(200ms + var(--d)); }
   @keyframes pb-pop { from { opacity: 0; transform: scale(0.2); } }
   .pb-circles text { fill: var(--text-secondary); font: 500 0.9375rem var(--font-body); }
-  .pb-circles figcaption { margin-top: 0.5rem; text-align: center; font: italic 400 1.25rem/1.4 var(--font-display); }
+  .pb-circles figcaption { margin-top: 0.5rem; text-align: center; font: var(--italic, italic) 400 1.25rem/1.4 var(--font-display); }
 
   .pb-routes { padding-block: clamp(4rem, 8vw, 6.5rem); border-top: 1px solid var(--border-subtle); }
   .pb-routes__head { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2.5rem; }
@@ -200,7 +200,7 @@ const routes = copy.routes.map((route, index) => ({
   .pb-route:hover .pb-seal { transform: rotate(-12deg); }
 
   .pb-ledger { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--surface-secondary); }
-  .pb-ledger__head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 2.25rem; }
+  .pb-ledger__head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; margin-bottom: 2.25rem; }
   .pb-ledger__head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .pb-ledger__head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
   .pb-ledger table { width: 100%; border-collapse: collapse; }
@@ -220,7 +220,7 @@ const routes = copy.routes.map((route, index) => ({
   .pb-ledger__count--status span { display: block; }
   .pb-ledger__count--status strong { font-variant-numeric: tabular-nums; }
   .pb-ledger__foot { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-top: 2rem; }
-  .pb-ledger__foot p { max-width: 36em; margin: 0; font: italic 400 1.125rem/1.5 var(--font-display); }
+  .pb-ledger__foot p { max-width: 36em; margin: 0; font: var(--italic, italic) 400 1.125rem/1.5 var(--font-display); }
   .pb-ledger__foot strong { font-style: normal; font-weight: 600; }
 
   .pb-next { padding-block: clamp(4.5rem, 8vw, 7rem); color: #F1F4F2; text-align: center; background: var(--surface-inverse); }
