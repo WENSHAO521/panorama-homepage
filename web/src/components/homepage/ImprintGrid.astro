@@ -16,7 +16,7 @@ import Icon from '@/components/ui/Icon.astro';
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
-const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
+const countJoin = ['ja', 'ko'].includes(locale) ? '' : ' ';
 
 // One ruled row per imprint: colour bar, name, scope, count and three covers.
 const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((imprint) => {

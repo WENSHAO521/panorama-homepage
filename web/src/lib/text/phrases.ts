@@ -146,5 +146,9 @@ export function phraseHtml(text: string, locale: string): string {
     if (PUNCT.test(ch)) { clauses.push(current); current = ''; }
   }
   if (current) clauses.push(current);
+  // "數據、程式碼與補充材料": a short first item never stands alone on its line.
+  for (let i = 0; i < clauses.length - 1; i += 1) {
+    if (clauses[i].endsWith('、') && size(clauses[i]) <= 3) clauses.splice(i, 2, clauses[i] + clauses[i + 1]);
+  }
   return clauses.map((clause) => clauseHtml(clause, ja)).join('<wbr>');
 }

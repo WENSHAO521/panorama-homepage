@@ -134,7 +134,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-diagram__stem { width: 1px; height: 2.5rem; background: var(--text-primary); }
   .gv-diagram__band { width: 100%; padding: 0.95rem 1rem; text-align: center; font: 400 0.875rem var(--font-body); background: var(--surface-secondary); border: 1px solid var(--text-primary); }
   .gv-diagram__field { position: relative; width: 100%; margin-top: 2rem; padding: 1.75rem 1.25rem 2.5rem; border: 1px dashed var(--text-accent); background: repeating-linear-gradient(45deg, transparent 0 7px, rgb(174 67 41 / 0.12) 7px 8px); }
-  .gv-diagram__field-label { position: absolute; bottom: 0.7rem; inset-inline-start: 1rem; color: var(--text-accent); font: 600 0.75rem var(--font-body); }
+  .gv-diagram__field-label { position: absolute; bottom: 0.5rem; left: 50%; width: max-content; max-width: 92%; padding: 0.125rem 0.75rem; text-align: center; translate: -50%; background: var(--surface-primary); color: var(--text-accent); font: 600 0.75rem var(--font-body); }
   .gv-diagram__imprints { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
   .gv-diagram__imprints span { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 9rem; padding: 0.5rem 0.25rem; background: var(--c); transform-origin: bottom; animation: gv-grow 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(300ms + var(--d)); }
   .gv-diagram__imprints span::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 1px; height: 3.75rem; background: rgb(21 25 24 / 0.45); }

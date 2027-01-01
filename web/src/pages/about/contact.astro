@@ -43,7 +43,6 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
       <div class="ct-mail rd-enter">
         <svg class="ct-mail__art" viewBox="0 0 340 340" fill="none" stroke="#D5E3DF" aria-hidden="true">
           {rings.map((r) => <circle cx="240" cy="240" r={r} stroke-opacity={(0.25 - r / 1800).toFixed(2)} />)}
-          <path d="M140 190 L240 240 L330 150" stroke="#F2A890" stroke-opacity="0.8" />
         </svg>
         <p class="rd-eyebrow">{copy.generalOverline}</p>
         <a class="ct-mail__address" href={`mailto:${site.email}`}>{site.email}</a>
@@ -161,13 +160,13 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
   .ct-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .ct-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .ct-routes__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ct-route { display: flex; flex-direction: column; gap: 0.875rem; padding: 2rem 1.75rem 2rem 0; color: inherit; text-decoration: none; transition: transform var(--p-duration-base); }
+  .ct-routes__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .ct-route { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 0.875rem; padding: 2rem 1.75rem 2rem 0; color: inherit; text-decoration: none; transition: transform var(--p-duration-base); }
   .ct-route + .ct-route { padding-inline-start: 1.75rem; border-inline-start: 1px solid var(--border-subtle); }
   .ct-route:hover { transform: translateY(-2px); }
   .ct-route__icon { margin-inline-start: -0.3125rem; color: var(--brand-primary); line-height: 0; }
   .ct-route h3 { margin: 0; font: 400 1.5rem/1.25 var(--font-display); }
-  .ct-route p { flex: 1; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); }
+  .ct-route p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); }
   .ct-route:hover .rd-go::after { transform: translateX(3px); }
 
   .ct-write { padding-block: var(--sec); background: var(--surface-secondary); }

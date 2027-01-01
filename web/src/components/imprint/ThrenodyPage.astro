@@ -1,4 +1,5 @@
 ---
+import wallpaper from '@/assets/wallpapers/threnody-wallpaper-4k.jpg';
 import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
@@ -17,13 +18,12 @@ const statusCopy = getJournalStatusCopy(Astro.currentLocale ?? 'en');
 const journals = sortImprintJournals('threnody', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('threnody', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['humanities', 'arts', 'philosophy', 'sound'] });
-const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
 ---
 <ImprintShell imprint={imprint} title="Threnody" description={tx('pageDescription')}>
   <div>
     <div class="im-dark td-night">
       <section class="td-top">
-        <Image class="td-top__img" src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
+        <Image class="td-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
         <div class="im-wrap td-top__copy">
           <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
           <div>

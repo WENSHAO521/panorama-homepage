@@ -1,4 +1,5 @@
 ---
+import wallpaper from '@/assets/wallpapers/verdant-science-wallpaper-4k.jpg';
 import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
@@ -17,7 +18,6 @@ const statusCopy = getJournalStatusCopy(Astro.currentLocale ?? 'en');
 const journals = sortImprintJournals('verdant-science', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('verdant-science', Astro.currentLocale ?? 'en');
 const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land', 'rural', 'health'] });
-const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
 ---
 <ImprintShell imprint={imprint} title="Verdant Science" description={tx('pageDescription')}>
   <div>
@@ -34,7 +34,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
 
     <!-- The four journals stand at the foot of the plate. -->
     <section class="vd-plate" aria-labelledby="vd-journals">
-      <div class="vd-plate__img"><Image src={wallpaper} alt="" width={3840} height={2160} widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+      <div class="vd-plate__img"><Image src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
       <div class="im-wrap vd-shelf"><ul class="vd-covers" role="list">
         {journals.map((journal) => {
           const cover = getJournalCoverAsset(journal.cover);
@@ -81,7 +81,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
   </div>
 </ImprintShell>
 <style>
-  .vd-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
+  .vd-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
   .vd-top .im-lede { margin-bottom: 1.75rem; color: var(--imprint-text-soft); }
   .vd-plate__img { height: clamp(24rem, 42vw, 38rem); overflow: hidden; background: var(--imprint-tint-strong); }
   .vd-plate__img :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }

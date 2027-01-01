@@ -103,10 +103,11 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
   .ct-top__copy .im-lede { max-width: 40rem; margin-block: 1.25rem 1.75rem; }
   .ct-top__copy .im-btn--line { background: rgb(247 241 230 / 0.8); }
   .ct-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
-  .ct-purpose { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
-  .ct-purpose .im-h1 { grid-column: 1 / -1; }
-  .ct-purpose p { grid-column: span 5; color: rgb(255 255 255 / 0.86); }
-  .ct-purpose p:nth-of-type(1) { grid-column: 3 / span 5; }
+  .ct-purpose { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .ct-purpose .im-h1 { grid-row: 1 / span 2; }
+  .ct-purpose p { color: rgb(255 255 255 / 0.86); }
+  .ct-purpose p:nth-of-type(1) { align-self: end; }
+  .ct-purpose p:nth-of-type(2) { align-self: start; }
   .ct-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
   .ct-register { margin: 0 0 1.5rem; padding: 0; list-style: none; border-bottom: 1px solid var(--imprint-primary); }
   .ct-register a { display: grid; grid-template-columns: 4.5rem minmax(0, 6fr) minmax(0, 4fr) minmax(0, 2fr); gap: 1.75rem; align-items: center; padding-block: 0.875rem; color: inherit; text-decoration: none; border-top: 1px solid var(--imprint-line); transition: background 0.25s, padding 0.25s; }
@@ -117,7 +118,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
   .ct-label { color: var(--imprint-text-soft); font: 400 0.9375rem/1.45 var(--font-body); }
   .ct-issn { color: var(--imprint-text-soft); font: 400 0.875rem var(--font-body); font-variant-numeric: tabular-nums; text-align: end; }
   .ct-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--imprint-primary); border-inline-start: 1px solid var(--imprint-primary); }
-  .ct-fields li { min-height: 9.5rem; padding: 1.25rem; border-block-end: 1px solid var(--imprint-primary); border-inline-end: 1px solid var(--imprint-primary); transition: background 0.25s, color 0.25s; }
+  .ct-fields li { display: grid; align-content: center; min-height: 9.5rem; padding: 1.25rem; border-block-end: 1px solid var(--imprint-primary); border-inline-end: 1px solid var(--imprint-primary); transition: background 0.25s, color 0.25s; }
   .ct-fields p { margin: 0.5rem 0 0; font: 400 0.9375rem/1.5 var(--font-body); }
   .ct-fields li:hover { color: #fff; background: var(--imprint-primary); }
   .ct-close__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); padding-block: var(--sec); align-items: center; }
@@ -125,7 +126,7 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
   @media (max-width: 64rem) { .ct-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 56rem) {
     .ct-head, .ct-close__grid { grid-template-columns: minmax(0, 1fr); }
-    .ct-purpose p, .ct-purpose p:nth-of-type(1) { grid-column: 1 / -1; }
+    .ct-purpose { grid-template-columns: minmax(0, 1fr); } .ct-purpose .im-h1 { grid-row: auto; }
     .ct-register a { grid-template-columns: 4rem minmax(0, 1fr); gap: 0.25rem 1.25rem; }
     .ct-register .im-cover { grid-row: span 3; }
     .ct-title { align-self: end; }

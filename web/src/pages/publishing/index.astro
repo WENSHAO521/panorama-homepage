@@ -16,7 +16,7 @@ import SectionSubnav from '@/components/navigation/SectionSubnav.astro';
 import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
-const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
+const countJoin = ['ja', 'ko'].includes(locale) ? '' : ' ';
 const copy = getPublishingCopy(locale);
 const showProgramme = hasProgrammeStatus(locale);
 const statusCopy = getJournalStatusCopy(locale);
@@ -205,6 +205,8 @@ const routes = copy.routes.map((route, index) => ({
   .pb-ledger__head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
   .pb-ledger table { width: 100%; border-collapse: collapse; }
   .pb-ledger thead th { padding: 0 1rem 0.75rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); text-align: start; border-bottom: 1px solid var(--text-primary); }
+  .pb-ledger :is(thead, tbody) :is(th, td):first-child { padding-inline-start: 0; }
+  .pb-ledger :is(thead, tbody) :is(th, td):last-child { padding-inline-end: 0; }
   .pb-ledger tbody tr { border-bottom: 1px solid var(--border-strong); transition: background var(--p-duration-base); }
   .pb-ledger tbody tr:hover { background: rgb(255 255 255 / 0.6); }
   .pb-ledger tbody :is(th, td) { padding: 1.5rem 1rem; text-align: start; vertical-align: middle; }

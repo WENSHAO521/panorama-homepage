@@ -166,7 +166,7 @@ const n = (v: number) => v.toFixed(0);
   .pt-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; max-width: 39rem; }
   .pt-hero .rd-eyebrow { color: var(--text-accent-inverse); }
   .pt-hero h1 { margin: 0; color: #fff; font-size: clamp(2.5rem, 5vw, 4.125rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .pt-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: #C9D5D2; font: 400 1.1875rem/1.65 var(--font-display); }
+  .pt-hero__copy > p:not(.rd-eyebrow) { max-width: 30em; margin: 0; text-wrap: balance !important; color: #C9D5D2; font: 400 1.1875rem/1.65 var(--font-display); }
 
   .pt-statement { padding-block: var(--sec) var(--sec-half); border-bottom: 1px solid var(--border-subtle); }
   .pt-statement__lines { margin: 1.125rem 0 0; font: 400 clamp(1.875rem, 4vw, 3.25rem)/1.15 var(--font-display); letter-spacing: -0.018em; }
@@ -200,7 +200,7 @@ const n = (v: number) => v.toFixed(0);
   .pt-path__head { display: flex; flex-direction: column; gap: 0.875rem; max-width: 45rem; margin-bottom: 4rem; }
   .pt-path__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
   .pt-path__steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .pt-path__steps::before { content: ''; position: absolute; top: 1.75rem; inset-inline: 1.75rem; height: 1px; background: var(--text-primary); }
+  .pt-path__steps::before { content: ''; position: absolute; top: 1.75rem; inset-inline: 1.75rem calc((100% - 3rem) / 3 - 1.75rem); height: 1px; background: var(--text-primary); }
   .pt-path__steps li { position: relative; display: flex; flex-direction: column; gap: 0.875rem; }
   .pt-path__dot { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; font: 500 0.9375rem var(--font-body); background: var(--surface-secondary); border: 1px solid var(--text-primary); border-radius: 50%; }
   .pt-path__steps li:last-child .pt-path__dot { color: #fff; background: var(--surface-inverse); border-color: var(--surface-inverse); }

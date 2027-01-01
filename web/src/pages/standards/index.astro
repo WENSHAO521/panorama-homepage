@@ -109,7 +109,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
         <ol class="sx-loop" role="list">
           {copy.workflow.map((stage) => <li><h3><PhraseText text={stage.title} /></h3><p>{stage.body}</p></li>)}
         </ol>
-        <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M875 0V30Q875 58 847 58H68Q40 58 40 30V4" /></svg>
+        <svg class="sx-return" aria-hidden="true"><rect x="0.5" y="-40" width="100%" height="99" rx="28" /></svg>
       </div>
     </section>
 
@@ -178,13 +178,13 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   .sx-file .rd-go { margin-top: auto; padding-top: 0.75rem; }
 
   .sx-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
-  .sx-loop li { position: relative; padding-inline-end: 2rem; }
-  .sx-loop h3 { position: relative; z-index: 1; width: fit-content; padding: 0.5rem 1.375rem; background: var(--surface-primary); border: 1px solid var(--text-primary); border-radius: 999px; }
-  .sx-loop li:not(:last-child)::before { position: absolute; inset-block-start: 1.4rem; inset-inline: 0; height: 1px; background: var(--text-accent); content: ''; }
-  .sx-loop p { margin: 1.25rem 0 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .sx-return { display: block; width: 100%; height: 3.75rem; margin-top: 1.5rem; overflow: visible; }
-  .sx-return path { fill: none; stroke: var(--text-accent); stroke-width: 1; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
-  .sx-return:dir(rtl) { transform: scaleX(-1); }
+  /* Each stage is centred in its quarter, so the line, the pills and the return loop share the same axes. */
+  .sx-loop li { position: relative; padding-inline: 1rem; text-align: center; }
+  .sx-loop h3 { position: relative; z-index: 1; width: fit-content; margin-inline: auto; padding: 0.5rem 1.375rem; background: var(--surface-primary); border: 1px solid var(--text-primary); border-radius: 999px; }
+  .sx-loop li:not(:last-child)::before { position: absolute; inset-block-start: 1.4rem; inset-inline: 50% -50%; height: 1px; background: var(--text-accent); content: ''; }
+  .sx-loop p { max-width: 17rem; margin: 1.25rem auto 0; text-wrap: balance !important; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .sx-return { display: block; width: 75%; height: 3.75rem; margin: 1.5rem auto 0; overflow: hidden; }
+  .sx-return rect { width: calc(100% - 1px); fill: none; stroke: var(--text-accent); stroke-width: 1; stroke-dasharray: 4 5; }
 
   .sx-sdg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 5rem; align-items: center; }
   .sx-sdg figure { margin: 0; }
@@ -202,9 +202,10 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
     .sx-commit article:nth-child(odd) { padding-inline-start: 0; border: 0; }
     .sx-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sx-loop { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .sx-loop li { padding-inline-end: 0; }
+    .sx-loop li { padding-inline: 0; text-align: start; }
+    .sx-loop h3 { margin-inline: 0; }
     .sx-loop li:not(:last-child)::before { inset-block: 1rem -2rem; inset-inline: 1.375rem auto; width: 1px; height: auto; opacity: 0.4; }
-    .sx-loop p { padding-inline-start: 2.75rem; }
+    .sx-loop p { max-width: none; margin-inline: 0; padding-inline-start: 2.75rem; text-wrap: pretty; }
     .sx-return { display: none; }
     .sx-sdg { grid-template-columns: minmax(0, 1fr); }
   }

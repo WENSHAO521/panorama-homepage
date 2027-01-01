@@ -142,7 +142,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
         <ul class="nf-wall" role="list" aria-label={copy.discoveryAria}>
           {discoveryPartners.map((partner) => (
             <li><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <Image src={getIndexLogoAsset(partner.logo)!} alt={partner.name} widths={[180, 260, 360]} sizes="180px" loading="lazy" />
+              <Image src={getIndexLogoAsset(partner.logo)!} alt={partner.name} class:list={[partner.id === 'base' && 'nf-wall__pale']} widths={[180, 260, 360]} sizes="180px" loading="lazy" />
             </a></li>
           ))}
         </ul>
@@ -225,7 +225,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   .nf p { margin: 0; }
 
   .nf-hero { padding-block: var(--hero-top) var(--hero-bottom); color: #F1F4F2; background: var(--surface-inverse); }
-  .nf-hero__copy { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: end; }
+  .nf-hero__copy { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: center; }
   .nf-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.5rem, 5.2vw, 4.5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
   .nf-hero h1:lang(zh), .nf-hero h1:lang(ja), .nf-hero h1:lang(ko) { line-height: 1.25; }
   .nf-hero h1:lang(ar) { line-height: 1.45; }
@@ -277,8 +277,12 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   .nf-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
   .nf-wall a { display: grid; place-items: center; height: 8.5rem; padding: 1rem; }
   .nf-wall img { width: 100%; max-width: 10.5rem; height: 3.25rem; object-fit: contain; filter: grayscale(1); opacity: 0.78; transition: filter var(--p-duration-base), opacity var(--p-duration-base); }
+  /* BASE prints its name in a pale green, which turns almost white in grey. */
+  .nf-wall :global(img.nf-wall__pale) { filter: grayscale(1) brightness(0.55); }
+  .nf-wall a:hover :global(img.nf-wall__pale) { filter: none; }
   .nf-wall a:hover img, .nf-wall a:focus-visible img { filter: none; opacity: 1; }
   .nf-region { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 1.5rem; align-items: stretch; margin-top: clamp(3rem, 6vw, 5rem); }
+  .nf-region__copy { align-self: center; }
   .nf-region__copy p { max-width: 22rem; margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
   .nf-region__card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border-radius: var(--p-radius-card); }
   .nf-region__card--dark { color: #F1F4F2; background: var(--surface-inverse); }

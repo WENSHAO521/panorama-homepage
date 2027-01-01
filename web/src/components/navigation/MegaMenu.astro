@@ -20,7 +20,7 @@ const { item } = Astro.props;
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
 const labels = getNavigationLabels(locale);
-const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
+const countJoin = ['ja', 'ko'].includes(locale) ? '' : ' ';
 
 const isMultiColumn = (item.children ?? []).some((c) => (c.children && c.children.length > 0) || c.covers);
 const columns: NavItem[] = isMultiColumn ? item.children! : [{ label: item.label, children: item.children }];

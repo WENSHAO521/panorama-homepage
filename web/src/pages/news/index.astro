@@ -55,7 +55,7 @@ const wholeSentences = (text: string) => (/(…|\.{3})\s*$/.test(text) ? text.ma
 // Filters by type; only types that occur are offered.
 const types = [...new Set(posts.map((post) => post.type.toLowerCase()))];
 const sourceCount = new Set(posts.map((post) => post.sourceLabel)).size;
-const countNoSpace = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale);
+const countNoSpace = ['ja', 'ko'].includes(locale);
 const countJoin = countNoSpace ? '' : ' ';
 const sourceSummary = `${sourceCount}${countJoin}${sourceCount === 1 ? copy.publishingSourceSingular : countForm(copy.publishingSources, sourceCount, locale)}`;
 
@@ -204,7 +204,7 @@ const linkProps = (post: Announcement) => ({
   .np-mast h1 { margin: 0; font: 400 clamp(2.625rem, 5.4vw, 4.25rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
   .np-mast h1:lang(zh), .np-mast h1:lang(ja), .np-mast h1:lang(ko) { line-height: 1.3; letter-spacing: 0; }
   .np-mast h1:lang(ar) { line-height: 1.45; letter-spacing: 0; }
-  .np-mast__lede { max-width: 34em; margin: 1.25rem auto 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); text-wrap: balance; }
+  .np-mast__lede { max-width: 34em; margin: 1.25rem auto 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); text-wrap: balance !important; }
   .np-mast__facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; max-width: none; margin: 1.5rem auto 0; color: var(--text-secondary); font: 500 0.875rem/1.6 var(--font-body); }
   .np-mast__facts a { color: var(--text-accent); text-underline-offset: 0.25em; }
 
@@ -225,7 +225,7 @@ const linkProps = (post: Announcement) => ({
 
   /* Every other notice: a centred head over one ruled list. */
   .np-head { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; text-align: center; }
-  .np-head > p { max-width: 34em; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); text-wrap: balance; }
+  .np-head > p { max-width: 34em; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); text-wrap: balance !important; }
   .np-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.875rem; }
   .np-filters[hidden] { display: none; }
   .np-filters button { min-height: 2.75rem; padding-inline: 1.25rem; color: var(--text-primary); font: 500 0.9375rem/1 var(--font-body); background: transparent; border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; }
