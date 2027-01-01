@@ -97,15 +97,15 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
       </div>
     </section>
 
-    {['en', 'zh-hans', 'zh-hant'].includes(locale) && (
+    {['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && (
       <section class="nf-intro nf-platforms" aria-labelledby="group-platforms-title">
         <div class="container-wide nf-intro__grid">
-          <h2 id="group-platforms-title">{locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : "Group platforms"}</h2>
+          <h2 id="group-platforms-title">{locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : locale === 'ja' ? "グループの学術プラットフォーム" : locale === 'ko' ? "그룹 학술 플랫폼" : "Group platforms"}</h2>
           <div>
-            <p>{locale === 'zh-hans' ? "全景学术集团的专属平台各具功能，与本页列出的外部服务有所区别。" : locale === 'zh-hant' ? "全景學術集團的專屬平台各具功能，與本頁列出的外部服務有所區別。" : "These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page."}</p>
-            <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — {locale === 'zh-hans' ? "提供开放引文索引、期刊目录及期刊层面的引文分析。其收录及指标不构成独立认证，也不代表对个别研究人员的评价。" : locale === 'zh-hant' ? "提供開放引文索引、期刊目錄及期刊層面的引文分析。其收錄及指標不構成獨立認證，亦不代表對個別研究人員的評估。" : "an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers."}</p>
-            <p><a href={externalSystems.profiles} target="_blank" rel="noopener noreferrer"><strong>Profiles</strong></a> — {locale === 'zh-hans' ? "公开展示学术人员资料及所列角色的编辑名录，并非学历或雇佣关系核验服务。" : locale === 'zh-hant' ? "公開展示學術人員資料及所列角色的編輯名錄，並非學歷或僱傭關係核驗服務。" : "the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment."}</p>
-            <p><a href={externalSystems.credentials} target="_blank" rel="noopener noreferrer"><strong>PSG Credentials</strong></a> — {locale === 'zh-hans' ? "用于查询集团签发的任命、奖项、邀请及资助证明的状态，并非外部专业认证服务。" : locale === 'zh-hant' ? "用於查詢集團簽發的任命、獎項、邀請及資助證明的狀態，並非外部專業認證服務。" : "the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service."}</p>
+            <p>{locale === 'zh-hans' ? "全景学术集团的专属平台各具功能，与本页列出的外部服务有所区别。" : locale === 'zh-hant' ? "全景學術集團的專屬平台各具功能，與本頁列出的外部服務有所區別。" : locale === 'ja' ? "Panorama Scholarly Groupが運営する各プラットフォームは固有の機能を持ち、本ページに掲載する外部サービスとは区別されます。" : locale === 'ko' ? "Panorama Scholarly Group이 운영하는 각 플랫폼은 고유한 기능을 갖추고 있으며 이 페이지에 소개된 외부 서비스와 구분됩니다." : "These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page."}</p>
+            <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — {locale === 'zh-hans' ? "提供开放引文索引、期刊目录及期刊层面的引文分析。其收录及指标不构成独立认证，也不代表对个别研究人员的评价。" : locale === 'zh-hant' ? "提供開放引文索引、期刊目錄及期刊層面的引文分析。其收錄及指標不構成獨立認證，亦不代表對個別研究人員的評估。" : locale === 'ja' ? "オープンな引用索引、学術誌目録および学術誌単位の引用分析サービスです。収録や指標は独立した認定を意味せず、個々の研究者の評価を示すものでもありません。" : locale === 'ko' ? "개방형 인용 색인, 학술지 목록 및 학술지 단위의 인용 분석 서비스입니다. 등재 및 지표는 독립적인 인증이나 개별 연구자의 평가를 의미하지 않습니다." : "an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers."}</p>
+            <p><a href={externalSystems.profiles} target="_blank" rel="noopener noreferrer"><strong>Profiles</strong></a> — {locale === 'zh-hans' ? "公开展示学术人员资料及所列角色的编辑名录，并非学历或雇佣关系核验服务。" : locale === 'zh-hant' ? "公開展示學術人員資料及所列角色的編輯名錄，並非學歷或僱傭關係核驗服務。" : locale === 'ja' ? "研究者等のプロフィールと掲載された役割を公開する編集関連の名簿です。学位や雇用関係を確認するサービスではありません。" : locale === 'ko' ? "학술 인력의 프로필과 기재된 역할을 공개하는 편집 관련 명부입니다. 학위나 고용 관계를 검증하는 서비스는 아닙니다." : "the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment."}</p>
+            <p><a href={externalSystems.credentials} target="_blank" rel="noopener noreferrer"><strong>PSG Credentials</strong></a> — {locale === 'zh-hans' ? "用于查询集团签发的任命、奖项、邀请及资助证明的状态，并非外部专业认证服务。" : locale === 'zh-hant' ? "用於查詢集團簽發的任命、獎項、邀請及資助證明的狀態，並非外部專業認證服務。" : locale === 'ja' ? "グループが発行した任命、賞、招待および助成に関する証明書の状態を確認する登録簿です。外部機関による専門資格の認定サービスではありません。" : locale === 'ko' ? "그룹이 발급한 임명, 수상, 초청 및 지원 증명서의 상태를 확인하는 등록부입니다. 외부 전문 자격 인증 서비스는 아닙니다." : "the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service."}</p>
           </div>
         </div>
       </section>
@@ -167,7 +167,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
         <ul class="nf-vault__stack" role="list">
           {preservationPartners.map((partner, index) => (
             <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <h3>{['en', 'zh-hans', 'zh-hant'].includes(locale) && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name}</h3>
+              <h3>{['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name}</h3>
               <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
               <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.id === 'pkp' ? '/indexes/PKP-inverse.svg' : partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
             </a></li>
