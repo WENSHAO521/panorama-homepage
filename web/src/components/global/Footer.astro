@@ -144,6 +144,8 @@ const year = new Date().getFullYear();
   .site-footer__social a { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; transition: transform var(--p-duration-base) var(--p-ease-standard); }
   .site-footer__social a:hover { transform: translateY(-2px); }
   .site-footer__social svg { display: block; }
+  /* The mark, not its hit area, meets the page edge. */
+  .site-footer__social { margin-inline-end: -0.75rem; }
 
   @media (max-width: 80rem) { .site-footer__top { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 64rem) {
@@ -157,6 +159,7 @@ const year = new Date().getFullYear();
     .site-footer__places { grid-template-columns: minmax(0, 1fr); }
     .site-footer__platforms { flex-wrap: wrap; gap: 0.5rem 2rem; }
     .site-footer__legal { flex-direction: column; align-items: flex-start; }
+    .site-footer__social { margin-inline: -0.75rem 0; }
   }
   @media (prefers-reduced-motion: reduce) { .site-footer__social a:hover { transform: none; } }
 </style>

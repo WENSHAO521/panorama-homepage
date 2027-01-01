@@ -67,15 +67,13 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
     <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="im-tint im-sec">
-      <div class="im-wrap vd-close">
+      <div class="im-wrap vd-close rd-center">
         <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
-        <div>
           <p class="im-text">{tx('authorsBody')}</p>
           <div class="im-actions">
             <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitManuscript')}</a>
             <a class="im-btn im-btn--line" href={href('/standards/editorial/')}>{tx('editorialStandards')}</a>
           </div>
-        </div>
       </div>
     </section>
   </div>
@@ -92,7 +90,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
   .vd-covers h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .vd-covers p { margin: 0.375rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.5 var(--font-body); }
   .vd-shelf, .vd-plate { position: relative; }
-  .vd-head, .vd-close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .vd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; }
   .vd-head { padding-block: clamp(3.5rem, 6vw, 5rem) clamp(4rem, 8vw, 6.5rem); }
   .vd-fields { padding-block: 0 2.5rem; }
   .vd-fields .im-h2 { max-width: 20em; }
@@ -103,9 +101,8 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
   .vd-strata span span { font: 400 1rem/1.55 var(--font-body); }
   .vd-strata a:hover .im-wrap { padding-block: 2.25rem; }
   .vd-strata a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-  .vd-close .im-text { margin-bottom: 1.75rem; }
   @media (max-width: 56rem) {
-    .vd-top, .vd-head, .vd-close, .vd-strata .im-wrap { grid-template-columns: minmax(0, 1fr); align-content: center; }
+    .vd-top, .vd-head, .vd-strata .im-wrap { grid-template-columns: minmax(0, 1fr); align-content: center; }
     .vd-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -8rem; }
   }
   @media (max-width: 40rem) { .vd-covers { gap: 1.75rem 1rem; } .vd-covers h3 { font-size: 1.0625rem; } }

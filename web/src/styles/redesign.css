@@ -26,10 +26,17 @@
 .rd-go--out::after { mask-image: var(--icon-out); }
 .rd-go:dir(rtl)::after { transform: scaleX(-1); }
 .rd-go:hover::after { transform: translateX(3px); }
+/* Statements and closing calls sit on the page's centre line. Flex, not margins: headings carry
+   their own max-width (18em in CJK) and would otherwise stay at the left of a centred block. */
+.rd-center { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.rd-center > * { margin-block: 0; }
+.rd-center > :is(.rd-actions, .im-actions) { justify-content: center; margin-top: 1rem; }
+.rd-center :is(h2, p) { text-wrap: balance !important; }
+.rd-center > p:not(.rd-eyebrow, .display-prose) { max-width: 42rem; }
 .rd-h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.75rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
 .rd-enter { animation: rd-rise 0.9s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes rd-rise { from { opacity: 0; transform: translateY(14px); } }
-@media (max-width: 40rem) { .rd-actions { flex-direction: column; } .rd-actions .rd-btn { width: 100%; } }
+@media (max-width: 40rem) { .rd-center > :is(.rd-actions, .im-actions) { align-self: stretch; } .rd-actions { flex-direction: column; } .rd-actions .rd-btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .rd-enter { animation: none; } }
 
 /* Shared page typography for rebuilt group pages: headings, leading per script, reading text. */

@@ -109,12 +109,10 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   </section>
 
   <section class="gv-close" aria-labelledby="gv-close-title">
-    <div class="container-wide gv-close__inner">
-      <div>
-        <p class="rd-eyebrow">{copy.standardsOverline}</p>
-        <h2 class="rd-h2" id="gv-close-title"><PhraseText text={copy.closingTitle} /></h2>
-        <p>{copy.closingBody}</p>
-      </div>
+    <div class="container-wide rd-center">
+      <p class="rd-eyebrow">{copy.standardsOverline}</p>
+      <h2 class="rd-h2" id="gv-close-title"><PhraseText text={copy.closingTitle} /></h2>
+      <p>{copy.closingBody}</p>
       <div class="rd-actions">
         <a class="rd-btn rd-btn--light" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
         <a class="rd-btn rd-btn--ghost" href={localizePath('/standards/ethics/', locale)}>{copy.publicationEthics}</a>
@@ -170,7 +168,7 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-quad h3 { margin: 0; font: 400 1.75rem/1.2 var(--font-display); }
   .gv-quad p { margin: 0.625rem 0 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
 
-  .gv-rings__art { width: 100%; max-width: 26rem; height: auto; }
+  .gv-rings__art { justify-self: center; width: 100%; max-width: 26rem; height: auto; }
   .gv-rings__art text { fill: var(--text-primary); font: 500 0.875rem var(--font-body); }
   .gv-rings__art text.is-light { fill: #F1F4F2; }
   .gv-rings__text { display: flex; flex-direction: column; gap: 1rem; }
@@ -182,12 +180,9 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
   .gv-rings li span { color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
 
   .gv-close { padding-block: clamp(4rem, 7vw, 6rem); color: #E5ECEA; background: var(--surface-inverse); }
-  .gv-close__inner { display: flex; justify-content: space-between; align-items: end; gap: 3rem; }
-  .gv-close__inner > div:first-child { display: flex; flex-direction: column; gap: 0.75rem; max-width: 40rem; }
   .gv-close .rd-eyebrow { color: var(--text-accent-inverse); }
   .gv-close h2 { color: #fff; }
-  .gv-close p:not(.rd-eyebrow) { margin: 0; color: #C9D5D2; font: 400 1.0625rem/1.6 var(--font-body); }
-  .gv-close .rd-actions { flex: none; }
+  .gv-close p:not(.rd-eyebrow) { color: #C9D5D2; font: 400 1.0625rem/1.6 var(--font-body); }
 
   @media (max-width: 56rem) {
     .gv-hero__grid, .gv-split { grid-template-columns: minmax(0, 1fr); }
@@ -205,10 +200,9 @@ const ringFills = ['var(--surface-inverse)', 'var(--sumi-800, #244344)', 'var(--
     .gv-quad::before, .gv-quad::after { display: none; }
     .gv-quad li { grid-template-columns: 4rem minmax(0, 1fr); padding: 1.75rem 0; border-top: 1px solid var(--text-primary); }
     .gv-quad__n { font-size: 3.75rem; }
-    .gv-rings__art { max-width: 20rem; margin-inline: auto; }
+    .gv-rings__art { max-width: 20rem; }
     .gv-rings li { grid-template-columns: 1.25rem minmax(0, 1fr); }
     .gv-rings li span { grid-column: 2; }
-    .gv-close__inner { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { .gv-diagram__imprints span { animation: none; } }
 </style>
