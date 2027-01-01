@@ -72,12 +72,6 @@ const currentPath = new URL(Astro.request.url).pathname;
     min-height: var(--header-height);
   }
   @media (max-width: 767px) { .site-header { --header-height: 4rem; } }
-  /* The menu starts on the page axis, above the text column; where the labels
-     are too long for that, the logo's column gives way. */
-  @media (min-width: 1024px) {
-    .site-header__row { display: grid; grid-template-columns: minmax(max-content, calc((100% - var(--ax-gap)) / 3 + var(--ax-gap) - 1.25rem)) auto minmax(max-content, 1fr); column-gap: 0.5rem; }
-    .site-header__utility { grid-column: 3; justify-self: end; }
-  }
 
   .site-header__utility {
     display: flex;

@@ -62,7 +62,7 @@ const family = getLocalizedImprints(getAllImprints(), locale).filter((other) => 
 <style>
   /* Each imprint closes in its own darkest shade, not the Group's. */
   .imprint-footer { color: rgb(255 255 255 / 0.76); background: var(--imprint-deeper); --focus-ring: #fff; }
-  .imprint-footer__top { display: grid; grid-template-columns: var(--ax-side) minmax(0, 2fr) minmax(0, 5fr); gap: 2.5rem var(--ax-gap); padding-block: clamp(3rem, 5vw, 4.25rem); }
+  .imprint-footer__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 5fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); padding-block: clamp(3rem, 5vw, 4.25rem); }
   .imprint-footer__identity { display: flex; flex-direction: column; align-items: flex-start; }
   .imprint-footer__brand img { display: block; width: auto; height: 2rem; }
   .imprint-footer__brand img:is([data-brand='verdant-science'], [data-brand='charter'], [data-brand='threnody']) { height: 2.75rem; }

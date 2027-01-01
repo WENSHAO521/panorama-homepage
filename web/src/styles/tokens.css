@@ -161,17 +161,11 @@
   --p-measure-reading:   68ch;   /* ~65-75ch optimal editorial line length */
   --p-container-narrow:  720px;
   --p-container-wide:    1280px;
-  --p-container-max:     1560px; /* page frame, gutters included */
+  --p-container-max:     1440px; /* desktop design reference */
   --p-container-ultra:   1728px; /* large-desktop ceiling before full-bleed */
   --p-gutter-mobile:     20px;
   --p-gutter-tablet:     clamp(2rem, 7.8vw, 5rem);
-  --p-gutter-desktop:    clamp(3rem, 6vw, 6rem);
-
-  /* The page axis. Headings hang in the outer margin; text, lists, the menu and the
-     footer columns all start on one line a third of the way across (see .ax). */
-  --ax-gap:              clamp(2rem, 4vw, 4rem);
-  --ax:                  minmax(0, 4fr) minmax(0, 8fr);
-  --ax-side:             calc((100% - var(--ax-gap)) / 3);
+  --p-gutter-desktop:    clamp(3rem, 7.8vw, 7rem);
 
   /* ───────────────────────── SEMANTIC: SURFACE ───────────────────────── */
   --surface-primary:       var(--p-paper-50);

@@ -24,8 +24,9 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   <article class="standards-page rp">
     <!-- Hero: the policies drawn as an orbit around the scholarly record; the outer ring turns slowly. -->
     <header class="sx-hero">
-      <div class="container-wide ax-hero">
+      <div class="container-wide sx-hero__grid">
         <div class="sx-hero__copy rd-enter">
+          <p class="rd-eyebrow">{copy.heroEyebrow}</p>
           <h1 id="standards-title"><PhraseText text={copy.heroTitle} /></h1>
           <p class="sx-hero__lede">{copy.heroLede}</p>
           <div class="rd-actions">
@@ -54,7 +55,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
           </svg>
           <figcaption>
             <span>{copy.asideLabel}</span>
-            <strong><PhraseText text={copy.asideStatement} /></strong>
+            <strong>{copy.asideStatement}</strong>
           </figcaption>
         </figure>
       </div>
@@ -108,7 +109,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
         <ol class="sx-loop" role="list">
           {copy.workflow.map((stage) => <li><h3>{stage.title}</h3><p>{stage.body}</p></li>)}
         </ol>
-        <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M790 0V30Q790 58 762 58H68Q40 58 40 30V4" /></svg>
+        <svg class="sx-return" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M875 0V30Q875 58 847 58H68Q40 58 40 30V4" /></svg>
       </div>
     </section>
 
@@ -131,10 +132,9 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
     </section>
 
     <section class="sx-help" aria-labelledby="contact-title">
-      <div class="container-wide rd-ax">
-        <h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2>
-        <p>{copy.contactBody}</p>
-        <div class="rd-actions"><a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a></div>
+      <div class="container-wide sx-help__row">
+        <div><h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2><p>{copy.contactBody}</p></div>
+        <a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a>
       </div>
     </section>
   </article>
@@ -142,21 +142,21 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
 
 <style>
   .sx-hero { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); border-bottom: 1px solid var(--border-subtle); }
-
-
-
-
-  .sx-orbit { display: grid; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; margin: 0; }
-  @media (min-width: 48rem) { .sx-orbit { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); } }
-  .sx-orbit svg { display: block; width: 100%; max-width: 28rem; height: auto; }
+  .sx-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .sx-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
+  .sx-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.8vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .sx-hero__lede { max-width: 32em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .sx-orbit { position: relative; margin: 0; }
+  .sx-orbit svg { display: block; width: 100%; max-width: 28rem; height: auto; margin-inline: auto; }
   .sx-orbit__spin { transform-origin: 220px 220px; animation: sx-spin 60s linear infinite; }
   @keyframes sx-spin { to { transform: rotate(360deg); } }
   .sx-orbit__node { transform-box: fill-box; transform-origin: center; animation: sx-pop 0.6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--d)); transition: fill var(--p-duration-base); }
   @keyframes sx-pop { from { transform: scale(0); } }
   .sx-orbit__n { fill: #244344; font: 600 13px var(--font-body); }
-  .sx-orbit figcaption { display: flex; flex-direction: column; gap: 0.75rem; }
+  .sx-orbit figcaption { display: flex; flex-direction: column; gap: 0.25rem; max-width: 24rem; margin: 1rem auto 0; text-align: center; }
   .sx-orbit figcaption span { color: var(--text-accent); font: 600 0.75rem var(--font-body); }
-  .sx-orbit figcaption strong { font: 400 clamp(1.375rem, 2vw, 1.75rem)/1.4 var(--font-display); }
+  .sx-orbit figcaption strong { font: italic 400 1.125rem/1.4 var(--font-display); }
+  @media (max-width: 56rem) { .sx-hero__grid { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .sx-orbit__spin, .sx-orbit__node { animation: none; } }
 
   .sx-commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(2.5rem, 5vw, 4rem); }
@@ -185,7 +185,7 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   .sx-return path { fill: none; stroke: var(--text-accent); stroke-width: 1; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
   .sx-return:dir(rtl) { transform: scaleX(-1); }
 
-  .sx-sdg { display: grid; grid-template-columns: var(--ax); gap: 2.5rem var(--ax-gap); align-items: start; }
+  .sx-sdg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 5rem; align-items: center; }
   .sx-sdg figure { margin: 0; }
   .sx-sdg img { display: block; width: 100%; height: auto; }
   .sx-sdg figcaption { margin-top: 1.25rem; color: var(--text-muted); font: 400 0.8125rem/1.55 var(--font-body); }
@@ -193,23 +193,27 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   .sx-sdg__links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
 
   .sx-help { padding-block: clamp(2.5rem, 5vw, 4rem); color: #F1F4F2; background: var(--brand-primary); }
-  .sx-help p { color: rgb(255 255 255 / 0.85); font: 400 1rem/1.6 var(--font-body); }
+  .sx-help__row { display: flex; gap: 2rem 4rem; align-items: center; justify-content: space-between; }
+  .sx-help p { max-width: 40rem; margin: 0.75rem 0 0; color: rgb(255 255 255 / 0.85); font: 400 1rem/1.6 var(--font-body); }
+  .sx-help .rd-btn { flex: none; }
 
   @media (max-width: 56rem) {
     .sx-commit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0; }
     .sx-commit article:nth-child(odd) { padding-inline-start: 0; border: 0; }
     .sx-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sx-loop { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .sx-loop li { padding-inline: 0; }
+    .sx-loop li { padding-inline-end: 0; }
     .sx-loop li:not(:last-child)::before { inset-block: 1rem -2rem; inset-inline: 1.375rem auto; width: 1px; height: auto; opacity: 0.4; }
     .sx-loop p { padding-inline-start: 2.75rem; }
     .sx-return { display: none; }
     .sx-sdg { grid-template-columns: minmax(0, 1fr); }
+    .sx-help__row { flex-direction: column; align-items: flex-start; }
   }
   @media (max-width: 40rem) {
     .sx-commit, .sx-files { grid-template-columns: minmax(0, 1fr); }
     .sx-commit article { padding-inline: 0; border: 0; }
     .sx-commit__icon { margin-block-end: 1rem; }
     .sx-file { min-height: 0; }
+    .sx-help .rd-btn { width: 100%; }
   }
 </style>

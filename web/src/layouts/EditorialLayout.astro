@@ -30,12 +30,10 @@ const more = getAnnouncements(locale)
       <a class="ann-back" href={localizePath('/news/', locale)}>{news.title}</a>
       <h1><PhraseText text={title} /></h1>
       <p class="ann-lede">{description}</p>
+      <p class="ann-by"><span>Panorama Scholarly Group</span>{publishDate && <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>}</p>
     </header>
     {Astro.slots.has('art') && <div class="container-wide ann-art" aria-hidden="true"><slot name="art" /></div>}
-    <div class="container-wide ann-text">
-      <p class="ann-by"><span>Panorama Scholarly Group</span>{publishDate && <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>}</p>
-      <div class="ann-body"><slot /></div>
-    </div>
+    <div class="ann-body"><slot /></div>
   </article>
   {more.length > 0 && (
     <aside class="ann-more rp" aria-labelledby="more-title">
@@ -59,8 +57,7 @@ const more = getAnnouncements(locale)
 </BaseLayout>
 
 <style>
-  /* The title runs the full width; the by-line hangs in the margin beside the text. */
-  .ann-head { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
+  .ann-head { max-width: 60rem; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
   .ann-back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); text-decoration: none; }
   .ann-back::before { content: '←'; }
   .ann-back:dir(rtl)::before { transform: scaleX(-1); }
@@ -68,16 +65,14 @@ const more = getAnnouncements(locale)
   .ann-head h1 { margin: 0.75rem 0 0; font: 400 clamp(2.5rem, 5.8vw, 5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
   .ann-head h1:lang(zh), .ann-head h1:lang(ja), .ann-head h1:lang(ko) { line-height: 1.3; }
   .ann-head h1:lang(ar) { line-height: 1.45; }
-  .ann-lede { max-width: 42rem; margin: 1.5rem 0 0; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
-  .ann-by { display: flex; flex-direction: column; align-self: start; gap: 0.25rem; max-width: none; margin: 0; padding-top: 1rem; font: 500 0.9375rem/1.5 var(--font-body); border-top: 1px solid var(--text-primary); }
+  .ann-lede { margin: 1.5rem 0 0; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
+  .ann-by { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; max-width: none; margin: 2rem 0 0; padding-top: 1rem; font: 500 0.9375rem/1.5 var(--font-body); border-top: 1px solid var(--text-primary); }
   .ann-by time { color: var(--text-secondary); }
   .ann-art :global(img), .ann-art :global(svg) { display: block; width: 100%; height: auto; }
-  .ann-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem var(--ax-gap); padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4rem, 8vw, 7rem); }
-  .ann-body { max-width: 46rem; }
-  @media (min-width: 64rem) { .ann-text { grid-template-columns: var(--ax); } .ann-lede { margin-inline-start: calc(var(--ax-side) + var(--ax-gap)); } .ann-by { position: sticky; top: 7.5rem; } }
+  .ann-body { width: min(100% - 2.5rem, 42rem); margin-inline: auto; padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
   .ann-body :global(p) { margin: 0 0 1.375rem; font: 400 1.1875rem/1.75 var(--font-display); }
   .ann-body > :global(p:first-child) { font-size: 1.5rem; line-height: 1.55; }
-  .ann-body :global(h2) { max-width: none !important; margin: 3.5rem 0 0; padding-bottom: 1rem; font-size: clamp(1.625rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--text-primary); }
+  .ann-body :global(h2) { margin: 3.5rem 0 0; padding-bottom: 1rem; font-size: clamp(1.625rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--text-primary); }
   .ann-body :global(ul) { margin: 0 0 2.5rem; padding: 0; counter-reset: n; list-style: none; }
   .ann-body :global(li) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: 1.125rem; font: 400 1.0625rem/1.6 var(--font-display); border-bottom: 1px solid var(--border-subtle); counter-increment: n; }
   .ann-body :global(li)::before { color: var(--text-accent); content: counter(n); }

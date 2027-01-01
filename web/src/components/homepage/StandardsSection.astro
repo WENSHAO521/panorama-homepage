@@ -19,10 +19,12 @@ const picked = ['/standards/editorial/', '/standards/ethics/', '/standards/open-
 ---
 
 <section class="home-standards" aria-labelledby="home-standards-title">
-  <div class="container-wide ax">
-    <div class="ax-side">
+  <div class="container-wide">
+    <div class="home-standards__head">
+      <div>
         <h2 id="home-standards-title"><PhraseText text={t('home.standardsTitle')} locale={locale} /></h2>
         <p>{t('home.standardsLede')}</p>
+      </div>
       <a class="home-standards__more" href={localizePath('/standards/', locale)}>{standards.navLabel} <span aria-hidden="true"><Icon name="arrow" /></span></a>
     </div>
     <ul class="home-standards__list" role="list">
@@ -42,9 +44,9 @@ const picked = ['/standards/editorial/', '/standards/ethics/', '/standards/open-
 
 <style>
   .home-standards { background: var(--surface-primary); padding-block: clamp(3.5rem, 6vw, 5.5rem); }
-
+  .home-standards__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 2rem; }
   .home-standards h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
-
+  .home-standards__head p { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
   .home-standards__more { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
   .home-standards__more span, .home-standards__go span { display: inline-block; transition: transform var(--p-duration-base); }
   .home-standards__more span:dir(rtl), .home-standards__go span:dir(rtl) { transform: scaleX(-1); }
@@ -59,11 +61,15 @@ const picked = ['/standards/editorial/', '/standards/ethics/', '/standards/open-
   .home-standards__list a:hover .home-standards__go span { transform: translateX(3px); }
   .home-standards__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
 
-  .home-standards__list li { border-bottom: 1px solid var(--border-subtle); }
+  @media (max-width: 767px) {
+    .home-standards__list li + li { border-top: var(--p-border-hairline) solid var(--border-subtle); }
+    .home-standards__list a { padding-inline-end: 0; }
+  }
   @media (min-width: 768px) {
     .home-standards__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .home-standards__list a { padding-inline-end: 2.5rem; }
-    .home-standards__list li:nth-child(even) a { padding-inline: 2.5rem 0; border-inline-start: 1px solid var(--border-subtle); }
-    .home-standards__list li:nth-last-child(-n + 2) { border-bottom: 0; }
+  }
+  @media (min-width: 1024px) {
+    .home-standards__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .home-standards__list li + li a { padding-inline-start: 1.5rem; border-inline-start: var(--p-border-hairline) solid var(--border-subtle); }
   }
 </style>

@@ -53,9 +53,8 @@ const entries = groups.flatMap(({ imprint, journals }) =>
       </div>
     </header>
 
-    <div class="container-wide jd-body">
     <div class="jd-bar">
-      <div class="jd-bar__row">
+      <div class="container-wide jd-bar__row">
         <label class="jd-search">
           <Icon name="search" size="1.125rem" stroke={1.75} />
           <span class="visually-hidden">{t('journals.searchPlaceholder')}</span>
@@ -70,14 +69,14 @@ const entries = groups.flatMap(({ imprint, journals }) =>
           ))}
         </div>
       </div>
-      {showProgramme && <div class="jd-status-row"><div class="jd-filters" role="group" aria-label={statusCopy.filter}>
+      {showProgramme && <div class="container-wide jd-status-row"><div class="jd-filters" role="group" aria-label={statusCopy.filter}>
         <button type="button" aria-pressed="true" data-journal-status-filter="">{statusCopy.all} <span>{total}</span></button>
         <button type="button" aria-pressed="false" data-journal-status-filter="active">{statusCopy.active} <span>{activeCount}</span></button>
         <button type="button" aria-pressed="false" data-journal-status-filter="preparation">{statusCopy.preparation} <span>{preparationCount}</span></button>
       </div></div>}
     </div>
 
-    <div>
+    <div class="container-wide">
       <ul class="jd-grid" role="list">
         {entries.map(({ journal, imprint, subject, search, active }, i) => {
           const cover = getJournalCoverAsset(journal.cover);
@@ -96,7 +95,6 @@ const entries = groups.flatMap(({ imprint, journals }) =>
         })}
       </ul>
       <p class="jd-none" role="status" data-journal-none data-text={t('journals.noResults')}></p>
-    </div>
     </div>
   </div>
 </BaseLayout>
@@ -135,14 +133,15 @@ const entries = groups.flatMap(({ imprint, journals }) =>
 
 <style>
   .jd { padding-bottom: clamp(4rem, 8vw, 7rem); background: var(--surface-primary); }
-  .jd-head { display: grid; grid-template-columns: var(--ax); gap: 1.5rem var(--ax-gap); padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem); }
-  .jd .jd-head h1 { max-width: none; margin: 0; grid-column: 1 / -1; font: 400 clamp(2.625rem, 5.4vw, 5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .jd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  .jd .jd-head h1 { max-width: none; margin: 0; font: 400 clamp(2.5rem, 5vw, 4.25rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
   .jd .jd-head h1:lang(zh), .jd .jd-head h1:lang(ja), .jd .jd-head h1:lang(ko) { line-height: 1.25; }
   .jd .jd-head h1:lang(ar) { line-height: 1.45; }
   .jd-head p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.55 var(--font-body); }
 
   .jd-head .jd-summary { margin-top: 0.5rem; font-weight: 600; }
   .jd-status-row { padding-bottom: 0.75rem; }
+  .jd-bar { background: var(--surface-secondary); border-block: 1px solid var(--border-subtle); }
   .jd-bar__row { display: flex; align-items: center; gap: 1rem 2rem; padding-block: 1rem; }
   .jd-search { position: relative; flex: 1 1 18rem; min-width: 14rem; }
   .jd-search :global(svg) { position: absolute; inset-inline-start: 0.875rem; top: 50%; color: var(--text-muted); transform: translateY(-50%); }
@@ -158,7 +157,7 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   .jd-filters button[aria-pressed='true'] i { background: #fff; }
   .jd-filters button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-  .jd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.5rem, 2.4vw, 2.5rem); margin: 0; padding: 0; list-style: none; }
+  .jd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 3.5rem) 1.5rem; margin: 0; padding: clamp(2.5rem, 4vw, 3.5rem) 0 0; list-style: none; }
   .jd-item { display: flex; flex-direction: column; align-items: flex-start; }
   .jd-item[data-off] { display: none; }
   .jd-cover { display: block; width: 100%; aspect-ratio: 495 / 700; overflow: hidden; background: var(--c); box-shadow: 0 18px 30px -20px rgb(19 41 42 / 0.6); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1), box-shadow 0.35s; }
@@ -176,20 +175,8 @@ const entries = groups.flatMap(({ imprint, journals }) =>
   .jd-none { margin: 0; color: var(--text-secondary); font: 400 1.25rem/1.4 var(--font-display); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .jd-bar__row { flex-direction: column; align-items: stretch; }
-  .jd-search { flex: none; }
-  .jd-filters { margin-inline: -0.75rem; }
-  @media (min-width: 64rem) {
-    .jd-head > div { grid-column: 2; }
-    .jd-body { display: grid; grid-template-columns: var(--ax); gap: var(--ax-gap); align-items: start; }
-    .jd-bar { position: sticky; top: 6rem; padding-inline-end: clamp(0rem, 2vw, 2rem); }
-    .jd-bar__row { padding-block: 0 1rem; }
-    .jd-filters { flex-direction: column; margin-inline: 0; }
-    .jd-filters button { justify-content: flex-start; }
-    .jd-filters button span { margin-inline-start: auto; }
-    .jd-status-row { padding-top: 1rem; border-top: 1px solid var(--border-strong); }
-  }
-  @media (max-width: 63.99rem) { .jd-bar { padding-block: 0.25rem; background: var(--surface-secondary); box-shadow: 0 0 0 100vmax var(--surface-secondary); clip-path: inset(0 -100vmax); } .jd-grid { padding-top: 2.5rem !important; } }
+  @media (max-width: 80rem) { .jd-bar__row { flex-direction: column; align-items: stretch; } .jd-search { flex: none; } .jd-filters { margin-inline: -0.75rem; } }
+  @media (max-width: 64rem) { .jd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 40rem) {
     .jd-head { grid-template-columns: minmax(0, 1fr); }
     .jd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; }

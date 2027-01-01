@@ -1,5 +1,4 @@
 ---
-import PhraseText from '@/components/ui/PhraseText.astro';
 import LegalPage from '@/components/legal/LegalPage.astro';
 import { doiSectionIds, getDoiPolicyCopy } from '@/i18n/doi-policy';
 import { getNavigationLabels } from '@/i18n/navigation';
@@ -40,7 +39,7 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
   </div>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
-      <h2><span>§{index + 1}</span><b><PhraseText text={section.label} /></b></h2>
+      <h2><span>§{index + 1}</span>{section.label}</h2>
       <div class="legal-section__body"><p>{copy.paragraphs[index]}</p></div>
     </section>
   ))}
@@ -55,7 +54,7 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
 
 <style>
   .doi-fork { padding-block: clamp(3rem, 6vw, 5rem); background: var(--surface-secondary); }
-  .doi-fork__root { display: flex; flex-direction: column; align-items: center; max-width: none; margin: 0; }
+  .doi-fork__root { display: flex; flex-direction: column; align-items: center; margin: 0; }
   .doi-fork__root span { padding: 0.75rem 2.25rem; color: #F1F4F2; font: 600 1.25rem/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--surface-inverse); }
   .doi-fork__root::after { width: 1px; height: 2.25rem; background: var(--text-primary); content: ''; }
   .doi-fork__routes { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; padding-top: 2.25rem; }
@@ -65,6 +64,7 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
   .doi-fork__routes em { color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); }
   .doi-fork__routes strong { font: 400 clamp(1.375rem, 2.4vw, 2rem)/1.3 var(--font-display); }
   .doi-fork__routes code { overflow-wrap: anywhere; color: var(--text-secondary); font: 400 1rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  .doi-fork__routes a:dir(rtl) code { text-align: right; }
   .doi-fork__note { max-width: 44rem; margin: 2rem auto 0; color: var(--text-secondary); font: 400 1.0625rem/1.6 var(--font-display); text-align: center; }
   @media (max-width: 40rem) { .doi-fork__routes { gap: 0.75rem; } .doi-fork__routes a { padding: 1rem 0.75rem; } .doi-fork__routes strong { overflow-wrap: break-word; font-size: 0.9375rem; hyphens: auto; hyphenate-limit-chars: 14 5 5; } .doi-fork__routes code { font-size: 0.75rem; } }
 </style>

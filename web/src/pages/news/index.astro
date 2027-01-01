@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getAnnouncements } from '@/data/announcements';
@@ -9,8 +8,6 @@ import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
 import type { Announcement } from '@/data/announcements';
 import { getNavigationLabels } from '@/i18n/navigation';
-import { getAllJournals } from '@/lib/content/journals';
-import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getNewsCopy(locale);
@@ -28,36 +25,13 @@ for (const post of sorted) {
   }
   else entries.push({ post, items: [post] });
 }
-const posts = entries.flatMap((entry) => entry.items);
+const shown = entries.slice(0, 10);
+const posts = shown.flatMap((entry) => entry.items);
 
-// The newest notice leads; every other notice appears once, under its day.
-const [lead, ...rest] = entries;
-const days: { date: string; entries: typeof entries }[] = [];
-for (const entry of rest) {
-  const last = days.at(-1);
-  if (last?.date === entry.post.date) last.entries.push(entry);
-  else days.push({ date: entry.post.date, entries: [entry] });
-}
+const [{ post: featured } = { post: undefined }, ...recent] = shown;
 const isCallForPapers = (post: Announcement) => post.type.toLowerCase() === 'call for papers';
-
-// Each notice stands beside the cover of the journal that issued it.
-const journalsByTitle = new Map(getAllJournals().map((journal) => [journal.title, journal]));
-const journalOf = (post: Announcement) => journalsByTitle.get(post.sourceLabel);
-const coverOf = (post: Announcement) => {
-  const cover = journalOf(post)?.cover;
-  return cover ? getJournalCoverAsset(cover) : undefined;
-};
-// The Group's own platforms have no cover; their official logo stands in its place.
-// POSI's logo is too wide to read at cover size, so its mark goes there and the full logo names the source.
-const platformLogos: Record<string, { logo: string; mark?: string }> = {
-  group: { logo: '/brand/psg/wordmark/panorama-wordmark.svg' },
-  research: { logo: '/brand/psg/platforms/research-institute-logo-tight.svg?v=2' },
-  posi: { logo: '/brand/psg/platforms/posi-logo.svg', mark: '/brand/psg/platforms/posi-mark.svg' },
-  books: { logo: '/brand/psg/platforms/books-logo.svg' },
-};
-const logoOf = (post: Announcement) => platformLogos[post.source];
-// Journals publish their notices in English; marking that gives them the Latin face and line breaks.
-const titleLang = (post: Announcement) => !post.fallback && locale !== 'en' && !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(post.title) ? 'en' : undefined;
+// The ink band gathers the latest calls for papers from the whole archive.
+const calls = sorted.filter(isCallForPapers).slice(0, 3);
 const navLabels = getNavigationLabels(locale);
 // Archive filters. Each matches on type (calls) or on the announcement source,
 // and only filters with at least one matching entry are offered.
@@ -67,7 +41,7 @@ const filters = [
   { key: 'group', label: navLabels.footerGroup },
   { key: 'journals', label: navLabels.journals },
   { key: 'research', label: navLabels.researchInstitute },
-].filter(({ key }) => key === 'all' || rest.some(({ post }) => key === 'cfp' ? isCallForPapers(post) : post.source === key));
+].filter(({ key }) => key === 'all' || shown.some(({ post }) => key === 'cfp' ? isCallForPapers(post) : post.source === key));
 const sourceCount = new Set(posts.map((post) => post.sourceLabel)).size;
 const countNoSpace = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale);
 const countJoin = countNoSpace ? '' : ' ';
@@ -84,7 +58,7 @@ function formatDate(value: string) {
 
 const dateLocale = locale === 'en' ? 'en-GB' : locale === 'zh-hans' ? 'zh-CN' : locale === 'zh-hant' ? 'zh-HK' : locale;
 const formatMonth = (value: string) => new Intl.DateTimeFormat(dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
-const formatDay = (value: string) => new Intl.NumberFormat(dateLocale).format(new Date(value + 'T00:00:00Z').getUTCDate());
+const formatDay = (value: string) => new Intl.DateTimeFormat(dateLocale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
 const typeLabel = (post: Announcement) => copy.typeLabels[post.type.toLowerCase() as keyof typeof copy.typeLabels] ?? post.type;
 
 function displaySource(value: string) {
@@ -98,8 +72,6 @@ function announcementHref(value: string) {
 function isExternal(value: string) {
   return /^https?:\/\//i.test(value);
 }
-
-const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExternal(href) && { target: '_blank', rel: 'noopener noreferrer' }) });
 ---
 
 <BaseLayout
@@ -109,76 +81,91 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
   locale={locale}
 >
   <div class="np rp">
-    <header class="container-wide np-mast">
-      <h1>{copy.title}</h1>
-      <div class="np-mast__side">
+    <header class="np-mast">
+      <div class="container-wide">
+        <p class="np-rule"><span>Panorama Scholarly Group</span>{featured && <time datetime={featured.date}>{formatDate(featured.date)}</time>}</p>
+        <h1>{copy.title}</h1>
         <p class="np-mast__lede">{copy.heroLede}</p>
-        <p class="np-mast__facts">
-          {lead && <span>{copy.latestAnnouncement} <time datetime={lead.post.date}>{formatDate(lead.post.date)}</time></span>}
-          <span>{sourceSummary}</span>
-          <a href={localizePath('/news/feed.xml', 'en')}>RSS</a>
-        </p>
+        <p class="np-rule np-rule--double"><span>{sourceSummary}</span><a href={localizePath('/news/feed.xml', 'en')}>RSS</a></p>
       </div>
     </header>
 
-    {lead ? (
+    {featured ? (
       <>
-        <!-- The newest notice, on the colour of the imprint that issued it. -->
-        <section class="np-lead" data-imprint-theme={journalOf(lead.post)?.imprint} aria-labelledby="latest-announcement-title">
-          <div class:list={['container-wide np-lead__grid', { 'np-lead__grid--plain': !coverOf(lead.post) && !logoOf(lead.post) }]}>
-            {coverOf(lead.post) && <Image class="np-lead__cover" src={coverOf(lead.post)!} alt="" widths={[320, 480, 800]} sizes="(max-width: 64rem) 16rem, 24rem" loading="eager" />}
-            {!coverOf(lead.post) && logoOf(lead.post) && <span class="np-lead__logo"><img src={logoOf(lead.post).logo} alt="" /></span>}
-            <article>
-              <p class="np-meta"><span class="np-type">{typeLabel(lead.post)}</span>{lead.items.length === 1 ? <span>{displaySource(lead.post.sourceLabel)}</span> : <span>{lead.items.length}{countJoin}{countForm(t('common.journals'), lead.items.length, locale)}</span>}</p>
-              <h2 id="latest-announcement-title" lang={titleLang(lead.post)}>{titleLang(lead.post) || locale === 'en' ? lead.post.title : <PhraseText text={lead.post.title} />}</h2>
-              <p class="np-lead__text" lang={titleLang(lead.post)}>{lead.post.summary}</p>
-              {lead.items.length === 1
-                ? <a class="rd-btn rd-btn--light" {...linkProps(lead.post.href)} aria-label={`${copy.readFullAnnouncement}: ${lead.post.title}`}>{copy.readFullAnnouncement}</a>
-                : <p class="np-lead__sources">{lead.items.map((item) => <a {...linkProps(item.href)}>{displaySource(item.sourceLabel)}</a>)}</p>}
+        <section class="np-front" aria-labelledby="latest-announcement-title">
+          <div class="container-wide np-front__grid">
+            <article class="np-lead">
+              <p class="np-meta"><span>{displaySource(featured.sourceLabel)}</span><span>{typeLabel(featured)}</span></p>
+              <h2 id="latest-announcement-title"><PhraseText text={featured.title} /></h2>
+              <p class="np-lead__text">{featured.summary}</p>
+              <a class="rd-btn" href={announcementHref(featured.href)} target={isExternal(featured.href) ? '_blank' : undefined} rel={isExternal(featured.href) ? 'noopener noreferrer' : undefined} aria-label={`${copy.readFullAnnouncement}: ${featured.title}`}>{copy.readFullAnnouncement}</a>
             </article>
+            <div class="np-side">
+              <h2 class="np-side__title">{copy.recentUpdates}</h2>
+              {recent.slice(0, 3).map(({ post }) => (
+                <a href={announcementHref(post.href)} target={isExternal(post.href) ? '_blank' : undefined} rel={isExternal(post.href) ? 'noopener noreferrer' : undefined}>
+                  <span class="np-meta"><span>{displaySource(post.sourceLabel)}</span><time datetime={post.date}>{formatDate(post.date)}</time></span>
+                  <strong><PhraseText text={post.title} /></strong>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 
-        {days.length > 0 && (
-          <section class="np-log" aria-labelledby="recent-updates-title">
-            <div class="container-wide">
-              <div class="np-log__head">
-                <h2 id="recent-updates-title"><PhraseText text={copy.recentUpdates} /></h2>
-                {/* Shown by the script below; without it every entry stays listed. */}
-                <div class="np-filters" role="group" aria-label={copy.filterLabel} data-news-filters hidden>
-                  {filters.map(({ key, label }) => (
-                    <button type="button" data-filter={key} aria-pressed={key === 'all' ? 'true' : 'false'}>{label}</button>
-                  ))}
-                </div>
-              </div>
-              {days.map((day) => (
-                <div class="np-day" data-news-day>
-                  <h3 class="np-day__date"><time datetime={day.date}><b>{formatDay(day.date)}</b><span>{formatMonth(day.date)}</span></time></h3>
-                  <ul role="list">
-                    {day.entries.map(({ post, items }) => {
-                      const cover = coverOf(post);
-                      const platform = logoOf(post);
-                      return (
-                        <li class="np-item" data-source={post.source} data-cfp={isCallForPapers(post) ? '' : undefined}>
-                          {cover
-                            ? <Image class="np-item__cover" src={cover} alt="" widths={[96, 192, 288]} sizes="6rem" loading="lazy" />
-                            : <span class="np-item__cover np-item__tile" aria-hidden="true">{platform ? <img class:list={{ 'is-mark': platform.mark }} src={platform.mark ?? platform.logo} alt="" loading="lazy" /> : post.sourceLabel}</span>}
-                          <div>
-                            <p class="np-meta"><span class="np-type">{typeLabel(post)}</span>{items.length === 1 ? (platform?.mark ? <img class="np-source" src={platform.logo} alt={displaySource(post.sourceLabel)} loading="lazy" /> : <span>{displaySource(post.sourceLabel)}</span>) : <span>{items.length}{countJoin}{countForm(t('common.journals'), items.length, locale)}</span>}</p>
-                            <h4 lang={titleLang(post)}>{items.length === 1 ? <a {...linkProps(post.href)}>{post.title}</a> : post.title}</h4>
-                            {items.length === 1
-                              ? <p class="np-item__text" lang={titleLang(post)}>{post.summary}</p>
-                              : <p class="np-item__sources">{items.map((item) => <a {...linkProps(item.href)}>{displaySource(item.sourceLabel)}</a>)}</p>}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
+        {calls.length > 0 && (
+          <section class="rp-sec rp-sec--dark" aria-labelledby="news-calls-title">
+            <div class="container-wide np-calls">
+              <h2 id="news-calls-title">{copy.typeLabels['call for papers']}</h2>
+              <ul role="list">
+                {calls.map((call) => (
+                  <li><a href={announcementHref(call.href)} target={isExternal(call.href) ? '_blank' : undefined} rel={isExternal(call.href) ? 'noopener noreferrer' : undefined}>
+                    <span>{displaySource(call.sourceLabel)}</span>
+                    <h3><PhraseText text={call.title} /></h3>
+                    <time datetime={call.date}>{formatDate(call.date)}</time>
+                  </a></li>
+                ))}
+              </ul>
             </div>
           </section>
         )}
+
+        <section class="rp-sec rp-sec--tint" aria-labelledby="recent-updates-title">
+          <div class="container-wide">
+            <div class="rp-head">
+              <h2 id="recent-updates-title"><PhraseText text={copy.archiveTitle} /></h2>
+              <p>{copy.archiveText}</p>
+            </div>
+            {/* Shown by the script below; without it every entry stays listed. */}
+            <div class="np-filters" role="group" aria-label={copy.filterLabel} data-news-filters hidden>
+              {filters.map(({ key, label }) => (
+                <button type="button" data-filter={key} aria-pressed={key === 'all' ? 'true' : 'false'}>{label}</button>
+              ))}
+            </div>
+            <ol class="np-line" role="list" data-news-list>
+              {shown.map(({ post, items }, index) => (
+                <li data-source={post.source} data-cfp={isCallForPapers(post) ? '' : undefined} data-month={post.date.slice(0, 7)} class:list={[(index === 0 || shown[index - 1].post.date.slice(0, 7) !== post.date.slice(0, 7)) && 'is-first']}>
+                  <span class="np-line__month">{formatMonth(post.date)}</span>
+                  <time datetime={post.date}>{formatDay(post.date)}</time>
+                  <div>
+                    {items.length === 1 ? (
+                      <>
+                        <span class="np-meta"><span>{displaySource(post.sourceLabel)}</span></span>
+                        <h3><a href={announcementHref(post.href)} target={isExternal(post.href) ? '_blank' : undefined} rel={isExternal(post.href) ? 'noopener noreferrer' : undefined}><PhraseText text={post.title} /></a></h3>
+                      </>
+                    ) : (
+                      <>
+                        <span class="np-meta"><span>{items.length}{countJoin}{countForm(t('common.journals'), items.length, locale)}</span></span>
+                        <h3><PhraseText text={post.title} /></h3>
+                        <p class="np-line__sources">{items.map((item) => <a href={announcementHref(item.href)} target={isExternal(item.href) ? '_blank' : undefined} rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}>{displaySource(item.sourceLabel)}</a>)}</p>
+                      </>
+                    )}
+                  </div>
+                  <span class="np-line__type">{typeLabel(post)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
       </>
     ) : (
       <section class="rp-sec" aria-labelledby="empty-news-title">
@@ -194,7 +181,7 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
 <script>
   const bar = document.querySelector<HTMLElement>('[data-news-filters]');
   if (bar) {
-    const days = [...document.querySelectorAll<HTMLElement>('[data-news-day]')];
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-news-list] > li')];
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     bar.hidden = false;
     bar.addEventListener('click', (event) => {
@@ -202,92 +189,79 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
       if (!button) return;
       const key = button.dataset.filter;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      // A day with nothing left to show goes with its notices.
-      days.forEach((day) => {
-        const rows = [...day.querySelectorAll<HTMLElement>('.np-item')];
-        rows.forEach((row) => { row.hidden = key !== 'all' && (key === 'cfp' ? !row.hasAttribute('data-cfp') : row.dataset.source !== key); });
-        day.hidden = rows.every((row) => row.hidden);
+      // The month is printed once, on the first entry of that month still visible.
+      let month: string | undefined;
+      rows.forEach((row) => {
+        row.hidden = key !== 'all' && (key === 'cfp' ? !row.hasAttribute('data-cfp') : row.dataset.source !== key);
+        if (row.hidden) return;
+        row.classList.toggle('is-first', row.dataset.month !== month);
+        month = row.dataset.month;
       });
     });
   }
 </script>
 
 <style>
-  .np-mast { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem var(--ax-gap); align-items: end; padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 3.5vw, 3rem); }
-  .np-mast h1 { margin: 0; font: 400 clamp(2.75rem, 6vw, 5.5rem)/1.13 var(--font-display); letter-spacing: 0; }
+  .np-mast { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .np-rule { display: flex; justify-content: space-between; gap: 1.5rem; max-width: none; margin: 0; padding-block: 0.75rem; color: var(--text-secondary); font: 500 0.8125rem/1.5 var(--font-body); border-block: 1px solid var(--text-primary); }
+  .np-rule--double { margin-top: 2rem; border-top: 4px double var(--text-primary); }
+  .np-rule a { color: var(--text-accent); }
+  .np-mast h1 { margin: 1.5rem 0 0; font: 400 clamp(2.125rem, 10.5vw, 9rem)/1.13 var(--font-display); letter-spacing: 0; text-align: center; }
+  .np-mast h1:lang(de), .np-mast h1:lang(ru) { font-size: clamp(1.875rem, 8.5vw, 7.5rem); }
+  .np-mast h1:lang(zh), .np-mast h1:lang(ja), .np-mast h1:lang(ko) { line-height: 1.3; }
   .np-mast h1:lang(ar) { line-height: 1.45; }
-  .np-mast__side { display: flex; flex-direction: column; gap: 0.75rem; padding-bottom: 0.625rem; }
-  .np-mast__lede { max-width: 42rem; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .np-mast__facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; max-width: none; margin: 0; color: var(--text-muted); font: 400 0.875rem/1.6 var(--font-body); }
-  .np-mast__facts time { color: var(--text-primary); font-weight: 500; }
-  .np-mast__facts a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text-accent); font-weight: 600; text-underline-offset: 0.25em; }
+  .np-mast__lede { max-width: 38rem; margin: 0.75rem auto 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); text-align: center; }
 
-  .np-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; max-width: none; margin: 0; font: 500 0.875rem/1.5 var(--font-body); }
-  .np-type { padding: 0.125rem 0.625rem; font-size: 0.8125rem; border: 1px solid currentColor; border-radius: 2px; }
+  .np-front { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem); }
+  .np-front__grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 3rem; }
+  .np-lead { padding-inline-end: 3rem; border-inline-end: 1px solid var(--border-strong); }
+  .np-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; color: var(--text-muted); font: 500 0.8125rem/1.5 var(--font-body); }
+  .np-meta > :first-child { color: var(--text-accent); }
+  .np-lead h2 { margin-top: 1rem; font-size: clamp(2.125rem, 4.6vw, 4rem); }
+  .np-lead__text { max-width: none; margin: 1.5rem 0 2rem; columns: 2; column-gap: 2rem; color: var(--text-secondary); font: 400 1.125rem/1.7 var(--font-display); }
+  .np-lead__text:is(:lang(en), :lang(de), :lang(fr), :lang(es), :lang(ru))::first-letter { float: left; margin: 0.3rem 0.5rem 0 0; color: var(--text-accent); font-size: 3.6rem; line-height: 0.8; }
+  .np-side__title { max-width: none; padding-bottom: 0.75rem; font: 600 0.9375rem/1.5 var(--font-body) !important; border-bottom: 2px solid var(--text-primary); }
+  .np-side a { display: block; padding-block: 1.25rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-subtle); }
+  .np-side strong { display: block; margin-top: 0.375rem; font: 400 1.25rem/1.4 var(--font-display); }
+  .np-side a:hover strong { color: var(--interactive-default); }
 
-  .np-lead { color: #F4F6F5; background: var(--imprint-deep, var(--surface-inverse)); }
-  .np-lead__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--ax-gap); align-items: center; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
-  :global(.np-lead__cover) { display: block; width: 100%; max-width: 13rem; height: auto; box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.7); }
-  .np-lead__logo { display: grid; place-items: center; width: 100%; max-width: 22rem; aspect-ratio: 4 / 3; padding: 2rem; background: #fff; box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.7); }
-  .np-lead__logo img { width: 100%; max-height: 100%; object-fit: contain; }
-  .np-lead article { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
-  .np .np-lead article h2 { max-width: 20em; font-size: clamp(1.875rem, 3.6vw, 3.25rem); line-height: 1.24; }
-  .np-lead__text { max-width: 42rem; margin: 0; color: rgb(244 246 245 / 0.84); font: 400 1.125rem/1.7 var(--font-display); }
+  .np-calls { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem 4rem; }
+  .np-calls ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgb(241 244 242 / 0.4); }
+  .np-calls a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem 2rem; padding-block: 1.5rem; color: inherit; text-decoration: none; border-bottom: 1px solid rgb(241 244 242 / 0.2); }
+  .np-calls a span { grid-column: 1 / -1; color: var(--text-accent-inverse); font: 500 0.8125rem/1.5 var(--font-body); }
+  .np-calls h3 { font-size: 1.5rem; }
+  .np-calls a:hover h3 { text-decoration: underline 1px; text-underline-offset: 0.2em; }
+  .np-calls time { color: rgb(241 244 242 / 0.75); font: 400 0.875rem/1.9 var(--font-body); }
 
-  /* English notices keep their own reading order on the Arabic page, still set from the right. */
-  .np :is(h2, h4, .np-lead__text, .np-item__text) { unicode-bidi: plaintext; }
-  :global([dir='rtl']) .np :is(h2, h4, .np-lead__text, .np-item__text) { text-align: right; }
-
-  .np:lang(ar) .np-lead article h2, .np:lang(ar) .np-day .np-item h4 { line-height: 1.45; }
-
-  /* A notice several journals issued together links to each of them. */
-  .np-lead__sources { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; max-width: none; margin: 0; font: 500 1rem/1.6 var(--font-body); }
-  .np-lead__sources a { color: inherit; text-underline-offset: 0.25em; }
-
-  .np-log { padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4rem, 8vw, 7rem); }
-  .np-log__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem var(--ax-gap); align-items: center; padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
-  .np-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .np-filters[hidden], .np-day[hidden], .np-item[hidden] { display: none; }
-  .np-filters button { min-height: 2.75rem; padding-inline: 1.125rem; color: var(--text-primary); font: 500 0.9375rem/1 var(--font-body); background: transparent; border: 1px solid var(--border-strong); border-radius: var(--p-radius-button); cursor: pointer; }
+  .np-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .np-filters[hidden] { display: none; }
+  .np-filters button { min-height: 2.75rem; padding-inline: 1.125rem; color: var(--text-primary); font: 500 0.875rem/1 var(--font-body); background: transparent; border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; }
   .np-filters button:hover { border-color: var(--text-primary); }
   .np-filters button[aria-pressed='true'] { color: #F1F4F2; background: var(--surface-inverse); border-color: var(--surface-inverse); }
+  .np-line { margin: 3rem 0 0; padding: 0; list-style: none; }
+  .np-line li { display: grid; grid-template-columns: 12rem 7rem minmax(0, 1fr) auto; gap: 0 1.5rem; }
+  .np-line li[hidden] { display: none; }
+  .np-line__month { padding-block: 1.25rem; font: 400 1.375rem/1.4 var(--font-display); visibility: hidden; }
+  .np-line .is-first .np-line__month { visibility: visible; }
+  .np-line time { position: relative; padding: 1.5rem 0; padding-inline-start: 1.75rem; color: var(--text-secondary); font: 500 0.875rem/1.5 var(--font-body); border-inline-start: 1px solid var(--text-primary); }
+  .np-line time::before { position: absolute; inset-block-start: 1.75rem; inset-inline-start: -0.375rem; width: 0.6875rem; height: 0.6875rem; background: var(--surface-secondary); border: 1px solid var(--text-primary); border-radius: 50%; content: ''; }
+  .np-line li:hover time::before { background: var(--text-accent); border-color: var(--text-accent); }
+  .np-line div, .np-line__type { padding-block: 1.25rem; border-bottom: 1px solid var(--border-strong); }
+  .np-line h3 { margin-top: 0.25rem; font-size: 1.3125rem; line-height: 1.4; }
+  .np-line h3 a { color: inherit; text-decoration: none; }
+  .np-line h3 a:hover { color: var(--interactive-default); text-decoration: underline 1px; text-underline-offset: 0.2em; }
+  .np-line__type { margin-inline-start: -1.5rem; padding-inline-start: 1.5rem; color: var(--text-secondary); font: 500 0.8125rem/2 var(--font-body); }
+  .np-line__sources { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.625rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
+  .np-line__sources a { color: var(--text-link); text-underline-offset: 0.2em; }
 
-  .np-day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem var(--ax-gap); align-items: start; border-top: 1px solid var(--text-primary); }
-  .np-day__date { padding-top: 1.5rem; }
-  .np-day__date time { display: flex; align-items: baseline; gap: 0.875rem; }
-  .np-day__date b { font: 400 clamp(2.5rem, 5vw, 4.5rem)/1 var(--font-display); font-variant-numeric: lining-nums; }
-  .np-day__date span { color: var(--text-secondary); font: 400 1rem/1.5 var(--font-body); }
-  .np-day ul { margin: 0; padding: 0; list-style: none; }
-  .np-item { position: relative; display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0 1.75rem; padding-block: 1.75rem; }
-  .np-item:not([hidden]) ~ .np-item { border-top: 1px solid var(--border-subtle); }
-  :global(.np-item__cover) { display: block; width: 100%; height: auto; box-shadow: 0 12px 20px -12px rgb(20 25 24 / 0.5); transition: transform var(--p-duration-base); }
-  .np-item:hover :global(.np-item__cover) { transform: translateY(-3px); }
-  .np-item__tile { display: grid; place-items: center; aspect-ratio: 495 / 700; height: auto; padding: 0.5rem; color: var(--text-primary); font: 400 0.875rem/1.3 var(--font-display); text-align: center; background: #fff; }
-  .np-item__tile img { width: 100%; height: auto; }
-  .np-item__tile img.is-mark { width: 62%; }
-  .np-source { width: auto; height: 1.5rem; }
-  .np-item .np-meta { color: var(--text-secondary); }
-  .np-item .np-type { color: var(--text-accent); }
-  .np .np-day .np-item h4 { max-width: 34em; margin: 0.625rem 0 0; font: 400 1.5rem/1.35 var(--font-display); letter-spacing: 0; text-wrap: pretty; }
-  .np-item h4 a { color: inherit; text-decoration: none; }
-  /* The whole row opens the notice. */
-  .np-item h4 a::after { position: absolute; inset: 0; content: ''; }
-  .np-item:hover h4 a { color: var(--interactive-default); text-decoration: underline 1px; text-underline-offset: 0.2em; }
-  .np-item__text { display: -webkit-box; max-width: 44rem; margin: 0.625rem 0 0; overflow: hidden; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .np-item__sources { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.625rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
-  .np-item__sources a { color: var(--text-link); text-underline-offset: 0.2em; }
-
-  @media (min-width: 64rem) {
-    .np-mast { grid-template-columns: minmax(max-content, 4fr) minmax(0, 8fr); }
-    .np-lead__grid:not(.np-lead__grid--plain), .np-log__head, .np-day { grid-template-columns: var(--ax); }
-    :global(.np-lead__cover) { max-width: 22rem; }
-    .np-day__date { position: sticky; top: 6.5rem; padding-block: 1.5rem; }
-    .np-day__date time { flex-direction: column; gap: 0.5rem; }
+  @media (max-width: 56rem) {
+    .np-front__grid, .np-calls { grid-template-columns: minmax(0, 1fr); }
+    .np-lead { padding: 0 0 2.5rem; border: 0; border-bottom: 1px solid var(--border-strong); }
+    .np-lead__text { columns: 1; }
+    .np-line li { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 1rem; }
+    .np-line__month { display: none; }
+    .np-line .is-first .np-line__month { display: block; grid-column: 1 / -1; padding-block: 1.5rem 0.75rem; }
+    .np-line time { padding-inline-start: 1.125rem; }
+    .np-line__type { display: none; }
   }
-  @media (max-width: 40rem) {
-    .np-item { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1.125rem; padding-block: 1.5rem; }
-    .np .np-day .np-item h4 { font-size: 1.1875rem; }
-    .np-item__tile { padding: 0.375rem; }
-  }
-  @media (prefers-reduced-motion: reduce) { .np-item:hover :global(.np-item__cover) { transform: none; } }
 </style>

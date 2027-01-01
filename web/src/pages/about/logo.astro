@@ -30,9 +30,6 @@ const swatches = [
 ];
 
 const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].map((kind, index) => ({ kind, caption: copy.donts[index] }));
-// The imprint files carry empty space after the lettering. These shifts (share of the
-// drawn width, measured from the artwork) put the visible mark in the middle of its tile.
-const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.8, 'verdant-science': 33.3, charter: 19.7, threnody: 19.3 };
 ---
 
 <BaseLayout
@@ -46,8 +43,8 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
 
     <!-- Hero: a brand-book spec sheet on grid paper; the wordmark inside its clear-space frame. -->
     <section class="lg-hero" aria-labelledby="logo-title">
-      <div class="container-wide ax-hero">
-        <div class="rd-enter">
+      <div class="container-wide lg-hero__grid">
+        <div class="lg-hero__copy rd-enter">
           <p class="rd-eyebrow">{copy.overline}</p>
           <h1 id="logo-title"><PhraseText text={copy.heroTitle} /></h1>
           <p>{copy.heroLede}</p>
@@ -152,7 +149,7 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
         </div>
         <ul class="lb-imprints" role="list">
           {imprints.map((imprint) => (
-            <li style={`--c: var(--imprint-${imprint.slug}); --nudge: ${logoNudge[imprint.slug] ?? 0}%`}>
+            <li style={`--c: var(--imprint-${imprint.slug})`}>
               <h3>{imprint.name}</h3>
               <a class="lb-half" href={imprint.logo} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onLight}, SVG`}><img src={imprint.logo} alt="" loading="lazy" /><small>{copy.onLight}</small></a>
               <a class="lb-half lb-half--dark" href={imprint.logoLight} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onDark}, SVG`}><img src={imprint.logoLight} alt="" loading="lazy" /><small>{copy.onDark}</small></a>
@@ -183,8 +180,11 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
 
 <style>
   .lg-hero { padding-block: clamp(3rem, 6vw, 4rem) clamp(3.5rem, 7vw, 4.5rem); background-color: var(--surface-secondary); background-image: linear-gradient(rgb(36 67 68 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(36 67 68 / 0.07) 1px, transparent 1px); background-size: 24px 24px; border-bottom: 1px solid var(--border-subtle); }
-  .lg-hero__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0.75rem 0 0; border-top: 1px solid var(--text-primary); }
-  @media (min-width: 64rem) { .lg-hero__facts { grid-column: 1; grid-row: 4; align-self: end; } .lg-hero__spec { display: grid; align-items: center; } }
+  .lg-hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
+  .lg-hero__copy { display: flex; flex-direction: column; gap: 1.25rem; }
+  .lg-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .lg-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
+  .lg-hero__facts { display: flex; margin: 0.75rem 0 0; border-top: 1px solid var(--text-primary); }
   .lg-hero__facts div { flex: 1; padding: 0.875rem 0.75rem 0 0; }
   .lg-hero__facts dt { color: var(--text-muted); font: 600 0.75rem var(--font-body); }
   .lg-hero__facts dd { margin: 0.25rem 0 0; font: 500 0.875rem var(--font-body); }
@@ -195,14 +195,13 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
   .lg-hero__x--top { top: 1.25rem; left: 50%; transform: translateX(-50%); }
   .lg-hero__x--bottom { bottom: 1.25rem; left: 50%; transform: translateX(-50%); }
   .lg-hero__x--start { top: 50%; inset-inline-start: 1.1rem; transform: translateY(-50%) rotate(-90deg); }
-  @media (max-width: 56rem) { .lg-hero__facts { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 56rem) { .lg-hero__grid { grid-template-columns: minmax(0, 1fr); } .lg-hero__facts { flex-direction: column; } }
   .logo-page { background: var(--surface-primary); }
   .logo-page p { color: var(--text-secondary); }
   .lb-top { padding-block: clamp(4rem, 8vw, 7rem) clamp(2.5rem, 5vw, 4rem); }
 
-  /* Marks share one row and captions the next, so a longer caption never lifts its mark. */
-  .lb-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(19rem, 1fr) auto; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border-subtle); }
-  .lb-version { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 3rem; padding: clamp(1.5rem, 3vw, 3rem); }
+  .lb-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border-subtle); }
+  .lb-version { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; min-height: 30rem; padding: clamp(1.5rem, 3vw, 3rem); }
   .lb-version > img { width: min(100%, 21rem); height: auto; margin: auto; }
   .lb-version p { max-width: 22rem; margin: 0.5rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
   .lb-version--paper { background: var(--surface-secondary); }
@@ -215,7 +214,7 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
   .lb-version:not(.lb-version--ink) .lb-dl a { color: var(--text-primary); }
   .lb-version:not(.lb-version--ink) .lb-dl a:hover { color: #fff; background: var(--surface-inverse); }
 
-  .lb-space { display: grid; grid-template-columns: var(--ax); gap: 2.5rem var(--ax-gap); align-items: start; }
+  .lb-space { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem 5rem; align-items: center; }
   .lb-space p { margin: 1.25rem 0 0; font: 400 1.0625rem/1.65 var(--font-body); }
   .lb-scale { border-top: 1px solid var(--text-primary); }
   .lb-scale__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.5rem; align-items: center; padding-block: 1.75rem; border-bottom: 1px solid var(--border-subtle); }
@@ -231,8 +230,8 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
   .lb-inks strong { font: 400 1.25rem/1.3 var(--font-display); }
   .lb-inks code { font: 400 0.9375rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
 
-  .lb-do { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); align-items: start; margin-top: clamp(2.5rem, 5vw, 4rem); }
-  .lb-do__tile { order: 2; display: grid; place-items: center; min-height: 20rem; padding: 2rem; background: var(--surface-secondary); }
+  .lb-do { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 4rem; align-items: center; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .lb-do__tile { display: grid; place-items: center; min-height: 20rem; padding: 2rem; background: var(--surface-secondary); }
   .lb-do__tile img { width: min(100%, 24rem); height: auto; }
   .lb-do ul { margin: 1rem 0 0; padding: 0; list-style: none; }
   .lb-do li { padding-block: 0.875rem; font: 400 1.0625rem/1.55 var(--font-body); border-top: 1px solid var(--border-strong); }
@@ -250,16 +249,16 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
   .lb-bad span { color: #244344; font: 600 1.0625rem/1.4 Arial, Helvetica, sans-serif; text-align: center; }
 
   .lb-imprints { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
-  .lb-imprints li { display: grid; grid-template-columns: calc(var(--ax-side) + var(--ax-gap)) repeat(2, minmax(0, 1fr)); align-items: stretch; border-bottom: 1px solid var(--border-strong); }
+  .lb-imprints li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4.5fr) minmax(0, 4.5fr); align-items: stretch; border-bottom: 1px solid var(--border-strong); }
   .lb-imprints h3 { align-self: center; }
-  .lb-half { position: relative; overflow: clip; display: grid; place-items: center; min-height: 9rem; padding: 1.5rem 1.5rem 2.25rem; color: var(--text-secondary); text-decoration: none; background: #fff; }
+  .lb-half { position: relative; display: grid; place-items: center; min-height: 9rem; padding: 1.5rem 1.5rem 2.25rem; color: var(--text-secondary); text-decoration: none; background: #fff; }
   .lb-half--dark { color: #fff; background: var(--c); }
-  .lb-half img { width: 12rem; max-width: 100%; height: 3rem; object-fit: contain; translate: var(--nudge) 0; }
+  .lb-half img { width: 12rem; max-width: 100%; height: 3rem; object-fit: contain; }
   .lb-half small { position: absolute; inset-block-end: 0.75rem; inset-inline-start: 1rem; font: 500 0.75rem/1.4 var(--font-body); }
   .lb-half small::after { display: inline-block; margin-inline-start: 0.375rem; vertical-align: -0.125em; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-down) center / contain no-repeat; forced-color-adjust: none; }
   .lb-half:hover small { text-decoration: underline; text-underline-offset: 0.2em; }
 
-  .lb-close { display: grid; grid-template-columns: var(--ax); gap: 3rem var(--ax-gap); }
+  .lb-close { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 3rem 5rem; }
   .lb-close p { margin: 1.25rem 0 2rem; font: 400 1.0625rem/1.65 var(--font-body); }
   .lb-close ol { margin: 1rem 0 0; padding: 0; counter-reset: t; list-style: none; }
   .lb-close li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: 1rem; font: 400 1rem/1.6 var(--font-body); border-top: 1px solid var(--border-strong); counter-increment: t; }
@@ -267,9 +266,7 @@ const logoNudge: Record<string, number> = { ridgeline: 22.9, 'health-nexus': 12.
 
   @media (max-width: 56rem) {
     .lb-versions, .lb-space, .lb-do, .lb-close { grid-template-columns: minmax(0, 1fr); }
-    .lb-do__tile { order: 0; }
-    .lb-versions { grid-template-rows: none; }
-    .lb-version { grid-row: auto; grid-template-rows: minmax(0, 1fr) auto; min-height: 22rem; }
+    .lb-version { min-height: 22rem; }
     .lb-inks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lb-inks li { min-height: 11rem; }
     .lb-donts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }

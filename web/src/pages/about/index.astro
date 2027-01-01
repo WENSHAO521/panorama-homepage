@@ -46,6 +46,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
   <section class="ab-hero" aria-labelledby="about-title">
     <div class="container-wide ab-hero__top">
       <div class="ab-hero__head">
+        <p class="ab-eyebrow">{copy.overline}</p>
         <h1 id="about-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
       </div>
       <div class="ab-hero__side">
@@ -205,7 +206,7 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
   .ab-hero { display: flex; flex-direction: column; }
   .ab-hero__top { display: grid; gap: 1.5rem 1.5rem; padding-block: clamp(2.25rem, 5vw, 3.5rem) clamp(2rem, 4vw, 3rem); align-items: end; }
   .ab-hero__head { display: flex; flex-direction: column; gap: 1.25rem; }
-  .ab-hero h1 { margin: 0; font-size: clamp(2.625rem, 5.4vw, 5rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .ab-hero h1 { margin: 0; max-width: 12em; font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
   .ab-hero__side { display: flex; flex-direction: column; gap: 1.5rem; }
   .ab-hero__side p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
   .ab-paths { display: flex; gap: 3px; height: clamp(18rem, 42vh, 26rem); }
@@ -235,10 +236,10 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
   .ab-split__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
   .ab-split__text p:first-child { color: var(--text-primary); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.5; }
 
-  .ab-head { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 1rem var(--ax-gap); padding-bottom: 1.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--text-primary); }
+  .ab-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2.5rem; padding-bottom: 1.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--text-primary); }
   .ab-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
   .ab-head h2 { font-size: clamp(1.875rem, 3.2vw, 2.5rem); line-height: 1.15; }
-  .ab-head > p { max-width: 42rem; margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.6; }
+  .ab-head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.6; }
 
   .ab-divisions { padding-bottom: clamp(4.5rem, 9vw, 8rem); }
   .ab-divisions__grid { display: grid; gap: 2.5rem 1.5rem; }
@@ -280,10 +281,10 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
 
   .ab-connections { padding-block: clamp(4.5rem, 9vw, 8rem); }
   .ab-rel { margin: 0; padding: 0; list-style: none; }
-  .ab-rel li { display: grid; grid-template-columns: 9.5rem calc(var(--ax-side) + var(--ax-gap) - 12.5rem) minmax(0, 1fr) minmax(7.5rem, max-content); column-gap: 1.5rem; align-items: center; padding-block: 1.75rem; border-bottom: 1px solid var(--border-subtle); }
-  .ab-rel__logo { display: grid; place-items: center; width: 9.5rem; height: 5.5rem; background: var(--surface-primary); border: 1px solid var(--border-subtle); border-radius: 2px; }
+  .ab-rel li { display: grid; grid-template-columns: 11.5rem minmax(0, 4fr) minmax(0, 5fr) minmax(7.5rem, max-content); column-gap: 2.5rem; align-items: center; padding-block: 1.75rem; border-bottom: 1px solid var(--border-subtle); }
+  .ab-rel__logo { display: grid; place-items: center; width: 11.5rem; height: 6rem; background: var(--surface-primary); border: 1px solid var(--border-subtle); border-radius: 2px; }
   .ab-rel__logo--dark { background: var(--surface-inverse); border-color: var(--surface-inverse); }
-  .ab-rel__logo :global(img) { max-width: 7.75rem; max-height: 3.5rem; width: auto; height: auto; object-fit: contain; }
+  .ab-rel__logo :global(img) { max-width: 9.5rem; max-height: 3.75rem; width: auto; height: auto; object-fit: contain; }
   .ab-rel__name > span { color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
   .ab-rel__name strong { display: block; margin-top: 0.25rem; font: 400 1.5rem/1.25 var(--font-display); }
   .ab-rel p { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.65; }
@@ -305,19 +306,16 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
   .ab-close__links span:dir(rtl) { transform: scaleX(-1); }
 
   @media (min-width: 900px) {
-    .ab-head { grid-template-columns: var(--ax); }
-    .ab-hero__top { grid-template-columns: var(--ax); column-gap: var(--ax-gap); }
-    .ab-hero__head { grid-column: 1 / -1; }
-    .ab-hero__side { grid-column: 2; flex-direction: row; justify-content: space-between; align-items: end; gap: 2.5rem; }
-    .ab-hero__side p { max-width: 30rem; }
-    .ab-hero__side .ab-actions { flex: none; }
-    .ab-split { grid-template-columns: var(--ax); column-gap: var(--ax-gap); }
-    .ab-split__text { max-width: 46rem; }
+    .ab-hero__top { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .ab-hero__head { grid-column: 1 / span 8; }
+    .ab-hero__side { grid-column: 9 / span 4; }
+    .ab-split { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .ab-split__key { grid-column: 1 / span 5; }
+    .ab-split__text { grid-column: 7 / span 6; padding-top: 1.9rem; }
     .ab-divisions__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ab-common { --out: calc(max(0px, (100vw - var(--p-container-max)) / 2) + var(--p-gutter-tablet)); grid-template-columns: calc(var(--out) + (100vw - 2 * var(--out) - var(--ax-gap)) / 3) minmax(0, 1fr); }
-    .ab-common__body { padding-inline: var(--ax-gap) var(--out); }
+    .ab-common { grid-template-columns: 5fr 7fr; }
+    .ab-common__body { padding-inline: clamp(3rem, 6vw, 5rem) max(var(--p-gutter-tablet), calc((100vw - var(--p-container-max)) / 2 + 3.5rem)); }
   }
-  @media (min-width: 1024px) { .ab-common { --out: calc(max(0px, (100vw - var(--p-container-max)) / 2) + var(--p-gutter-desktop)); } }
   @media (max-width: 899px) {
     /* Stacked bands, so every imprint shows whole. */
     .ab-paths { flex-direction: column; height: auto; }

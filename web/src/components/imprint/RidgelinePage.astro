@@ -60,7 +60,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
 
     <section class="rg-quote">
       <ImprintArt slug="ridgeline" seed={5} class="rg-quote__art" />
-      <div class="im-wrap rd-ax"><p class="im-h1 display-prose"><PhraseText text={tx('quote')} /></p></div>
+      <div class="im-wrap"><p class="im-h1 display-prose">{tx('quote')}</p></div>
     </section>
 
     <section class="im-sec">
@@ -78,9 +78,11 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
     <div class="im-tint"><ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} /></div>
 
     <section class="im-dark im-sec">
-      <div class="im-wrap rg-close rd-ax">
-        <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
-        <p class="im-text">{tx('authorsBody')}</p>
+      <div class="im-wrap rg-close">
+        <div>
+          <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
+          <p class="im-text">{tx('authorsBody')}</p>
+        </div>
         <div class="im-actions">
           <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
           <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
@@ -99,7 +101,7 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
   .rg-top__copy .im-lede { max-width: 32rem; margin-block: 1.5rem 2rem; }
   .rg-top__copy .im-btn--line { background: rgb(251 249 244 / 0.7); }
   .rg-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
-  .rg-head { display: grid; grid-template-columns: var(--ax); gap: 1.25rem var(--ax-gap); align-items: end; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+  .rg-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
   .rg-journals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
   .rg-panel { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 1.5rem; background: var(--imprint-tint-strong); transition: background 0.3s; }
   .rg-panel .im-cover { width: 52%; }
@@ -108,15 +110,15 @@ const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainabili
   .rg-journals p, .rg-areas p { margin: 0.5rem 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.6 var(--font-body); }
   .rg-quote { position: relative; overflow: hidden; color: #fff; background: var(--imprint-primary); }
   :global(.rg-quote__art) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.32; }
-  .rg-quote .im-wrap { position: relative; align-content: center; min-height: clamp(22rem, 36vw, 32rem); }
+  .rg-quote .im-wrap { position: relative; display: flex; align-items: center; min-height: clamp(22rem, 36vw, 32rem); }
   .rg-quote .im-h1 { max-width: 12em; font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
-  .rg-quote .im-h1:lang(zh), .rg-quote .im-h1:lang(ja), .rg-quote .im-h1:lang(ko) { max-width: 18em; }
   .rg-areas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
   .rg-areas li { padding-top: 1rem; border-top: 2px solid var(--imprint-primary); }
-  .rg-close .im-text { color: rgb(255 255 255 / 0.85); }
+  .rg-close { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: end; }
+  .rg-close .im-text { max-width: 36rem; margin-top: 1rem; color: rgb(255 255 255 / 0.85); }
   @media (max-width: 64rem) { .rg-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 48rem) {
-    .rg-head { grid-template-columns: minmax(0, 1fr); }
+    .rg-head, .rg-close { grid-template-columns: minmax(0, 1fr); }
     .rg-journals { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
     .rg-top__copy { min-height: 46rem; }
     :global(.rg-top__img) { object-position: 78% 100%; }

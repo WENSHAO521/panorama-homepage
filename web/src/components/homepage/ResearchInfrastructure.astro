@@ -108,8 +108,7 @@ const pins = getOfficeDirectory(locale).map((office) => {
     max-width: 20ch;
     margin-top: 0.75rem;
     color: var(--text-inverse);
-    font-size: clamp(1.75rem, 3vw, 2.75rem);
-    hyphens: manual;
+    font-size: clamp(1.9rem, 3.6vw, 2.75rem);
     font-weight: var(--fw-regular);
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -203,8 +202,8 @@ const pins = getOfficeDirectory(locale).map((office) => {
 
   @media (min-width: 768px) {
     .research-infra__grid {
-      grid-template-columns: var(--ax);
-      gap: var(--ax-gap);
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1.25rem;
     }
   }
 
