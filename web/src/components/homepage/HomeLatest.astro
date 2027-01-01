@@ -86,7 +86,7 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
 </section>
 
 <style>
-  .home-latest { background: var(--surface-primary); padding-block: var(--sec-half) var(--sec); }
+  .home-latest { background: var(--surface-primary); padding-block: var(--sec-half); }
   .home-latest__grid { display: grid; gap: 3rem; }
   .home-latest__articles, .home-latest__news { min-width: 0; }
 
@@ -120,9 +120,18 @@ const announcementHref = (value: string) => (value.startsWith('/') ? localizePat
   .home-latest a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
 
   @media (min-width: 1024px) {
-    .home-latest__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
-    .home-latest__articles { grid-column: 1 / span 8; }
-    .home-latest__news { grid-column: 10 / span 3; }
+    .home-latest__grid { grid-template-columns: minmax(0, 13fr) minmax(0, 7fr); column-gap: clamp(2.5rem, 3.5vw, 3rem); row-gap: 0; }
+    @supports (grid-template-rows: subgrid) {
+      .home-latest__articles, .home-latest__news {
+        display: grid;
+        grid-row: 1 / span 3;
+        grid-template-rows: subgrid;
+        align-items: start;
+      }
+      .home-latest__news-title { align-self: end; border: 0; padding-bottom: 1.5rem; }
+      .home-latest__news ol { border-top: var(--p-border-hairline) solid var(--text-primary); }
+      .home-latest__news > .home-latest__more { justify-self: start; }
+    }
   }
   @media (max-width: 639px) {
     .home-latest__list a { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }

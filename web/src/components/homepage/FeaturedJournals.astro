@@ -14,8 +14,8 @@ import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
 import taoistLogo from '@/assets/partners/taoist-association-korea-logo.png';
 import Icon from '@/components/ui/Icon.astro';
 
-interface Props { locale?: string }
-const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
+interface Props { locale?: string; band?: 'journals' | 'partners' }
+const { band = 'journals', locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
 const statusCopy = getJournalStatusCopy(locale);
 
@@ -55,6 +55,7 @@ const logos = [
 ];
 ---
 
+{band === 'journals' ? (
 <section class="featured" aria-labelledby="featured-title">
   <div class="container-wide featured__head">
     <div>
@@ -93,6 +94,9 @@ const logos = [
     </div>
   </div>
 
+</section>
+) : (
+<div class="partner-band">
   <div class="container-wide featured__partners">
     <p>{t('home.partnersLabel')}</p>
     {hasProgrammeStatus(locale) && <p class="featured__disclosure">{locale === 'zh-hans' ? '各出版物的参与、注册、索引及长期保存安排有所不同。标志展示并不代表相关机构的背书或覆盖集团全部出版物。' : locale === 'zh-hant' ? '各出版物的參與、註冊、索引及長期保存安排有所不同。標誌展示並不代表相關機構的背書或涵蓋集團全部出版物。' : locale === 'ja' ? '参加、登録、索引収録、長期保存の状況は出版物によって異なります。ロゴの掲載は、各機関による推奨やグループの全出版物への適用を意味するものではありません。' : locale === 'ko' ? '참여, 등록, 색인 등재 및 장기 보존 현황은 출판물마다 다릅니다. 로고 표시는 해당 기관의 보증이나 그룹의 모든 출판물에 대한 적용을 의미하지 않습니다.' : locale === 'de' ? 'Teilnahme, Registrierung, Indexierung und Langzeitarchivierung unterscheiden sich je nach Publikation. Logos belegen weder eine Empfehlung noch eine gruppenweite Abdeckung.' : locale === 'fr' ? 'La participation, l’enregistrement, l’indexation et la conservation varient selon la publication. Les logos n’impliquent ni soutien ni couverture de l’ensemble des publications du groupe.' : 'Participation, registration, indexing and preservation arrangements vary by publication. Logos do not imply endorsement or group-wide coverage.'}</p>}
@@ -108,10 +112,11 @@ const logos = [
       ))}
     </div>
   </div>
-</section>
+</div>
+)}
 
 <style>
-  .featured { padding-block: var(--sec-half); background: var(--surface-primary); }
+  .featured { padding-block: clamp(1.25rem, 2.5vw, 2.25rem); background: var(--surface-primary); }
 
   .featured__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
   .featured__title { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
@@ -140,7 +145,7 @@ const logos = [
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   }
-  .marquee--covers { margin-top: 2.25rem; }
+  .marquee--covers { margin-top: 1.25rem; }
   .marquee__track { display: flex; width: max-content; animation: marquee 90s linear infinite; }
   .marquee:hover .marquee__track,
   .marquee:focus-within .marquee__track { animation-play-state: paused; }
@@ -164,20 +169,20 @@ const logos = [
 
   .marquee__status { color: var(--text-secondary); font-size: 0.75rem; line-height: 1.35; }
 
-  .featured__partners { margin-top: 3.5rem; text-align: center; }
+  .featured__partners { text-align: center; }
   .featured__partners p { max-width: none; text-wrap: balance !important; }
   .featured__partners p { margin: 0; color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
 
   .featured__partners .featured__disclosure { margin-top: 0.35rem; font-weight: 400; }
 
   .marquee--logos .marquee__track { animation-duration: 110s; animation-direction: reverse; }
-  .marquee--logos .marquee__group { gap: 5rem; padding-inline-end: 5rem; align-items: center; }
-  .marquee--logos li { display: flex; align-items: center; height: 5.25rem; }
+  .marquee--logos .marquee__group { gap: 3.5rem; padding-inline-end: 3.5rem; align-items: center; }
+  .marquee--logos li { display: flex; align-items: center; height: 4.25rem; }
   .marquee--logos :global(img) {
     display: block;
     width: auto;
-    height: 3.5rem;
-    max-width: 15rem;
+    height: 3rem;
+    max-width: 12rem;
     object-fit: contain;
     filter: grayscale(1);
     opacity: 0.85;
