@@ -1,0 +1,55 @@
+---
+import PhraseText from '@/components/ui/PhraseText.astro';
+import { getAnnouncements } from '@/data/announcements';
+import { getContent } from '@/i18n/content';
+import { localizePath } from '@/i18n/utils';
+import { latinTitleClass } from '@/lib/text/latin';
+
+interface Props { locale?: string }
+const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
+const t = getContent(locale);
+
+const announcements = getAnnouncements(locale)
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 4);
+const formatDate = (value: string) =>
+  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+    .format(new Date(value + 'T00:00:00Z'));
+const isExternal = (value: string) => /^https?:\/\//i.test(value);
+const announcementHref = (value: string) => (value.startsWith('/') ? localizePath(value, locale) : value);
+---
+
+<section class="notices hm" aria-labelledby="home-announcements-title">
+  <div class="container-wide">
+    <div class="notices__head">
+      <h2 id="home-announcements-title"><PhraseText text={t('home.latestAnnouncements')} locale={locale} /></h2>
+      <a class="hm-link" href={localizePath('/news/', locale)}>{t('common.viewAllAnnouncements')}</a>
+    </div>
+    <ol role="list">
+      {announcements.map((item) => (
+        <li>
+          <a href={announcementHref(item.href)} target={isExternal(item.href) ? '_blank' : undefined} rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}>
+            <time datetime={item.date}>{formatDate(item.date)}</time>
+            <span class:list={['notices__title', latinTitleClass(item.title)]} dir="auto">{item.title}</span>
+            {isExternal(item.href) && <span class="visually-hidden">({t('common.opensNewTab')})</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .notices { background: var(--surface-primary); padding-block: clamp(4rem, 8vw, 7rem); }
+  .notices__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; }
+  .notices ol { margin: clamp(1.5rem, 3vw, 2.5rem) 0 0; padding: 0; list-style: none; }
+  .notices li + li { border-top: 1px solid var(--border-subtle); }
+  .notices li a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding-block: 1.35rem; color: var(--text-primary); text-decoration: none; }
+  .notices time { color: var(--text-secondary); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .notices__title { font: 400 clamp(1.25rem, 1.9vw, 1.625rem)/1.35 var(--font-display); overflow-wrap: anywhere; unicode-bidi: plaintext; text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: text-decoration-color var(--p-duration-base); }
+  .notices li a:hover .notices__title { text-decoration-color: currentColor; }
+  :global([dir='rtl']) .notices__title { text-align: right; }
+  @media (min-width: 48rem) {
+    .notices li a { grid-template-columns: minmax(8rem, 2fr) minmax(0, 10fr); gap: 2rem; align-items: baseline; padding-block: 1.6rem; }
+  }
+</style>

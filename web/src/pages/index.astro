@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/homepage/Hero.astro';
-import FeaturedJournals from '@/components/homepage/FeaturedJournals.astro';
 import ImprintGrid from '@/components/homepage/ImprintGrid.astro';
-import HomeLatest from '@/components/homepage/HomeLatest.astro';
+import HomeArticles from '@/components/homepage/HomeArticles.astro';
+import HomeAnnouncements from '@/components/homepage/HomeAnnouncements.astro';
+import HomeBooks from '@/components/homepage/HomeBooks.astro';
 import ResearchInfrastructure from '@/components/homepage/ResearchInfrastructure.astro';
 import StandardsSection from '@/components/homepage/StandardsSection.astro';
+import HomePartners from '@/components/homepage/HomePartners.astro';
 import { getContent } from '@/i18n/content';
+import '@/styles/home.css';
 
 const locale = Astro.currentLocale ?? 'en';
 const t = getContent(locale);
@@ -19,14 +22,11 @@ const t = getContent(locale);
   locale={locale}
 >
   <Hero locale={locale} />
-
-  <FeaturedJournals locale={locale} />
-
   <ImprintGrid locale={locale} />
-
-  <HomeLatest locale={locale} />
-
+  <HomeArticles locale={locale} />
+  <HomeAnnouncements locale={locale} />
+  <HomeBooks locale={locale} />
   <ResearchInfrastructure locale={locale} />
-
   <StandardsSection locale={locale} />
+  <HomePartners locale={locale} />
 </BaseLayout>

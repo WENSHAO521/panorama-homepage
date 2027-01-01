@@ -6,6 +6,7 @@ import { getContent } from '@/i18n/content';
 import { externalSystems } from '@/data/site';
 import BookFormatPage from '@/components/book/BookFormatPage.astro';
 import Icon from '@/components/ui/Icon.astro';
+import { bookShelf } from '@/data/book-shelf';
 
 const bookPlatform = externalSystems.books;
 const bookCatalogue = `${bookPlatform}/books/`;
@@ -15,15 +16,6 @@ const copy = getBooksCopy(locale);
 const t = getContent(locale);
 const newTab = ` (${t('common.opensNewTab')})`;
 
-// Covers and publication statuses checked against the book platform catalogue (31 December 2026).
-// Keep these featured records aligned with the catalogue when a forthcoming title is published.
-const shelf = [
-  { src: '/images/books/bk1.jpg', title: '禅宗与佛教中国化论集', slug: 'chan-buddhism-sinicization-collected-essays-cn', status: 'published' },
-  { src: '/images/books/bk2.jpg', title: 'The Weight of Institutions', slug: 'weight-of-institutions', status: 'forthcoming' },
-  { src: '/images/books/bk3.jpg', title: '中国发展战略与政策实践', slug: 'china-development-strategy-policy-practice-cn', status: 'forthcoming' },
-  { src: '/images/books/bk4.jpg', title: '中國官僚政治研究', slug: 'chinese-bureaucratic-politics-study-tc', status: 'forthcoming' },
-  { src: '/images/books/bk5.jpg', title: '近代中國的百年改革史（1912–2022）', slug: 'century-of-reform-modern-china-1912-2022', status: 'forthcoming' },
-];
 ---
 
 <BaseLayout title={copy.title} description={copy.metaDescription} path="/books/" locale={locale}>
@@ -41,7 +33,7 @@ const shelf = [
       </div>
       <div class="bk-shelf">
         <ul>
-          {shelf.map((book, i) => (
+          {bookShelf.map((book, i) => (
             <li style={`--i: ${i}`} data-book-status={book.status}>
               <a href={`${bookCatalogue}${book.slug}/`} target="_blank" rel="noopener noreferrer">
                 <img src={book.src} alt="" width="400" height="560" />

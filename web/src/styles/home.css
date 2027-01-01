@@ -1,0 +1,32 @@
+/* Homepage: one heading scale, one quiet text link, one cover treatment.
+   Each section has its own composition; only these three things repeat. */
+.hm h2 {
+  margin: 0;
+  font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+  font-weight: var(--fw-regular);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.hm h2:is(:lang(zh), :lang(ja), :lang(ko)) { font-size: clamp(1.875rem, 3.6vw, 3rem); line-height: 1.3; letter-spacing: 0.01em; }
+.hm h2:lang(ar) { line-height: 1.4; letter-spacing: 0; }
+
+.hm-link {
+  display: inline-block;
+  padding-block: 0.625rem;
+  color: var(--text-primary);
+  font: 500 1rem/1.5 var(--font-body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  transition: color var(--p-duration-base);
+}
+.hm-link:hover { color: var(--text-accent); }
+
+.hm-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgb(20 25 24 / 0.18), 0 18px 32px -18px rgb(20 25 24 / 0.5);
+}
+.hm a:focus-visible, .hm button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }

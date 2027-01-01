@@ -1,224 +1,235 @@
 ---
+import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { getContent } from '@/i18n/content';
 import { getNavigationLabels } from '@/i18n/navigation';
+import { getSearchCopy } from '@/i18n/utility';
+import { hasProgrammeStatus, journalStatusSummary } from '@/i18n/journal-status';
 import { localizePath } from '@/i18n/utils';
+import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getAllImprints } from '@/lib/content/imprints';
-import Icon from '@/components/ui/Icon.astro';
-import type { IconName } from '@/lib/icons/icons';
+import { getActiveJournals, getHomepageJournals, hasJournalIssn } from '@/lib/content/journals';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
 const nav = getNavigationLabels(locale);
+const pager = getSearchCopy(locale).client;
+const showProgramme = hasProgrammeStatus(locale);
 
-// Five imprint-coloured spines of different heights, with the inverse
-// wordmark laid over their feet. The hues come from the imprint tokens so
-// the hero never drifts from the imprint sub-sites.
-const heights = [288, 368, 248, 408, 328];
-const spines = getAllImprints().slice(0, 5).map((imprint, index) => ({
-  slug: imprint.slug,
-  x: 20 + index * 104,
-  top: 520 - heights[index],
-  delay: index * 90,
-}));
+// The opening picture is the programme itself: every journal cover on one curved
+// wall. Active titles come first; within each group the imprints take turns, so
+// neighbouring covers differ in subject and colour.
+const programme = showProgramme ? getHomepageJournals() : getActiveJournals();
+const activeCount = programme.filter(hasJournalIssn).length;
+const imprintOrder = getAllImprints().map((imprint) => imprint.slug);
+const takeTurns = (list: typeof programme) => {
+  const queues = imprintOrder.map((slug) => list.filter((journal) => journal.imprint === slug));
+  return Array.from({ length: Math.max(0, ...queues.map((q) => q.length)) }, (_, i) => queues.flatMap((q) => q[i] ?? [])).flat();
+};
+const wall = [...takeTurns(programme.filter(hasJournalIssn)), ...takeTurns(programme.filter((j) => !hasJournalIssn(j)))]
+  .flatMap((journal) => {
+    const cover = getJournalCoverAsset(journal.cover);
+    return cover ? [{ journal, cover }] : [];
+  });
+const centre = Math.min(7, Math.floor(wall.length / 2));
 
-const audiences: { icon: IconName; title: string; text: string; href: string }[] = [
-  { icon: 'pen', title: t('home.audAuthor'), text: t('home.audAuthorText'), href: localizePath('/journals/', locale) },
-  { icon: 'book', title: t('home.audReader'), text: t('home.audReaderText'), href: localizePath('/journals/', locale) },
-  { icon: 'shelf', title: t('home.audLibrarian'), text: t('home.audLibrarianText'), href: localizePath('/infrastructure/', locale) },
+const audiences = [
+  { title: t('home.audAuthor'), text: t('home.audAuthorText'), href: localizePath('/journals/', locale) },
+  { title: t('home.audReader'), text: t('home.audReaderText'), href: localizePath('/journals/', locale) },
+  { title: t('home.audLibrarian'), text: t('home.audLibrarianText'), href: localizePath('/infrastructure/', locale) },
 ];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="container-wide hero__grid">
-    <div class="hero__copy">
-      <p class="hero__eyebrow">{t('home.heroOverline')}</p>
-      <h1 id="hero-title" class="hero__title"><PhraseText text={t('home.heroStatement')} locale={locale} /></h1>
-      <p class="hero__lede">{t('home.heroLede')}</p>
-
-      <form action={localizePath('/search/', locale)} method="get" role="search" class="hero__form">
-        <label for="hero-search" class="visually-hidden">{t('home.searchLabel')}</label>
-        <Icon name="search" size="1.25rem" stroke={1.75} />
-        <input id="hero-search" name="q" type="search" placeholder={t('home.searchLabel')} autocomplete="off" />
-        <button type="submit" class="hero__submit">{nav.search}</button>
-      </form>
-
-      <nav class="hero__audiences" aria-label={t('home.audienceLabel')}>
-        {audiences.map((audience) => (
-          <a href={audience.href}>
-            <i class="hero__icon"><Icon name={audience.icon} size="1.5rem" stroke={1.5} /></i>
-            <strong>{audience.title} <span class="hero__arrow" aria-hidden="true"><Icon name="arrow" /></span></strong>
-            <span>{audience.text}</span>
-          </a>
-        ))}
-      </nav>
-    </div>
-
-    <div class="hero__art" aria-hidden="true">
-      <svg viewBox="0 0 560 540" class="hero__spines" focusable="false">
-        <circle cx="470" cy="70" r="44" class="hero__sun" />
-        {spines.map((spine) => (
-          <g class="hero__spine" style={`--d:${spine.delay}ms`}>
-            <path d={`M${spine.x} 520V${spine.top + 52}a52 52 0 0 1 104 0V520z`} style={`fill: var(--imprint-${spine.slug})`} />
-            <rect x={spine.x + 18} y={spine.top + 86} width="68" height="3" fill="#fff" opacity=".35" />
-            <rect x={spine.x + 18} y={spine.top + 98} width="44" height="3" fill="#fff" opacity=".22" />
-          </g>
-        ))}
-        <image href="/brand/psg/wordmark/panorama-wordmark-inverse.svg" x="70" y="392" width="420" height="101" class="hero__wordmark" />
-        <rect x="0" y="520" width="560" height="2" class="hero__shelf" />
-      </svg>
-    </div>
+  <div class="container-wide hero__head">
+    <h1 id="hero-title" class="hero__title"><PhraseText text={t('home.heroStatement')} locale={locale} /></h1>
+    <p class="hero__lede">{t('home.heroLede')}</p>
+    <form action={localizePath('/search/', locale)} method="get" role="search" class="hero__form">
+      <label for="hero-search" class="visually-hidden">{t('home.searchLabel')}</label>
+      <Icon name="search" size="1.25rem" stroke={1.75} />
+      <input id="hero-search" name="q" type="search" placeholder={t('home.searchLabel')} autocomplete="off" />
+      <button type="submit" class="hero__submit">{nav.search}</button>
+    </form>
   </div>
+
+  <div class="wall" dir="ltr" data-wall data-centre={centre}>
+    <ul role="list">
+      {wall.map(({ journal, cover }, index) => (
+        <li>
+          <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
+            <Image class="hm-cover" src={cover} alt={journal.title} width={424} height={600} widths={[212, 424]} sizes="(min-width: 64rem) 17rem, 11rem" loading={Math.abs(index - centre) < 5 ? 'eager' : 'lazy'} draggable="false" />
+            <span class="visually-hidden">({t('common.opensNewTab')})</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const wall = document.querySelector('[data-wall]');
+      const item = wall.querySelectorAll('li')[Number(wall.dataset.centre)];
+      const place = () => { wall.scrollLeft = item.offsetLeft + item.offsetWidth / 2 - wall.clientWidth / 2; };
+      place();
+      let touched = false;
+      for (const type of ['pointerdown', 'wheel', 'keydown', 'touchstart']) wall.addEventListener(type, () => { touched = true; }, { once: true, passive: true });
+      addEventListener('resize', () => { if (!touched) place(); });
+    })();
+  </script>
+  <div class="container-wide hero__foot">
+    <div class="hero__row">
+      {showProgramme && <p class="hero__count">{journalStatusSummary(locale, activeCount, programme.length - activeCount, true)}</p>}
+      <div class="hero__turn" dir="ltr">
+        <button type="button" data-turn="-1" aria-label={pager.previousPage}><Icon name="chevron-end" size="1.25rem" stroke={1.75} /></button>
+        <button type="button" data-turn="1" aria-label={pager.nextPage}><Icon name="chevron-end" size="1.25rem" stroke={1.75} /></button>
+      </div>
+      <a href={localizePath('/journals/', locale)} class="hm-link">{t('common.browseJournals')}</a>
+    </div>
+    <nav class="hero__audiences" aria-label={t('home.audienceLabel')}>
+      {audiences.map((audience) => (
+        <a href={audience.href}>
+          <strong>{audience.title}</strong>
+          <span>{audience.text}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+  <script>
+    const wall = document.querySelector<HTMLElement>('[data-wall]');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-turn]');
+    if (wall) {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const update = () => buttons.forEach((button) => {
+        const end = button.dataset.turn === '-1' ? wall.scrollLeft < 4 : wall.scrollLeft > wall.scrollWidth - wall.clientWidth - 4;
+        button.setAttribute('aria-disabled', String(end));
+      });
+      buttons.forEach((button) => button.addEventListener('click', () => {
+        wall.dispatchEvent(new Event('pointerdown'));
+        wall.scrollBy({ left: Number(button.dataset.turn) * wall.clientWidth * 0.5, behavior: calm.matches ? 'auto' : 'smooth' });
+      }));
+      wall.addEventListener('scroll', update, { passive: true });
+      update();
+    }
+  </script>
 </section>
 
 <style>
-  .hero { background: var(--surface-primary); }
+  .hero { background: var(--surface-primary); overflow: clip; }
 
-  .hero__grid {
-    display: grid;
-    gap: 2.5rem;
-    align-items: center;
-    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(2.5rem, 5vw, 5rem);
-  }
-
-  .hero__copy { display: flex; flex-direction: column; gap: 1.6rem; min-width: 0; }
-
-  .hero__eyebrow {
-    margin: 0;
-    color: var(--text-accent);
-    font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
+  .hero__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: clamp(2.25rem, 5vw, 4rem); }
 
   .hero__title {
     margin: 0;
-    font-size: clamp(2.75rem, 6vw, 5.25rem);
+    font-size: clamp(2.75rem, 6.5vw, 7rem);
     font-weight: var(--fw-regular);
     line-height: 1;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.028em;
     text-wrap: balance;
   }
-  :global(html:lang(zh-Hans)) .hero__title,
-  :global(html:lang(zh-Hant)) .hero__title,
-  :global(html:lang(ja)) .hero__title,
-  :global(html:lang(ko)) .hero__title { line-height: 1.22; letter-spacing: 0.01em; max-width: 14em; }
-  :global(html:lang(ar)) .hero__title { line-height: 1.35; letter-spacing: 0; }
+  .hero__title:is(:lang(zh), :lang(ja), :lang(ko)) { font-size: clamp(2.25rem, 5.4vw, 5.5rem); line-height: 1.2; letter-spacing: 0; }
+  .hero__title:is(:lang(de), :lang(fr), :lang(es)) { font-size: clamp(2.5rem, 4.9vw, 5.25rem); line-height: 1.05; }
+  .hero__title:lang(ar) { line-height: 1.3; letter-spacing: 0; }
 
-  .hero__lede {
-    margin: 0;
-    max-width: 34em;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-    line-height: 1.6;
-  }
+  .hero__lede { max-width: 36rem; margin: 0; color: var(--text-secondary); font: 400 clamp(1.0625rem, 1.5vw, 1.25rem)/1.55 var(--font-display); }
 
   .hero__form {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    max-width: 35rem;
     height: 3.75rem;
     padding-inline: 1.1rem 0.5rem;
     color: var(--text-secondary);
     background: var(--surface-raised);
-    border: var(--p-border-hairline) solid var(--border-strong);
+    border: 1px solid var(--text-muted);
     border-radius: var(--p-radius-button);
-    transition: border-color var(--p-duration-base) var(--p-ease-standard);
   }
-  .hero__form:focus-within { border-color: var(--brand-primary); }
+  .hero__form:focus-within { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary); }
   .hero__form svg { flex: none; }
-  .hero__form input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 1rem;
-    background: none;
-    border: 0;
-    outline: none;
-  }
-  .hero__form input { text-overflow: ellipsis; }
+  .hero__form input { flex: 1; min-width: 0; height: 100%; color: var(--text-primary); font: inherit; font-size: 1rem; background: none; border: 0; outline: none; text-overflow: ellipsis; }
   .hero__form input::placeholder { color: var(--text-muted); }
   .hero__submit {
     flex: none;
     height: 2.75rem;
     padding-inline: 1.15rem;
     color: var(--text-inverse);
-    font: 600 0.9375rem/1 var(--font-sans);
+    font: 600 0.9375rem/1 var(--font-body);
     background: var(--brand-primary);
     border: 0;
-    border-radius: var(--p-radius-button);
+    border-radius: 2px;
     cursor: pointer;
-    transition: background var(--p-duration-base) var(--p-ease-standard), transform var(--p-duration-fast);
+    transition: background var(--p-duration-base);
   }
   .hero__submit:hover { background: var(--brand-primary-hover); }
-  .hero__submit:active { transform: translateY(1px); }
-  .hero__submit:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
-  .hero__audiences {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 40rem;
-    margin-top: 0.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-subtle);
-  }
-  .hero__audiences a {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 1rem 1.1rem 0.25rem 0;
-    margin-inline-end: 1.1rem;
-    color: var(--text-primary);
-    text-decoration: none;
-    border-inline-end: var(--p-border-hairline) solid var(--border-subtle);
-  }
-  .hero__audiences a:last-child { border: 0; margin: 0; }
-  .hero__icon { display: block; margin-block-end: 0.25rem; margin-inline-start: -0.1875rem; color: var(--text-accent); line-height: 0; }
-  .hero__audiences strong { font: 600 0.9375rem/1.35 var(--font-sans); transition: color var(--p-duration-base); }
-  .hero__audiences span:not(.hero__arrow) { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.45; }
-  .hero__arrow { display: inline-block; transition: transform var(--p-duration-base) var(--p-ease-standard); }
-  .hero__arrow:dir(rtl) { transform: scaleX(-1); }
-  .hero__audiences a:hover strong { color: var(--text-accent); }
-  .hero__audiences a:hover .hero__arrow { transform: translateX(3px); }
-  .hero__audiences a:hover .hero__arrow:dir(rtl) { transform: scaleX(-1) translateX(3px); }
-
-  .hero__art { display: flex; justify-content: center; }
-  .hero__spines { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
-  .hero__sun { fill: var(--text-accent); }
-  .hero__shelf { fill: var(--text-primary); }
-  .hero__spine { transition: filter var(--p-duration-base); }
-  .hero__spine:hover { filter: brightness(1.08); }
-
-  @media (max-width: 639px) {
-    .hero__art { order: -1; }
-    .hero__spines { max-width: 17rem; }
-    .hero__audiences { grid-template-columns: 1fr; max-width: none; }
-    .hero__audiences a { border: 0; border-top: var(--p-border-hairline) solid var(--border-subtle); margin: 0; padding: 0.85rem 0; }
-    .hero__audiences a:first-child { border-top: 0; }
+  @media (min-width: 64rem) {
+    .hero__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: center; row-gap: 2rem; }
+    .hero__title { grid-column: 1 / -1; }
   }
 
-  @media (min-width: 1024px) {
-    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
-    .hero__copy { grid-column: 1 / span 7; }
-    .hero__art { grid-column: 8 / span 5; align-self: end; }
-    .hero__spines { max-width: none; }
+  /* The wall. A plain horizontal list that scrolls natively; where the browser
+     supports view timelines each cover turns and grows with its distance from
+     the middle, so the row reads as the inside of a curved wall. */
+  .wall {
+    --w: clamp(8.25rem, 12.5vw, 15rem);
+    --gap: clamp(0.75rem, 1.3vw, 1.5rem);
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    margin-bottom: -1.75rem;
+    scrollbar-width: none;
+  }
+  .wall::-webkit-scrollbar { display: none; }
+  .wall ul { display: flex; gap: var(--gap); width: max-content; margin: 0; padding: clamp(3.25rem, 6vw, 7.25rem) calc(50vw - var(--w) / 2) clamp(4.5rem, 8vw, 9rem); list-style: none; }
+  .wall li { flex: none; width: var(--w); }
+  .wall a { display: block; }
+  .wall :global(.hm-cover) { aspect-ratio: 400 / 566; object-fit: cover; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .wall li { animation-name: wall; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(x); }
+    }
+  }
+  /* Longhands above: the CSS minifier folds the timeline into the shorthand, which browsers reject. */
+  /* x = the cover's way across the screen; the outward shift is the integral of
+     the scale, which keeps the gaps even while the covers grow. */
+  @keyframes wall {
+    0%    { transform: translateX(7vw) perspective(60rem) rotateY(-42deg) scale(1.62); }
+    12.5% { transform: translateX(2.9vw) perspective(60rem) rotateY(-33deg) scale(1.36); }
+    25%   { transform: translateX(0.8vw) perspective(60rem) rotateY(-23deg) scale(1.16); }
+    37.5% { transform: translateX(0.05vw) perspective(60rem) rotateY(-12deg) scale(1.04); }
+    50%   { transform: translateX(0) perspective(60rem) rotateY(0deg) scale(1); }
+    62.5% { transform: translateX(-0.05vw) perspective(60rem) rotateY(12deg) scale(1.04); }
+    75%   { transform: translateX(-0.8vw) perspective(60rem) rotateY(23deg) scale(1.16); }
+    87.5% { transform: translateX(-2.9vw) perspective(60rem) rotateY(33deg) scale(1.36); }
+    100%  { transform: translateX(-7vw) perspective(60rem) rotateY(42deg) scale(1.62); }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__copy > * { animation: hero-in 560ms var(--p-ease-decelerate) both; }
-    .hero__copy > :nth-child(2) { animation-delay: 60ms; }
-    .hero__copy > :nth-child(3) { animation-delay: 120ms; }
-    .hero__copy > :nth-child(n + 4) { animation-delay: 180ms; }
-    .hero__spine { transform-origin: 50% 100%; transform-box: fill-box; animation: hero-rise 900ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d); }
-    .hero__sun { animation: hero-fade 900ms 500ms both; }
-    .hero__wordmark { animation: hero-fade 900ms 800ms both; }
+  .hero__foot { position: relative; display: grid; gap: 2rem; padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .hero__turn { display: none; }
+  @media (hover: hover) and (min-width: 48rem) {
+    .hero__turn { display: flex; justify-content: center; gap: 0.5rem; }
+    .hero__turn button { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; color: var(--text-primary); background: none; border: 1px solid var(--border-strong); border-radius: 50%; cursor: pointer; transition: border-color var(--p-duration-base), opacity var(--p-duration-base); }
+    .hero__turn button:hover { border-color: var(--text-primary); }
+    .hero__turn button:first-child :global(svg) { transform: scaleX(-1); }
+    .hero__turn button[aria-disabled='true'] { opacity: 0.35; cursor: default; }
   }
-  @keyframes hero-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
-  @keyframes hero-rise { from { transform: scaleY(0); } to { transform: none; } }
-  @keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+  .hero__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; }
+  @media (min-width: 64rem) { .hero__row { display: grid; grid-template-columns: 1fr auto 1fr; } .hero__row .hero__turn { grid-column: 2; } .hero__row .hm-link { grid-column: 3; justify-self: end; } }
+  .hero__count { margin: 0; color: var(--text-secondary); font-size: 1rem; }
+
+  .hero__audiences { display: grid; }
+  .hero__audiences a { display: block; padding-block: 0.9rem; color: var(--text-primary); text-decoration: none; }
+  .hero__audiences a + a { border-top: 1px solid var(--border-subtle); }
+  .hero__audiences strong { display: block; font: 400 1.375rem/1.35 var(--font-display); text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 0.25em; transition: text-decoration-color var(--p-duration-base); }
+  .hero__audiences span { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
+  .hero__audiences a:hover strong { text-decoration-color: currentColor; }
+
+  @media (min-width: 48rem) {
+    .hero__audiences { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    .hero__audiences a + a { border: 0; }
+  }
 </style>

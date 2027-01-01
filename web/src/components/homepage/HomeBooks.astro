@@ -1,0 +1,57 @@
+---
+import { bookShelf } from '@/data/book-shelf';
+import { externalSystems } from '@/data/site';
+import { getContent } from '@/i18n/content';
+import { getBooksCopy, getPublishingCopy } from '@/i18n/sections';
+
+interface Props { locale?: string }
+const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
+const t = getContent(locale);
+const copy = getBooksCopy(locale);
+// The sentence the Publishing page already uses for its Books route.
+const intro = getPublishingCopy(locale).routes[1].description;
+const catalogue = `${externalSystems.books}/books/`;
+const newTab = ` (${t('common.opensNewTab')})`;
+---
+
+<section class="home-books hm" aria-labelledby="home-books-title">
+  <div class="container-wide home-books__grid">
+    <div class="home-books__copy">
+      <h2 id="home-books-title">{copy.title}</h2>
+      <p>{intro}</p>
+      <a class="hm-link" href={catalogue} target="_blank" rel="noopener noreferrer">{copy.browseBooks}<span class="visually-hidden">{newTab}</span></a>
+    </div>
+    <ul class="home-books__shelf" role="list">
+      {bookShelf.map((book) => (
+        <li>
+          <a href={`${catalogue}${book.slug}/`} target="_blank" rel="noopener noreferrer">
+            <img class="hm-cover" src={book.src} alt="" width="400" height="560" loading="lazy" />
+            <span class="home-books__title" lang={book.lang} dir="auto">{book.title}</span>
+            <small>{book.status === 'published' ? copy.published : copy.forthcoming}</small>
+            <span class="visually-hidden">{newTab}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .home-books { background: var(--surface-secondary); padding-block: clamp(4rem, 8vw, 7rem); }
+  .home-books__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .home-books__copy p { max-width: 30rem; margin: 1rem 0 0.75rem; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
+  /* Positioned so the links' hidden labels are clipped here and do not widen the page. */
+  .home-books__shelf { position: relative; display: flex; gap: 1.5rem; margin: 0 calc(var(--p-gutter-mobile) * -1); padding: 0 var(--p-gutter-mobile) 2rem; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--p-gutter-mobile); scrollbar-width: none; }
+  .home-books__shelf::-webkit-scrollbar { display: none; }
+  .home-books__shelf li { flex: 0 0 42vw; scroll-snap-align: start; }
+  .home-books__shelf a { color: var(--text-primary); text-decoration: none; }
+  .home-books :global(.hm-cover) { aspect-ratio: 5 / 7; object-fit: cover; }
+  .home-books__title { display: block; margin-top: 1rem; font: 400 1.0625rem/1.4 var(--font-display); text-wrap: balance; }
+  .home-books small { display: block; margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.875rem; }
+  @media (min-width: 48rem) {
+    .home-books__shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; margin: 0; padding: 0; overflow: visible; }
+  }
+  @media (min-width: 80rem) {
+    .home-books__grid { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 4rem; align-items: center; }
+  }
+</style>

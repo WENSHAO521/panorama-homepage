@@ -1,56 +1,60 @@
 ---
-import { hasProgrammeStatus, journalStatusSummary } from '@/i18n/journal-status';
+import { getJournalStatusCopy, hasProgrammeStatus, journalStatusSummary } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getLocalizedImprints } from '@/i18n/catalog';
-import { getJournalsForImprint } from '@/lib/content/imprints';
-import { getHomepageJournals, hasJournalIssn } from '@/lib/content/journals';
+import { getImprintJournalProgramme } from '@/lib/content/imprints';
+import { hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
 import { countForm } from '@/i18n/plural';
 import { localizePath } from '@/i18n/utils';
-import Icon from '@/components/ui/Icon.astro';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
+const showProgramme = hasProgrammeStatus(locale);
+const statusCopy = getJournalStatusCopy(locale);
 const countJoin = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
 
-// One ruled row per imprint: colour bar, name, scope, count and three covers.
+// Five spines on one shelf. Each holds the titles of its imprint, so its height
+// is the size of its list: the skyline is the programme, not an ornament.
 const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((imprint) => {
-  const journals = hasProgrammeStatus(locale)
-    ? getHomepageJournals().filter((j) => j.imprint === imprint.slug).sort((a, b) =>
-        Number(hasJournalIssn(b)) - Number(hasJournalIssn(a)) || a.title.localeCompare(b.title, 'en'))
-    : getJournalsForImprint(imprint.slug, locale);
+  const journals = getImprintJournalProgramme(imprint.slug, locale);
   const active = journals.filter(hasJournalIssn).length;
-  const covers = journals.flatMap((j) => { const c = getJournalCoverAsset(j.cover); return c ? [c] : []; }).slice(0, 3);
-  return { imprint, count: journals.length, active, preparation: journals.length - active, covers };
+  return { imprint, journals, active, preparation: journals.length - active, cover: journals[0] && getJournalCoverAsset(journals[0].cover) };
 });
 ---
 
-<section class="imprint-rows" aria-labelledby="imprint-rows-title">
-  <div class="container-wide ax">
-    <div class="ax-side ax-side--stick">
-      <h2 id="imprint-rows-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
-      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+<section class="spines hm" aria-labelledby="imprints-title">
+  <div class="container-wide spines__grid">
+    <div class="spines__head">
+      <h2 id="imprints-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
+      <a href={localizePath('/imprints/', locale)} class="hm-link">{t('common.viewAllImprints')}</a>
     </div>
 
-    <ul class="imprint-rows__list" role="list">
-      {imprints.map(({ imprint, count, active, preparation, covers }) => (
-        <li>
-          <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug})`}>
-            <span class="imprint-rows__bar" aria-hidden="true"></span>
-            <span class="imprint-rows__name">{imprint.name}</span>
-            <span class="imprint-rows__scope">{imprint.scope}</span>
-            <span class:list={['imprint-rows__count', { 'imprint-rows__count--status': hasProgrammeStatus(locale) }]}>
-              {hasProgrammeStatus(locale) ? journalStatusSummary(locale, active, preparation) : `${count}${countJoin}${countForm(t('common.journals'), count, locale)}`}
-            </span>
-            <span class="imprint-rows__covers" aria-hidden="true">
-              {covers.map((cover) => <Image src={cover} alt="" width={96} height={136} loading="lazy" />)}
-            </span>
-          </a>
+    <ul class="spines__shelf" role="list">
+      {imprints.map(({ imprint, journals, active, preparation, cover }) => (
+        <li class="spine" style={`--imprint: var(--imprint-${imprint.slug})`}>
+          <div class="spine__head">
+            <h3><a href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{imprint.name}</a></h3>
+            <p>{imprint.scope}</p>
+            <p class="spine__count">{showProgramme ? journalStatusSummary(locale, active, preparation) : `${journals.length}${countJoin}${countForm(t('common.journals'), journals.length, locale)}`}</p>
+          </div>
+          <ul class="spine__titles" role="list">
+            {journals.map((journal) => (
+              <li data-journal-issn={journal.issn?.trim() || journal.eissn?.trim() || undefined}>
+                <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
+                  <span dir="auto">{journal.title}</span>
+                  {showProgramme && !hasJournalIssn(journal) && <small>{statusCopy.preparation}</small>}
+                  <span class="visually-hidden">({t('common.opensNewTab')})</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {cover && <div class="spine__cover" aria-hidden="true"><Image src={cover} alt="" width={424} height={600} widths={[424]} loading="lazy" /></div>}
         </li>
       ))}
     </ul>
@@ -58,52 +62,58 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
 </section>
 
 <style>
-  .imprint-rows { background: var(--surface-primary); padding-block: clamp(3.5rem, 6vw, 5.5rem); }
-  .imprint-rows h2 { font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
-  .imprint-rows__link { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
-  .imprint-rows__link span { display: inline-block; transition: transform var(--p-duration-base); }
-  .imprint-rows__link:hover span { transform: translateX(3px); }
-  .imprint-rows__link span:dir(rtl) { transform: scaleX(-1); }
+  .spines { background: var(--surface-secondary); padding-top: clamp(3.5rem, 7vw, 6rem); }
+  .spines__head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .spines__shelf, .spine__titles { margin: 0; padding: 0; list-style: none; }
+  .spines__shelf { margin-top: 2rem; margin-inline: calc(var(--p-gutter-mobile) * -1); }
 
-  .imprint-rows__list { margin: 0; padding: 0; list-style: none; border-top: var(--p-border-hairline) solid var(--text-primary); }
-  .imprint-rows__list li { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
-  .imprint-rows__list a {
-    display: grid;
-    grid-template-columns: 6px 13rem minmax(0, 1fr) auto;
-    gap: 0.25rem 1.5rem;
-    align-items: center;
-    padding-block: 1.1rem;
-    color: var(--text-primary);
-    text-decoration: none;
-    transition: background var(--p-duration-base);
+  .spine { padding: 2rem var(--p-gutter-mobile) 1.5rem; color: #fff; background: var(--imprint); --focus-ring: #fff; }
+  .spine a { color: inherit; text-decoration: none; }
+  .spine h3 { margin: 0; color: inherit; font: 600 1.625rem/1.15 var(--font-body); letter-spacing: -0.015em; }
+  .spine h3 a { text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 0.2em; transition: text-decoration-color var(--p-duration-base); }
+  .spine h3 a:hover { text-decoration-color: currentColor; }
+  .spine__head p { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.4; }
+  .spine__head .spine__count { margin-top: 0.25rem; font-size: 0.875rem; opacity: 0.86; font-variant-numeric: tabular-nums; }
+  .spine__titles { margin-top: 1rem; }
+  .spine__titles a { display: block; padding-block: 0.65rem; font-size: 1rem; line-height: 1.35; }
+  .spine__titles span:first-child { text-decoration: underline rgb(255 255 255 / 0.35); text-decoration-thickness: 1px; text-underline-offset: 0.25em; transition: text-decoration-color var(--p-duration-base); unicode-bidi: plaintext; }
+  .spine__titles a:hover span:first-child { text-decoration-color: #fff; }
+  .spine__titles small { display: block; margin-top: 0.1rem; font-size: 0.8125rem; opacity: 0.86; }
+
+  /* Phones: the same five spines side by side, all one height, swiped sideways.
+     Whatever room a short list leaves is filled by the cover of its first title. */
+  .spine__cover { display: none; }
+  @media (max-width: 47.99rem) {
+    .spines__shelf { position: relative; display: flex; align-items: stretch; margin-top: 2rem; padding-inline: var(--p-gutter-mobile); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--p-gutter-mobile); scrollbar-width: none; }
+    .spines__shelf::-webkit-scrollbar { display: none; }
+    .spine { flex: 0 0 min(66vw, 17rem); padding: 6.75rem 1.25rem 1.5rem; border-radius: 50vw 50vw 0 0; scroll-snap-align: start; display: flex; flex-direction: column; padding-bottom: 0; }
+    .spine__titles { padding-bottom: 1.5rem; }
+    .spine__cover { display: block; flex: 1 1 0; min-height: 0; overflow: hidden; }
+    .spine__cover :global(img) { display: block; width: 100%; height: auto; border-radius: 1px 1px 0 0; }
   }
-  .imprint-rows__list a:hover { background: var(--surface-raised); }
-  .imprint-rows__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
-  .imprint-rows__bar { height: 4rem; background: var(--imprint); border-radius: 1px; }
-  .imprint-rows__name { color: var(--imprint); font: 600 1.5rem/1.1 var(--font-body); letter-spacing: -0.01em; }
-  .imprint-rows__scope { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
-  .imprint-rows__count { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  .imprint-rows__covers { display: flex; justify-content: flex-end; gap: 0.5rem; }
-  .imprint-rows__covers :global(img) { width: 3rem; height: auto; aspect-ratio: 400 / 566; object-fit: cover; border-radius: 1px; box-shadow: 0 1px 3px rgb(20 25 24 / 0.25); transition: transform var(--p-duration-base); }
-  .imprint-rows__list a:hover .imprint-rows__covers :global(img) { transform: translateY(-3px); }
 
-  @media (min-width: 768px) {
-    .imprint-rows__bar, .imprint-rows__name, .imprint-rows__covers { grid-row: 1 / 3; }
-    .imprint-rows__scope { grid-area: 1 / 3; align-self: end; }
-    .imprint-rows__count { grid-area: 2 / 3; align-self: start; }
-    .imprint-rows__covers { grid-column: 4; }
+  @media (min-width: 48rem) and (max-width: 79.99rem) {
+    .spines__shelf { margin-inline: calc(var(--p-gutter-tablet) * -1); }
+    .spine { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 2rem; padding: 2rem var(--p-gutter-tablet); }
+    .spine__titles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; margin-top: 0; }
   }
-  @media (min-width: 1280px) { .imprint-rows__covers :global(img) { width: 4.25rem; } .imprint-rows__bar { height: 6rem; } .imprint-rows__name { font-size: 1.625rem; } }
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .spines__shelf { margin-inline: calc(var(--p-gutter-desktop) * -1); }
+    .spine { padding-inline: var(--p-gutter-desktop); }
+  }
 
-  @media (max-width: 767px) {
-    .imprint-rows__list a { grid-template-columns: 6px minmax(0, 1fr) auto; row-gap: 0.35rem; column-gap: 1rem; }
-    .imprint-rows__bar { grid-row: 1 / 3; height: 3.5rem; }
-    .imprint-rows__name { font-size: 1.25rem; }
-    .imprint-rows__scope { grid-column: 2; }
-    .imprint-rows__count { display: none; }
-    .imprint-rows__count--status { display: block; grid-column: 2; }
-    .imprint-rows__covers { grid-column: 3; grid-row: 1 / 3; gap: 0.25rem; }
-    .imprint-rows__covers :global(img) { width: 2.1rem; }
-    .imprint-rows__covers :global(img:nth-child(3)) { display: none; }
+  /* Wide screens: the spines stand on the section's lower edge and the heading
+     takes the open corner above the three short ones. */
+  @media (min-width: 80rem) {
+    .spines__grid { display: grid; }
+    .spines__head { grid-area: 1 / 1; z-index: 1; justify-self: start; align-self: start; width: 58%; }
+    .spines__shelf { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; margin: 0; }
+    .spine { padding: 7.5rem 1.35rem 2rem; border-radius: 50vw 50vw 0 0; }
+    .spine:nth-child(-n + 3) { margin-top: 12rem; }
+    .spine__titles { margin-top: 1.25rem; }
+    .spine__titles a { padding-block: 0.45rem; font-size: 0.9375rem; }
+    .spine h3 { font-size: 1.5rem; }
+    .spine__head p { font-size: 0.9375rem; }
+    .spine__head .spine__count { font-size: 0.8125rem; }
   }
 </style>

@@ -48,17 +48,16 @@ const pins = getOfficeDirectory(locale).map((office) => {
 });
 ---
 
-<section class="row row--inverse research-infra" aria-labelledby="research-infra-title">
+<section class="row row--inverse research-infra hm" aria-labelledby="research-infra-title">
   <div class="container-wide research-infra__grid">
     <div class="research-infra__copy">
-      <p class="text-overline">{t('home.researchOverline')}</p>
       <h2 id="research-infra-title" class="research-infra__title"><PhraseText text={t('home.researchTitle')} locale={locale} /></h2>
       <p class="research-infra__lede">
         {t('home.researchLede')}
       </p>
       <div class="research-infra__actions">
         <Button href={externalSystems.research} variant="primary" external>{t('common.visitResearch')}</Button>
-        <a class="action-link" href={localizePath('/infrastructure/', locale)}>{t('common.viewInfrastructure')}</a>
+        <a class="hm-link" href={localizePath('/infrastructure/', locale)}>{t('common.viewInfrastructure')}</a>
       </div>
     </div>
 
@@ -94,45 +93,36 @@ const pins = getOfficeDirectory(locale).map((office) => {
     --focus-ring: var(--text-inverse);
     background: var(--map-field);
     color: var(--text-inverse);
-    padding-block: clamp(3rem, 6vw, 5rem);
+    padding-block: clamp(4rem, 8vw, 6rem);
   }
 
   .research-infra__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: 2.5rem;
     align-items: center;
   }
 
-  .research-infra__title {
-    max-width: 20ch;
-    margin-top: 0.75rem;
-    color: var(--text-inverse);
-    font-size: clamp(1.75rem, 3vw, 2.75rem);
-    hyphens: manual;
-    font-weight: var(--fw-regular);
-    letter-spacing: -0.02em;
-    line-height: 1.08;
-  }
+  .research-infra .research-infra__title { color: var(--text-inverse); hyphens: manual; font-size: clamp(2.125rem, 3.7vw, 3.5rem); }
 
   .research-infra__lede {
-    max-width: 32rem;
-    margin-top: 1rem;
+    max-width: 34rem;
+    margin-top: 1.25rem;
     color: var(--text-inverse-muted-strong);
     font-family: var(--font-display);
-    font-size: 1.0625rem;
-    line-height: 1.55;
+    font-size: 1.125rem;
+    line-height: 1.6;
   }
 
   .research-infra__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.5rem;
-    margin-top: 1.5rem;
+    gap: 1rem 2rem;
+    margin-top: 1.75rem;
   }
-  .research-infra__actions .action-link { color: var(--text-accent-inverse); }
-  .research-infra__actions .action-link:hover { color: var(--text-inverse); }
+  .research-infra .hm-link { color: var(--text-inverse); }
+  .research-infra .hm-link:hover { color: var(--text-accent-inverse); }
 
   .research-infra__figure {
     position: relative;
@@ -194,18 +184,18 @@ const pins = getOfficeDirectory(locale).map((office) => {
     transform: translate(-100%, -50%);
     padding-inline-end: 0.5rem;
     color: var(--text-accent-inverse);
-    font-size: var(--fs-label);
+    font-size: 0.875rem;
     font-weight: var(--fw-semibold);
     letter-spacing: 0.01em;
     line-height: 1;
     white-space: nowrap;
   }
 
-  @media (min-width: 768px) {
-    .research-infra__grid {
-      grid-template-columns: var(--ax);
-      gap: var(--ax-gap);
-    }
+  /* Wide screens: the map runs off the far edge and behind the band's height. */
+  @media (min-width: 64rem) {
+    .research-infra { overflow: clip; padding-block: 0; }
+    .research-infra__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; min-height: 40rem; }
+    .research-infra__copy { padding-block: 5rem; }
+    .research-infra__figure { width: calc(100% + 10vw); }
   }
-
 </style>
