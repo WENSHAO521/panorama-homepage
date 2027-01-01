@@ -53,6 +53,32 @@ async function main() {
     await page.close();
   }
 
+  // ---- JA/KO homepage metadata, research identity and logo permissions ----
+  {
+    const page = await browser.newPage();
+    for (const locale of ['ja', 'ko']) {
+      const jp = locale === 'ja';
+      const root = BASE + '/' + locale;
+      let response = await page.goto(root + '/', { waitUntil: 'domcontentloaded' });
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      record(locale + ' homepage metadata does not claim a fixed active-journal total',
+        Boolean(response?.ok() && description && !description.includes('24') && description.includes('Panorama Scholarly Group')));
+      const home = await page.locator('main').innerText();
+      record(locale + ' homepage identifies the Institute charter and non-separate legal status',
+        home.includes(jp ? '独自の憲章' : '자체 헌장') && home.includes(jp ? '独立した法人格は有していません' : '별도의 법인격을 가지지 않습니다'));
+      response = await page.goto(root + '/journals/', { waitUntil: 'domcontentloaded' });
+      const journalMeta = await page.locator('meta[name="description"]').getAttribute('content');
+      record(locale + ' journal metadata distinguishes titles in preparation',
+        Boolean(response?.ok() && journalMeta?.includes(jp ? '創刊準備中' : '창간 준비 중')));
+      response = await page.goto(root + '/about/logo/', { waitUntil: 'domcontentloaded' });
+      const logo = await page.locator('main').innerText();
+      record(locale + ' logo rules state size, ordinary-text translation and official Chinese legal-name exception',
+        Boolean(response?.ok() && logo.includes('96 px') && logo.includes('25 mm') &&
+        logo.includes(jp ? '正式な中国語の法人名' : '공식 중국어 법인명')));
+    }
+    await page.close();
+  }
+
   // ---- Desktop: language selector ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
