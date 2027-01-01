@@ -64,7 +64,6 @@ const n = (v: number) => v.toFixed(0);
     </svg>
     <div class="container-wide pt-hero__inner">
       <div class="pt-hero__copy rd-enter">
-        <p class="rd-eyebrow">{copy.overline}</p>
         <h1 id="pt-title"><PhraseText text={copy.heroTitle} /></h1>
         <p>{copy.heroLede}</p>
         <div class="rd-actions"><a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.conversation}</a></div>
@@ -74,7 +73,7 @@ const n = (v: number) => v.toFixed(0);
 
   <!-- The three-part principle set as a stepped statement. -->
   <section class="pt-statement" aria-label={copy.principlesLabel}>
-    <div class="container-wide rd-center">
+    <div class="container-wide rd-ax">
       <p class="rd-eyebrow">{copy.principlesLabel}</p>
       <p class="pt-statement__lines display-prose">{summaryLines.map((line) => <span><PhraseText text={line} /></span>)}</p>
     </div>
@@ -93,7 +92,7 @@ const n = (v: number) => v.toFixed(0);
   <!-- Logo wall: one cell per relationship; logos sit grey until the cell is pointed at. -->
   <section class="pt-wall" aria-labelledby="pt-wall-title">
     <div class="container-wide">
-      <header class="pt-head">
+      <header class="ax-head pt-head">
         <div>
           <p class="rd-eyebrow">{copy.connections}</p>
           <h2 class="rd-h2" id="pt-wall-title"><PhraseText text={copy.networkTitle} /></h2>
@@ -126,9 +125,9 @@ const n = (v: number) => v.toFixed(0);
   <!-- Principles as a three-stop path on one line. -->
   <section class="pt-path" aria-labelledby="pt-path-title">
     <div class="container-wide">
-      <header class="pt-path__head rd-center">
-        <p class="rd-eyebrow">{copy.howTogether}</p>
-        <h2 class="rd-h2" id="pt-path-title"><PhraseText text={copy.principlesTitle} /></h2>
+      <header class="pt-path__head ax-head">
+        <div><p class="rd-eyebrow">{copy.howTogether}</p>
+        <h2 class="rd-h2" id="pt-path-title"><PhraseText text={copy.principlesTitle} /></h2></div>
         <p>{copy.principlesIntro}</p>
       </header>
       <ol class="pt-path__steps">
@@ -144,7 +143,7 @@ const n = (v: number) => v.toFixed(0);
   </section>
 
   <section class="pt-close" aria-labelledby="pt-close-title">
-    <div class="container-wide rd-center">
+    <div class="container-wide rd-ax">
       <p class="rd-eyebrow">{copy.conversation}</p>
       <h2 class="rd-h2" id="pt-close-title"><PhraseText text={copy.closingTitle} /></h2>
       <p>{copy.closingBody}</p>
@@ -163,10 +162,10 @@ const n = (v: number) => v.toFixed(0);
   .pt-spoke { stroke-dasharray: 300; stroke-dashoffset: 300; animation: pt-draw 1.4s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(400ms + var(--d)); }
   @keyframes pt-draw { to { stroke-dashoffset: 0; } }
   .pt-hero__inner { position: relative; width: 100%; padding-block: 4rem; }
-  .pt-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; max-width: 39rem; }
+  .pt-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; max-width: 44rem; }
   .pt-hero .rd-eyebrow { color: var(--text-accent-inverse); }
-  .pt-hero h1 { margin: 0; color: #fff; font-size: clamp(2.5rem, 5vw, 4.125rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .pt-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: #C9D5D2; font: 400 1.1875rem/1.65 var(--font-display); }
+  .pt-hero h1 { margin: 0; color: #fff; font-size: clamp(2.625rem, 5.4vw, 5rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
+  .pt-hero__copy > p:not(.rd-eyebrow) { max-width: 32rem; margin: 0; color: #C9D5D2; font: 400 1.1875rem/1.65 var(--font-display); }
 
   .pt-statement { padding-block: clamp(4rem, 8vw, 6.5rem); border-bottom: 1px solid var(--border-subtle); }
   .pt-statement__lines { font: 400 clamp(1.875rem, 4vw, 3.25rem)/1.15 var(--font-display); letter-spacing: -0.018em; }
@@ -175,19 +174,19 @@ const n = (v: number) => v.toFixed(0);
   .pt-statement__lines > span:nth-child(3) { color: var(--brand-primary); }
 
   .pt-intro { padding-block: clamp(4rem, 8vw, 6.5rem); }
-  .pt-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); }
+  .pt-split { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); }
   .pt-split__head { display: flex; flex-direction: column; gap: 0.875rem; }
-  .pt-intro__text { display: flex; flex-direction: column; gap: 1.125rem; padding-top: 1.75rem; }
+  .pt-intro__text { display: flex; flex-direction: column; gap: 1.125rem; max-width: 46rem; }
   .pt-intro__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
 
   .pt-wall { padding-bottom: clamp(4rem, 8vw, 7rem); }
-  .pt-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
-  .pt-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
-  .pt-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
+  .pt-head { padding-bottom: 1.75rem; margin-bottom: 0; border-bottom: 1px solid var(--text-primary); }
+
+
   .pt-wall__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-inline-start: 1px solid var(--border-subtle); }
-  .pt-cell { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; min-height: 21rem; padding: 2.25rem 2rem; text-align: center; border-inline-end: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); transition: background var(--p-duration-base); }
+  .pt-cell { display: flex; flex-direction: column; gap: 0.875rem; min-height: 21rem; padding: 2.25rem 2rem; border-inline-end: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); transition: background var(--p-duration-base); }
   .pt-cell:hover { background: var(--surface-raised); }
-  .pt-cell__logo { display: flex; align-items: center; justify-content: center; height: 6.875rem; }
+  .pt-cell__logo { display: flex; align-items: center; height: 6.875rem; }
   .pt-cell__logo :global(img) { width: auto; height: auto; max-width: 13.75rem; max-height: 5.25rem; object-fit: contain; filter: grayscale(1); opacity: 0.85; transition: filter var(--p-duration-slow, 0.3s), opacity var(--p-duration-slow, 0.3s); }
   .pt-cell:hover .pt-cell__logo :global(img) { filter: none; opacity: 1; }
   .pt-cell__logo.is-dark { width: fit-content; padding-inline: 1.125rem; background: var(--surface-inverse); border-radius: 2px; }
@@ -198,10 +197,10 @@ const n = (v: number) => v.toFixed(0);
 
   .pt-path { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
   .pt-path__head { margin-bottom: 4rem; }
-  .pt-path__head > p:last-child { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
+
   .pt-path__steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .pt-path__steps::before { content: ''; position: absolute; top: 1.75rem; inset-inline: calc(100% / 6); height: 1px; background: var(--text-primary); }
-  .pt-path__steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.875rem; text-align: center; }
+  .pt-path__steps::before { content: ''; position: absolute; top: 1.75rem; inset-inline: 0; height: 1px; background: var(--text-primary); }
+  .pt-path__steps li { position: relative; display: flex; flex-direction: column; gap: 0.875rem; }
   .pt-path__dot { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; font: 500 0.9375rem var(--font-body); background: var(--surface-secondary); border: 1px solid var(--text-primary); border-radius: 50%; }
   .pt-path__steps li:last-child .pt-path__dot { color: #fff; background: var(--surface-inverse); border-color: var(--surface-inverse); }
   .pt-path h3 { margin: 0.75rem 0 0; font: 400 1.75rem/1.2 var(--font-display); }
@@ -215,8 +214,6 @@ const n = (v: number) => v.toFixed(0);
     .pt-hero__net { opacity: 0.45; }
     .pt-split { grid-template-columns: minmax(0, 1fr); }
     .pt-intro__text { padding-top: 0; }
-    .pt-head { display: block; }
-    .pt-head > p { margin-top: 0.75rem; }
     .pt-wall__grid { grid-template-columns: minmax(0, 1fr); border: 0; }
     .pt-cell { min-height: 0; padding: 1.75rem 0; border-inline: 0; }
     .pt-path__steps { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }

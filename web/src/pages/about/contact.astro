@@ -34,8 +34,8 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   <SectionSubnav section="about" locale={locale} />
 
   <section class="ct-hero" aria-labelledby="ct-title">
-    <div class="container-wide ct-hero__grid">
-      <div class="ct-hero__copy rd-enter">
+    <div class="container-wide ax-hero">
+      <div class="rd-enter">
         <p class="rd-eyebrow">{copy.overline}</p>
         <h1 id="ct-title"><PhraseText text={copy.heroTitle} /></h1>
         <p>{copy.heroLede}</p>
@@ -60,12 +60,9 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   </section>
 
   <section class="ct-routes" aria-labelledby="ct-routes-title">
-    <div class="container-wide">
-      <header class="ct-head">
-        <div>
-          <p class="rd-eyebrow">{copy.chooseOverline}</p>
+    <div class="container-wide ax">
+      <header class="ax-side">
           <h2 class="rd-h2" id="ct-routes-title"><PhraseText text={copy.routesTitle} /></h2>
-        </div>
         <p>{copy.routesIntro}</p>
       </header>
       <div class="ct-routes__grid">
@@ -84,7 +81,6 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   <section class="ct-write" aria-labelledby="ct-write-title">
     <div class="container-wide ct-write__grid">
       <div class="ct-write__head">
-        <p class="rd-eyebrow">{copy.writeOverline}</p>
         <h2 class="rd-h2" id="ct-write-title"><PhraseText text={copy.detailsTitle} /></h2>
         <p>{copy.detailsBody}</p>
       </div>
@@ -104,7 +100,6 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   <section class="ct-close" aria-labelledby="ct-close-title">
     <div class="container-wide ct-close__grid">
       <div class="ct-close__head">
-        <p class="rd-eyebrow">{copy.beforeOverline}</p>
         <h2 class="rd-h2" id="ct-close-title"><PhraseText text={copy.closingTitle} /></h2>
         <p>{copy.closingBody}</p>
       </div>
@@ -139,10 +134,6 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
 
 <style>
   .ct-hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(4rem, 7vw, 6rem); }
-  .ct-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: stretch; }
-  .ct-hero__copy { display: flex; flex-direction: column; justify-content: center; gap: 1.375rem; }
-  .ct-hero h1 { max-width: 9em; margin: 0; font-size: clamp(2.75rem, 5.2vw, 4.5rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.024em; }
-  .ct-hero__copy > p:last-child { max-width: 28em; margin: 0; color: var(--text-secondary); font: 400 1.25rem/1.6 var(--font-display); }
 
   .ct-mail { position: relative; display: flex; flex-direction: column; gap: 1.125rem; padding: clamp(1.75rem, 4vw, 2.75rem); overflow: hidden; color: #E5ECEA; background: var(--surface-inverse); border-radius: 2px; animation-delay: 120ms; }
   .ct-mail__art { position: absolute; inset-inline-end: -3.75rem; bottom: -3.75rem; width: 21rem; height: 21rem; }
@@ -157,13 +148,11 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-copied, .is-copied .ct-copy { display: none; }
   .is-copied .ct-copied { display: block; }
 
+  .ct-mail { justify-content: center; min-height: clamp(20rem, 26vw, 26rem); }
   .ct-routes { padding-bottom: clamp(4.5rem, 8vw, 7.5rem); }
-  .ct-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--text-primary); }
-  .ct-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
-  .ct-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .ct-routes__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ct-route { display: flex; flex-direction: column; gap: 0.875rem; padding: 2rem 1.75rem 2rem 0; color: inherit; text-decoration: none; transition: transform var(--p-duration-base); }
-  .ct-route + .ct-route { padding-inline-start: 1.75rem; border-inline-start: 1px solid var(--border-subtle); }
+  .ct-routes__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; border-bottom: 1px solid var(--border-strong); }
+  .ct-route { display: flex; flex-direction: column; gap: 0.875rem; padding: 1.75rem 0 2rem; color: inherit; text-decoration: none; transition: transform var(--p-duration-base); }
+  .ct-route { border-top: 1px solid var(--border-strong); }
   .ct-route:hover { transform: translateY(-2px); }
   .ct-route__icon { margin-inline-start: -0.3125rem; color: var(--brand-primary); line-height: 0; }
   .ct-route h3 { margin: 0; font: 400 1.5rem/1.25 var(--font-display); }
@@ -171,7 +160,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-route:hover .rd-go::after { transform: translateX(3px); }
 
   .ct-write { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
-  .ct-write__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); }
+  .ct-write__grid { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); }
   .ct-write__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .ct-write__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
   .ct-offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
@@ -182,7 +171,7 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-office address { color: var(--text-secondary); font: 400 0.9375rem/1.65 var(--font-body); font-style: normal; }
 
   .ct-close { padding-block: clamp(4rem, 8vw, 7rem); }
-  .ct-close__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
+  .ct-close__grid { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); align-items: start; }
   .ct-close__head { display: flex; flex-direction: column; gap: 0.875rem; }
   .ct-close__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.6 var(--font-display); }
   .ct-close__links { display: flex; flex-direction: column; }
@@ -192,16 +181,11 @@ const rings = Array.from({ length: 12 }, (_, i) => 30 + i * 26);
   .ct-close__links a:dir(rtl) span { transform: scaleX(-1); }
 
   @media (max-width: 72rem) {
-    .ct-routes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ct-route:nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
     .ct-write__grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 56rem) {
-    .ct-hero__grid, .ct-close__grid { grid-template-columns: minmax(0, 1fr); }
-    .ct-head { display: block; }
-    .ct-head > p { margin-top: 0.75rem; }
+    .ct-close__grid { grid-template-columns: minmax(0, 1fr); }
     .ct-routes__grid, .ct-offices { grid-template-columns: minmax(0, 1fr); }
-    .ct-route, .ct-route + .ct-route { padding: 1.75rem 0; border-inline-start: 0; border-bottom: 1px solid var(--border-subtle); }
     .ct-office { padding: 1.5rem; }
     .ct-office__city { font-size: 2.25rem; }
   }

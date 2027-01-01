@@ -65,6 +65,10 @@ const pathname = localizePath(Astro.url.pathname.endsWith('/') ? Astro.url.pathn
   .section-subnav__link:hover::after, .section-subnav__link--current::after { transform: scaleX(1); }
   .section-subnav__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
 
+  @media (min-width: 64rem) {
+    .section-subnav__inner { display: grid; grid-template-columns: var(--ax); gap: var(--ax-gap); }
+    .section-subnav__label { padding: 0; border: 0; }
+  }
   @media (max-width: 639px) {
     .section-subnav__inner { flex-direction: column; gap: 0; }
     .section-subnav__label { padding: 0.875rem 0 0; border: 0; }

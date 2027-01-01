@@ -56,13 +56,13 @@ const logos = [
 ---
 
 <section class="featured" aria-labelledby="featured-title">
-  <div class="container-wide featured__head">
+  <div class="container-wide ax-head featured__head">
+    <h2 id="featured-title" class="featured__title"><PhraseText text={t('home.featuredJournals')} locale={locale} /></h2>
     <div>
-      <h2 id="featured-title" class="featured__title"><PhraseText text={t('home.featuredJournals')} locale={locale} /></h2>
       <p class="featured__lede">{t('home.featuredLede')}</p>
       {hasProgrammeStatus(locale) && <p class="featured__summary">{journalStatusSummary(locale, activeCount, preparationCount, true)}</p>}
-    </div>
     <a href={localizePath('/journals/', locale)} class="featured__link">{t('common.browseJournals')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
+    </div>
   </div>
 
   <div class="marquee marquee--covers" dir="ltr">
@@ -78,7 +78,7 @@ const logos = [
                 tabindex={copy === 1 ? -1 : undefined}
                 style={`--imprint: var(--imprint-${journal.imprint})`}
               >
-                <Image src={cover} alt="" width={416} height={588} widths={[208, 416]} sizes="13rem" loading="lazy" />
+                <Image src={cover} alt="" width={416} height={588} widths={[208, 416]} sizes="15rem" loading="lazy" />
                 <span class="marquee__imprint">{imprintName.get(journal.imprint)}</span>
                 <span class="marquee__name" dir="auto">{journal.title}</span>
                 {hasProgrammeStatus(locale) && (
@@ -113,10 +113,10 @@ const logos = [
 <style>
   .featured { padding-block: clamp(3.5rem, 6vw, 4.5rem) clamp(3rem, 5vw, 4rem); background: var(--surface-primary); }
 
-  .featured__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
+  .featured__head { margin-bottom: 0; }
   .featured__title { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
-  .featured__lede { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
-  .featured__summary { margin: 0.4rem 0 0; color: var(--text-secondary); font-size: 0.875rem; font-weight: 600; }
+  .featured__lede { color: var(--text-secondary); font-size: 1rem; }
+  .featured__summary { color: var(--text-secondary); font-size: 0.875rem; font-weight: 600; }
   .featured__link {
     color: var(--text-accent);
     font-size: 0.9375rem;
@@ -146,7 +146,7 @@ const logos = [
   .marquee:focus-within .marquee__track { animation-play-state: paused; }
   .marquee__group { display: flex; gap: 1.75rem; margin: 0; padding: 0 1.75rem 0 0; list-style: none; }
 
-  .marquee--covers a { display: flex; flex-direction: column; gap: 0.6rem; width: 13rem; color: var(--text-primary); text-decoration: none; }
+  .marquee--covers a { display: flex; flex-direction: column; gap: 0.6rem; width: 15rem; color: var(--text-primary); text-decoration: none; }
   .marquee--covers :global(img) {
     display: block;
     width: 100%;
@@ -201,4 +201,5 @@ const logos = [
     .marquee__track { animation: none; }
     .marquee__group[aria-hidden='true'] { display: none; }
   }
+  @media (min-width: 64rem) { .featured__head > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 2rem; align-items: end; } .featured__head .featured__link { grid-area: 1 / 2 / span 2; } .featured__lede:last-of-type { grid-row: 1 / span 2; } }
 </style>

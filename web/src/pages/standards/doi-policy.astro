@@ -1,4 +1,5 @@
 ---
+import PhraseText from '@/components/ui/PhraseText.astro';
 import LegalPage from '@/components/legal/LegalPage.astro';
 import { doiSectionIds, getDoiPolicyCopy } from '@/i18n/doi-policy';
 import { getNavigationLabels } from '@/i18n/navigation';
@@ -39,7 +40,7 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
   </div>
   {sections.map((section, index) => (
     <section class="legal-section" id={section.id}>
-      <h2><span>§{index + 1}</span>{section.label}</h2>
+      <h2><span>§{index + 1}</span><b><PhraseText text={section.label} /></b></h2>
       <div class="legal-section__body"><p>{copy.paragraphs[index]}</p></div>
     </section>
   ))}
@@ -59,7 +60,7 @@ const sections = doiSectionIds.map((id, index) => ({ id, label: copy.labels[inde
   .doi-fork__root::after { width: 1px; height: 2.25rem; background: var(--text-primary); content: ''; }
   .doi-fork__routes { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; padding-top: 2.25rem; }
   .doi-fork__routes::before { position: absolute; inset-block-start: 0; inset-inline: calc(25% - 0.5rem); height: 2.25rem; border: solid var(--text-primary); border-width: 1px 1px 0; content: ''; }
-  .doi-fork__routes a { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; text-align: center; padding: clamp(1.5rem, 3vw, 2.5rem); color: inherit; text-decoration: none; background: var(--surface-primary); border: 1px solid var(--border-strong); transition: border-color var(--p-duration-base); }
+  .doi-fork__routes a { display: flex; flex-direction: column; gap: 0.875rem; padding: clamp(1.5rem, 3vw, 2.5rem); color: inherit; text-decoration: none; background: var(--surface-primary); border: 1px solid var(--border-strong); transition: border-color var(--p-duration-base); }
   .doi-fork__routes a:hover { border-color: var(--text-primary); }
   .doi-fork__routes em { color: var(--text-accent); font: 600 0.875rem/1.4 var(--font-body); }
   .doi-fork__routes strong { font: 400 clamp(1.375rem, 2.4vw, 2rem)/1.3 var(--font-display); }

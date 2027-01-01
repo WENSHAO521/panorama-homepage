@@ -67,7 +67,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
     <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
     <section class="im-tint im-sec">
-      <div class="im-wrap vd-close rd-center">
+      <div class="im-wrap vd-close rd-ax">
         <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
           <p class="im-text">{tx('authorsBody')}</p>
           <div class="im-actions">
@@ -79,7 +79,7 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
   </div>
 </ImprintShell>
 <style>
-  .vd-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
+  .vd-top { display: grid; grid-template-columns: var(--ax); gap: 1.5rem var(--ax-gap); padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
   .vd-top .im-lede { margin-bottom: 1.75rem; color: var(--imprint-text-soft); }
   .vd-plate__img { height: clamp(24rem, 42vw, 38rem); overflow: hidden; background: var(--imprint-tint-strong); }
   .vd-plate__img :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
@@ -90,13 +90,13 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
   .vd-covers h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .vd-covers p { margin: 0.375rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.5 var(--font-body); }
   .vd-shelf, .vd-plate { position: relative; }
-  .vd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .vd-head { display: grid; grid-template-columns: var(--ax); gap: 1.25rem var(--ax-gap); align-items: end; }
   .vd-head { padding-block: clamp(3.5rem, 6vw, 5rem) clamp(4rem, 8vw, 6.5rem); }
   .vd-fields { padding-block: 0 2.5rem; }
   .vd-fields .im-h2 { max-width: 20em; }
   .vd-strata { margin: 0; padding: 0; list-style: none; }
   .vd-strata a { display: block; color: #fff; text-decoration: none; background: color-mix(in oklab, #1F2A1A calc(var(--i) * 25%), #5C7A54); }
-  .vd-strata .im-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0.25rem clamp(2rem, 6vw, 6rem); align-items: center; min-height: 6.75rem; padding-block: 1.25rem; transition: padding-block 0.35s cubic-bezier(.2, .7, .2, 1); }
+  .vd-strata .im-wrap { display: grid; grid-template-columns: var(--ax); gap: 0.25rem var(--ax-gap); align-items: center; min-height: 6.75rem; padding-block: 1.25rem; transition: padding-block 0.35s cubic-bezier(.2, .7, .2, 1); }
   .vd-strata b { font: 400 clamp(1.5rem, 3vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -0.015em; }
   .vd-strata span span { font: 400 1rem/1.55 var(--font-body); }
   .vd-strata a:hover .im-wrap { padding-block: 2.25rem; }
@@ -107,4 +107,5 @@ const wallpaper = '/images/publishing/verdant-science-wallpaper-4k.jpg';
   }
   @media (max-width: 40rem) { .vd-covers { gap: 1.75rem 1rem; } .vd-covers h3 { font-size: 1.0625rem; } }
   @media (prefers-reduced-motion: reduce) { .vd-strata a:hover .im-wrap { padding-block: 1.25rem; } }
+  @media (min-width: 64rem) { .vd-top h1 { grid-column: 1 / -1; } .vd-top > div { grid-column: 2; } }
 </style>

@@ -203,7 +203,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
     </section>
 
     <section class="nf-close">
-      <div class="container-wide rd-center">
+      <div class="container-wide rd-ax">
           <h2><PhraseText text={copy.noteTitle} /></h2>
           <p>{copy.noteBody}</p>
           <div class="rd-actions">
@@ -218,15 +218,17 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
 
 <style>
   .nf section[id] { scroll-margin-top: 8rem; }
-  .nf h2 { margin: 0; font: 400 clamp(2rem, 3.8vw, 3.25rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .nf h2 { margin: 0; font: 400 clamp(1.875rem, 3.4vw, 2.75rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
   .nf h3 { margin: 0; font: 400 1.375rem/1.25 var(--font-display); letter-spacing: 0; }
   .nf h2:lang(zh), .nf h2:lang(ja), .nf h2:lang(ko), .nf h3:lang(zh), .nf h3:lang(ja), .nf h3:lang(ko) { line-height: 1.35; }
   .nf h2:lang(ar), .nf h3:lang(ar) { line-height: 1.5; }
   .nf p { margin: 0; }
 
   .nf-hero { padding-block: clamp(3rem, 6vw, 5rem) clamp(3rem, 5vw, 4.5rem); color: #F1F4F2; background: var(--surface-inverse); }
-  .nf-hero__copy { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: end; }
-  .nf-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.5rem, 5.2vw, 4.5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+  .nf-hero__copy { display: grid; grid-template-columns: var(--ax); gap: 1.5rem var(--ax-gap); }
+  .nf-hero h1 { grid-column: 1 / -1; }
+  @media (min-width: 64rem) { .nf-hero__copy p { grid-column: 2; max-width: 42rem; } }
+  .nf-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.625rem, 5.4vw, 5rem)/1.1 var(--font-display); letter-spacing: 0; text-wrap: balance; }
   .nf-hero h1:lang(zh), .nf-hero h1:lang(ja), .nf-hero h1:lang(ko) { line-height: 1.25; }
   .nf-hero h1:lang(ar) { line-height: 1.45; }
   .nf-hero__copy p { color: rgb(241 244 242 / 0.82); font: 400 1.125rem/1.6 var(--font-display); }
@@ -251,35 +253,35 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   .nf-intro.nf-platforms { padding-block-start: 0; }
   .nf-platforms a { text-decoration: underline; text-underline-offset: 0.15em; }
   .nf-intro { padding-block: clamp(4rem, 9vw, 8rem); }
-  .nf-intro__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem 5rem; }
+  .nf-intro__grid { display: grid; grid-template-columns: var(--ax); gap: 2rem var(--ax-gap); }
   .nf-intro p { font: 400 1.25rem/1.6 var(--font-display); }
   .nf-intro p + p { margin-top: 1.25rem; color: var(--text-secondary); font: 400 1rem/1.7 var(--font-body); }
 
   .nf-doi { padding-block: clamp(4rem, 8vw, 7rem); background: var(--surface-secondary); }
-  .nf-doi__head, .nf-ids__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem 5rem; align-items: end; }
+  .nf-doi__head, .nf-ids__head, .nf-vault__head { display: grid; grid-template-columns: var(--ax); gap: 1.5rem var(--ax-gap); align-items: end; }
   .nf-doi__head p, .nf-ids__head p, .nf-disc__copy p { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
   /* The sample DOI is sized to its column, so it stays on one line on a phone. */
   .nf-doi > .container-wide { container-type: inline-size; }
-  .nf-doi__sample { display: block; margin-block: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(1.25rem, 2.5vw, 2rem); overflow-wrap: anywhere; color: var(--text-muted); font: 400 min(3rem, 4cqi)/1.3 ui-monospace, Menlo, Consolas, monospace; text-align: center; text-decoration: none; border-block: 1px solid var(--border-strong); }
+  .nf-doi__sample { display: block; margin-block: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(1.25rem, 2.5vw, 2rem); overflow-wrap: anywhere; color: var(--text-muted); font: 400 min(3rem, 4cqi)/1.3 ui-monospace, Menlo, Consolas, monospace; text-decoration: none; border-block: 1px solid var(--border-strong); }
   .nf-doi__sample b { color: var(--text-accent); font-weight: 400; }
   .nf-doi__sample:hover { color: var(--text-primary); }
   .nf-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-  .nf-steps li { position: relative; padding-inline: 1rem; text-align: center; }
-  .nf-steps li::before { position: absolute; inset-block-start: 1.25rem; inset-inline: 50% -50%; height: 1px; background: var(--border-strong); content: ''; }
+  .nf-steps li { position: relative; padding-inline-end: 2rem; }
+  .nf-steps li::before { position: absolute; inset-block-start: 1.25rem; inset-inline: 0; height: 1px; background: var(--border-strong); content: ''; }
   .nf-steps li:last-child::before { display: none; }
-  .nf-steps__node { position: relative; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-inline: auto; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); background: var(--brand-primary); border-radius: 50%; box-shadow: 0 0 0 0.5rem var(--surface-secondary); }
+  .nf-steps__node { position: relative; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); background: var(--brand-primary); border-radius: 50%; box-shadow: 0 0 0 0.5rem var(--surface-secondary); }
   .nf-steps h3 { margin-top: 1.5rem; }
   .nf-steps p { margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .nf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 2rem; margin-top: 3rem; }
+  .nf-links { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 3rem; }
 
   .nf-disc { padding-block: clamp(4rem, 9vw, 8rem); }
-  .nf-disc__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem 4rem; align-items: center; }
+  .nf-disc__grid { display: grid; grid-template-columns: var(--ax); gap: 2.5rem var(--ax-gap); align-items: start; }
   .nf-disc__copy p { margin-top: 1.25rem; }
   .nf-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
   .nf-wall a { display: grid; place-items: center; height: 8.5rem; padding: 1rem; }
   .nf-wall img { width: 100%; max-width: 10.5rem; height: 3.25rem; object-fit: contain; filter: grayscale(1); opacity: 0.78; transition: filter var(--p-duration-base), opacity var(--p-duration-base); }
   .nf-wall a:hover img, .nf-wall a:focus-visible img { filter: none; opacity: 1; }
-  .nf-region { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 1.5rem; align-items: stretch; margin-top: clamp(3rem, 6vw, 5rem); }
+  .nf-region { display: grid; grid-template-columns: var(--ax-side) repeat(2, minmax(0, 1fr)); gap: 1.5rem var(--ax-gap); align-items: stretch; margin-top: clamp(3rem, 6vw, 5rem); }
   .nf-region__copy p { max-width: 22rem; margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
   .nf-region__card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border-radius: var(--p-radius-card); }
   .nf-region__card--dark { color: #F1F4F2; background: var(--surface-inverse); }
@@ -290,8 +292,8 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
 
   .nf-vault { padding-block: clamp(4rem, 8vw, 7rem); overflow: hidden; color: #F1F4F2; background: var(--brand-primary); }
   .nf-vault h2, .nf-vault h3 { color: inherit; }
-  .nf-vault__head { max-width: 46rem; }
-  .nf-vault__head p { margin-top: 1.25rem; color: rgb(255 255 255 / 0.85); font: 400 1.125rem/1.6 var(--font-display); }
+
+  .nf-vault__head p { max-width: 42rem; color: rgb(255 255 255 / 0.85); font: 400 1.125rem/1.6 var(--font-display); }
   .nf-vault__stack { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
   .nf-vault__stack li { margin-inline-start: calc(var(--i) * clamp(1.5rem, 5vw, 5rem)); background: color-mix(in srgb, #0B1B1C calc(18% + var(--i) * 17%), var(--brand-primary)); }
   .nf-vault__stack a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 8.125rem; gap: 1rem 2rem; align-items: center; min-height: 6.5rem; padding: 1.25rem clamp(1.25rem, 2.5vw, 2rem); color: inherit; text-decoration: none; }
@@ -305,7 +307,7 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   .nf-ids { padding-block: clamp(4rem, 9vw, 8rem); }
   .nf-ids__list { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
   .nf-ids__list li { border-bottom: 1px solid var(--border-subtle); }
-  .nf-ids__list li > * { display: grid; grid-template-columns: 9rem minmax(0, 5fr) minmax(0, 5fr) 1.5rem; gap: 1rem 2rem; align-items: center; min-height: 5.5rem; padding-block: 0.875rem; color: inherit; text-decoration: none; }
+  .nf-ids__list li > * { display: grid; grid-template-columns: 7rem calc(var(--ax-side) + var(--ax-gap) - 10rem) minmax(0, 1fr) 1.5rem; gap: 1rem 1.5rem; align-items: center; min-height: 5.5rem; padding-block: 0.875rem; color: inherit; text-decoration: none; }
   /* The names carry soft hyphens, so long German words break where they should. */
   .nf .nf-ids__list li h3 { hyphens: manual; overflow-wrap: break-word; }
   .nf-ids__mark img { display: block; width: 7rem; height: 2.5rem; object-fit: contain; object-position: left; }
@@ -329,14 +331,13 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
     .nf-end strong { font-size: 1.5rem; }
   }
   @media (max-width: 56rem) {
-    .nf-hero__copy, .nf-intro__grid, .nf-doi__head, .nf-ids__head, .nf-disc__grid { grid-template-columns: minmax(0, 1fr); }
+    .nf-hero__copy, .nf-intro__grid, .nf-doi__head, .nf-ids__head, .nf-vault__head, .nf-disc__grid { grid-template-columns: minmax(0, 1fr); }
     .nf-region { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nf-region__copy { grid-column: 1 / -1; }
     .nf-steps { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .nf-steps li { padding-inline: 4rem 0; text-align: start; }
+    .nf-steps li { padding-inline: 4rem 0; }
     .nf-steps li::before { inset-block: 1.25rem -2rem; inset-inline: 1.25rem auto; width: 1px; height: auto; }
     .nf-steps__node { position: absolute; inset-block-start: 0; inset-inline-start: 0; box-shadow: none; }
-    .nf-links { justify-content: flex-start; }
     .nf-steps h3 { margin-top: 0; padding-top: 0.375rem; }
     .nf-vault__stack a { grid-template-columns: minmax(0, 1fr) 6rem; }
     .nf-vault__stack span { grid-row: 2; grid-column: 1 / -1; }

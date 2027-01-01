@@ -37,9 +37,9 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
       </section>
 
       <section class="im-sec" aria-labelledby="td-journals">
-        <div class="im-wrap">
-          <h2 class="im-h2 td-center" id="td-journals"><PhraseText text={tx('journalsTitle')} /></h2>
-          <p class="im-text td-center td-soft">{tx('journalsBody')}</p>
+        <div class="im-wrap rd-ax">
+          <h2 class="im-h2" id="td-journals"><PhraseText text={tx('journalsTitle')} /></h2>
+          <p class="im-text td-soft">{tx('journalsBody')}</p>
         </div>
         <!-- Six covers on one shelf; the row scrolls where it does not fit. -->
         <ul class="td-shelf" role="list">
@@ -57,7 +57,7 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
             );
           })}
         </ul>
-        <p class="td-center"><a class="im-go" href={href('journals/')}>{tx('viewProgramme')}</a></p>
+        <p class="im-wrap"><a class="im-go" href={href('journals/')}>{tx('viewProgramme')}</a></p>
       </section>
     </div>
 
@@ -84,8 +84,8 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
     </section>
 
     <section class="im-dark im-sec">
-      <div class="im-wrap td-close rd-center">
-        <h2 class="im-h1"><PhraseText text={tx('authorsTitle')} /></h2>
+      <div class="im-wrap td-close rd-ax">
+        <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
         <p class="im-text td-soft">{tx('authorsBody')}</p>
         <div class="im-actions">
           <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitManuscript')}</a>
@@ -98,12 +98,10 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
 <style>
   .td-night { background: #0D0D0F; }
   .td-soft { color: rgb(255 255 255 / 0.8); }
-  .td-center { max-width: 46rem; margin-inline: auto; text-align: center; }
-  .td-center + .td-center { margin-top: 1.25rem; }
   .td-top { position: relative; overflow: hidden; }
   :global(.td-top__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 100%; }
-  .td-top__copy { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(8rem, 22vw, 20rem); align-items: center; min-height: clamp(36rem, 54vw, 50rem); padding-block: 4rem; }
-  .td-top__copy .im-lede { margin-bottom: 2rem; color: rgb(255 255 255 / 0.88); }
+  .td-top__copy { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-content: center; min-height: clamp(36rem, 54vw, 50rem); padding-block: 4rem; }
+  .td-top__copy .im-lede { max-width: 34rem; margin-bottom: 2rem; color: rgb(255 255 255 / 0.88); }
   .td-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem; width: 100%; max-width: var(--p-container-max); margin: clamp(2.5rem, 5vw, 4rem) auto 2rem; padding: 0.75rem var(--td-gutter) 1rem; list-style: none; }
   .td-shelf { --td-gutter: var(--p-gutter-mobile); }
   @media (min-width: 768px) { .td-shelf { --td-gutter: var(--p-gutter-tablet); } }
@@ -112,20 +110,20 @@ const wallpaper = '/images/publishing/threnody-wallpaper-4k.jpg';
   .td-shelf a:hover .im-cover { transform: translateY(-6px); }
   .td-title { display: block; margin-top: 1.125rem; font: 400 1.125rem/1.3 var(--font-display); }
   .td-label { display: block; margin-top: 0.375rem; color: var(--imprint-secondary-light); font: 400 0.8125rem/1.5 var(--font-body); }
-  .td-research { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
+  .td-research { display: grid; grid-template-columns: var(--ax); gap: 2.5rem var(--ax-gap); align-items: start; }
   .td-research .im-text { margin-top: 1.25rem; color: var(--imprint-text-soft); }
   .td-research dl { margin: 0; }
   .td-research dl div { padding-block: 0 2rem; }
   .td-research dt { font: italic 400 clamp(1.75rem, 3.2vw, 2.75rem)/1.2 var(--font-display); letter-spacing: -0.01em; }
   .td-research dt:lang(zh), .td-research dt:lang(ja), .td-research dt:lang(ko), .td-research dt:lang(ar) { font-style: normal; }
   .td-research dd { max-width: 36rem; margin: 0.5rem 0 0; color: var(--imprint-text-soft); font: 400 1rem/1.6 var(--font-body); }
-  .td-about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 5vw, 5rem); }
-  .td-about .im-h2 { grid-column: 1 / -1; max-width: 18em; }
-  .td-close .im-h1 { max-width: 14em; }
+  .td-about { display: grid; grid-template-columns: var(--ax); gap: 1.5rem var(--ax-gap); }
+  .td-about .im-h2 { grid-row: span 2; }
+  .td-about .im-lede { max-width: 46rem; }
   @media (max-width: 64rem) { .td-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 1.5rem; } }
   @media (max-width: 40rem) { .td-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; } }
   @media (max-width: 56rem) {
-    .td-top__copy { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 48rem; }
+    .td-top__copy { align-content: start; min-height: 48rem; }
     .td-research, .td-about { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
