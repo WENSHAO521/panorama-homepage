@@ -112,6 +112,36 @@ async function main() {
     await page.close();
   }
 
+  // ---- JA/KO books, search and announcements: check localised content parity ----
+  {
+    const page = await browser.newPage();
+    const cases = [
+      ['ja', '博士論文を基にした書籍', '最終承認が必要です', 'タイトル、主題、著者名、DOIで検索', '論文募集', '上記のリンク', 'より安定した利用を目指す'],
+      ['ko', '박사학위논문 기반 도서', '최종 승인을 전제로 합니다', '제목, 주제, 저자명 또는 DOI로 검색', '논문 모집', '위 링크에서', '더욱 안정적인 이용을 목표로'],
+    ];
+    for (const [locale, thesis, approval, placeholder, cfp, above, aim] of cases) {
+      const root = BASE + '/' + locale;
+      let response = await page.goto(root + '/books/', { waitUntil: 'domcontentloaded' });
+      const books = await page.locator('main').innerText();
+      record(locale + ' books: all seven formats and qualified publication terms',
+        Boolean(response?.ok()) && (await page.locator('.bk-stack > li').count()) === 7 &&
+        books.includes('Panorama Scholarly Group Limited') && books.includes(thesis) && books.includes(approval));
+      response = await page.goto(root + '/search/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' search: author and identifier input guidance',
+        Boolean(response?.ok()) && (await page.locator('#site-search-input').getAttribute('placeholder')) === placeholder);
+      response = await page.goto(root + '/news/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' news: explicitly identifies calls for papers',
+        Boolean(response?.ok()) && (await page.locator('.np-mast__lede').innerText()).includes(cfp));
+      response = await page.goto(root + '/news/dora-signatory-2026/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' DORA notice: refers to resources above',
+        Boolean(response?.ok()) && (await page.locator('main').innerText()).includes(above));
+      response = await page.goto(root + '/news/website-ui-update/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' website-update notice: responsive design goal, not a guarantee',
+        Boolean(response?.ok()) && (await page.locator('main').innerText()).includes(aim));
+    }
+    await page.close();
+  }
+
   // ---- Footer: major internal links resolve ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
