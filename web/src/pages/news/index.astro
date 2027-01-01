@@ -129,10 +129,12 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
             {coverOf(lead.post) && <Image class="np-lead__cover" src={coverOf(lead.post)!} alt="" widths={[320, 480, 800]} sizes="(max-width: 64rem) 16rem, 24rem" loading="eager" />}
             {!coverOf(lead.post) && logoOf(lead.post) && <span class="np-lead__logo"><img src={logoOf(lead.post).logo} alt="" /></span>}
             <article>
-              <p class="np-meta"><span class="np-type">{typeLabel(lead.post)}</span><span>{displaySource(lead.post.sourceLabel)}</span></p>
+              <p class="np-meta"><span class="np-type">{typeLabel(lead.post)}</span>{lead.items.length === 1 ? <span>{displaySource(lead.post.sourceLabel)}</span> : <span>{lead.items.length}{countJoin}{countForm(t('common.journals'), lead.items.length, locale)}</span>}</p>
               <h2 id="latest-announcement-title" lang={titleLang(lead.post)}>{titleLang(lead.post) || locale === 'en' ? lead.post.title : <PhraseText text={lead.post.title} />}</h2>
               <p class="np-lead__text" lang={titleLang(lead.post)}>{lead.post.summary}</p>
-              <a class="rd-btn rd-btn--light" {...linkProps(lead.post.href)} aria-label={`${copy.readFullAnnouncement}: ${lead.post.title}`}>{copy.readFullAnnouncement}</a>
+              {lead.items.length === 1
+                ? <a class="rd-btn rd-btn--light" {...linkProps(lead.post.href)} aria-label={`${copy.readFullAnnouncement}: ${lead.post.title}`}>{copy.readFullAnnouncement}</a>
+                : <p class="np-lead__sources">{lead.items.map((item) => <a {...linkProps(item.href)}>{displaySource(item.sourceLabel)}</a>)}</p>}
             </article>
           </div>
         </section>
@@ -237,6 +239,10 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
   :global([dir='rtl']) .np :is(h2, h4, .np-lead__text, .np-item__text) { text-align: right; }
 
   .np:lang(ar) .np-lead article h2, .np:lang(ar) .np-day .np-item h4 { line-height: 1.45; }
+
+  /* A notice several journals issued together links to each of them. */
+  .np-lead__sources { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; max-width: none; margin: 0; font: 500 1rem/1.6 var(--font-body); }
+  .np-lead__sources a { color: inherit; text-underline-offset: 0.25em; }
 
   .np-log { padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4rem, 8vw, 7rem); }
   .np-log__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem var(--ax-gap); align-items: center; padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
