@@ -142,6 +142,10 @@ async function main() {
     const doiCopy = await page.locator('main').textContent();
     record(`${locale} DOI policy clarifies linked notices`, doiCopy?.includes(japanese ? '別個のDOIを一律に付与する必要はなく' : '별도의 DOI를 일률적으로 부여하지 않으며') === true);
     await page.goto(BASE + `/${locale}/standards/research-assessment/`, { waitUntil: 'domcontentloaded' });
+    const footer = page.locator('footer.site-footer');
+    record(`${locale} footer retains the legal name`, (await footer.textContent())?.includes('Panorama Scholarly Group Limited') === true);
+    record(`${locale} privacy link is localised`, (await footer.locator('a[href="/' + locale + '/privacy/"]').textContent())?.trim() === (japanese ? 'プライバシーポリシー' : '개인정보 처리방침'));
+    if (japanese) record('Japanese footer uses rights reservation rather than a blanket reuse prohibition', (await footer.textContent())?.includes('すべての権利を留保します。') === true);
     const dora = await page.locator('main').textContent();
     record(`${locale} DORA statement covers POSI and non-accreditation`, Boolean(dora?.includes('POSI') && dora.includes(japanese ? '認証機関でもありません' : '인증 기관이 아니며')));
     await page.close();
