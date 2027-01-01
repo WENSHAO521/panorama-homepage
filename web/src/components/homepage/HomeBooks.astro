@@ -47,6 +47,7 @@ const newTab = ` (${t('common.opensNewTab')})`;
   .home-books__shelf a { color: var(--text-primary); text-decoration: none; }
   .home-books :global(.hm-cover) { aspect-ratio: 5 / 7; object-fit: cover; }
   .home-books__title { display: block; margin-top: 1rem; font: 400 1.0625rem/1.4 var(--font-display); text-wrap: balance; }
+  :global([dir='rtl']) .home-books__title { text-align: right; }
   .home-books small { display: block; margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.875rem; }
   @media (min-width: 48rem) {
     .home-books__shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; margin: 0; padding: 0; overflow: visible; }
