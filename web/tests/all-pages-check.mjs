@@ -105,6 +105,13 @@ async function main() {
             const footer = page.locator('footer.site-footer, footer.imprint-footer');
             if (await footer.count() && !(await footer.first().textContent())?.includes(legalName)) throw new Error(`Incorrect legal name in footer: ${expected}`);
             if (['/privacy/', '/terms/', '/accessibility/'].includes(canonicalRoute) && !(await page.locator('.legal-page').textContent())?.includes(legalName)) throw new Error(`Incorrect legal name in policy: ${expected}`);
+            if (canonicalRoute === '/privacy/' && ['ja', 'ko'].includes(expected)) {
+              const privacy = await page.locator('.legal-page').textContent();
+              const markers = expected === 'ja'
+                ? ['サイト内検索', 'リクエストログ', '第三者サービス', '利用者の選択と各種請求', '英語版が優先']
+                : ['사이트 내 검색 활동', '요청 로그', '제3자 서비스', '이용자의 선택 및 요청', '영어본이 우선'];
+              for (const marker of markers) if (!privacy?.includes(marker)) throw new Error(`Missing localised privacy wording: ${expected}: ${marker}`);
+            }
           }
           audit = await page.evaluate(({ translationMarkers, koreanCopyErrors }) => {
             const doc = document.documentElement;
@@ -254,6 +261,31 @@ async function main() {
           const proseIssues = audit.prose.filter((p) => p.ratio < 1.3 || p.hyphens !== (cjk || expected === 'ar' ? 'none' : 'auto'));
           const languageBreakIssues = audit.headings.filter((h) => cjk && h.lineBreak !== (expected === 'ko' ? 'normal' : 'strict'));
           const issues = [];
+          if (width === WIDTHS[0] && ['ja', 'ko'].includes(expected) &&
+              ['/research/', '/about/', '/about/governance/', '/about/contact/', '/about/partnerships/'].includes(canonicalRoute)) {
+            const mainCopy = await page.locator('main').textContent();
+            const japanese = expected === 'ja';
+            if (['/research/', '/about/', '/about/governance/'].includes(canonicalRoute)) {
+              const entity = japanese ? '独立した法人格' : '별도의 법인격';
+              const charter = japanese ? '憲章' : '헌장';
+              if (!mainCopy?.includes(entity) || !mainCopy.includes(charter) || !mainCopy.includes('Panorama Scholarly Group Limited')) {
+                issues.push('Missing a localised Institute legal-status or charter statement');
+              }
+            }
+            if (canonicalRoute === '/research/') {
+              if (await page.locator('.rs-area').count() !== 7) issues.push('Institute research areas must match the seven charter fields');
+              if (await page.locator('.rs-charter a[href="https://research.panorama-sg.com/charter/"]').count() !== 1) issues.push('Missing English Institute charter link');
+              if (!mainCopy?.includes(japanese ? '第6条' : '제6조')) issues.push('Missing the Article 6 distinction between research areas and centres');
+            }
+            if (['/about/', '/about/partnerships/'].includes(canonicalRoute) &&
+                !mainCopy?.includes(japanese ? '個別学術誌の索引収録' : '개별 학술지의 색인 등재')) {
+              issues.push('Missing external service and journal-indexing disclaimer');
+            }
+            if (['/about/contact/', '/about/partnerships/'].includes(canonicalRoute) &&
+                !mainCopy?.includes(japanese ? '権限を有する代表者' : '권한 있는 대표자')) {
+              issues.push('Missing authorised Group representative requirement');
+            }
+          }
           if (!audit.hasMain) issues.push('missing <main>');
           if (actual !== expected) issues.push(`lang=${audit.lang}, expected ${expected}`);
           if (audit.dir !== expectedDir) issues.push(`dir=${audit.dir}, expected ${expectedDir}`);

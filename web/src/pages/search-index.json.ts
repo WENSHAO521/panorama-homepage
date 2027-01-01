@@ -296,7 +296,7 @@ function buildSharedRecords(): SearchRecord[] {
     const statusLabel = active ? 'Active' : 'In preparation';
     const identifiers = [journal.issn, journal.eissn].filter(Boolean).join(' / ');
     const localized: NonNullable<SearchRecord['localized']> = {};
-    for (const locale of ['zh-hans', 'zh-hant'] as const) {
+    for (const locale of ['zh-hans', 'zh-hant', 'ja', 'ko'] as const) {
       const copy = getJournalStatusCopy(locale);
       const label = active ? copy.active : copy.preparation;
       const localizedImprint = imprint ? getLocalizedImprint(imprint, locale) : undefined;

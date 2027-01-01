@@ -18,6 +18,30 @@ async function main() {
     console.log(`Note: falling back to cached Chromium build: ${usedFallback}`);
   }
 
+  // ---- Japanese/Korean policy parity: preserve distinctions and limitations ----
+  {
+    const page = await browser.newPage();
+    const cases = [
+      ['ja', 'standards/editorial', ['編集審査と外部査読', '独自のDOIを付与することが必須とは限りません']],
+      ['ko', 'standards/editorial', ['편집 심사와 외부 동료 심사', '별도의 DOI를 부여해야 하는 것은 아닙니다']],
+      ['ja', 'standards/ethics', ['COPEへの加盟、認証の取得', '書誌記録を公開したまま']],
+      ['ko', 'standards/ethics', ['COPE 회원 자격, 인증', '서지 기록을 계속 공개']],
+      ['ja', 'standards/open-access', ['必ずしもオープンアクセスとはいえません', '有効なライセンスにより既に付与された許諾']],
+      ['ko', 'standards/open-access', ['반드시 오픈 액세스에 해당하는 것은 아닙니다', '유효한 라이선스에 따라 이미 부여된 이용 허락']],
+      ['ja', 'terms', ['グループの各プラットフォームには独自の規約', '第三者のウェブサイト']],
+      ['ko', 'terms', ['그룹 플랫폼에는 자체 약관', '제3자 웹사이트']],
+      ['ja', 'accessibility', ['完全な適合や独立した第三者による認証']],
+      ['ko', 'accessibility', ['완전한 준수나 독립적인 제3자 인증']],
+    ];
+    for (const [locale, path, expected] of cases) {
+      const response = await page.goto(BASE + '/' + locale + '/' + path + '/', { waitUntil: 'domcontentloaded' });
+      const body = await page.locator('body').innerText();
+      record(locale + '/' + path + ' preserves policy qualifications',
+        Boolean(response?.ok()) && expected.every((phrase) => body.includes(phrase)));
+    }
+    await page.close();
+  }
+
   // ---- Desktop: mega menu (pointer, click-outside, Escape, keyboard) ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -53,6 +77,32 @@ async function main() {
     await page.close();
   }
 
+  // ---- JA/KO homepage metadata, research identity and logo permissions ----
+  {
+    const page = await browser.newPage();
+    for (const locale of ['ja', 'ko']) {
+      const jp = locale === 'ja';
+      const root = BASE + '/' + locale;
+      let response = await page.goto(root + '/', { waitUntil: 'domcontentloaded' });
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      record(locale + ' homepage metadata does not claim a fixed active-journal total',
+        Boolean(response?.ok() && description && !description.includes('24') && description.includes('Panorama Scholarly Group')));
+      const home = await page.locator('main').innerText();
+      record(locale + ' homepage identifies the Institute charter and non-separate legal status',
+        home.includes(jp ? '独自の憲章' : '자체 헌장') && home.includes(jp ? '独立した法人格は有していません' : '별도의 법인격을 가지지 않습니다'));
+      response = await page.goto(root + '/journals/', { waitUntil: 'domcontentloaded' });
+      const journalMeta = await page.locator('meta[name="description"]').getAttribute('content');
+      record(locale + ' journal metadata distinguishes titles in preparation',
+        Boolean(response?.ok() && journalMeta?.includes(jp ? '創刊準備中' : '창간 준비 중')));
+      response = await page.goto(root + '/about/logo/', { waitUntil: 'domcontentloaded' });
+      const logo = await page.locator('main').innerText();
+      record(locale + ' logo rules state size, ordinary-text translation and official Chinese legal-name exception',
+        Boolean(response?.ok() && logo.includes('96 px') && logo.includes('25 mm') &&
+        logo.includes(jp ? '正式な中国語の法人名' : '공식 중국어 법인명')));
+    }
+    await page.close();
+  }
+
   // ---- Desktop: language selector ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -72,6 +122,28 @@ async function main() {
     );
     record('English locale link points at current page', enHref === '/', `href="${enHref}"`);
 
+    await page.close();
+  }
+
+  // ---- JA/KO imprint copy: separate active journals from titles in preparation ----
+  {
+    const page = await browser.newPage();
+    const locales = [
+      ['ja', '刊行中の学術誌と創刊準備中の学術誌', '刊行中の各学術誌', '刊行中の学術誌を選び'],
+      ['ko', '발간 중인 학술지와 창간 준비 중인 학술지', '발간 중인 각 학술지', '발간 중인 학술지를 선택하고'],
+    ];
+    for (const [locale, programme, guidance, choose] of locales) {
+      for (const imprint of ['ridgeline', 'health-nexus', 'charter', 'threnody']) {
+        const route = '/' + locale + '/imprints/' + imprint;
+        let response = await page.goto(BASE + route + '/journals/', { waitUntil: 'domcontentloaded' });
+        record(route + ' journal programme distinguishes active and preparation',
+          Boolean(response?.ok()) && (await page.locator('main').innerText()).includes(programme));
+        response = await page.goto(BASE + route + '/for-authors/', { waitUntil: 'domcontentloaded' });
+        const body = await page.locator('main').innerText();
+        record(route + ' author guidance directs submissions to active journals',
+          Boolean(response?.ok()) && body.includes(guidance) && body.includes(choose));
+      }
+    }
     await page.close();
   }
 
@@ -112,6 +184,36 @@ async function main() {
     await page.close();
   }
 
+  // ---- JA/KO books, search and announcements: check localised content parity ----
+  {
+    const page = await browser.newPage();
+    const cases = [
+      ['ja', '博士論文を基にした書籍', '最終承認が必要です', 'タイトル、主題、著者名、DOIで検索', '論文募集', '上記のリンク', 'より安定した利用を目指す'],
+      ['ko', '박사학위논문 기반 도서', '최종 승인을 전제로 합니다', '제목, 주제, 저자명 또는 DOI로 검색', '논문 모집', '위 링크에서', '더욱 안정적인 이용을 목표로'],
+    ];
+    for (const [locale, thesis, approval, placeholder, cfp, above, aim] of cases) {
+      const root = BASE + '/' + locale;
+      let response = await page.goto(root + '/books/', { waitUntil: 'domcontentloaded' });
+      const books = await page.locator('main').innerText();
+      record(locale + ' books: all seven formats and qualified publication terms',
+        Boolean(response?.ok()) && (await page.locator('.bk-stack > li').count()) === 7 &&
+        books.includes('Panorama Scholarly Group Limited') && books.includes(thesis) && books.includes(approval));
+      response = await page.goto(root + '/search/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' search: author and identifier input guidance',
+        Boolean(response?.ok()) && (await page.locator('#site-search-input').getAttribute('placeholder')) === placeholder);
+      response = await page.goto(root + '/news/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' news: explicitly identifies calls for papers',
+        Boolean(response?.ok()) && (await page.locator('.np-mast__lede').innerText()).includes(cfp));
+      response = await page.goto(root + '/news/dora-signatory-2026/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' DORA notice: refers to resources above',
+        Boolean(response?.ok()) && (await page.locator('main').innerText()).includes(above));
+      response = await page.goto(root + '/news/website-ui-update/', { waitUntil: 'domcontentloaded' });
+      record(locale + ' website-update notice: responsive design goal, not a guarantee',
+        Boolean(response?.ok()) && (await page.locator('main').innerText()).includes(aim));
+    }
+    await page.close();
+  }
+
   // ---- Footer: major internal links resolve ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -122,6 +224,32 @@ async function main() {
       const res = await page.request.get(BASE + href);
       record(`footer link resolves: ${href}`, res.status() < 400, `status=${res.status()}`);
     }
+    await page.close();
+  }
+
+  // ---- Japanese and Korean infrastructure and policy routes ----
+  for (const locale of ['ja', 'ko']) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const japanese = locale === 'ja';
+    await page.goto(BASE + `/${locale}/infrastructure/`, { waitUntil: 'domcontentloaded' });
+    const infra = await page.locator('main').textContent();
+    const markers = japanese
+      ? ['Crossref', 'Zenodo', 'DataCite', '個別学術誌の索引収録', '長期保存ネットワークではありません']
+      : ['Crossref', 'Zenodo', 'DataCite', '개별 학술지의 색인 등재', '장기 보존 네트워크는 아닙니다'];
+    record(`${locale} infrastructure differentiates DOI routes and coverage`, markers.every((marker) => infra?.includes(marker)));
+    record(`${locale} infrastructure lists three Group platforms`, await page.locator('.nf-platforms a').count() === 3);
+    const doiLink = page.locator('#doi a[href="/' + locale + '/standards/doi-policy/"]');
+    await doiLink.click();
+    await page.waitForURL('**/' + locale + '/standards/doi-policy/');
+    const doiCopy = await page.locator('main').textContent();
+    record(`${locale} DOI policy clarifies linked notices`, doiCopy?.includes(japanese ? '別個のDOIを一律に付与する必要はなく' : '별도의 DOI를 일률적으로 부여하지 않으며') === true);
+    await page.goto(BASE + `/${locale}/standards/research-assessment/`, { waitUntil: 'domcontentloaded' });
+    const footer = page.locator('footer.site-footer');
+    record(`${locale} footer retains the legal name`, (await footer.textContent())?.includes('Panorama Scholarly Group Limited') === true);
+    record(`${locale} privacy link is localised`, (await footer.locator('a[href="/' + locale + '/privacy/"]').textContent())?.trim() === (japanese ? 'プライバシーポリシー' : '개인정보 처리방침'));
+    if (japanese) record('Japanese footer uses rights reservation rather than a blanket reuse prohibition', (await footer.textContent())?.includes('すべての権利を留保します。') === true);
+    const dora = await page.locator('main').textContent();
+    record(`${locale} DORA statement covers POSI and non-accreditation`, Boolean(dora?.includes('POSI') && dora.includes(japanese ? '認証機関でもありません' : '인증 기관이 아니며')));
     await page.close();
   }
 

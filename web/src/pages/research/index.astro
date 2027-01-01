@@ -27,8 +27,8 @@ const path = cells.map(([x, y]) => dots[x * 12 + y]);
 const d = `M${path.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L')}`;
 const last = path[path.length - 1];
 
-// The English page lists the seven areas of the Institute's charter; the other
-// locales describe four, so each list has its own icons, in copy order.
+// The reviewed locales list the seven areas of the Institute's charter; the
+// remaining locales retain the older four-area overview until reviewed.
 const areaIcons: IconName[] = copy.areas.length === 7
   ? ['papers', 'ranking', 'gavel', 'chip', 'learning', 'arts', 'health']
   : ['overlap', 'papers', 'gavel', 'network'];
@@ -61,7 +61,7 @@ const areaIcons: IconName[] = copy.areas.length === 7
       <p class="rd-eyebrow">{copy.independentOverline}</p>
       <blockquote><p class="display-prose">{copy.statement}</p></blockquote>
       <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-      {['en', 'zh-hans', 'zh-hant'].includes(locale) && <p class="rs-charter"><a href={`${externalSystems.research}${locale === 'zh-hans' ? '/zh-cn/charter/' : '/charter/'}`} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : 'Read the Institute Charter'} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
+      {['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && <p class="rs-charter"><a href={`${externalSystems.research}${locale === 'zh-hans' ? '/zh-cn/charter/' : '/charter/'}`} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : locale === 'ja' ? '研究所の憲章を読む（英語）' : locale === 'ko' ? '연구소 헌장 읽기(영어)' : 'Read the Institute Charter'} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
     </div>
   </section>
 

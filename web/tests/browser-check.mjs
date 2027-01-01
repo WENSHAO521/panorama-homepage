@@ -92,6 +92,10 @@ const CHINESE_ROUTES = ['zh-hans', 'zh-hant'].flatMap((locale) =>
     ...['ridgeline', 'health-nexus', 'verdant-science', 'charter', 'threnody'].flatMap((imprint) => [`/imprints/${imprint}/`, `/imprints/${imprint}/journals/`, `/imprints/${imprint}/research/`, `/imprints/${imprint}/for-authors/`, `/imprints/${imprint}/about/`])]
     .map((route) => `/${locale}${route}`));
 ROUTES.push(...CHINESE_ROUTES);
+const JA_KO_ROUTES = ['ja', 'ko'].flatMap((locale) =>
+  ['/', '/journals/', '/publishing/', '/imprints/', '/imprints/verdant-science/journals/', '/imprints/verdant-science/research/', '/imprints/verdant-science/for-authors/']
+    .map((route) => `/${locale}${route}`));
+ROUTES.push(...JA_KO_ROUTES);
 const DEFAULT_WIDTHS = [390, 768, 1440];
 const HOMEPAGE_WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1728, 1920];
 
@@ -105,7 +109,8 @@ async function main() {
 
   for (const route of ROUTES) {
     const chinese = route.match(/^\/(zh-hans|zh-hant)(\/.*)$/);
-    const widths = chinese ? (/^\/imprints\/[^/]+\/(journals|research|for-authors|about)\/$/.test(chinese[2]) ? [390] : [390, 1440]) : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
+    const jaKo = route.match(/^\/(ja|ko)(\/.*)$/);
+    const widths = jaKo ? [390, 1440] : chinese ? (/^\/imprints\/[^/]+\/(journals|research|for-authors|about)\/$/.test(chinese[2]) ? [390] : [390, 1440]) : route === '/' ? HOMEPAGE_WIDTHS : DEFAULT_WIDTHS;
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       // Fail a missing locator promptly rather than waiting for the CI job timeout.
@@ -128,6 +133,34 @@ async function main() {
           if (await footerLocator.count() !== 1) throw new Error(`Expected one group or imprint footer: ${route}`);
           const footer = await footerLocator.textContent({ timeout: 5000 });
           if (!footer?.includes(chinese ? '全景學術集團有限公司' : 'Panorama Scholarly Group Limited')) throw new Error(`Incorrect legal name in footer: ${route}`);
+        }
+        if (jaKo) {
+          const [, locale, canonical] = jaKo;
+          const japanese = locale === 'ja';
+          const summaryFor = (active, preparation) => japanese
+            ? `刊行中 ${active}誌 · 創刊準備中 ${preparation}誌`
+            : `발간 중 ${active}종 · 창간 준비 중 ${preparation}종`;
+          const titles = programme.filter((j) => j.imprint === 'verdant-science');
+          const activeTitles = titles.filter(hasIssn);
+          if (canonical === '/' || canonical === '/publishing/') {
+            const selector = canonical === '/' ? '.featured__summary' : '.pb-ledger__summary';
+            if ((await page.locator(selector).textContent())?.trim() !== summaryFor(activeCount, preparationCount)) throw new Error('JA/KO programme summary differs from ISSN data');
+          }
+          if (canonical === '/journals/') {
+            if (await page.locator('.jd-item[data-status="active"]').count() !== activeCount ||
+                await page.locator('.jd-item[data-status="preparation"]').count() !== preparationCount ||
+                await page.locator('.jd-item[data-status="preparation"] .jd-submit').count() !== 0) throw new Error('JA/KO journal status differs from ISSN data');
+          }
+          if (canonical.endsWith('/verdant-science/journals/')) {
+            if ((await page.locator('[data-imprint-summary="verdant-science"]').textContent())?.trim() !== summaryFor(activeTitles.length, titles.length - activeTitles.length) ||
+                await page.locator('[data-journal-status="preparation"]').count() !== titles.length - activeTitles.length ||
+                await page.locator('[data-imprint-submit]').count() !== activeTitles.filter((j) => j.submissionUrl).length) throw new Error('JA/KO Verdant journal status differs from ISSN data');
+          }
+          if (canonical.endsWith('/verdant-science/for-authors/')) {
+            const actual = await page.locator('[data-imprint-author-submit]').evaluateAll((links) => links.map((link) => link.dataset.imprintAuthorSubmit).sort());
+            const expected = activeTitles.filter((j) => j.submissionUrl).map((j) => j.slug).sort();
+            if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('JA/KO Verdant author links differ from active journal data');
+          }
         }
         if (chinese) {
           const [, locale, canonical] = chinese;
