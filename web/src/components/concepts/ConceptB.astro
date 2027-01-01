@@ -113,13 +113,14 @@ const journals = m.mixed.filter((j) => j.active);
   .cb { --teal: #244344; --deep: #13292a; --mist: #e6edeb; background: #fff; color: #151918; }
   ul, ol { margin: 0; padding: 0; list-style: none; }
   a { color: inherit; text-decoration: none; }
+  :global([dir='rtl']) [dir='auto'] { text-align: right; }
   a:focus-visible { outline: 2px solid #ae4329; outline-offset: 3px; }
   section { padding-block: clamp(4rem, 7vw, 6.5rem); }
   h2 { margin: 0; color: var(--teal); font: 400 clamp(2rem, 3.2vw, 2.875rem)/1.15 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
   h2:is(:lang(zh), :lang(ja), :lang(ko), :lang(ar)) { line-height: 1.35; letter-spacing: 0; }
   small, time { color: #5e6865; font-size: 0.8125rem; line-height: 1.5; }
   .centre { text-align: center; }
-  .centre h2 { max-width: none; }
+  .cb .centre h2 { max-width: none !important; }
   .centre p { max-width: 38rem; margin: 0.875rem auto 0; color: #434b49; font-size: 1.0625rem; line-height: 1.65; }
   .btn { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 1.75rem; border-radius: 4px; background: var(--teal); color: #fff; font: 600 0.9375rem/1.3 var(--font-body); transition: background 200ms; }
   .btn:hover { background: var(--deep); }
@@ -127,16 +128,16 @@ const journals = m.mixed.filter((j) => j.active);
   .btn--light:hover { background: var(--mist); }
   .more { display: inline-block; margin-top: 1.5rem; padding-block: 0.5rem; color: var(--teal); font: 600 0.9375rem/1.5 var(--font-body); text-decoration: underline; text-underline-offset: 0.3em; }
 
-  .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(38rem, 84vh); padding-block: 4.5rem 9rem; background: var(--teal); color: #fff; overflow: hidden; }
+  .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: min(38rem, 84vh); padding-block: 4.5rem 9rem; background: var(--teal); color: #fff; overflow: hidden; }
   .hero__art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: grayscale(1) contrast(1.15) brightness(1.1); mix-blend-mode: multiply; opacity: 0.9; }
-  .hero__copy { display: grid; justify-items: center; text-align: center; }
+  .hero__copy { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   h1 { max-width: 16em; margin: 0; color: #fff; font: 400 clamp(2.625rem, 5.6vw, 5rem)/1.06 var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
   h1:is(:lang(zh), :lang(ja), :lang(ko)) { font-size: clamp(2.25rem, 4.8vw, 4.25rem); line-height: 1.3; letter-spacing: 0.02em; }
   h1:lang(ar) { line-height: 1.35; letter-spacing: 0; }
-  .hero__copy > p { max-width: 38rem; margin: 1.25rem 0 2.25rem; color: rgb(255 255 255 / 0.92); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.6; text-wrap: balance; }
+  .hero__copy > p { max-width: 46rem; margin: 1.25rem 0 2.25rem; color: rgb(255 255 255 / 0.92); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.6; text-wrap: balance; }
 
   .routes { position: relative; z-index: 1; margin-top: -5rem; padding-block: 0 clamp(4rem, 7vw, 6rem); }
-  .routes ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .routes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
   .routes a { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; background: #fff; border-radius: 4px; box-shadow: 0 20px 40px -24px rgb(19 41 42 / 0.4), 0 1px 4px rgb(19 41 42 / 0.08); }
   .routes a > :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .routes__body { display: grid; grid-template-rows: auto 1fr auto; gap: 0.5rem; padding: 1.5rem 1.75rem 1.625rem; }
@@ -146,7 +147,7 @@ const journals = m.mixed.filter((j) => j.active);
   .routes a:hover em { text-decoration-thickness: 2px; }
 
   .imprints { padding-block: 0; }
-  .imprints > ul { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 2.75rem; }
+  .imprints > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 2.75rem; }
   .imprints li a { display: grid; grid-template-rows: 6.5rem 1fr auto; gap: 0.75rem; height: 100%; min-height: 19rem; padding: 2.25rem clamp(1.25rem, 1.9vw, 2rem); background: var(--imprint); color: #fff; transition: box-shadow 250ms; }
   .imprints li a:hover { box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.16); }
   .imprints img { width: auto; max-width: 100%; height: 3.25rem; object-fit: contain; object-position: 0 0; }
@@ -154,7 +155,7 @@ const journals = m.mixed.filter((j) => j.active);
   .imprints li span { font: 400 1.1875rem/1.4 var(--font-display); }
   .imprints small { color: rgb(255 255 255 / 0.86); }
 
-  .journals ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.75rem clamp(1.5rem, 2.6vw, 2.75rem); margin-top: 3rem; }
+  .journals ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.75rem clamp(1.5rem, 2.6vw, 2.75rem); margin-top: 3rem; }
   .journals li a { display: grid; gap: 0.25rem; }
   .journals li :global(img) { width: 100%; height: auto; margin-bottom: 0.875rem; border-radius: 2px; box-shadow: 0 14px 28px -16px rgb(19 41 42 / 0.55); transition: transform 300ms cubic-bezier(0.2, 0, 0, 1); }
   .journals li a:hover :global(img) { transform: translateY(-6px); }
@@ -162,7 +163,7 @@ const journals = m.mixed.filter((j) => j.active);
   .journals > p { margin: 3rem 0 0; max-width: none; }
 
   .articles { background: var(--mist); }
-  .articles ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 2.75rem; }
+  .articles ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.75rem; }
   .articles a { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; background: #fff; border-radius: 4px; }
   .articles a > :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .articles__body { display: grid; grid-template-rows: auto 1fr auto; gap: 0.5rem; padding: 1.25rem 1.375rem 1.375rem; }
@@ -170,7 +171,7 @@ const journals = m.mixed.filter((j) => j.active);
   .articles strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; align-self: start; font: 500 1.0625rem/1.4 var(--font-display); }
   .articles a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
-  .split { display: grid; grid-template-columns: 1fr 1fr; padding-block: 0; background: var(--teal); color: #fff; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 0; background: var(--teal); color: #fff; }
   .split > :global(img) { width: 100%; height: 100%; min-height: 30rem; object-fit: cover; }
   .split__copy { align-self: center; padding: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 6vw, 6rem); padding-inline-start: max(clamp(1.25rem, 6vw, 6rem), calc((100vw - 1560px) / 2 + 6rem)); }
   .split:not(.split--news) h2 { color: #fff; }
@@ -182,43 +183,43 @@ const journals = m.mixed.filter((j) => j.active);
   .split--news ol a { display: grid; gap: 0.25rem; }
   .split--news strong { font: 500 1.125rem/1.4 var(--font-display); text-wrap: pretty; }
   .split--news ol a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .split__books ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem; }
+  .split__books ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
   .split__books li a { display: grid; gap: 0.25rem; }
   .split__books img { width: 100%; height: auto; aspect-ratio: 5 / 7; object-fit: cover; margin-bottom: 0.5rem; border-radius: 2px; box-shadow: 0 14px 24px -14px rgb(19 41 42 / 0.55); }
   .split__books li span[lang] { font: 500 0.9375rem/1.4 var(--font-display); }
 
   .standards { background: var(--mist); }
-  .standards ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 2.75rem; }
+  .standards ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.75rem; }
   .standards li a { display: grid; gap: 0.5rem; height: 100%; align-content: start; padding: 1.75rem 2rem; background: #fff; border-radius: 4px; }
   .standards strong { color: var(--teal); font: 400 1.5rem/1.35 var(--font-display); }
   .standards span { color: #434b49; line-height: 1.65; }
   .standards a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
   @media (max-width: 63.99rem) {
-    .routes ul { grid-template-columns: 1fr; }
+    .routes ul { grid-template-columns: minmax(0, 1fr); }
     .routes a { grid-template: 1fr / 15rem 1fr; }
     .routes a > :global(img) { height: 100%; aspect-ratio: auto; }
-    .imprints > ul { grid-template-columns: repeat(6, 1fr); }
+    .imprints > ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .imprints li { grid-column: span 2; }
     .imprints li:nth-child(-n + 2) { grid-column: span 3; }
     .imprints li a { min-height: 15rem; grid-template-rows: 5rem 1fr auto; }
-    .journals ul { grid-template-columns: repeat(4, 1fr); }
+    .journals ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .journals li:nth-child(n + 9) { display: none; }
-    .articles ul { grid-template-columns: 1fr 1fr; }
-    .split { grid-template-columns: 1fr; }
+    .articles ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: minmax(0, 1fr); }
     .split > :global(img) { min-height: 0; height: 22rem; }
   }
   @media (max-width: 47.99rem) {
     .hero { min-height: 36rem; padding-block: 3rem 8rem; }
     .routes a { grid-template: auto 1fr / 1fr; }
     .routes a > :global(img) { height: auto; aspect-ratio: 2 / 1; }
-    .imprints > ul { grid-template-columns: 1fr; }
+    .imprints > ul { grid-template-columns: minmax(0, 1fr); }
     .imprints li, .imprints li:nth-child(-n + 2) { grid-column: auto; }
     .imprints li a { min-height: 0; grid-template-rows: auto; gap: 0.5rem; padding: 1.75rem var(--p-gutter-mobile); }
     .imprints img { height: 2.75rem; margin-bottom: 0.5rem; }
-    .journals ul { grid-template-columns: 1fr 1fr; gap: 2rem 1.25rem; }
+    .journals ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; }
     .journals li:nth-child(n + 7) { display: none; }
-    .articles ul, .standards ul { grid-template-columns: 1fr; }
+    .articles ul, .standards ul { grid-template-columns: minmax(0, 1fr); }
     .articles a > :global(img) { aspect-ratio: 2 / 1; }
     .standards li a { padding: 1.5rem; }
     .split__books ul { gap: 1rem; }
@@ -228,9 +229,9 @@ const journals = m.mixed.filter((j) => j.active);
 
 <style is:global>
   body.group-site { background: #fff; }
-  body .site-header { background: #244344; border-color: rgb(255 255 255 / 0.14); color: #fff; --logo-name: #fff; --logo-sub: rgb(255 255 255 / 0.75); --header-tools-hover: #fff; --header-tools-line: rgb(255 255 255 / 0.45); }
-  body .site-header :is(.desktop-nav__link, .desktop-nav__trigger, .mobile-nav-trigger), body .site-header :is(.desktop-nav__link, .desktop-nav__trigger):hover, body .site-header .desktop-nav__dropdown[open] > .desktop-nav__trigger { color: #fff; }
-  body .site-header .mobile-nav-trigger:hover { background: rgb(255 255 255 / 0.12); }
-  body .site-header :is(.desktop-nav__link, .desktop-nav__trigger)::after { background: #f2a890; }
-  body .site-header .lang-switcher > :not(summary), body .site-header .desktop-nav__panel { color: #151918; }
+  body.group-site .site-header { background: #244344; border-color: rgb(255 255 255 / 0.14); color: #fff; --logo-name: #fff; --logo-sub: rgb(255 255 255 / 0.75); --header-tools-hover: #fff; --header-tools-line: rgb(255 255 255 / 0.45); }
+  body.group-site .site-header :is(.desktop-nav__link, .desktop-nav__trigger, .mobile-nav-trigger), body.group-site .site-header :is(.desktop-nav__link, .desktop-nav__trigger):hover, body.group-site .site-header .desktop-nav__dropdown[open] > .desktop-nav__trigger { color: #fff; }
+  body.group-site .site-header .mobile-nav-trigger:hover { background: rgb(255 255 255 / 0.12); }
+  body.group-site .site-header :is(.desktop-nav__link, .desktop-nav__trigger)::after { background: #f2a890; }
+  body.group-site .site-header .lang-switcher > :not(summary), body.group-site .site-header .desktop-nav__panel { color: #151918; }
 </style>
