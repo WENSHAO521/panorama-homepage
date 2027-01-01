@@ -18,6 +18,30 @@ async function main() {
     console.log(`Note: falling back to cached Chromium build: ${usedFallback}`);
   }
 
+  // ---- Japanese/Korean policy parity: preserve distinctions and limitations ----
+  {
+    const page = await browser.newPage();
+    const cases = [
+      ['ja', 'standards/editorial', ['編集審査と外部査読', '独自のDOIを付与することが必須とは限りません']],
+      ['ko', 'standards/editorial', ['편집 심사와 외부 동료 심사', '별도의 DOI를 부여해야 하는 것은 아닙니다']],
+      ['ja', 'standards/ethics', ['COPEへの加盟、認証の取得', '書誌記録を公開したまま']],
+      ['ko', 'standards/ethics', ['COPE 회원 자격, 인증', '서지 기록을 계속 공개']],
+      ['ja', 'standards/open-access', ['必ずしもオープンアクセスとはいえません', '有効なライセンスにより既に付与された許諾']],
+      ['ko', 'standards/open-access', ['반드시 오픈 액세스에 해당하는 것은 아닙니다', '유효한 라이선스에 따라 이미 부여된 이용 허락']],
+      ['ja', 'terms', ['グループの各プラットフォームには独自の規約', '第三者のウェブサイト']],
+      ['ko', 'terms', ['그룹 플랫폼에는 자체 약관', '제3자 웹사이트']],
+      ['ja', 'accessibility', ['完全な適合や独立した第三者による認証']],
+      ['ko', 'accessibility', ['완전한 준수나 독립적인 제3자 인증']],
+    ];
+    for (const [locale, path, expected] of cases) {
+      const response = await page.goto(BASE + '/' + locale + '/' + path + '/', { waitUntil: 'domcontentloaded' });
+      const body = await page.locator('body').innerText();
+      record(locale + '/' + path + ' preserves policy qualifications',
+        Boolean(response?.ok()) && expected.every((phrase) => body.includes(phrase)));
+    }
+    await page.close();
+  }
+
   // ---- Desktop: mega menu (pointer, click-outside, Escape, keyboard) ----
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
