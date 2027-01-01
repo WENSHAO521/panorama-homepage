@@ -132,13 +132,14 @@ export const imprintContent: Record<ImprintSlug, ImprintContent> = {
 
 /** Copy lookups for one imprint in one locale. */
 export function getImprintCopy(slug: ImprintSlug, locale: string) {
-  const joiner = ['zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) ? '' : ' ';
+  // Korean puts spaces between words, but not between a number and its counter.
+  const joiner = ['zh-hans', 'zh-hant', 'ja'].includes(locale) ? '' : ' ';
   const tx = (key: string) => imprintText(slug, locale, key, '');
   return {
     tx,
     joiner,
     join: (keys: string[]) => keys.map(tx).filter(Boolean).join(joiner),
-    count: (n: number, key: string) => `${n}${joiner}${tx(key)}`,
+    count: (n: number, key: string) => `${n}${locale === 'ko' ? '' : joiner}${tx(key)}`,
     items: ({ prefix, keys, body = 'body' }: Items) => keys.map((key) => ({ key, title: tx(`${prefix}${key}.title`), body: tx(`${prefix}${key}.${body}`) })),
     /** Paths starting with a slash are site paths; others sit under the imprint. */
     href: (path = '') => localizePath(path.startsWith('/') ? path : `/imprints/${slug}/${path}`, locale),
