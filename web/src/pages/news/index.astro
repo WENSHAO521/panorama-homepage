@@ -47,8 +47,15 @@ const coverOf = (post: Announcement) => {
   const cover = journalOf(post)?.cover;
   return cover ? getJournalCoverAsset(cover) : undefined;
 };
-// Platforms without a cover get a plain tile with their short name.
-const tileName = (post: Announcement) => post.source === 'group' ? 'PSG' : post.sourceLabel.split(/\s*[—–]\s*/)[0];
+// The Group's own platforms have no cover; their official logo stands in its place.
+// POSI's logo is too wide to read at cover size, so its mark goes there and the full logo names the source.
+const platformLogos: Record<string, { logo: string; mark?: string }> = {
+  group: { logo: '/brand/psg/wordmark/panorama-wordmark.svg' },
+  research: { logo: '/brand/psg/platforms/research-institute-logo-tight.svg?v=2' },
+  posi: { logo: '/brand/psg/platforms/posi-logo.svg', mark: '/brand/psg/platforms/posi-mark.svg' },
+  books: { logo: '/brand/psg/platforms/books-logo.svg' },
+};
+const logoOf = (post: Announcement) => platformLogos[post.source];
 // Journals publish their notices in English; marking that gives them the Latin face and line breaks.
 const titleLang = (post: Announcement) => !post.fallback && locale !== 'en' && !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(post.title) ? 'en' : undefined;
 const navLabels = getNavigationLabels(locale);
@@ -118,8 +125,9 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
       <>
         <!-- The newest notice, on the colour of the imprint that issued it. -->
         <section class="np-lead" data-imprint-theme={journalOf(lead.post)?.imprint} aria-labelledby="latest-announcement-title">
-          <div class:list={['container-wide np-lead__grid', { 'np-lead__grid--plain': !coverOf(lead.post) }]}>
+          <div class:list={['container-wide np-lead__grid', { 'np-lead__grid--plain': !coverOf(lead.post) && !logoOf(lead.post) }]}>
             {coverOf(lead.post) && <Image class="np-lead__cover" src={coverOf(lead.post)!} alt="" widths={[320, 480, 800]} sizes="(max-width: 64rem) 16rem, 24rem" loading="eager" />}
+            {!coverOf(lead.post) && logoOf(lead.post) && <span class="np-lead__logo"><img src={logoOf(lead.post).logo} alt="" /></span>}
             <article>
               <p class="np-meta"><span class="np-type">{typeLabel(lead.post)}</span><span>{displaySource(lead.post.sourceLabel)}</span></p>
               <h2 id="latest-announcement-title" lang={titleLang(lead.post)}>{titleLang(lead.post) || locale === 'en' ? lead.post.title : <PhraseText text={lead.post.title} />}</h2>
@@ -147,13 +155,14 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
                   <ul role="list">
                     {day.entries.map(({ post, items }) => {
                       const cover = coverOf(post);
+                      const platform = logoOf(post);
                       return (
                         <li class="np-item" data-source={post.source} data-cfp={isCallForPapers(post) ? '' : undefined}>
                           {cover
                             ? <Image class="np-item__cover" src={cover} alt="" widths={[96, 192, 288]} sizes="6rem" loading="lazy" />
-                            : <span class="np-item__cover np-item__tile" aria-hidden="true">{tileName(post)}</span>}
+                            : <span class="np-item__cover np-item__tile" aria-hidden="true">{platform ? <img class:list={{ 'is-mark': platform.mark }} src={platform.mark ?? platform.logo} alt="" loading="lazy" /> : post.sourceLabel}</span>}
                           <div>
-                            <p class="np-meta"><span class="np-type">{typeLabel(post)}</span>{items.length === 1 ? <span>{displaySource(post.sourceLabel)}</span> : <span>{items.length}{countJoin}{countForm(t('common.journals'), items.length, locale)}</span>}</p>
+                            <p class="np-meta"><span class="np-type">{typeLabel(post)}</span>{items.length === 1 ? (platform?.mark ? <img class="np-source" src={platform.logo} alt={displaySource(post.sourceLabel)} loading="lazy" /> : <span>{displaySource(post.sourceLabel)}</span>) : <span>{items.length}{countJoin}{countForm(t('common.journals'), items.length, locale)}</span>}</p>
                             <h4 lang={titleLang(post)}>{items.length === 1 ? <a {...linkProps(post.href)}>{post.title}</a> : post.title}</h4>
                             {items.length === 1
                               ? <p class="np-item__text" lang={titleLang(post)}>{post.summary}</p>
@@ -217,6 +226,8 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
   .np-lead { color: #F4F6F5; background: var(--imprint-deep, var(--surface-inverse)); }
   .np-lead__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--ax-gap); align-items: center; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
   :global(.np-lead__cover) { display: block; width: 100%; max-width: 13rem; height: auto; box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.7); }
+  .np-lead__logo { display: grid; place-items: center; width: 100%; max-width: 22rem; aspect-ratio: 4 / 3; padding: 2rem; background: #fff; box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.7); }
+  .np-lead__logo img { width: 100%; max-height: 100%; object-fit: contain; }
   .np-lead article { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
   .np .np-lead article h2 { max-width: 20em; font-size: clamp(1.875rem, 3.6vw, 3.25rem); line-height: 1.24; }
   .np-lead__text { max-width: 42rem; margin: 0; color: rgb(244 246 245 / 0.84); font: 400 1.125rem/1.7 var(--font-display); }
@@ -245,7 +256,10 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
   .np-item:not([hidden]) ~ .np-item { border-top: 1px solid var(--border-subtle); }
   :global(.np-item__cover) { display: block; width: 100%; height: auto; box-shadow: 0 12px 20px -12px rgb(20 25 24 / 0.5); transition: transform var(--p-duration-base); }
   .np-item:hover :global(.np-item__cover) { transform: translateY(-3px); }
-  .np-item__tile { display: grid; place-items: center; aspect-ratio: 495 / 700; height: auto; color: #F1F4F2; font: 400 1.25rem/1.2 var(--font-display); background: var(--surface-inverse); }
+  .np-item__tile { display: grid; place-items: center; aspect-ratio: 495 / 700; height: auto; padding: 0.5rem; color: var(--text-primary); font: 400 0.875rem/1.3 var(--font-display); text-align: center; background: #fff; }
+  .np-item__tile img { width: 100%; height: auto; }
+  .np-item__tile img.is-mark { width: 62%; }
+  .np-source { width: auto; height: 1.5rem; }
   .np-item .np-meta { color: var(--text-secondary); }
   .np-item .np-type { color: var(--text-accent); }
   .np .np-day .np-item h4 { max-width: 34em; margin: 0.625rem 0 0; font: 400 1.5rem/1.35 var(--font-display); letter-spacing: 0; text-wrap: pretty; }
@@ -267,7 +281,7 @@ const linkProps = (href: string) => ({ href: announcementHref(href), ...(isExter
   @media (max-width: 40rem) {
     .np-item { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1.125rem; padding-block: 1.5rem; }
     .np .np-day .np-item h4 { font-size: 1.1875rem; }
-    .np-item__tile { font-size: 1rem; }
+    .np-item__tile { padding: 0.375rem; }
   }
   @media (prefers-reduced-motion: reduce) { .np-item:hover :global(.np-item__cover) { transform: none; } }
 </style>
