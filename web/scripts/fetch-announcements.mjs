@@ -16,6 +16,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { botHeadersFor, installBotHeader, reportProblem, sameContent } from './lib/site-data-bot.mjs';
+import { classifyType } from './lib/announcement-type.mjs';
 
 const WEB_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const JOURNALS_PATH = path.join(WEB_ROOT, 'src', 'data', 'journals.json');
@@ -57,16 +58,6 @@ function normalizeDate(raw) {
   if (!longMatch) return '';
   const month = monthNames[longMatch[2].toLowerCase()];
   return longMatch[3] + '-' + String(month).padStart(2, '0') + '-' + String(longMatch[1]).padStart(2, '0');
-}
-
-function classifyType(title) {
-  const value = String(title || '').toLowerCase();
-  if (value.includes('call for paper') || value.includes('call for submission')) {
-    return 'Call for papers';
-  }
-  if (value.includes('recruit')) return 'Recruitment';
-  if (value.includes('launch') || value.includes('open')) return 'Notice';
-  return 'Update';
 }
 
 function idFor(source, slug, detailUrl) {

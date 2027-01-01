@@ -38,6 +38,9 @@ jobs:
       - name: Install site dependencies
         run: npm ci
 
+      - name: Announcement classification test
+        run: node --test tests/announcement-type.test.mjs
+
       - name: Type-check and build
         run: npm run build
 
