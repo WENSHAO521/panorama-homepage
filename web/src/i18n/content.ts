@@ -28,7 +28,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     fr: 'Panorama Scholarly Group réunit l’édition scientifique, la recherche et les infrastructures scientifiques autour de cinq marques éditoriales.',
     es: 'Panorama Scholarly Group reúne la edición académica, la investigación y la infraestructura científica, con cinco sellos editoriales.',
     ru: 'Panorama Scholarly Group объединяет научное издательское дело, исследования и научную инфраструктуру. В группу входят пять издательских импринтов.',
-    ar: 'Panorama Scholarly Group مؤسسة مستقلة تعمل في النشر العلمي والبحث والبنية التحتية، وتضم خمس علامات نشر و24 دورية محكّمة.',
+    ar: 'تجمع Panorama Scholarly Group بين النشر العلمي والبحث والبنية التحتية العلمية من خلال خمس علامات نشر.',
   },
   'home.heroOverline': {
     en: 'Ideas for a more open world',
@@ -208,7 +208,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     fr: 'Revues à la une',
     es: 'Revistas destacadas',
     ru: 'Избранные журналы',
-    ar: 'دوريات مختارة',
+    ar: 'دورياتنا',
   },
   'home.featuredLede': {
     en: "Explore our journal programme across five publishing imprints.",
@@ -220,7 +220,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     fr: 'Découvrez les recherches publiées par nos marques éditoriales.',
     es: 'Descubra lo que se investiga y se publica en nuestros sellos.',
     ru: 'Познакомьтесь с исследованиями, которые публикуют наши импринты.',
-    ar: 'اطّلع على البحوث التي تنشرها علامات النشر لدينا.',
+    ar: 'تعرّف إلى برنامج الدوريات ضمن علامات النشر الخمس لدينا.',
   },
   'home.journal.jesa': {
     en: 'Engineering systems and their applications.',
@@ -556,7 +556,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     fr: 'revues (y compris les titres en préparation) dans les domaines des sciences, de la santé, de la technologie, de la société et des sciences humaines.',
     es: 'revistas (incluidos los títulos en preparación) de ciencia, salud, tecnología, sociedad y humanidades.',
     ru: 'журнал (включая издания в подготовке) в области науки, здоровья, технологий, общества и гуманитарных наук.|журнала (включая издания в подготовке) в области науки, здоровья, технологий, общества и гуманитарных наук.|журналов (включая издания в подготовке) в области науки, здоровья, технологий, общества и гуманитарных наук.',
-    ar: 'دورية جارية في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعها المعايير الصارمة والانفتاح العلمي.|دوريتان جاريتان في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعهما المعايير الصارمة والانفتاح العلمي.|دوريات جارية في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعها المعايير الصارمة والانفتاح العلمي.|دورية جارية في العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية، تجمعها المعايير الصارمة والانفتاح العلمي.',
+    ar: 'دورية علمية (بما فيها العناوين قيد الإعداد) في مجالات العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية.|دورية علمية (بما فيها العناوين قيد الإعداد) في مجالات العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية.|دوريات علمية (بما فيها العناوين قيد الإعداد) في مجالات العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية.|دورية علمية (بما فيها العناوين قيد الإعداد) في مجالات العلوم والصحة والتكنولوجيا والمجتمع والعلوم الإنسانية.',
   },
   'journals.active': {
     en: 'Active journals',
@@ -961,7 +961,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     fr: 'Nos partenaires et les services que nous utilisons',
     es: 'Nuestros socios y los servicios que utilizamos',
     ru: 'Наши партнёры и сервисы, которыми мы пользуемся',
-    ar: 'شركاؤنا والخدمات التي نعتمد عليها',
+    ar: 'الشركاء العلميون وخدمات البنية التحتية العلمية',
   },
   'home.heroStatement': {
     en: 'Ideas deserve a wider world',
