@@ -97,7 +97,7 @@ function flattenChildren(item: NavItem): NavItem[] {
   .mobile-nav__link:active, .mobile-nav__accordion-trigger:active { background: var(--surface-secondary); }
   .mobile-nav__accordion-trigger::-webkit-details-marker { display: none; }
   .mobile-nav__accordion-trigger::after { content: ''; flex: none; width: 1.25rem; height: 1.25rem; background: var(--text-muted); mask: var(--icon-plus) center / contain no-repeat; forced-color-adjust: none; transition: rotate 500ms var(--spring); }
-  details[open] > .mobile-nav__accordion-trigger::after { rotate: 135deg; background: var(--text-accent); }
+  details[open] > .mobile-nav__accordion-trigger::after { rotate: 135deg; background: var(--text-link); }
   .mobile-nav__accordion { interpolate-size: allow-keywords; }
   .mobile-nav__accordion::details-content { block-size: 0; overflow: clip; transition: block-size 320ms cubic-bezier(.2, .8, .2, 1), content-visibility 320ms allow-discrete; }
   .mobile-nav__accordion[open]::details-content { block-size: auto; transition: block-size 320ms cubic-bezier(.2, .8, .2, 1); }

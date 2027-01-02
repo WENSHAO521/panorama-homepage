@@ -1,6 +1,6 @@
 /* Shared pieces of the five imprint sites. Colour comes from
    imprint-themes.css, so each imprint wears its own palette throughout. */
-.im { --im-accent: var(--imprint-primary); color: var(--imprint-text); background: var(--imprint-paper); overflow-x: clip; --focus-ring: var(--imprint-primary); }
+.im { --im-accent: var(--imprint-primary); color: var(--imprint-text); background: var(--imprint-paper); overflow-x: clip; --focus-ring: var(--imprint-primary); --text-link: var(--im-accent); --text-link-hover: var(--im-accent); --selection-bg: var(--imprint-primary); --selection-ink: var(--imprint-on-primary); }
 .im-wrap { width: 100%; max-width: var(--p-container-max); margin-inline: auto; padding-inline: var(--p-gutter-mobile); }
 @media (min-width: 768px) { .im-wrap { padding-inline: var(--p-gutter-tablet); } }
 @media (min-width: 1024px) { .im-wrap { padding-inline: var(--p-gutter-desktop); } }
@@ -9,7 +9,7 @@
 .im-sec { padding-block: clamp(4rem, 8.5vw, 7.5rem); }
 .im-panel { position: relative; isolation: isolate; overflow: hidden; margin-inline: var(--inset); border-radius: var(--r); }
 .im-panel > .im-wrap { padding-inline: clamp(1.25rem, 4.5vw, 4.5rem); }
-.im-dark { color: var(--imprint-on-deep); background: var(--imprint-deep); --im-accent: var(--imprint-accent-light); --text-secondary: rgb(255 255 255 / 0.84); --focus-ring: #fff; }
+.im-dark { color: var(--imprint-on-deep); background: var(--imprint-deep); --im-accent: var(--imprint-accent-light); --text-secondary: rgb(255 255 255 / 0.84); --focus-ring: #fff; --text-link: var(--im-accent); --text-link-hover: #fff; --selection-bg: #fff; --selection-ink: var(--imprint-deeper); }
 .im-tint { background: var(--imprint-tint); }
 
 .im :is(h1, h2, h3) { color: inherit; font-family: var(--font-display); font-weight: var(--head); letter-spacing: 0; }

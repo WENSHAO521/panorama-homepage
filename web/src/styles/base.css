@@ -52,13 +52,20 @@ a {
   text-underline-offset: 0.15em;
 }
 
-a:hover {
+/* :where() keeps this weaker than any class, so a button or a white-on-dark
+   link keeps its own colour when hovered or tapped. */
+a:where(:hover) {
   color: var(--text-link-hover);
 }
 
+/* The flash under a finger: a tint of the text's own colour. */
+a, button, summary, label, [role='button'] {
+  -webkit-tap-highlight-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+
 ::selection {
-  background: var(--brand-primary);
-  color: var(--text-inverse);
+  background: var(--selection-bg, var(--brand-primary));
+  color: var(--selection-ink, var(--text-inverse));
 }
 
 /* Visually-hidden but screen-reader-available utility, for labels that

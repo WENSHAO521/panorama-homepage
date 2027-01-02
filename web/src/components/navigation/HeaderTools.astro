@@ -71,17 +71,20 @@ const t = getUiStrings(locale);
     transition: border-color var(--p-duration-fast), color var(--p-duration-fast);
   }
   .header-tools__lang :global(.lang-switcher__trigger:hover) { border-color: currentColor; }
+  .header-tools__lang :global(.lang-switcher[open] > .lang-switcher__trigger) { color: var(--lang-switcher-on-ink, #fff); background: var(--lang-switcher-on, var(--brand-primary)); border-color: transparent; }
 
-  .header-tools__lang :global(.lang-switcher__trigger:hover),
-  .header-tools__lang :global(.lang-switcher__trigger:focus-visible),
-  .header-tools__lang :global(.lang-switcher[open] > .lang-switcher__trigger) {
+  .header-tools__lang :global(.lang-switcher:not([open]) > .lang-switcher__trigger:hover),
+  .header-tools__lang :global(.lang-switcher:not([open]) > .lang-switcher__trigger:focus-visible) {
     color: var(--header-tools-hover, var(--interactive-default));
   }
 
   @media (max-width: 767px) {
-    .header-tools__search-label,
-    .header-tools__lang { display: none; }
-
-    .header-tools__search { padding-inline: 0.25rem; }
+    .header-tools__search-label { display: none; }
+    .header-tools__search { justify-content: center; width: 2.75rem; min-height: 2.75rem; padding-inline: 0; }
+    .header-tools__lang :global(.lang-switcher__trigger) { justify-content: center; min-width: 2.75rem; min-height: 2.75rem; margin-inline-end: 0.25rem; padding-inline: 0.5rem; font-size: 0.875rem; }
+    .header-tools__lang :global(.lang-switcher__chevron) { display: none; }
+    /* The card hangs from the bar, not from the small button. */
+    .header-tools__lang, .header-tools__lang :global(.lang-switcher--header) { position: static; }
+    .header-tools__lang :global(.lang-switcher__panel) { inset-inline: 0; width: auto; top: calc(100% + 0.5rem); }
   }
 </style>

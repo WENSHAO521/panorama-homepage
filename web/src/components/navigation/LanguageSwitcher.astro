@@ -3,12 +3,11 @@
 // Proper names and registered publication titles remain unchanged by design;
 // navigation and page-level copy are supplied by the locale dictionaries.
 //
-// Two shapes, one list:
-//   - "header": a small card under the button. Ten short names do not need the
-//     full-width panel the section menus use.
-//   - "menu":   a row in the phone/tablet menu, matching its other rows
-// Each language is written in its own script, with its name in the reader's
-// language underneath.
+// Two shapes, one list of tiles:
+//   - "header": a small card under the button, like the section menus. The
+//     button shows the short name alone on phones and narrow desktops.
+//   - "menu":   a row in the phone/tablet menu that opens in place
+// Each language is written in its own script; the current one is filled.
 import { locales, defaultLocale } from '@/i18n/config';
 import { getUiStrings } from '@/i18n/locales';
 import { localizePath } from '@/i18n/utils';
@@ -25,11 +24,6 @@ const t = getUiStrings(current.code);
 const shortNames: Partial<Record<string, string>> = { 'zh-hans': '简', 'zh-hant': '繁' };
 const shortName = shortNames[current.code] ?? current.code.toUpperCase();
 const inMenu = variant === 'menu';
-const names = new Intl.DisplayNames([current.bcp47], { type: 'language' });
-const translatedName = (tag: string) => {
-  const name = names.of(tag) ?? '';
-  return name.charAt(0).toLocaleUpperCase(current.bcp47) + name.slice(1);
-};
 ---
 
 <details class:list={['lang-switcher', `lang-switcher--${variant}`, { 'js-dismissible': !inMenu }]} aria-label={t.language}>
@@ -49,19 +43,16 @@ const translatedName = (tag: string) => {
     )}
   </summary>
   <div class="lang-switcher__panel">
-    <ul class="lang-switcher__list" aria-label={t.language}>
+    <ul class="lang-switcher__list" aria-label={t.language} data-glide="hover">
       {locales.map((locale) => (
-        <li>
+        <li data-glide-item>
           <a
             href={localizePath(currentPath, locale.code)}
             hreflang={locale.bcp47}
             aria-current={locale.code === current.code ? 'true' : undefined}
             class="lang-switcher__link"
           >
-            <span class="lang-switcher__names">
-              <span class="lang-switcher__label" lang={locale.bcp47} dir={locale.dir}>{locale.label}</span>
-              {locale.code !== current.code && <span class="lang-switcher__translated">{translatedName(locale.bcp47)}</span>}
-            </span>
+            <span class="lang-switcher__label" lang={locale.bcp47} dir={locale.dir}>{locale.label}</span>
             {locale.code === current.code && <span class="lang-switcher__check"><Icon name="check" size="1.125rem" /></span>}
           </a>
         </li>
@@ -71,7 +62,7 @@ const translatedName = (tag: string) => {
 </details>
 
 <style>
-  .lang-switcher { --accent: var(--lang-switcher-accent, var(--text-accent)); --ink: var(--lang-switcher-ink, var(--text-primary)); --line: var(--lang-switcher-line, var(--border-subtle)); }
+  .lang-switcher { --ink: var(--lang-switcher-ink, var(--text-primary)); --line: var(--lang-switcher-line, var(--border-subtle)); --on: var(--lang-switcher-on, var(--brand-primary)); --on-ink: var(--lang-switcher-on-ink, #fff); }
   .lang-switcher__trigger { cursor: pointer; list-style: none; }
   .lang-switcher__trigger::-webkit-details-marker { display: none; }
   .lang-switcher__trigger:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
@@ -81,14 +72,11 @@ const translatedName = (tag: string) => {
   .lang-switcher[open] > .lang-switcher__panel { display: block; }
 
   /* Read down each column: East Asian languages and English first. */
-  .lang-switcher__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 0.125rem 0.375rem; margin: 0; padding: 0; list-style: none; }
-  .lang-switcher__link { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; height: 100%; min-height: 3.25rem; padding: 0.5rem 0.75rem; color: var(--ink); text-decoration: none; border-radius: 1rem; transition: background var(--p-duration-fast), color var(--p-duration-fast); }
-  .lang-switcher__link:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-  .lang-switcher__link:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -2px; }
-  .lang-switcher__link[aria-current='true'] { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
-  .lang-switcher__names { display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; min-width: 0; }
-  .lang-switcher__names .lang-switcher__label { font: 500 0.9375rem/1.35 var(--font-body); }
-  .lang-switcher__translated { color: color-mix(in srgb, var(--ink) 72%, transparent); font: 400 0.75rem/1.35 var(--font-body); }
+  .lang-switcher__list { --glide-bg: color-mix(in srgb, var(--ink) 8%, transparent); --glide-radius: 1rem; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .lang-switcher__link { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3rem; padding: 0.5rem 1rem; color: var(--ink); text-decoration: none; border-radius: 1rem; }
+  .lang-switcher__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
+  .lang-switcher__link[aria-current='true'] { color: var(--on-ink); background: var(--on); }
+  .lang-switcher__link .lang-switcher__label { font: 500 1.0625rem/1.35 var(--font-body); }
   .lang-switcher__check { line-height: 0; }
 
   /* Each label renders in its own script's UI face. Without these, Windows
@@ -114,17 +102,17 @@ const translatedName = (tag: string) => {
   .lang-switcher__chevron { line-height: 0; opacity: 0.7; transition: transform var(--p-duration-fast) var(--p-ease-standard); }
   .lang-switcher[open] .lang-switcher__chevron { transform: rotate(180deg); }
 
-  /* 1024-1279px: the bar also holds the full nav, so the trigger keeps only
-     the short name. */
+  /* Phones, and 1024-1279px where the bar also holds the full nav: the
+     trigger keeps only the short name. */
   .lang-switcher__code { display: none; }
-  @media (min-width: 1024px) and (max-width: 1279px) {
+  @media (max-width: 767px), (min-width: 1024px) and (max-width: 1279px) {
     .lang-switcher__globe, .lang-switcher__name { display: none; }
     .lang-switcher--header .lang-switcher__trigger { gap: 0.25rem; }
     .lang-switcher__code { display: inline; }
   }
 
   .lang-switcher--header { position: relative; }
-  .lang-switcher--header .lang-switcher__panel { position: absolute; inset-inline-end: 0; top: calc(100% + 1.25rem); z-index: var(--p-z-dropdown); width: 25rem; max-height: calc(100vh - 6rem); padding: 0.5rem; overflow: hidden auto; background: var(--lang-switcher-panel-bg, var(--surface-raised)); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: 0 24px 48px -20px rgb(19 41 42 / 0.4); }
+  .lang-switcher--header .lang-switcher__panel { position: absolute; inset-inline-end: 0; top: calc(100% + 1.25rem); z-index: var(--p-z-dropdown); width: min(24rem, calc(100vw - 2 * clamp(0.5rem, 1.6vw, 1.5rem))); max-height: calc(100vh - 6rem); padding: 0.625rem; overflow: hidden auto; background: var(--lang-switcher-panel-bg, var(--surface-raised)); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: 0 32px 64px -28px rgb(11 36 38 / 0.45); }
   @media (prefers-reduced-motion: no-preference) {
     .lang-switcher--header .lang-switcher__panel { animation: lang-in 220ms var(--p-ease-decelerate); }
   }
@@ -132,12 +120,13 @@ const translatedName = (tag: string) => {
 
   /* ── In the phone and tablet menu ── */
   .lang-switcher--menu .lang-switcher__trigger { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; padding-block: 0.75rem; color: inherit; font: 400 var(--lang-switcher-row-size, 1.625rem)/1.2 var(--font-display); border-bottom: 1px solid var(--line); }
-  .lang-switcher--menu .lang-switcher__trigger::after { content: ''; flex: none; width: 1.25rem; height: 1.25rem; background: var(--accent); mask: var(--icon-plus) center / contain no-repeat; forced-color-adjust: none; }
-  .lang-switcher--menu[open] > .lang-switcher__trigger::after { mask-image: var(--icon-minus); }
+  .lang-switcher--menu .lang-switcher__trigger::after { content: ''; flex: none; width: 1.25rem; height: 1.25rem; background: color-mix(in srgb, var(--ink) 65%, transparent); mask: var(--icon-plus) center / contain no-repeat; forced-color-adjust: none; transition: rotate 400ms var(--spring, ease); }
+  .lang-switcher--menu[open] > .lang-switcher__trigger::after { rotate: 135deg; }
   .lang-switcher__current { margin-inline-start: auto; font: 400 0.9375rem/1.2 var(--font-body); opacity: 0.8; }
-  .lang-switcher--menu .lang-switcher__list { margin-inline: -0.75rem; padding-block: 0.75rem 1rem; }
+  .lang-switcher--menu .lang-switcher__list { --tile: color-mix(in srgb, var(--ink) 8%, transparent); gap: 0.375rem; margin-inline: -0.875rem; padding-block: 0.25rem 0.5rem; }
+  .lang-switcher--menu .lang-switcher__link:not([aria-current]) { background: var(--tile); }
 
   @media (prefers-reduced-motion: reduce) {
-    .lang-switcher__chevron, .lang-switcher__link { transition: none; }
+    .lang-switcher__chevron, .lang-switcher__trigger::after { transition: none !important; }
   }
 </style>
