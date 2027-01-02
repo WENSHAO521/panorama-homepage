@@ -307,7 +307,7 @@ async function main() {
           if (summary?.trim() !== expectedSummary) throw new Error(`Incorrect homepage journal summary: ${summary}`);
           const expected = programme.filter((j) => j.cover).map((j) => hasIssn(j)
             ? `Active · ISSN ${j.issn?.trim() || j.eissn?.trim()}` : 'In preparation').sort();
-          const actual = (await page.locator('.marquee--covers .marquee__group:not([aria-hidden="true"]) .marquee__status').allTextContents()).map((label) => label.trim()).sort();
+          const actual = (await page.locator('.stage [data-status]').allTextContents()).map((label) => label.trim()).sort();
           if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Homepage journal status labels do not match the ISSN records');
         }
         if (route === '/publishing/') {

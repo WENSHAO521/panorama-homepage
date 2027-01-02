@@ -23,10 +23,10 @@ const isCurrent = (item: NavItem): boolean =>
   (!!item.path && !/^https?:/.test(item.path) && pathname.startsWith(item.path)) || !!item.children?.some(isCurrent);
 ---
 
-<nav class="desktop-nav" aria-label={getUiStrings(locale).menu}>
+<nav class="desktop-nav" data-glide="hover" aria-label={getUiStrings(locale).menu}>
   <ul class="desktop-nav__list">
     {primaryNav.map((item) => (
-      <li class="desktop-nav__item" data-current={isCurrent(item) ? '' : undefined}>
+      <li class="desktop-nav__item" data-glide-item data-current={isCurrent(item) ? '' : undefined}>
         {item.children ? (
           <details class="js-dismissible desktop-nav__dropdown">
             <summary class="desktop-nav__trigger">{item.label}<span class="desktop-nav__chevron"><Icon name="chevron-down" size="0.875rem" /></span></summary>
@@ -49,10 +49,11 @@ const isCurrent = (item: NavItem): boolean =>
   .desktop-nav__list { display: flex; align-items: stretch; margin: 0; padding: 0; list-style: none; }
   /* Not positioned: the panel spans the whole header, so .site-header is its
      containing block. */
-  .desktop-nav__item { display: flex; }
+  .desktop-nav__item { display: flex; align-items: center; }
+  .desktop-nav { --glide-bg: var(--surface-secondary); --glide-radius: 999px; }
 
-  /* Each item is as tall as the header, so its marker sits on the header's own
-     bottom edge. Horizontal padding is tight on purpose: every primary item
+  /* A pill glides under the hovered item (scripts/glide.ts); the current section
+     keeps a short rule. Horizontal padding is tight on purpose: every primary item
      must fit at 1024px (measured by tests/browser-check.mjs). */
   .desktop-nav__link,
   .desktop-nav__trigger {
@@ -60,7 +61,8 @@ const isCurrent = (item: NavItem): boolean =>
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    min-height: var(--header-height, 4.75rem);
+    z-index: 1;
+    min-height: 2.5rem;
     padding-inline: 0.625rem;
     color: var(--text-primary);
     font: 500 var(--fs-body-sm) / 1 var(--font-body);
@@ -76,8 +78,9 @@ const isCurrent = (item: NavItem): boolean =>
     content: '';
     position: absolute;
     inset-inline: 0.625rem;
-    bottom: -1px;
-    height: 3px;
+    bottom: 0.25rem;
+    height: 2px;
+    border-radius: 2px;
     background: var(--text-accent);
     transform: scaleX(0);
     transform-origin: left;
@@ -86,9 +89,6 @@ const isCurrent = (item: NavItem): boolean =>
   .desktop-nav__link:hover,
   .desktop-nav__trigger:hover,
   .desktop-nav__dropdown[open] > .desktop-nav__trigger { color: var(--text-accent); }
-  .desktop-nav__link:hover::after,
-  .desktop-nav__trigger:hover::after,
-  .desktop-nav__dropdown[open] > .desktop-nav__trigger::after,
   .desktop-nav__item[data-current] .desktop-nav__trigger::after,
   .desktop-nav__item[data-current] > .desktop-nav__link::after { transform: scaleX(1); }
   .desktop-nav__trigger:focus-visible,

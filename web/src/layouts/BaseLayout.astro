@@ -26,6 +26,8 @@ import '@/styles/group-system.css';
 import '@/styles/redesign.css';
 import '@/styles/actions.css';
 import '@/styles/motion.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@/styles/group-theme.css';
 
 interface Props {
   title: string;
@@ -56,12 +58,12 @@ const englishPath = localizePath(path, 'en');
 ---
 
 <!doctype html>
-<html lang={current.bcp47} dir={current.dir}>
+<html lang={current.bcp47} dir={current.dir} class={showChrome ? 'site-group' : undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{titleTemplate}</title>
-  <ScriptFonts locale={current.code} />
+  <ScriptFonts locale={current.code} sans={showChrome} />
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
   <link rel="canonical" href={`${siteUrl}${canonicalPath}`} />
@@ -92,6 +94,7 @@ const englishPath = localizePath(path, 'en');
   <script is:inline>document.documentElement.classList.add('has-scroll-indicator');</script>
   <script>
     import '@/scripts/reveal';
+    import '@/scripts/glide';
   </script>
 </head>
 <body class={showChrome ? 'group-site' : 'standalone-site'}>

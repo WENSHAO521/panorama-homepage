@@ -1,0 +1,85 @@
+---
+// Partner and infrastructure logos in one slow band. It slows further under the
+// pointer instead of stopping dead, as "Infinite Slider" does in Motion Primitives.
+import { Image } from 'astro:assets';
+import { getContent } from '@/i18n/content';
+import { getIndexLogoAsset } from '@/lib/assets/indexLogos';
+import atriLogo from '@/assets/partners/asia-technology-research-institute-logo.png';
+import shiharrLogo from '@/assets/partners/shiharr-publishing-logo.png';
+import jandlLogo from '@/assets/partners/jandl-academic-group-logo.png';
+import taoistLogo from '@/assets/partners/taoist-association-korea-logo.png';
+
+interface Props { locale?: string }
+const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
+const t = getContent(locale);
+
+const logoPaths = [
+  '/indexes/Crossref.svg', '/indexes/Google_Scholar.png', '/indexes/OpenAlex.png', '/indexes/Dimensions.png',
+  '/indexes/CLOCKSS.png', '/indexes/LOCKSS.png', '/indexes/ISSN.png', '/indexes/ISNI.png',
+  '/indexes/DOI_Foundation.png', '/indexes/Zenodo.svg', '/indexes/OpenAIRE.svg', '/indexes/PKP.svg',
+  '/indexes/PhilPapers.svg', '/indexes/Semantic_Scholar.png', '/indexes/BASE.png',
+];
+const logos = [
+  { name: 'Asia Technology Research Institute', src: atriLogo },
+  { name: 'Shiharr Publishing', src: shiharrLogo, invert: true },
+  { name: 'J&L Academic Group', src: jandlLogo },
+  { name: 'Taoist Association of Korea', src: taoistLogo },
+  ...logoPaths.flatMap((path) => {
+    const src = getIndexLogoAsset(path);
+    const name = path.split('/').pop()!.replace(/\.\w+$/, '').replace(/_/g, ' ');
+    return src ? [{ name, src }] : [];
+  }),
+];
+---
+
+<section class="partners" aria-labelledby="partners-title">
+  <div class="container-wide partners__head">
+    <h2 id="partners-title">{t('home.partnersLabel')}</h2>
+    <p class="partners__note">{locale === 'zh-hans' ? '各出版物的参与、注册、索引及长期保存安排有所不同。标志展示并不代表相关机构的背书或覆盖集团全部出版物。' : locale === 'zh-hant' ? '各出版物的參與、註冊、索引及長期保存安排有所不同。標誌展示並不代表相關機構的背書或涵蓋集團全部出版物。' : locale === 'ja' ? '参加、登録、索引収録、長期保存の状況は出版物によって異なります。ロゴの掲載は、各機関による推奨やグループの全出版物への適用を意味するものではありません。' : locale === 'ko' ? '참여, 등록, 색인 등재 및 장기 보존 현황은 출판물마다 다릅니다. 로고 표시는 해당 기관의 보증이나 그룹의 모든 출판물에 대한 적용을 의미하지 않습니다.' : locale === 'de' ? 'Teilnahme, Registrierung, Indexierung und Langzeitarchivierung unterscheiden sich je nach Publikation. Logos belegen weder eine Empfehlung noch eine gruppenweite Abdeckung.' : locale === 'fr' ? 'La participation, l’enregistrement, l’indexation et la conservation varient selon la publication. Les logos n’impliquent ni soutien ni couverture de l’ensemble des publications du groupe.' : locale === 'ar' ? 'تختلف ترتيبات المشاركة والتسجيل والفهرسة والحفظ طويل الأمد باختلاف المنشور. ولا يعني عرض الشعارات تأييدًا من الجهات المعنية أو شمول هذه الترتيبات لجميع منشورات المجموعة.' : 'Participation, registration, indexing and preservation arrangements vary by publication. Logos do not imply endorsement or group-wide coverage.'}</p>
+  </div>
+  <div class="partners__window" dir="ltr">
+    <div class="partners__track" data-slow-hover>
+      {[0, 1].map((copy) => (
+        <ul role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {logos.map((logo) => (
+            <li class:list={[{ 'is-inverse': 'invert' in logo && logo.invert }]}><Image src={logo.src} alt={copy === 1 ? '' : logo.name} height={112} widths={[240, 480]} sizes="15rem" loading="lazy" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-slow-hover]').forEach((track) => {
+    const speed = (rate: number) => track.getAnimations().forEach((animation) => animation.updatePlaybackRate(rate));
+    track.addEventListener('pointerenter', () => speed(0.25));
+    track.addEventListener('pointerleave', () => speed(1));
+  });
+</script>
+
+<style>
+  .partners { padding-block: clamp(3.5rem, 6vw, 5.5rem); background: var(--surface-raised); }
+  .partners__head { display: grid; gap: 0.75rem 3rem; align-items: baseline; }
+  .partners h2 { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.3; }
+  .partners__note { max-width: 62ch; margin: 0; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6; }
+  .partners__window { position: relative; overflow: hidden; margin-top: 2rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .partners__track { display: flex; width: max-content; animation: partners 110s linear infinite; }
+  .partners ul { display: flex; align-items: center; gap: 5rem; margin: 0; padding: 0 5rem 0 0; list-style: none; }
+  .partners li { display: flex; align-items: center; height: 5.25rem; }
+  .partners :global(img) { display: block; width: auto; height: 3.5rem; max-width: 15rem; object-fit: contain; filter: grayscale(1); opacity: 0.85; mix-blend-mode: multiply; transition: filter var(--p-duration-base), opacity var(--p-duration-base); }
+  .partners :global(img:hover) { filter: none; opacity: 1; }
+  .partners .is-inverse :global(img), .partners .is-inverse :global(img:hover) { filter: grayscale(1) invert(1); }
+  @keyframes partners { to { transform: translateX(-50%); } }
+  @media (min-width: 900px) { .partners__head { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 767px) {
+    .partners__track { animation-duration: 70s; }
+    .partners ul { gap: 2.5rem; padding-right: 2.5rem; }
+    .partners :global(img) { height: 2.5rem; max-width: 10rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .partners__window { overflow-x: auto; }
+    .partners__track { animation: none; }
+    .partners ul[aria-hidden='true'] { display: none; }
+  }
+</style>

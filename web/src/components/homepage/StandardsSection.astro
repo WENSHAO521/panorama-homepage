@@ -18,23 +18,22 @@ const picked = ['/standards/editorial/', '/standards/ethics/', '/standards/open-
   .flatMap((href) => standards.standards.filter((item) => item.href === href));
 ---
 
-<section class="home-standards" aria-labelledby="home-standards-title">
+<section class="home-standards hm-sec" aria-labelledby="home-standards-title">
   <div class="container-wide">
     <div class="home-standards__head">
+      <h2 id="home-standards-title" class="hm-title"><PhraseText text={t('home.standardsTitle')} locale={locale} /></h2>
       <div>
-        <h2 id="home-standards-title"><PhraseText text={t('home.standardsTitle')} locale={locale} /></h2>
-        <p><PhraseText flow text={t('home.standardsLede')} /></p>
+        <p class="hm-lede"><PhraseText flow text={t('home.standardsLede')} /></p>
+        <a class="hm-link" href={localizePath('/standards/', locale)}>{standards.navLabel} <Icon name="arrow" /></a>
       </div>
-      <a class="home-standards__more" href={localizePath('/standards/', locale)}>{standards.navLabel} <span aria-hidden="true"><Icon name="arrow" /></span></a>
     </div>
-    <ul class="home-standards__list" role="list">
+    <ul class="home-standards__list" role="list" data-glide="hover">
       {picked.map((item) => (
-        <li>
+        <li data-glide-item>
           <a href={localizePath(item.href, locale)}>
-            <span class="home-standards__icon"><Icon name={policyIcons[item.href]} size="1.75rem" stroke={1.4} /></span>
+            <span class="home-standards__icon"><Icon name={policyIcons[item.href]} size="2.5rem" stroke={1.3} /></span>
             <span class="home-standards__name"><PhraseText text={item.title} locale={locale} /></span>
             <span class="home-standards__text">{item.description}</span>
-            <span class="home-standards__go">{item.action} <span aria-hidden="true"><Icon name="arrow" /></span></span>
           </a>
         </li>
       ))}
@@ -43,33 +42,28 @@ const picked = ['/standards/editorial/', '/standards/ethics/', '/standards/open-
 </section>
 
 <style>
-  .home-standards { background: var(--surface-primary); padding-block: var(--sec); }
-  .home-standards__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 2rem; }
-  .home-standards h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
-  .home-standards__head p { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
-  .home-standards__more { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
-  .home-standards__more span, .home-standards__go span { display: inline-block; transition: transform var(--p-duration-base); }
-  .home-standards__more span:dir(rtl), .home-standards__go span:dir(rtl) { transform: scaleX(-1); }
-
-  .home-standards__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: var(--p-border-hairline) solid var(--text-primary); }
-  .home-standards__list a { display: flex; flex-direction: column; gap: 0.6rem; height: 100%; padding-block: 1.5rem 1.75rem; padding-inline: 0 1.5rem; color: var(--text-primary); text-decoration: none; }
-  .home-standards__icon { margin-block-end: 0.5rem; margin-inline-start: -0.25rem; color: var(--text-accent); line-height: 0; }
-  .home-standards__name { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; transition: color var(--p-duration-base); }
-  .home-standards__text { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.55; }
-  .home-standards__go { margin-top: auto; padding-top: 0.5rem; color: var(--text-accent); font-size: 0.875rem; font-weight: 600; }
-  .home-standards__list a:hover .home-standards__name { color: var(--text-accent); }
-  .home-standards__list a:hover .home-standards__go span { transform: translateX(3px); }
-  .home-standards__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
-
+  .home-standards { background: var(--surface-primary); }
+  .home-standards__head { display: grid; gap: 1.25rem 3rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .home-standards__head .hm-link { margin-top: 0.5rem; }
+  /* The highlight that slides from card to card follows "Card Hover Effect" (Aceternity UI). */
+  .home-standards__list { position: relative; display: grid; margin: 0; padding: 0; list-style: none; --glide-bg: var(--brand-primary); --glide-radius: 24px; }
+  .home-standards__list li:not(:global(.glide)) { position: relative; z-index: 1; }
+  .home-standards__list a { display: flex; flex-direction: column; gap: 0.75rem; height: 100%; padding: 1.75rem 1.5rem 2rem; color: var(--text-primary); text-decoration: none; transition: color var(--p-duration-base); }
+  .home-standards__icon { margin-bottom: clamp(1rem, 4vw, 4rem); color: var(--text-accent); line-height: 0; transition: color var(--p-duration-base), transform 600ms var(--spring); transform-origin: 0 100%; }
+  .home-standards__name { font-size: 1.5rem; font-weight: 500; line-height: 1.25; }
+  .home-standards__text { color: var(--text-secondary); font-size: 1rem; line-height: 1.55; transition: color var(--p-duration-base); }
+  .home-standards__list a:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; border-radius: 24px; }
+  @media (hover: hover) {
+    .home-standards__list a:hover { color: #fff; }
+    .home-standards__list a:hover .home-standards__text { color: #D5E1DF; }
+    .home-standards__list a:hover .home-standards__icon { color: var(--text-accent-inverse); transform: scale(1.18); }
+  }
   @media (max-width: 767px) {
-    .home-standards__list li + li { border-top: var(--p-border-hairline) solid var(--border-subtle); }
-    .home-standards__list a { padding-inline-end: 0; }
+    .home-standards__list { margin-inline: -1rem; }
+    .home-standards__list a { padding: 1.25rem 1rem; }
+    .home-standards__icon { margin-bottom: 0.25rem; }
   }
-  @media (min-width: 768px) {
-    .home-standards__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1024px) {
-    .home-standards__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .home-standards__list li + li a { padding-inline-start: 1.5rem; border-inline-start: var(--p-border-hairline) solid var(--border-subtle); }
-  }
+  @media (min-width: 768px) { .home-standards__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .home-standards__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
+  @media (min-width: 1100px) { .home-standards__list { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: -1.5rem; } }
 </style>

@@ -1,102 +1,105 @@
 ---
-import { hasProgrammeStatus, journalStatusSummary } from '@/i18n/journal-status';
+// Five imprint names as one large menu. A band in the imprint's colour flows to
+// the row under the pointer and carries that imprint's covers past.
+// After "Flowing Menu" (React Bits); behaviour in scripts/imprint-flow.ts.
+import { journalStatusSummary } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getLocalizedImprints } from '@/i18n/catalog';
-import { getJournalsForImprint } from '@/lib/content/imprints';
 import { getHomepageJournals, hasJournalIssn } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { getContent } from '@/i18n/content';
-import { countForm } from '@/i18n/plural';
 import { localizePath } from '@/i18n/utils';
 import Icon from '@/components/ui/Icon.astro';
 
 interface Props { locale?: string }
 const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
 const t = getContent(locale);
-const countJoin = ['ja', 'ko'].includes(locale) ? '' : ' ';
 
-// One ruled row per imprint: colour bar, name, scope, count and three covers.
 const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((imprint) => {
-  const journals = hasProgrammeStatus(locale)
-    ? getHomepageJournals().filter((j) => j.imprint === imprint.slug).sort((a, b) =>
-        Number(hasJournalIssn(b)) - Number(hasJournalIssn(a)) || a.title.localeCompare(b.title, 'en'))
-    : getJournalsForImprint(imprint.slug, locale);
+  const journals = getHomepageJournals().filter((j) => j.imprint === imprint.slug);
   const active = journals.filter(hasJournalIssn).length;
-  const covers = journals.flatMap((j) => { const c = getJournalCoverAsset(j.cover); return c ? [c] : []; }).slice(0, 3);
-  return { imprint, count: journals.length, active, preparation: journals.length - active, covers };
+  const covers = journals.flatMap((j) => { const c = getJournalCoverAsset(j.cover); return c ? [c] : []; });
+  // One half of the loop must be wider than the widest band it fills.
+  const loop = Array.from({ length: Math.ceil(10 / covers.length) }, () => covers).flat();
+  return { imprint, active, preparation: journals.length - active, loop };
 });
 ---
 
-<section class="imprint-rows" aria-labelledby="imprint-rows-title">
-  <div class="container-wide">
-    <div class="imprint-rows__head">
-      <h2 id="imprint-rows-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
-      <a href={localizePath('/imprints/', locale)} class="imprint-rows__link">{t('common.viewAllImprints')} <span aria-hidden="true"><Icon name="arrow" /></span></a>
-    </div>
-
-    <ul class="imprint-rows__list" role="list">
-      {imprints.map(({ imprint, count, active, preparation, covers }) => (
-        <li>
-          <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug})`}>
-            <span class="imprint-rows__bar" aria-hidden="true"></span>
-            <span class="imprint-rows__name">{imprint.name}</span>
-            <span class="imprint-rows__scope">{imprint.scope}</span>
-            <span class:list={['imprint-rows__count', { 'imprint-rows__count--status': hasProgrammeStatus(locale) }]}>
-              {hasProgrammeStatus(locale) ? journalStatusSummary(locale, active, preparation) : `${count}${countJoin}${countForm(t('common.journals'), count, locale)}`}
-            </span>
-            <span class="imprint-rows__covers" aria-hidden="true">
-              {covers.map((cover) => <Image src={cover} alt="" width={96} height={136} loading="lazy" />)}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+<section class="flow hm-sec" aria-labelledby="flow-title">
+  <div class="container-wide flow__head">
+    <h2 id="flow-title" class="hm-title"><PhraseText text={t('home.imprintsTitle')} locale={locale} /></h2>
+    <a href={localizePath('/imprints/', locale)} class="hm-link">{t('common.viewAllImprints')} <Icon name="arrow" /></a>
   </div>
+
+  <ul class="flow__list" role="list" data-flow>
+    {imprints.map(({ imprint, active, preparation, loop }) => (
+      <li class="flow__row" data-flow-row style={`--imprint: var(--imprint-${imprint.slug})`}>
+        <a href={localizePath(`/imprints/${imprint.slug}/`, locale)}>
+          <span class="container-wide flow__line">
+            <span class="flow__name">{imprint.name}</span>
+            <span class="flow__about">
+              <span class="flow__scope">{imprint.scope}</span>
+              <span class="flow__count">{journalStatusSummary(locale, active, preparation)}</span>
+            </span>
+          </span>
+          <span class="flow__band" data-flow-band aria-hidden="true">
+            <span class="container-wide flow__line">
+              <span class="flow__name">{imprint.name}</span>
+              <span class="flow__about"><span class="flow__scope">{imprint.scope}</span></span>
+              <span class="flow__window" dir="ltr">
+                <span class="flow__track" data-flow-track>
+                  {[0, 1].map(() => (
+                    <span class="flow__part">{loop.map((cover) => <Image src={cover} alt="" width={208} height={294} loading="lazy" />)}</span>
+                  ))}
+                </span>
+              </span>
+            </span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </section>
 
+<script>
+  import '@/scripts/imprint-flow';
+</script>
+
 <style>
-  .imprint-rows { background: var(--surface-primary); padding-block: var(--sec-half); }
-  .imprint-rows__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1.75rem; }
-  .imprint-rows__head h2 { margin: 0; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: var(--fw-regular); line-height: 1.1; letter-spacing: -0.015em; }
-  .imprint-rows__link { color: var(--text-accent); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
-  .imprint-rows__link span { display: inline-block; transition: transform var(--p-duration-base); }
-  .imprint-rows__link:hover span { transform: translateX(3px); }
-  .imprint-rows__link span:dir(rtl) { transform: scaleX(-1); }
+  .flow { background: var(--surface-raised); }
+  .flow__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+  .flow__list { position: relative; margin: 0; padding: 0; list-style: none; }
+  .flow__row { position: relative; height: clamp(8rem, 11vw, 10rem); }
+  .flow__row a { position: absolute; inset: 0; color: var(--text-primary); text-decoration: none; }
+  .flow__line { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.35rem; height: 100%; }
+  .flow__name { font-size: clamp(2.25rem, 5.4vw, 4.75rem); font-weight: 500; line-height: 1.1; white-space: nowrap; }
+  .flow__about { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9375rem; line-height: 1.45; }
+  .flow__scope { font-weight: 500; }
+  .flow__count { color: var(--text-secondary); font-size: 0.875rem; }
 
-  .imprint-rows__list { margin: 0; padding: 0; list-style: none; border-top: var(--p-border-hairline) solid var(--text-primary); }
-  .imprint-rows__list li { border-bottom: var(--p-border-hairline) solid var(--border-subtle); }
-  .imprint-rows__list a {
-    display: grid;
-    grid-template-columns: 6px minmax(10rem, 15rem) minmax(0, 1fr) auto 10.5rem;
-    column-gap: 1.5rem;
-    align-items: center;
-    padding-block: 1.1rem;
-    color: var(--text-primary);
-    text-decoration: none;
-    transition: background var(--p-duration-base);
+  .flow__band { position: absolute; inset: 0; z-index: 1; color: #fff; background: var(--imprint); clip-path: inset(0 0 100%); pointer-events: none; }
+  .flow__list:not([data-live]) .flow__row:is(:hover, :focus-within) .flow__band { clip-path: inset(0); }
+  .flow__row a:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: -3px; }
+  .flow__window { position: absolute; inset-block: 0; right: 0; width: 38vw; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 14%); mask: linear-gradient(90deg, transparent, #000 14%); }
+  /* The window itself reads left to right, so its side is set by hand. */
+  :global([dir='rtl']) .flow__window { right: auto; left: 0; -webkit-mask: linear-gradient(270deg, transparent, #000 14%); mask: linear-gradient(270deg, transparent, #000 14%); }
+  .flow__track { display: flex; align-items: center; width: max-content; height: 100%; }
+  .flow__part { display: flex; gap: 1rem; padding-right: 1rem; }
+  .flow__part :global(img) { display: block; width: auto; height: clamp(6.25rem, 9vw, 8.25rem); aspect-ratio: 400 / 566; object-fit: cover; border-radius: 2px; box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.55); }
+
+  @media (min-width: 900px) {
+    .flow__line { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 2rem; }
+    .flow__band .flow__line { grid-template-columns: max-content minmax(0, 15rem) 1fr; gap: 3rem; }
+    /* The covers run to the edge of the screen. */
+    .flow__window { right: calc(50% - 50vw); width: calc(50vw - 3rem); }
+    :global([dir='rtl']) .flow__window { right: auto; left: calc(50% - 50vw); }
   }
-  .imprint-rows__list a:hover { background: var(--surface-raised); }
-  .imprint-rows__list a:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: 2px; }
-  .imprint-rows__bar { height: 4rem; background: var(--imprint); border-radius: 1px; }
-  .imprint-rows__name { color: var(--imprint); font: 600 1.5rem/1.1 var(--font-body); letter-spacing: -0.01em; }
-  .imprint-rows__scope { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
-  .imprint-rows__count { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .imprint-rows__covers { display: flex; justify-content: flex-end; gap: 0.5rem; }
-  .imprint-rows__covers :global(img) { width: 3rem; height: auto; aspect-ratio: 400 / 566; object-fit: cover; border-radius: 1px; box-shadow: 0 1px 3px rgb(20 25 24 / 0.25); transition: transform var(--p-duration-base); }
-  .imprint-rows__list a:hover .imprint-rows__covers :global(img) { transform: translateY(-3px); }
-
-  @media (max-width: 767px) {
-    .imprint-rows__list a { grid-template-columns: 6px minmax(0, 1fr) auto; row-gap: 0.35rem; column-gap: 1rem; }
-    .imprint-rows__bar { grid-row: 1 / 3; height: 3.5rem; }
-    .imprint-rows__name { font-size: 1.25rem; }
-    .imprint-rows__scope { grid-column: 2; }
-    .imprint-rows__count { display: none; }
-    .imprint-rows__count--status { display: block; grid-column: 2; }
-    .imprint-rows__covers { grid-column: 3; grid-row: 1 / 3; gap: 0.25rem; }
-    .imprint-rows__covers :global(img) { width: 2.1rem; }
-    .imprint-rows__covers :global(img:nth-child(3)) { display: none; }
+  @media (max-width: 899px) {
+    .flow__window { width: 46%; }
+    .flow__band .flow__about { max-width: 50%; }
+    .flow__name { font-size: clamp(1.875rem, 8vw, 3.25rem); }
   }
 </style>

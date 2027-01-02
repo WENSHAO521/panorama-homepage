@@ -1,0 +1,59 @@
+/* Group site theme (2027-01). Applies to pages that carry the group header and
+   footer; the five imprint sites keep their own palette and serif headings.
+   Set on <html> beside :root so every semantic alias in tokens.css re-resolves. */
+html.site-group {
+  --p-paper-0:    #FFFFFF;
+  --p-paper-50:   #F7F9F9; /* page */
+  --p-paper-100:  #EBF0EF; /* bands */
+  --p-paper-200:  #DDE5E3;
+  --p-ink-900:    #0F1818;
+  --p-ink-700:    #3E4B4A;
+  --p-ink-500:    #586664;
+  --p-stone-100:  #EBF0EF;
+  --p-stone-200:  #DAE2E0;
+  --p-stone-300:  #B4C1BE;
+  --p-stone-500:  #7B8A87;
+  --p-shu-700:    #B93A1D;
+  --p-shu-800:    #8F2A12;
+  --p-shu-300:    #FFA78C;
+  --p-radius-button: 10px;
+  --italic: normal; /* no slanted faces in the sans */
+  --spring: linear(0, 0.14 4%, 0.52 9%, 0.94 15%, 1.09 20%, 1.12 24%, 1.06 32%, 0.99 42%, 0.98 50%, 1 65%, 1);
+}
+
+html.site-group body {
+  --font-display: 'Hanken Grotesk Variable', 'Hanken Grotesk', -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --font-body: var(--font-display);
+}
+html.site-group:lang(zh-Hans) body { --font-display: 'Hanken Grotesk Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; --font-body: 'Hanken Grotesk Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+html.site-group:lang(zh-Hant) body { --font-display: 'Hanken Grotesk Variable', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; --font-body: 'Hanken Grotesk Variable', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', sans-serif; }
+html.site-group:lang(ja) body { --font-display: 'Hanken Grotesk Variable', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; --font-body: 'Hanken Grotesk Variable', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif; }
+html.site-group:lang(ko) body { --font-display: 'Hanken Grotesk Variable', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; --font-body: 'Hanken Grotesk Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif; }
+html.site-group:lang(ar) body { --font-display: 'Hanken Grotesk Variable', 'Noto Sans Arabic', Tahoma, sans-serif; --font-body: var(--font-display); }
+html.site-group:root .latin-title, html.site-group:root:is([lang^='zh'], [lang^='ja'], [lang^='ko']) .latin-title { font-family: 'Hanken Grotesk Variable', var(--font-display) !important; }
+
+/* The script faces ship one weight, 500; a sans headline at 400 looks thin. */
+html.site-group body :is(h1, h2) { font-weight: 500 !important; }
+
+/* The highlight that glides between neighbouring links (scripts/glide.ts). */
+.glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--glide-bg, var(--surface-raised));
+  border-radius: var(--glide-radius, 14px);
+  opacity: 0;
+}
+
+/* Shared homepage pieces. */
+.hm-sec { padding-block: clamp(4rem, 8vw, 7.5rem); }
+.hm-title { margin: 0; font-size: clamp(2.125rem, 4.4vw, 3.75rem); line-height: 1.17; }
+.hm-lede { margin: 0; color: var(--text-secondary); font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.6; }
+.hm-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--text-primary); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.hm-link .icon { transition: transform 500ms var(--spring); }
+.hm-link:hover { color: var(--text-accent); }
+.hm-link:hover .icon { transform: translateX(5px); }
+.hm-link .icon:dir(rtl) { transform: scaleX(-1); }
+.hm-link:hover .icon:dir(rtl) { transform: scaleX(-1) translateX(5px); }
