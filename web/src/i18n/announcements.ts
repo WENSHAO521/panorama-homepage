@@ -166,7 +166,7 @@ const websiteUiUpdateCopy: Record<LocaleCode, WebsiteUiUpdateCopy> = {
     closing: 'Мы продолжим совершенствовать сайт по мере развития издательской и исследовательской сети Panorama Scholarly Group.',
   },
   ar: {
-    title: 'موقع جديد لمجموعة Panorama Scholarly Group',
+    title: 'تجربة رقمية متجددة لمجموعة Panorama Scholarly Group',
     description: 'في 15 سبتمبر 2026، أتمّت Panorama Scholarly Group تحديثًا شاملًا لواجهة موقعها، فأصبح التصفح أوضح وأكثر اتساقًا في موقع المجموعة ومواقع علامات النشر التابعة لها.',
     intro: 'في 15 سبتمبر 2026، أتمّت Panorama Scholarly Group تحديثًا شاملًا لواجهة موقعها.',
     paragraphs: [
@@ -177,7 +177,7 @@ const websiteUiUpdateCopy: Record<LocaleCode, WebsiteUiUpdateCopy> = {
     changes: [
       'هوية بصرية أكثر اتساقًا في موقع المجموعة ومواقع علامات النشر التابعة لها.',
       'تصفح أسهل ومعلومات أوضح ترتيبًا في الأقسام الرئيسية.',
-      'صفحات تعمل جيدًا على الشاشات بمختلف أحجامها.',
+      'تصميمات متجاوبة تهدف إلى توفير تجربة أكثر موثوقية على الشاشات بمختلف أحجامها.',
       'عرض موحّد لأهم الوظائف والإعلانات والموارد العلمية.',
     ],
     closing: 'سنواصل مراجعة الموقع وتحسينه مع نمو شبكة النشر والبحث في Panorama Scholarly Group.',
@@ -429,7 +429,7 @@ const doraSignatoryCopy: Record<LocaleCode, DoraSignatoryCopy> = {
       { label: 'قائمة الموقّعين على DORA', href: signersUrl },
       { label: 'إرشادات استخدام شارة DORA', href: badgesUrl },
     ],
-    closing: 'تجد أدناه نص إعلان DORA والموارد الرسمية المخصصة للجهات الموقّعة. ويسعدنا أن نواصل الحوار حول تقييم للبحوث يكون عادلًا وشفافًا ومسؤولًا.',
+    closing: 'تجد أعلاه إعلان DORA والموارد الرسمية المخصصة للجهات الموقّعة. ويسعدنا أن نواصل الحوار حول تقييم للبحوث يكون عادلًا وشفافًا ومسؤولًا.',
   },
 };
 
