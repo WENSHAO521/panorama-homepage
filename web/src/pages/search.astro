@@ -3,6 +3,7 @@ import PhraseText from '@/components/ui/PhraseText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getSearchCopy } from '@/i18n/utility';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getSearchCopy(locale);
@@ -16,41 +17,28 @@ const copy = getSearchCopy(locale);
   locale={locale}
 >
   <div class="search-page" data-search-locale={locale} data-search-copy={JSON.stringify(copy.client)}>
-    <!-- The form sits on a field of catalogue rules that parts around it. -->
-    <section class="sr-hero" aria-labelledby="search-title">
-      <svg class="sr-hero__rules" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        {Array.from({ length: 21 }, (_, i) => {
-          const y = 10 + i * 30;
-          const push = (y - 310) * 0.55 * Math.exp(-(((y - 310) / 190) ** 2)) * 1.6;
-          return <path d={`M0 ${y}C360 ${y} 420 ${(y + push).toFixed(1)} 720 ${(y + push).toFixed(1)}S1080 ${y} 1440 ${y}`} />;
-        })}
-      </svg>
-      <div class="container-wide sr-hero__inner rd-enter">
-        <h1 id="search-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p class="sr-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
-        <form class="search-form" data-search-form role="search">
-          <label for="site-search-input">{copy.inputLabel}</label>
-          <div class="search-form__controls">
-            <input
-              id="site-search-input"
-              name="q"
-              type="search"
-              placeholder={copy.placeholder}
-              autocomplete="off"
-              spellcheck="false"
-              data-search-input
-            />
-            <button class="search-submit" type="submit">{copy.title}</button>
-          </div>
-          <p class="search-form__hint">{copy.hint}</p>
-        </form>
-
-      </div>
-    </section>
-
-    <section class="search-tool" aria-labelledby="search-results-title">
-      <div class="container-wide">
-        <div class="search-results-shell">
+    <!-- One panel does everything, like a command menu (after "Command", cult-ui): the field on top, results inside. -->
+    <div class="container-wide srp-head rd-enter">
+      <h1 class="gp-h1" id="search-title"><PhraseText text={copy.heroTitle} /></h1>
+      <p class="gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+    </div>
+    <section class="srp" aria-labelledby="search-results-title">
+      <form class="search-form" data-search-form role="search">
+        <label class="visually-hidden" for="site-search-input">{copy.inputLabel}</label>
+        <Icon name="search" size="1.75rem" stroke={1.75} />
+        <input
+          id="site-search-input"
+          name="q"
+          type="search"
+          placeholder={copy.placeholder}
+          autocomplete="off"
+          spellcheck="false"
+          data-search-input
+        />
+        <button class="rd-btn" type="submit">{copy.title}</button>
+      </form>
+      <p class="srp__hint">{copy.hint}</p>
+        <div>
           <div class="search-results-head">
             <h2 id="search-results-title"><PhraseText text={copy.resultsLabel} /></h2>
             <p class="search-results-status" data-search-status aria-live="polite">
@@ -60,9 +48,9 @@ const copy = getSearchCopy(locale);
 
           <div class="search-empty" data-search-empty>
             <p><strong>{copy.emptyLabel}</strong> {copy.emptyText}</p>
-            <nav class="sr-browse" aria-label={copy.browseCategoriesLabel}>
+            <nav class="srp-browse" aria-label={copy.browseCategoriesLabel} data-glide="hover">
               {[{ href: '/journals/', label: copy.browseJournals }, { href: '/imprints/', label: copy.exploreImprints }, { href: '/news/', label: copy.readAnnouncements }].map((link) => (
-                <a href={localizePath(link.href, locale)}>{link.label}</a>
+                <a data-glide-item href={localizePath(link.href, locale)}>{link.label} <Icon name="arrow" size="1.5rem" /></a>
               ))}
             </nav>
           </div>
@@ -85,7 +73,6 @@ const copy = getSearchCopy(locale);
             </p>
           </noscript>
         </div>
-      </div>
     </section>
   </div>
 </BaseLayout>
@@ -95,259 +82,54 @@ const copy = getSearchCopy(locale);
 </script>
 
 <style is:global>
-  .sr-hero { position: relative; overflow: hidden; padding-block: var(--sec); color: #F1F4F2; background: var(--surface-inverse); }
-  .sr-hero__rules { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(241 244 242 / 0.13); }
-  .sr-hero__inner { position: relative; text-align: center; }
-  .sr-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.5rem, 5.6vw, 5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
-  .sr-hero h1:lang(zh), .sr-hero h1:lang(ja), .sr-hero h1:lang(ko) { line-height: 1.3; }
-  .sr-hero h1:lang(ar) { line-height: 1.45; }
-  .sr-hero__lede { max-width: 40rem; margin: 1.25rem auto 0; color: rgb(241 244 242 / 0.8); font: 400 1.125rem/1.6 var(--font-display); }
-  .search-form { max-width: 54rem; margin: 2.5rem auto 0; }
-  .search-form > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .search-form__controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem; background: #FAF8F4; border-radius: 6px; }
-  .search-form__controls:focus-within { outline: 3px solid #E58A6F; outline-offset: 3px; }
-  .search-form input { min-width: 0; min-height: 3.75rem; padding-inline: 1.25rem; color: var(--text-primary); font: 400 1.375rem/1.4 var(--font-display); background: transparent; border: 0; outline: 0; }
-  .search-form input { text-overflow: ellipsis; }
-  .search-form input::placeholder { color: var(--text-muted); opacity: 1; }
-  .search-submit { min-height: 3.75rem; padding-inline: 2rem; color: #fff; font: 600 1rem/1 var(--font-body); background: var(--brand-primary); border: 0; border-radius: 4px; cursor: pointer; transition: background var(--p-duration-base); }
-  .search-submit:hover { background: var(--brand-primary-hover); }
-  .search-form__hint { max-width: none; margin: 1.25rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.6 var(--font-body); }
-  .search-tool { padding-block: clamp(3rem, 6vw, 5rem) var(--sec); }
-  .search-results-shell { max-width: 68rem; margin-inline: auto; }
-  .search-results-head h2 { margin: 0; font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.3 var(--font-display); }
-  .search-empty { padding-top: 2rem; }
-  .search-empty > p { max-width: 44rem; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
-  .search-empty > p strong { color: var(--text-primary); }
-  .sr-browse { margin-top: 2.5rem; border-top: 1px solid var(--text-primary); }
-  .sr-browse a { display: flex; align-items: center; justify-content: space-between; min-height: 6rem; color: inherit; font: 400 clamp(1.625rem, 3.2vw, 2.5rem)/1.3 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--border-strong); transition: padding var(--p-duration-base); }
-  .sr-browse a::after { flex: none; color: var(--text-accent); font-size: 1.75rem; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; }
-  .sr-browse a:dir(rtl)::after { transform: scaleX(-1); }
-  .sr-browse a:hover { padding-inline: 1rem; color: var(--interactive-default); }
-  .search-result__title { display: block; color: var(--text-primary); font: 400 clamp(1.25rem, 1.7vw, 1.5rem)/1.35 var(--font-display); }
-  .search-result__title mark { color: inherit; background: #F6D9CE; }
-  @media (max-width: 40rem) { .search-form__controls { grid-template-columns: minmax(0, 1fr); } .search-form input { font-size: 1.125rem; } }
-  .search-page {
-    background: var(--surface-primary);
-  }
+  .srp-head { display: grid; gap: 1.25rem; padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(1.75rem, 3vw, 2.5rem); }
+  .srp { margin: 0 clamp(0.5rem, 1.6vw, 1.5rem) clamp(3rem, 6vw, 5rem); padding: clamp(0.75rem, 1.4vw, 1.25rem); background: var(--surface-raised); border-radius: clamp(24px, 2.6vw, 36px); box-shadow: 0 30px 70px -50px rgb(15 24 24 / 0.5); }
+  .search-form { display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; padding: 0.75rem 1rem 0.75rem clamp(1rem, 3vw, 2.5rem); background: var(--surface-secondary); border-radius: clamp(18px, 2vw, 26px); transition: box-shadow 250ms; }
+  .search-form:dir(rtl) { padding: 0.75rem clamp(1rem, 3vw, 2.5rem) 0.75rem 1rem; }
+  .search-form:focus-within { box-shadow: 0 0 0 3px var(--brand-primary); }
+  .search-form input { flex: 1; min-width: 0; min-height: 3.75rem; padding: 0; color: var(--text-primary); font: 500 clamp(1.125rem, 2.3vw, 2rem)/1.35 var(--font-body); text-overflow: ellipsis; background: none; border: 0; outline: 0; }
+  .search-form input::placeholder { color: var(--text-muted); font-weight: 400; opacity: 1; }
+  .search-form .rd-btn { min-height: 3.75rem; padding-inline: 2rem; border-radius: 16px; cursor: pointer; }
+  .srp > *:not(.search-form) { padding-inline: clamp(0.75rem, 3vw, 2.5rem); }
+  .srp__hint { margin: 1rem 0 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.55; }
+  .search-results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 2.25rem; }
+  .search-results-head h2 { margin: 0; font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.4; }
+  .search-results-status { margin: 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; }
+  .search-empty { padding-block: 0.75rem 1.5rem; }
+  .search-empty[hidden], .search-pagination[hidden] { display: none; }
+  .search-empty > p { max-width: 44rem; margin: 0; color: var(--text-secondary); line-height: 1.6; }
+  .search-empty > p strong { color: var(--text-primary); font-weight: 600; }
+  .srp-browse { --glide-bg: var(--surface-secondary); --glide-radius: 20px; position: relative; display: grid; margin: 1.5rem clamp(-1.5rem, -1.5vw, -0.75rem) 0; }
+  .srp-browse a { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 5rem; padding-inline: clamp(0.75rem, 1.5vw, 1.5rem); color: var(--text-primary); font-size: clamp(1.375rem, 2.6vw, 2.25rem); font-weight: 500; line-height: 1.3; text-decoration: none; }
+  .srp-browse .icon { color: var(--text-accent); transition: transform 500ms var(--spring); }
+  .srp-browse a:hover .icon { transform: translateX(6px); }
+  .srp-browse .icon:dir(rtl) { transform: scaleX(-1); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-  .search-results-head {
-    display: flex;
-    gap: 2rem;
-    align-items: end;
-    justify-content: space-between;
-    padding-bottom: 1.25rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-
-  .search-results-status {
-    max-width: 20rem;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    line-height: 1.45;
-    text-align: end;
-  }
-
-
-  .search-empty[hidden] {
-    display: none;
-  }
-
-
-
-
-  .search-results__group {
-    padding-top: 2.75rem;
-  }
-
-  .search-results__group-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .search-results__group-head h2 {
-    margin: 0;
-    font-size: 1.45rem;
-  }
-
-  .search-results__count {
-    color: var(--text-muted);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .search-results__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .search-result {
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-  }
-
-  .search-result__link {
-    display: grid;
-    grid-template-columns: minmax(9rem, 0.35fr) minmax(0, 1fr);
-    column-gap: clamp(2rem, 7vw, 7rem);
-    padding: 1.25rem 0.75rem 1.25rem;
-    margin-inline: -0.75rem;
-    border-radius: var(--p-radius-surface);
-    color: inherit;
-    text-decoration: none;
-    transition: background-color var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .search-result__link:hover,
-  .search-result__link:focus-visible {
-    background: var(--surface-secondary);
-  }
-
-  .search-result__type {
-    color: var(--text-accent);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .search-result__meta {
-    display: block;
-    margin-top: 0.5rem;
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    line-height: 1.45;
-  }
-
-
-  .search-result__desc {
-    display: block;
-    max-width: 58rem;
-    margin-top: 0.5rem;
-    line-height: 1.5;
-  }
-
-  .search-result__link:hover .search-result__title,
-  .search-result__link:focus-visible .search-result__title {
-    color: var(--interactive-default);
-  }
-
-  .search-no-results,
-  .search-noscript {
-    margin: 0;
-    padding-block: 2rem;
-    color: var(--text-secondary);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .search-pagination {
-    display: grid;
-    grid-template-columns: minmax(7rem, 1fr) auto minmax(7rem, 1fr);
-    align-items: center;
-    gap: 1rem;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-    padding-top: 1.25rem;
-    border-top: var(--p-border-hairline) solid var(--border-strong);
-  }
-
-  .search-pagination[hidden] {
-    display: none;
-  }
-
-  .search-pagination__button {
-    min-height: 2.75rem;
-    padding: 0.75rem 1rem;
-    border: var(--p-border-hairline) solid var(--border-strong);
-    border-radius: var(--p-radius-button);
-    background: var(--surface-raised);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    cursor: pointer;
-    transition: background-color var(--p-duration-base) var(--p-ease-standard),
-      border-color var(--p-duration-base) var(--p-ease-standard),
-      color var(--p-duration-base) var(--p-ease-standard);
-  }
-
-  .search-pagination__button:first-child {
-    justify-self: start;
-  }
-
-  .search-pagination__button:last-child {
-    justify-self: end;
-  }
-
-  .search-pagination__button:hover,
-  .search-pagination__button:focus-visible {
-    border-color: var(--interactive-default);
-    background: var(--surface-secondary);
-    color: var(--interactive-default);
-  }
-
-  .search-pagination__button:disabled {
-    border-color: var(--border-subtle);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: not-allowed;
-    opacity: 0.65;
-  }
-
-  .search-pagination__status {
-    color: var(--text-muted);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.01em;
-    text-align: center;
-  }
-
-  .search-no-results a,
-  .search-noscript a {
-    color: var(--text-link);
-  }
-
-  @media (max-width: 767px) {
-    .search-results-head {
-      align-items: start;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .search-results-status {
-      max-width: none;
-      text-align: start;
-    }
-
-    .search-pagination {
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 0.75rem;
-    }
-
-    .search-result__link {
-      display: block;
-    }
-
-    .search-result__body {
-      display: block;
-      margin-top: 0.75rem;
-    }
+  .search-results__group { padding-top: 2rem; }
+  .search-results__group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; }
+  .search-results__group-head h2 { margin: 0; font-size: 1.25rem; line-height: 1.4; }
+  .search-results__count { color: var(--text-muted); font-size: 0.875rem; line-height: 1.4; }
+  .search-results__list { margin: 0.5rem clamp(-1.5rem, -1.5vw, -0.75rem) 0; padding: 0; list-style: none; }
+  .search-result__link { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); gap: 0.35rem clamp(1.5rem, 4vw, 4rem); padding: 1.125rem clamp(0.75rem, 1.5vw, 1.5rem); color: inherit; text-decoration: none; border-radius: 20px; transition: background 200ms; }
+  .search-result__link:is(:hover, :focus-visible) { background: var(--surface-secondary); }
+  .search-result__type { color: var(--text-accent); font-size: 0.9375rem; font-weight: 600; }
+  .search-result__meta { display: block; margin-top: 0.25rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
+  .search-result__title { display: block; color: var(--text-primary); font-size: clamp(1.125rem, 1.5vw, 1.3125rem); font-weight: 500; line-height: 1.4; }
+  .search-result__title mark { color: inherit; background: #FFD9CC; border-radius: 4px; }
+  .search-result__desc { display: block; max-width: 50rem; margin-top: 0.35rem; line-height: 1.55; }
+  .search-no-results, .search-noscript { margin: 0; padding-block: 2rem; color: var(--text-secondary); line-height: 1.6; }
+  .search-pagination { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding-block: 2rem 1rem; }
+  .search-pagination__button { min-height: 3rem; padding: 0.5rem 1.25rem; color: var(--text-primary); font: 600 0.9375rem/1.3 var(--font-body); background: var(--surface-secondary); border: 0; border-radius: 999px; cursor: pointer; }
+  .search-pagination__button:first-child { justify-self: start; }
+  .search-pagination__button:last-child { justify-self: end; }
+  .search-pagination__button:hover { background: var(--p-paper-200); }
+  .search-pagination__button:disabled { color: var(--text-muted); cursor: default; opacity: 0.6; }
+  .search-pagination__status { color: var(--text-muted); font-size: 0.9375rem; }
+  @media (max-width: 40rem) {
+    .search-form { flex-wrap: wrap; padding: 0.75rem; }
+    .search-form input { min-height: 3rem; }
+    .search-form > .icon { margin-inline-start: 0.5rem; }
+    .search-form .rd-btn { flex: 1 0 100%; min-height: 3.25rem; }
+    .search-result__link { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
