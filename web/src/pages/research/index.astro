@@ -12,21 +12,6 @@ const locale = Astro.currentLocale ?? 'en';
 const copy = getResearchCopy(locale);
 const facts = [0, 2, 4].map((i) => ({ label: copy.facts[i], value: copy.facts[i + 1] }));
 
-// Hero drawing: a loose field of dots (open questions) with one red path stepping up through it,
-// a line of reasoning worked out point by point. Seeded so every build draws the same field.
-let seed = 7;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const dots: { x: number; y: number; r: number; o: number }[] = [];
-for (let gx = 0; gx < 14; gx++) {
-  for (let gy = 0; gy < 12; gy++) {
-    dots.push({ x: 22 + gx * 44 + (rand() - 0.5) * 18, y: 22 + gy * 44 + (rand() - 0.5) * 18, r: [1.6, 1.6, 2.2, 3][Math.floor(rand() * 4)], o: 0.25 + rand() * 0.35 });
-  }
-}
-const cells = [[0, 9], [1, 9], [2, 9], [2, 7], [3, 7], [4, 7], [4, 8], [5, 8], [6, 8], [6, 5], [7, 5], [8, 5], [8, 6], [9, 6], [9, 3], [10, 3], [11, 3], [11, 4], [12, 4], [12, 1], [13, 1]];
-const path = cells.map(([x, y]) => dots[x * 12 + y]);
-const d = `M${path.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L')}`;
-const last = path[path.length - 1];
-
 // The reviewed locales list the seven areas of the Institute's charter; the
 // remaining locales retain the older four-area overview until reviewed.
 const areaIcons: IconName[] = copy.areas.length === 7
@@ -35,155 +20,176 @@ const areaIcons: IconName[] = copy.areas.length === 7
 ---
 
 <BaseLayout title={copy.title} description={copy.metaDescription} path="/research/" locale={locale}>
+  <!-- A field of questions: the dots swell and warm around the pointer (after "Dot Grid", React Bits). -->
   <section class="rs-hero" aria-labelledby="rs-title">
-    <div class="container-wide rs-hero__grid">
+    <canvas data-field aria-hidden="true"></canvas>
+    <div class="container-wide">
       <div class="rs-hero__copy rd-enter">
-        <p class="rd-eyebrow">Panorama Research Institute</p>
-        <h1 id="rs-title"><PhraseText text={copy.heroTitle} /></h1>
-        <p><PhraseText flow text={copy.lede} /></p>
+        <p class="rsh-name">Panorama Research Institute</p>
+        <h1 class="gp-h1" id="rs-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p class="gp-lede"><PhraseText flow text={copy.lede} /></p>
         <div class="rd-actions">
-          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
-          <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.infrastructure}</a>
+          <a class="rd-btn rd-btn--light" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a>
+          <a class="rd-btn rd-btn--ghost" href={localizePath('/infrastructure/', locale)}>{copy.infrastructure}</a>
         </div>
       </div>
-      <svg class="rs-field" viewBox="0 0 620 520" aria-hidden="true">
-        {dots.map((dot) => <circle cx={dot.x.toFixed(1)} cy={dot.y.toFixed(1)} r={dot.r} fill="#244344" fill-opacity={dot.o.toFixed(2)} />)}
-        <path class="rs-field__path" d={d} fill="none" stroke="#AE4329" stroke-width="2" pathLength="1" />
-        {path.map((p, i) => <circle class="rs-field__node" style={`--d: ${i * 120}ms`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="6" fill="#FAF8F4" stroke="#AE4329" stroke-width="2" />)}
-        <circle cx={last.x.toFixed(1)} cy={last.y.toFixed(1)} r="22" fill="none" stroke="#AE4329" stroke-opacity="0.4" />
-      </svg>
     </div>
   </section>
 
-  <!-- The institute's one-line statement set large on the dark field, with its three facts beneath. -->
-  <section class="rs-statement" aria-label={copy.independentOverline}>
+  <section class="rs-statement gp-sec" aria-label={copy.independentOverline}>
     <div class="container-wide">
-      <p class="rd-eyebrow">{copy.independentOverline}</p>
-      <blockquote><p class="display-prose"><PhraseText text={copy.statement} /></p></blockquote>
+      <blockquote><p class="fx-read"><span><PhraseText text={copy.statement} /></span></p></blockquote>
       <dl>{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-      {['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && <p class="rs-charter"><a href={`${externalSystems.research}${locale === 'zh-hans' ? '/zh-cn/charter/' : '/charter/'}`} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : locale === 'ja' ? '研究所の憲章を読む（英語）' : locale === 'ko' ? '연구소 헌장 읽기(영어)' : 'Read the Institute Charter'} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
+      {['en', 'zh-hans', 'zh-hant', 'ja', 'ko'].includes(locale) && <p class="rs-charter"><a class="hm-link" href={`${externalSystems.research}${locale === 'zh-hans' ? '/zh-cn/charter/' : '/charter/'}`} target="_blank" rel="noopener noreferrer">{locale === 'zh-hans' ? '阅读研究院章程' : locale === 'zh-hant' ? '閱讀研究院章程（英文）' : locale === 'ja' ? '研究所の憲章を読む（英語）' : locale === 'ko' ? '연구소 헌장 읽기(영어)' : 'Read the Institute Charter'} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a></p>}
     </div>
   </section>
 
-  <section class="rs-areas" aria-labelledby="rs-areas-title">
+  <!-- The areas as tall lines of type; the pointed one steps forward and the others fall back (after "Focus Cards", Aceternity UI). -->
+  <section class="gp-sec rsx-areas" aria-labelledby="rs-areas-title">
     <div class="container-wide">
-      <header class="rs-head">
-        <div>
-          <p class="rd-eyebrow">{copy.areasOverline}</p>
-          <h2 class="rd-h2" id="rs-areas-title"><PhraseText text={copy.areasTitle} /></h2>
-        </div>
-        <p>{copy.areasIntro}</p>
+      <header>
+        <h2 class="gp-h2" id="rs-areas-title"><PhraseText text={copy.areasTitle} /></h2>
+        <p class="gp-lede">{copy.areasIntro}</p>
       </header>
-      <div class:list={["rs-areas__grid", { "rs-areas__grid--seven": copy.areas.length === 7 }]}>
+      <div class="rsx-list">
         {copy.areas.map((area, index) => (
           <article class="rs-area">
-            <span class="rs-area__icon"><Icon name={areaIcons[index]} size="2.75rem" stroke={1.1} /></span>
-            <span class="rs-area__n">{String(index + 1).padStart(2, '0')}</span>
+            <span class="rsx-icon"><Icon name={areaIcons[index]} size="2.5rem" stroke={1.2} /></span>
             <h3><PhraseText text={area.title} /></h3>
-            <p>{area.description}</p>
+            <p class="gp-text">{area.description}</p>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="rs-principles" aria-labelledby="rs-principles-title">
-    <div class="container-wide rs-principles__grid">
-      <div class="rs-principles__head">
-        <p class="rd-eyebrow">{copy.principlesOverline}</p>
-        <h2 class="rd-h2" id="rs-principles-title"><PhraseText text={copy.principlesTitle} /></h2>
-        <p>{copy.principlesIntro}</p>
-      </div>
-      <ol>
-        {copy.principles.map(([number, title, body]) => (
-          <li><span class="rs-principles__n" aria-hidden="true">{number}</span><div><h3><PhraseText text={title} /></h3><p>{body}</p></div></li>
-        ))}
-      </ol>
+  <section class="rs-principles gp-sec" aria-labelledby="rs-principles-title">
+    <div class="container-wide">
+      <header>
+        <h2 class="gp-h2" id="rs-principles-title"><PhraseText text={copy.principlesTitle} /></h2>
+        <p class="gp-lede">{copy.principlesIntro}</p>
+      </header>
+      <ul role="list">
+        {copy.principles.map(([, title, body]) => <li class="fx-spot"><h3 class="gp-h3"><PhraseText text={title} /></h3><p class="gp-text">{body}</p></li>)}
+      </ul>
     </div>
   </section>
 
-  <section class="rs-close" aria-labelledby="rs-close-title">
-    <div class="container-wide rd-center">
-        <p class="rd-eyebrow">{copy.closingOverline}</p>
-        <h2 class="rd-h2" id="rs-close-title"><PhraseText text={copy.closingTitle} /></h2>
-        <p><PhraseText flow text={copy.closingBody} /></p>
+  <section class="gp-sec" aria-labelledby="rs-close-title">
+    <div class="container-wide rsx-close">
+      <h2 class="gp-h1" id="rs-close-title"><PhraseText text={copy.closingTitle} /></h2>
+      <div>
+        <p class="gp-lede"><PhraseText flow text={copy.closingBody} /></p>
         <div class="rd-actions">
-          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a>
+          <a class="rd-btn" href={externalSystems.research} target="_blank" rel="noopener noreferrer">{copy.visit} <Icon name="out" /><span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span></a>
           <a class="rd-btn rd-btn--line" href={localizePath('/infrastructure/', locale)}>{copy.exploreInfrastructure}</a>
         </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-field]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const gap = 26;
+    const reach = 190;
+    let w = 0;
+    let h = 0;
+    let frame = 0;
+    // The warm spot drifts by itself until a pointer leads it.
+    const spot = { x: 0, y: 0 };
+    let goal: { x: number; y: number } | null = null;
+    const draw = (time: number) => {
+      const t = time / 4200;
+      const to = goal ?? { x: w * (0.68 + 0.2 * Math.cos(t)), y: h * (0.5 + 0.3 * Math.sin(t * 1.4)) };
+      spot.x += (to.x - spot.x) * (still ? 1 : 0.09);
+      spot.y += (to.y - spot.y) * (still ? 1 : 0.09);
+      ctx.clearRect(0, 0, w, h);
+      for (let y = gap / 2; y < h; y += gap) {
+        for (let x = gap / 2; x < w; x += gap) {
+          const near = Math.max(0, 1 - Math.hypot(x - spot.x, y - spot.y) / reach);
+          const ease = near * near * (3 - 2 * near);
+          ctx.fillStyle = `rgb(${92 + 163 * ease} ${128 + 39 * ease} ${124 + 16 * ease} / ${0.5 + 0.5 * ease})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5 + 7.5 * ease, 0, 7);
+          ctx.fill();
+        }
+      }
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+    const size = () => {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      const ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = w * ratio;
+      canvas.height = h * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (still) draw(0);
+    };
+    size();
+    spot.x = w * 0.88;
+    spot.y = h * 0.5;
+    new ResizeObserver(size).observe(canvas);
+    const hero = canvas.parentElement!;
+    hero.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = canvas.getBoundingClientRect();
+      goal = { x: event.clientX - box.left, y: event.clientY - box.top };
+      if (still) draw(0);
+    });
+    hero.addEventListener('pointerleave', () => { goal = null; });
+    // Draws only while on screen.
+    if (!still) new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) frame = requestAnimationFrame(draw);
+    }).observe(canvas);
+  }
+</script>
+
 <style>
-  .rs-hero { padding-block: var(--hero-top) var(--hero-bottom); }
-  .rs-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
-  .rs-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
-  .rs-hero h1 { margin: 0; font-size: clamp(2.625rem, 5vw, 4rem); font-weight: var(--fw-regular); line-height: 1.02; letter-spacing: -0.025em; }
-  .rs-hero__copy > p:not(.rd-eyebrow) { max-width: 30em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .rs-field { display: block; width: 100%; height: auto; }
-  .rs-field:dir(rtl) { transform: scaleX(-1); }
-  .rs-field__path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rs-draw 2.4s 0.3s cubic-bezier(.5, 0, .2, 1) forwards; }
-  @keyframes rs-draw { to { stroke-dashoffset: 0; } }
-  .rs-field__node { transform-box: fill-box; transform-origin: center; animation: rs-pop 0.5s both; animation-delay: calc(400ms + var(--d)); }
-  @keyframes rs-pop { from { transform: scale(0); } }
+  .rs-hero { --focus-ring: #fff; position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(46rem, calc(100vh - 4.5rem)); padding-block: clamp(3.5rem, 8vw, 7rem); color: #fff; background: #0B2426; }
+  .rs-hero canvas { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
+  .rs-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0B2426 22%, rgb(11 36 38 / 0.72) 52%, transparent 78%); pointer-events: none; }
+  .rs-hero:dir(rtl)::after { transform: scaleX(-1); }
+  .rs-hero h1 { max-width: 11em; color: #fff; }
+  .rs-hero .gp-lede { max-width: 34em; margin: 1.5rem 0 2rem; color: #C9D8D5; }
+  .rsh-name { margin: 0 0 1.25rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+  @media (max-width: 62rem) { .rs-hero::after { background: rgb(11 36 38 / 0.72); } }
 
-  .rs-statement { padding-block: var(--sec); color: #F1F4F2; background: var(--surface-inverse); }
-  .rs-statement .rd-eyebrow { color: var(--text-accent-inverse); }
-  .rs-statement blockquote { margin: 1.25rem 0 3.5rem; }
-  .rs-statement blockquote p { max-width: 18em; margin: 0; font: var(--italic, italic) 400 clamp(2rem, 4.6vw, 3.625rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
-  .rs-statement dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid rgb(241 244 242 / 0.25); }
-  .rs-statement dl div { padding-block: 1.5rem 0; padding-inline: 0 1.5rem; }
-  .rs-statement dt { color: rgb(241 244 242 / 0.6); font: 600 0.75rem var(--font-body); }
-  .rs-statement dd { margin: 0.5rem 0 0; font: 400 1.25rem/1.35 var(--font-display); }
-
+  .rs-statement blockquote { margin: 0; padding: 0; border: 0; }
+  .rs-statement .fx-read { max-width: 24em; }
+  .rs-statement dl { display: grid; gap: 1.5rem 3rem; margin: clamp(2.5rem, 5vw, 4rem) 0 0; }
+  .rs-statement dt { color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
+  .rs-statement dd { margin: 0.25rem 0 0; font-size: 1.125rem; font-weight: 500; line-height: 1.45; }
   .rs-charter { margin: 1.75rem 0 0; }
-  .rs-charter a { color: inherit; text-underline-offset: 0.2em; }
-  .rs-areas { padding-block: var(--sec); }
-  .rs-head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; margin-bottom: 3rem; }
-  .rs-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
-  .rs-head > p { max-width: 26em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
-  .rs-areas__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-inline-start: 1px solid var(--border-subtle); }
-  .rs-area { position: relative; display: flex; flex-direction: column; gap: 0.875rem; padding: 0.5rem 1.75rem 2rem; border-inline-end: 1px solid var(--border-subtle); transition: background var(--p-duration-slow, 0.3s); }
-  .rs-areas__grid--seven .rs-area { border-bottom: 1px solid var(--border-subtle); }
-  /* Seven areas: four, then three wider ones, so the last row is full. */
-  @media (min-width: 64.0625rem) {
-    .rs-areas__grid--seven { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .rs-areas__grid--seven .rs-area { grid-column: span 3; }
-    .rs-areas__grid--seven .rs-area:nth-child(n + 5) { grid-column: span 4; }
+  @media (min-width: 48rem) { .rs-statement dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .rsx-areas { background: var(--surface-secondary); }
+  .rsx-areas header, .rs-principles header { display: grid; gap: 1.25rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .rs-area { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.6rem 1.5rem; align-items: center; padding-block: clamp(1.25rem, 2vw, 1.75rem); transition: opacity 300ms, translate 600ms var(--spring); }
+  .rs-area h3 { margin: 0; font-size: clamp(1.5rem, 3.1vw, 2.75rem); font-weight: 500; line-height: 1.24; }
+  .rs-area h3:is(:lang(zh), :lang(ja), :lang(ko)) { line-height: 1.35; }
+  .rs-area h3:lang(ar) { line-height: 1.5; }
+  .rs-area p { grid-column: 2; }
+  .rsx-icon { color: var(--text-accent); transition: transform 600ms var(--spring); }
+  @media (min-width: 62rem) { .rs-area { grid-template-columns: 2.5rem minmax(0, 7fr) minmax(0, 5fr); column-gap: 2.5rem; } .rs-area p { grid-column: 3; } }
+  @media (hover: hover) {
+    .rsx-list:hover .rs-area:not(:hover) { opacity: 0.38; }
+    .rs-area:hover { translate: 12px 0; }
+    .rs-area:dir(rtl):hover { translate: -12px 0; }
+    .rs-area:hover .rsx-icon { transform: scale(1.25); }
   }
-  .rs-area::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--text-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
-  .rs-area:hover { background: var(--surface-secondary); }
-  .rs-area:hover::before { transform: scaleX(1); }
-  .rs-area__icon { width: fit-content; margin-block-start: 2rem; margin-inline-start: -0.3125rem; color: var(--brand-primary); line-height: 0; transition: transform 0.4s; }
-  .rs-area:hover .rs-area__icon { transform: scale(1.08); }
-  .rs-area__n { margin-top: 1.5rem; color: var(--text-muted); font: 500 0.8125rem var(--font-body); }
-  .rs-area h3 { margin: 0; font: 400 1.625rem/1.2 var(--font-display); }
-  .rs-area p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
 
-  .rs-principles { padding-block: var(--sec); background: var(--surface-secondary); }
-  .rs-principles__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  .rs-principles__head { display: flex; flex-direction: column; gap: 0.875rem; }
-  .rs-principles__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1rem/1.65 var(--font-body); }
-  .rs-principles ol { margin: 0; padding: 0; list-style: none; }
-  .rs-principles li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: 2.5rem 0; border-top: 1px solid var(--text-primary); }
-  .rs-principles li:last-child { border-bottom: 1px solid var(--text-primary); }
-  .rs-principles__n { color: var(--text-accent); font: 300 6rem/0.85 var(--font-display); }
-  .rs-principles h3 { margin: 0; font: 400 2.125rem/1.15 var(--font-display); }
-  .rs-principles li p { margin: 0.75rem 0 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
+  .rs-principles ul { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .rs-principles li { --spot: rgb(185 58 29 / 0.1); display: grid; gap: 0.75rem; align-content: start; padding: clamp(1.5rem, 2.6vw, 2.5rem); background: var(--surface-raised); border-radius: 24px; }
+  @media (min-width: 50rem) { .rs-principles ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-principles li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
-  .rs-close { padding-block: var(--sec); }
-  .rs-close p:not(.rd-eyebrow) { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
-
-  @media (max-width: 64rem) { .rs-areas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-subtle); } .rs-area { border-bottom: 1px solid var(--border-subtle); } }
-  @media (max-width: 56rem) {
-    .rs-hero__grid, .rs-principles__grid { grid-template-columns: minmax(0, 1fr); }
-    .rs-statement dl { grid-template-columns: minmax(0, 1fr); }
-    .rs-head { flex-direction: column; align-items: flex-start; }
-    .rs-areas__grid { grid-template-columns: minmax(0, 1fr); }
-    .rs-area { min-height: 0; padding: 0.5rem 1rem 1.5rem; }
-    .rs-principles li { grid-template-columns: 4rem minmax(0, 1fr); }
-    .rs-principles__n { font-size: 3.25rem; }
-  }
-  @media (prefers-reduced-motion: reduce) { .rs-field__path { animation: none; stroke-dashoffset: 0; } .rs-field__node { animation: none; } }
+  .rsx-close { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .rsx-close h2 { font-size: clamp(2.25rem, 5vw, 4.5rem); }
+  .rsx-close .rd-actions { margin-top: 1.75rem; }
+  .rs-principles { padding-bottom: 0; }
+  @media (min-width: 62rem) { .rsx-close { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>
