@@ -242,7 +242,7 @@ async function main() {
     await page.close();
   }
 
-  // ES/RU journal programme parity: derive counts from assigned ISSN records.
+  // ES/RU/AR journal programme parity: derive counts from assigned ISSN records.
   {
     const page = await browser.newPage();
     const { readFile } = await import('node:fs/promises');
@@ -276,6 +276,9 @@ async function main() {
         const authorLinks = await page.locator('[data-imprint-author-submit]').evaluateAll(links => links.map(link => link.dataset.imprintAuthorSubmit).sort());
         record(locale + ' ' + slug + ' authors: only active submission links',
           Boolean(response?.ok()) && JSON.stringify(authorLinks) === JSON.stringify(expected));
+        if (locale === 'ar') {
+          record('ar ' + slug + ' authors: active-journal guidance', (await page.locator('main').textContent()).includes('اختر دورية نشطة'));
+        }
       }
       response = await page.goto(root + '/books/', { waitUntil: 'domcontentloaded' });
       record(locale + ' books: seven formats and revised thesis category',
@@ -285,6 +288,18 @@ async function main() {
       await page.locator('[data-search-input]').fill(preparation);
       await page.locator('.search-result__meta').filter({ hasText: preparation }).first().waitFor({ state: 'visible', timeout: 10000 });
       record(locale + ' search: localised preparation status', Boolean(response?.ok()));
+      if (locale === 'ar') {
+        for (const [path, marker] of [
+          ['/standards/editorial/', 'التمييز بين المراجعة التحريرية والتحكيم الخارجي'],
+          ['/standards/ethics/', 'السجل الببليوغرافي ظاهرين'],
+          ['/standards/open-access/', 'المتاح للقراءة مجانًا فقط'],
+          ['/privacy/', 'خدمات الأطراف الثالثة'],
+        ]) {
+          response = await page.goto(root + path, { waitUntil: 'domcontentloaded' });
+          record('ar policy parity: ' + path, Boolean(response?.ok()) && (await page.locator('main').textContent()).includes(marker));
+        }
+        record('ar document direction', await page.locator('html').getAttribute('dir') === 'rtl');
+      }
     }
     await page.close();
   }
