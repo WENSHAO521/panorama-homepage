@@ -1,0 +1,45 @@
+---
+// Closing: three large ways on, one per kind of visitor.
+import PhraseText from '@/components/ui/PhraseText.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getContent } from '@/i18n/content';
+import { localizePath } from '@/i18n/utils';
+
+interface Props { locale?: string }
+const { locale = Astro.currentLocale ?? 'en' } = Astro.props;
+const t = getContent(locale);
+const audiences = [
+  { title: t('home.audAuthor'), text: t('home.audAuthorText'), href: '/journals/' },
+  { title: t('home.audReader'), text: t('home.audReaderText'), href: '/journals/' },
+  { title: t('home.audLibrarian'), text: t('home.audLibrarianText'), href: '/infrastructure/' },
+];
+---
+
+<nav class="ways" data-glide="hover" aria-label={t('home.audienceLabel')}>
+  {audiences.map((audience) => (
+    <a data-glide-item href={localizePath(audience.href, locale)}>
+      <span class="ways__title"><PhraseText text={audience.title} locale={locale} /></span>
+      <span class="ways__text"><PhraseText flow text={audience.text} /></span>
+      <span class="ways__go" aria-hidden="true"><Icon name="arrow" size="1.5rem" /></span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .ways { position: relative; display: grid; background: var(--surface-secondary); --glide-bg: var(--surface-raised); --glide-radius: 0; }
+  .ways a { position: relative; z-index: 1; display: grid; align-content: space-between; gap: 0.5rem; padding: 1.75rem var(--p-gutter-mobile); padding-inline-end: 5.5rem; color: var(--text-primary); text-decoration: none; }
+  .ways__title { font-size: clamp(1.625rem, 2.7vw, 2.5rem); font-weight: 500; line-height: 1.2; }
+  .ways__text { color: var(--text-secondary); font-size: 1rem; line-height: 1.5; }
+  .ways__go { position: absolute; inset-block-end: 1.5rem; inset-inline-end: var(--p-gutter-mobile); display: grid; place-items: center; width: 3.25rem; height: 3.25rem; color: #fff; background: var(--brand-primary); border-radius: 50%; transition: transform 600ms var(--spring); }
+  .ways__go :global(svg:dir(rtl)) { transform: scaleX(-1); }
+  .ways a:hover .ways__go { transform: scale(1.2); }
+  .ways a:active .ways__go { transform: scale(0.95); }
+  .ways a:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: -6px; }
+  @media (min-width: 900px) {
+    .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ways a { min-height: 19rem; padding: 2.5rem; grid-template-rows: auto 1fr; }
+    .ways a:first-child { padding-inline-start: var(--p-gutter-desktop); }
+    .ways__text { align-self: end; max-width: calc(100% - 4.5rem); }
+    .ways__go { inset-block-end: 2.25rem; inset-inline-end: 2.5rem; }
+  }
+</style>

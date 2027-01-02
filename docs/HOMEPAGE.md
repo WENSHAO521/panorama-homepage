@@ -1,5 +1,38 @@
 # Homepage
 
+Redesigned January 2027. `web/src/pages/index.astro` renders, in order:
+
+| Section | Component | Behaviour |
+|---|---|---|
+| Opening: statement, search, journal shelf | `Hero.astro` | `scripts/shelf.ts` |
+| Five imprints | `ImprintGrid.astro` | `scripts/imprint-flow.ts` |
+| Selected articles, announcements | `HomeLatest.astro` | `scripts/glide.ts` |
+| Research institute, globe | `ResearchInfrastructure.astro` | `scripts/globe.ts`, dots from `lib/art/globe-dots.ts` |
+| Partners and services | `PartnerBand.astro` | CSS |
+| Standards | `StandardsSection.astro` | `scripts/glide.ts` |
+| Author, reader, librarian | `Audiences.astro` | `scripts/glide.ts` |
+
+- Palette and typeface for every page with the group header live in
+  `styles/group-theme.css`, scoped to `html.site-group`. Imprint sites do not
+  carry that class and keep their own look.
+- Without JavaScript the shelf is a grid of covers and every link works. With
+  `prefers-reduced-motion` the same layouts appear without movement.
+- Shelf controls are translated in `i18n/home-shelf.ts`.
+
+## Third-party interaction patterns
+
+The site ships no React, so these were rebuilt in plain JavaScript on
+[Motion](https://motion.dev) (MIT), which is the only added runtime library.
+
+- Motion Primitives (MIT, Julien Thibeaut): Animated Background, Tilt, Infinite Slider.
+- React Bits (MIT + Commons Clause, (c) 2026 David Haz): Flowing Menu, Blur Text.
+  Use inside this website is allowed; selling or redistributing the components is not.
+- Aceternity UI: the ideas behind Card Hover Effect, Container Scroll and the globe; no code copied.
+
+---
+
+The notes below describe earlier versions.
+
 Version 2 replaced the Round 1 "foundation prototype" placeholder at
 `/` with the real homepage (`web/src/pages/index.astro`). The token/
 layout specimens it used to link to still exist at `/specimen/*`, now

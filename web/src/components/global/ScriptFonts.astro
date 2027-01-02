@@ -1,11 +1,12 @@
 ---
 // Links the locale's self-hosted heading faces (pages/fonts/[locale].css.ts).
-// Latin locales use Inter and Source Serif 4 only, so they get nothing here.
+// Group pages use the sans faces, imprint sites the serif ones. Latin locales
+// need neither, so they get nothing here.
 import { scriptFontLocales } from './scriptFontLocales';
 
-interface Props { locale: string }
-const { locale } = Astro.props;
+interface Props { locale: string; sans?: boolean }
+const { locale, sans = false } = Astro.props;
 const hasFonts = (scriptFontLocales as readonly string[]).includes(locale);
 ---
 
-{hasFonts && <link rel="stylesheet" href={`/fonts/${locale}.css`} />}
+{hasFonts && <link rel="stylesheet" href={`/fonts/${locale}${sans ? '-sans' : ''}.css`} />}
