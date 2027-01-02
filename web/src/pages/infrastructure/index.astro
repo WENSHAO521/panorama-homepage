@@ -23,7 +23,7 @@ const routes = [
   { href: '#identifiers', label: copy.summary[3][0], value: copy.summary[3][1] },
   { href: '#preservation', label: copy.summary[1][0], value: copy.summary[1][1] },
 ];
-const branches = [60, 180, 300];
+const branches = [70, 200, 330];
 // A published article whose DOI sits under the PSG prefix, shown taken apart.
 const sampleDoi = articlesData.articles.map((article) => article.doi).find((doi) => doi?.startsWith('10.63802/')) ?? '10.63802';
 const doiSuffix = sampleDoi.split('/').slice(1).join('/');
@@ -54,6 +54,15 @@ const identifierPartners = getPartners(['crossref', 'doi-foundation', 'issn', 'i
 const libraryPartner = getPartners(['hong-kong-library'])[0];
 // Soft hyphens for the long German names in the identifier list.
 const breakable = (name: string) => name.replace('Nationalbibliothek', 'National\u00adbibliothek').replace('Zeitschriftendatenbank', 'Zeitschriften\u00addatenbank');
+// The Group's own platforms, described where the copy has been reviewed.
+const platformsReviewed = ['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'ar'].includes(locale);
+const platformsTitle = locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : locale === 'ja' ? "グループの学術プラットフォーム" : locale === 'ko' ? "그룹 학술 플랫폼" : locale === 'ar' ? "منصات المجموعة" : "Group platforms";
+const platformsIntro = locale === 'zh-hans' ? "全景学术集团的专属平台各具功能，与本页列出的外部服务有所区别。" : locale === 'zh-hant' ? "全景學術集團的專屬平台各具功能，與本頁列出的外部服務有所區別。" : locale === 'ja' ? "Panorama Scholarly Groupが運営する各プラットフォームは固有の機能を持ち、本ページに掲載する外部サービスとは区別されます。" : locale === 'ko' ? "Panorama Scholarly Group이 운영하는 각 플랫폼은 고유한 기능을 갖추고 있으며 이 페이지에 소개된 외부 서비스와 구분됩니다." : locale === 'ar' ? "تؤدي منصات Panorama Scholarly Group الخاصة بالمجموعة وظائف متميزة، وهي منفصلة عن الخدمات الخارجية المذكورة في هذه الصفحة." : "These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page.";
+const platforms = [
+  { name: 'Panorama Open Scholarly Index (POSI)', href: externalSystems.posi, text: locale === 'zh-hans' ? "提供开放引文索引、期刊目录及期刊层面的引文分析。其收录及指标不构成独立认证，也不代表对个别研究人员的评价。" : locale === 'zh-hant' ? "提供開放引文索引、期刊目錄及期刊層面的引文分析。其收錄及指標不構成獨立認證，亦不代表對個別研究人員的評估。" : locale === 'ja' ? "オープンな引用索引、学術誌目録および学術誌単位の引用分析サービスです。収録や指標は独立した認定を意味せず、個々の研究者の評価を示すものでもありません。" : locale === 'ko' ? "개방형 인용 색인, 학술지 목록 및 학술지 단위의 인용 분석 서비스입니다. 등재 및 지표는 독립적인 인증이나 개별 연구자의 평가를 의미하지 않습니다." : locale === 'ar' ? "فهرس مفتوح للاستشهادات ودليل للدوريات وخدمة لتحليل الاستشهادات على مستوى الدورية. ولا يشكّل الإدراج فيه أو مؤشراته اعتمادًا مستقلًا أو تقييمًا للباحثين الأفراد." : "an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers." },
+  { name: 'Profiles', href: externalSystems.profiles, text: locale === 'zh-hans' ? "公开展示学术人员资料及所列角色的编辑名录，并非学历或雇佣关系核验服务。" : locale === 'zh-hant' ? "公開展示學術人員資料及所列角色的編輯名錄，並非學歷或僱傭關係核驗服務。" : locale === 'ja' ? "研究者等のプロフィールと掲載された役割を公開する編集関連の名簿です。学位や雇用関係を確認するサービスではありません。" : locale === 'ko' ? "학술 인력의 프로필과 기재된 역할을 공개하는 편집 관련 명부입니다. 학위나 고용 관계를 검증하는 서비스는 아닙니다." : locale === 'ar' ? "دليل تحريري عام للملفات التعريفية العلمية والأدوار المدرجة، وليس خدمة للتحقق من الدرجات العلمية أو علاقات العمل." : "the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment." },
+  { name: 'PSG Credentials', href: externalSystems.credentials, text: locale === 'zh-hans' ? "用于查询集团签发的任命、奖项、邀请及资助证明的状态，并非外部专业认证服务。" : locale === 'zh-hant' ? "用於查詢集團簽發的任命、獎項、邀請及資助證明的狀態，並非外部專業認證服務。" : locale === 'ja' ? "グループが発行した任命、賞、招待および助成に関する証明書の状態を確認する登録簿です。外部機関による専門資格の認定サービスではありません。" : locale === 'ko' ? "그룹이 발급한 임명, 수상, 초청 및 지원 증명서의 상태를 확인하는 등록부입니다. 외부 전문 자격 인증 서비스는 아닙니다." : locale === 'ar' ? "سجل للتحقق من حالة وثائق التعيين والجوائز والدعوات وشهادات الرعاية الصادرة عن المجموعة، وليس خدمة اعتماد مهني خارجية." : "the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service." },
+];
 ---
 
 <BaseLayout
@@ -63,297 +72,257 @@ const breakable = (name: string) => name.replace('Nationalbibliothek', 'National
   locale={locale}
 >
   <SectionSubnav section="infrastructure" locale={locale} />
-  <div class="nf">
-    <!-- An article receives its DOI, then travels three ways at once. -->
-    <section class="nf-hero" aria-labelledby="infrastructure-title">
+
+  <!-- An article receives its DOI, then travels three ways at once. The beams share one clock. -->
+  <section class="inf-open" aria-labelledby="infrastructure-title">
+    <div class="container-wide inf-open__copy rd-enter">
+      <h1 class="gp-h1" id="infrastructure-title"><PhraseText text={copy.heroTitle} /></h1>
+      <p class="gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+    </div>
+    <div class="inf-board">
+      <div class="inf-board__flow" dir="ltr">
+        <svg viewBox="0 0 700 400" aria-hidden="true">
+          <g class="inf-sheet"><path d="M2 110h108l34 34v146H2z" /><path d="M110 110v34h34" /><path d="M28 176h90M28 200h90M28 224h90M28 248h54" /></g>
+          {['M144 200H270', ...branches.map((y) => `M430 200C560 200 540 ${y} 700 ${y}`)].map((d, i) => <><path class="inf-wire" d={d} /><path class="inf-beam" d={d} pathLength="1" style={`--d: ${i ? 0.9 + i * 0.12 : 0}s`} /></>)}
+          <circle class="inf-hub" cx="350" cy="200" r="80" />
+          <text x="350" y="198" text-anchor="middle">10.63802</text><text class="inf-tag" x="350" y="228" text-anchor="middle">DOI</text>
+        </svg>
+      </div>
+      <nav aria-label={copy.onThisPage}>
+        {routes.map((route) => <a href={route.href}><strong>{route.label}</strong><span>{route.value}</span></a>)}
+      </nav>
+    </div>
+  </section>
+
+  <section class="gp-sec nf-intro">
+    <div class="container-wide inf-two">
+      <h2 class="gp-h2"><PhraseText text={copy.introTitle} /></h2>
+      <div><p class="gp-lede">{copy.introParagraphs[0]}</p><p class="gp-lede">{copy.introParagraphs[1]}</p></div>
+    </div>
+  </section>
+
+  {platformsReviewed && (
+    <section class="nf-platforms" aria-labelledby="group-platforms-title">
       <div class="container-wide">
-        <div class="nf-hero__copy rd-enter">
-          <h1 id="infrastructure-title"><PhraseText text={copy.heroTitle} /></h1>
-          <p><PhraseText flow text={copy.heroLede} /></p>
-        </div>
-        <div class="nf-route">
-          <svg class="nf-route__map" viewBox="0 0 760 360" aria-hidden="true">
-            <g class="nf-sheet"><path d="M2 100h104l30 30v130H2z" /><path d="M106 100v30h30" /><path d="M26 158h84M26 178h84M26 198h84M26 218h52" /></g>
-            <path id="nf-p0" class="nf-line" d="M136 180H292" />
-            {branches.map((y, i) => <path id={`nf-p${i + 1}`} class="nf-line" d={`M448 180C590 180 590 ${y} 756 ${y}`} />)}
-            <circle class="nf-ring" cx="370" cy="180" r="78" /><circle class="nf-ring nf-ring--outer" cx="370" cy="180" r="92" />
-            <g class="nf-type"><text x="370" y="178" text-anchor="middle">10.63802</text><text class="nf-type__tag" x="370" y="206" text-anchor="middle">DOI</text></g>
-            {[0, 1, 2, 3].map((i) => (
-              <circle class="nf-dot" r="5"><animateMotion dur={i ? '2.8s' : '1.6s'} begin={`${i * -0.45}s`} repeatCount="indefinite"><mpath href={`#nf-p${i}`} /></animateMotion></circle>
-            ))}
-          </svg>
-          <nav class="nf-route__ends" aria-label={copy.onThisPage}>
-            <a class="nf-end nf-end--doi" href="#doi"><strong>{copy.summary[0][0]}</strong><span>{copy.summary[0][1]}</span></a>
-            {routes.map((route) => <a class="nf-end" href={route.href}><strong>{route.label}</strong><span>{route.value}</span></a>)}
-          </nav>
-        </div>
-      </div>
-    </section>
-
-    <section class="nf-intro">
-      <div class="container-wide nf-intro__grid">
-        <h2><PhraseText text={copy.introTitle} /></h2>
-        <div><p>{copy.introParagraphs[0]}</p><p>{copy.introParagraphs[1]}</p></div>
-      </div>
-    </section>
-
-    {['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'ar'].includes(locale) && (
-      <section class="nf-intro nf-platforms" aria-labelledby="group-platforms-title">
-        <div class="container-wide nf-intro__grid">
-          <h2 id="group-platforms-title"><PhraseText text={locale === 'zh-hans' ? "集团平台" : locale === 'zh-hant' ? "集團平台" : locale === 'ja' ? "グループの学術プラットフォーム" : locale === 'ko' ? "그룹 학술 플랫폼" : locale === 'ar' ? "منصات المجموعة" : "Group platforms"} /></h2>
-          <div>
-            <p>{locale === 'zh-hans' ? "全景学术集团的专属平台各具功能，与本页列出的外部服务有所区别。" : locale === 'zh-hant' ? "全景學術集團的專屬平台各具功能，與本頁列出的外部服務有所區別。" : locale === 'ja' ? "Panorama Scholarly Groupが運営する各プラットフォームは固有の機能を持ち、本ページに掲載する外部サービスとは区別されます。" : locale === 'ko' ? "Panorama Scholarly Group이 운영하는 각 플랫폼은 고유한 기능을 갖추고 있으며 이 페이지에 소개된 외부 서비스와 구분됩니다." : locale === 'ar' ? "تؤدي منصات Panorama Scholarly Group الخاصة بالمجموعة وظائف متميزة، وهي منفصلة عن الخدمات الخارجية المذكورة في هذه الصفحة." : "These dedicated Panorama Scholarly Group platforms serve distinct functions and are separate from the external services listed on this page."}</p>
-            <p><a href={externalSystems.posi} target="_blank" rel="noopener noreferrer"><strong>Panorama Open Scholarly Index (POSI)</strong></a> — {locale === 'zh-hans' ? "提供开放引文索引、期刊目录及期刊层面的引文分析。其收录及指标不构成独立认证，也不代表对个别研究人员的评价。" : locale === 'zh-hant' ? "提供開放引文索引、期刊目錄及期刊層面的引文分析。其收錄及指標不構成獨立認證，亦不代表對個別研究人員的評估。" : locale === 'ja' ? "オープンな引用索引、学術誌目録および学術誌単位の引用分析サービスです。収録や指標は独立した認定を意味せず、個々の研究者の評価を示すものでもありません。" : locale === 'ko' ? "개방형 인용 색인, 학술지 목록 및 학술지 단위의 인용 분석 서비스입니다. 등재 및 지표는 독립적인 인증이나 개별 연구자의 평가를 의미하지 않습니다." : locale === 'ar' ? "فهرس مفتوح للاستشهادات ودليل للدوريات وخدمة لتحليل الاستشهادات على مستوى الدورية. ولا يشكّل الإدراج فيه أو مؤشراته اعتمادًا مستقلًا أو تقييمًا للباحثين الأفراد." : "an open citation index, journal directory and journal-level citation analysis service. Its listings and indicators do not constitute independent accreditation or assessment of individual researchers."}</p>
-            <p><a href={externalSystems.profiles} target="_blank" rel="noopener noreferrer"><strong>Profiles</strong></a> — {locale === 'zh-hans' ? "公开展示学术人员资料及所列角色的编辑名录，并非学历或雇佣关系核验服务。" : locale === 'zh-hant' ? "公開展示學術人員資料及所列角色的編輯名錄，並非學歷或僱傭關係核驗服務。" : locale === 'ja' ? "研究者等のプロフィールと掲載された役割を公開する編集関連の名簿です。学位や雇用関係を確認するサービスではありません。" : locale === 'ko' ? "학술 인력의 프로필과 기재된 역할을 공개하는 편집 관련 명부입니다. 학위나 고용 관계를 검증하는 서비스는 아닙니다." : locale === 'ar' ? "دليل تحريري عام للملفات التعريفية العلمية والأدوار المدرجة، وليس خدمة للتحقق من الدرجات العلمية أو علاقات العمل." : "the public editorial directory for listed scholarly profiles and roles; not a verification of academic degrees or employment."}</p>
-            <p><a href={externalSystems.credentials} target="_blank" rel="noopener noreferrer"><strong>PSG Credentials</strong></a> — {locale === 'zh-hans' ? "用于查询集团签发的任命、奖项、邀请及资助证明的状态，并非外部专业认证服务。" : locale === 'zh-hant' ? "用於查詢集團簽發的任命、獎項、邀請及資助證明的狀態，並非外部專業認證服務。" : locale === 'ja' ? "グループが発行した任命、賞、招待および助成に関する証明書の状態を確認する登録簿です。外部機関による専門資格の認定サービスではありません。" : locale === 'ko' ? "그룹이 발급한 임명, 수상, 초청 및 지원 증명서의 상태를 확인하는 등록부입니다. 외부 전문 자격 인증 서비스는 아닙니다." : locale === 'ar' ? "سجل للتحقق من حالة وثائق التعيين والجوائز والدعوات وشهادات الرعاية الصادرة عن المجموعة، وليس خدمة اعتماد مهني خارجية." : "the registry for checking the status of Group-issued appointments, awards, invitations and sponsorship certificates; not an external professional accreditation service."}</p>
-          </div>
-        </div>
-      </section>
-    )}
-
-    <section id="doi" class="nf-doi" aria-labelledby="doi-title">
-      <div class="container-wide">
-        <div class="nf-doi__head">
-          <h2 id="doi-title"><PhraseText text={copy.doiTitle} /></h2>
-          <p><PhraseText flow text={copy.doiLede} /></p>
-        </div>
-        <a class="nf-doi__sample" dir="ltr" href={`https://doi.org/${sampleDoi}`} target="_blank" rel="noopener noreferrer"><span>doi.org/</span><b>10.63802</b>{doiSuffix && <span>/{doiSuffix}</span>}</a>
-        <ol class="nf-steps" role="list">
-          {copy.doiSteps.map((step, index) => (
-            <li><span class="nf-steps__node" aria-hidden="true">{index + 1}</span><h3><PhraseText text={step.title} /></h3><p>{step.body}</p></li>
-          ))}
-        </ol>
-        <div class="nf-links">
-          <a class="rd-go" href={localizePath('/standards/doi-policy/', locale)}>{doiPolicy.title}</a>
-          <a class="rd-go rd-go--out" href="https://www.crossref.org" target="_blank" rel="noopener noreferrer">Crossref</a>
-          <a class="rd-go rd-go--out" href="https://zenodo.org" target="_blank" rel="noopener noreferrer">Zenodo</a>
-          <a class="rd-go rd-go--out" href="https://datacite.org" target="_blank" rel="noopener noreferrer">DataCite</a>
-          <a class="rd-go rd-go--out" href="https://www.doi.org" target="_blank" rel="noopener noreferrer">DOI Foundation</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="discovery" class="nf-disc" aria-labelledby="discovery-title">
-      <div class="container-wide nf-disc__grid">
-        <div class="nf-disc__copy">
-          <h2 id="discovery-title"><PhraseText text={copy.discoveryTitle} /></h2>
-          <p><PhraseText flow text={copy.discoveryLede} /></p>
-        </div>
-        <ul class="nf-wall" role="list" aria-label={copy.discoveryAria}>
-          {discoveryPartners.map((partner) => (
-            <li><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <Image src={getIndexLogoAsset(partner.logo)!} alt={partner.name} class:list={[partner.id === 'base' && 'nf-wall__pale']} widths={[180, 260, 360]} sizes="180px" loading="lazy" />
-            </a></li>
+        <h2 class="gp-h2" id="group-platforms-title"><PhraseText text={platformsTitle} /></h2>
+        <p class="gp-lede">{platformsIntro}</p>
+        <ul role="list">
+          {platforms.map((platform) => (
+            <li class="fx-spot">
+              <h3 class="gp-h3"><a href={platform.href} target="_blank" rel="noopener noreferrer">{platform.name} <Icon name="out" /></a></h3>
+              <p class="gp-text">{platform.text}</p>
+            </li>
           ))}
         </ul>
       </div>
-      <div class="container-wide nf-region">
-        <div class="nf-region__copy"><h3><PhraseText text={copy.regionalOverline} /></h3><p>{copy.regionalBody}</p></div>
-        {[{ partner: cashlPartner, body: copy.cashlBody, name: 'China Academic Social Sciences and Humanities Library (CASHL)', dark: false }, { partner: cjwkPartner, body: copy.cjwkBody, name: 'Changjiang Wenku (CJWK)', dark: true }].map(({ partner, body, name, dark }) => partner && (
-          <a class:list={['nf-region__card', dark && 'nf-region__card--dark']} href={partner.url} target="_blank" rel="noopener noreferrer">
-            <Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[240, 360, 480]} sizes="240px" loading="lazy" />
-            <strong>{name}</strong><span>{body}</span>
-          </a>
+    </section>
+  )}
+
+  <section id="doi" class="gp-sec nf-doi" aria-labelledby="doi-title">
+    <div class="container-wide">
+      <h2 class="gp-h2" id="doi-title"><PhraseText text={copy.doiTitle} /></h2>
+      <p class="gp-lede"><PhraseText flow text={copy.doiLede} /></p>
+      <a class="inf-sample" dir="ltr" href={`https://doi.org/${sampleDoi}`} target="_blank" rel="noopener noreferrer"><span>doi.org/</span><b>10.63802</b>{doiSuffix && <span>/{doiSuffix}</span>}</a>
+      <ol class="inf-steps" role="list">
+        {copy.doiSteps.map((step) => <li><h3 class="gp-h3"><PhraseText text={step.title} /></h3><p class="gp-text">{step.body}</p></li>)}
+      </ol>
+      <p class="inf-links">
+        <a href={localizePath('/standards/doi-policy/', locale)}>{doiPolicy.title}</a>
+        {[['Crossref', 'https://www.crossref.org'], ['Zenodo', 'https://zenodo.org'], ['DataCite', 'https://datacite.org'], ['DOI Foundation', 'https://www.doi.org']].map(([name, href]) => <a href={href} target="_blank" rel="noopener noreferrer">{name} <Icon name="out" /></a>)}
+      </p>
+    </div>
+  </section>
+
+  <!-- Discovery services in two rows that drift past each other (after "Marquee", Magic UI). -->
+  <section id="discovery" class="gp-sec inf-disc" aria-labelledby="discovery-title">
+    <div class="container-wide inf-two">
+      <h2 class="gp-h2" id="discovery-title"><PhraseText text={copy.discoveryTitle} /></h2>
+      <p class="gp-lede"><PhraseText flow text={copy.discoveryLede} /></p>
+    </div>
+    <div class="inf-drift" role="group" aria-label={copy.discoveryAria}>
+      {[discoveryPartners.slice(0, 5), discoveryPartners.slice(5)].map((row, r) => (
+        <div class="inf-drift__row" style={`--n: ${row.length}`}>
+          {[0, 1, 2, 3].map((copyIndex) => (
+            <ul role="list" aria-hidden={copyIndex ? 'true' : undefined} class:list={[{ 'is-back': r === 1, 'is-copy': copyIndex > 0 }]}>
+              {row.map((partner) => (
+                <li><a href={partner.url} target="_blank" rel="noopener noreferrer" tabindex={copyIndex ? -1 : undefined}>
+                  <Image src={getIndexLogoAsset(partner.logo)!} alt={copyIndex ? '' : partner.name} class:list={[partner.id === 'base' && 'is-pale']} widths={[180, 260, 360]} sizes="180px" loading="lazy" />
+                </a></li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="container-wide inf-region">
+      <div><h3 class="gp-h3"><PhraseText text={copy.regionalOverline} /></h3><p class="gp-text">{copy.regionalBody}</p></div>
+      {[{ partner: cashlPartner, body: copy.cashlBody, name: 'China Academic Social Sciences and Humanities Library (CASHL)', dark: false }, { partner: cjwkPartner, body: copy.cjwkBody, name: 'Changjiang Wenku (CJWK)', dark: true }].map(({ partner, body, name, dark }) => partner && (
+        <a class:list={[{ 'is-dark': dark }]} href={partner.url} target="_blank" rel="noopener noreferrer">
+          <Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[240, 360, 480]} sizes="240px" loading="lazy" />
+          <strong>{name}</strong><span>{body}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Copies kept in several places: layers that lift apart under the pointer. -->
+  <section id="preservation" class="gp-sec gp-dark nf-vault" aria-labelledby="preservation-title">
+    <div class="container-wide inf-vault">
+      <div>
+        <h2 class="gp-h2" id="preservation-title"><PhraseText text={copy.preservationTitle} /></h2>
+        <p class="gp-lede">{copy.preservationBody}</p>
+      </div>
+      <ul role="list">
+        {preservationPartners.map((partner, index) => (
+          <li style={`--i: ${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
+            <h3 class="gp-h3">{platformsReviewed && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name} <Icon name="out" /></h3>
+            <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
+          </a></li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </div>
+  </section>
 
-    <section id="preservation" class="nf-vault" aria-labelledby="preservation-title">
-      <div class="container-wide">
-        <div class="nf-vault__head">
-          <h2 id="preservation-title"><PhraseText text={copy.preservationTitle} /></h2>
-          <p>{copy.preservationBody}</p>
-        </div>
-        <ul class="nf-vault__stack" role="list">
-          {preservationPartners.map((partner, index) => (
-            <li style={`--i:${index}`}><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <h3><PhraseText text={['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'ar'].includes(locale) && partner.id === 'pkp' ? 'PKP Preservation Network (PKP PN)' : partner.name} /></h3>
-              <span>{copy.preservationDescriptions[partner.id as keyof typeof copy.preservationDescriptions]}</span>
-              <Image class:list={[partner.id === 'pkp' && 'is-colour']} src={getIndexLogoAsset(partner.id === 'pkp' ? '/indexes/PKP-inverse.svg' : partner.logo)!} alt="" widths={[120, 180, 240]} sizes="130px" loading="lazy" />
-            </a></li>
-          ))}
-        </ul>
-      </div>
-    </section>
+  <section id="identifiers" class="gp-sec" aria-labelledby="identifiers-title">
+    <div class="container-wide">
+      <h2 class="gp-h2" id="identifiers-title"><PhraseText text={copy.identifiersTitle} /></h2>
+      <p class="gp-lede inf-ids__lede"><PhraseText flow text={copy.identifiersLede} /></p>
+      <ul class="inf-ids" role="list">
+        {identifierPartners.map((partner) => (
+          <li class="fx-spot"><a href={partner.url} target="_blank" rel="noopener noreferrer">
+            <Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[120, 180, 240]} sizes="140px" loading="lazy" />
+            <h3 class="gp-h3">{breakable(partner.name)}</h3>
+            <span>{copy.identifierDetails[partner.id as keyof typeof copy.identifierDetails]}</span>
+          </a></li>
+        ))}
+        {libraryPartner && (
+          <li class="inf-ids__library">
+            <Image src={getIndexLogoAsset(libraryPartner.logo)!} alt="" widths={[120, 180, 240]} sizes="140px" loading="lazy" />
+            <h3 class="gp-h3"><PhraseText text={copy.libraryOverline} /></h3>
+            <span>{copy.libraryBody}</span>
+          </li>
+        )}
+      </ul>
+    </div>
+  </section>
 
-    <section id="identifiers" class="nf-ids" aria-labelledby="identifiers-title">
-      <div class="container-wide">
-        <div class="nf-ids__head">
-          <h2 id="identifiers-title"><PhraseText text={copy.identifiersTitle} /></h2>
-          <p><PhraseText flow text={copy.identifiersLede} /></p>
-        </div>
-        <ul class="nf-ids__list" role="list">
-          {identifierPartners.map((partner) => (
-            <li><a href={partner.url} target="_blank" rel="noopener noreferrer">
-              <span class="nf-ids__mark"><Image src={getIndexLogoAsset(partner.logo)!} alt="" widths={[120, 180, 240]} sizes="112px" loading="lazy" /></span>
-              <h3>{breakable(partner.name)}</h3>
-              <span class="nf-ids__detail">{copy.identifierDetails[partner.id as keyof typeof copy.identifierDetails]}</span>
-              <span class="nf-ids__go" aria-hidden="true"><Icon name="out" /></span>
-            </a></li>
-          ))}
-          {libraryPartner && (
-            <li class="nf-ids__library"><div>
-              <span class="nf-ids__mark"><Image src={getIndexLogoAsset(libraryPartner.logo)!} alt="" widths={[120, 180, 240]} sizes="112px" loading="lazy" /></span>
-              <h3><PhraseText text={copy.libraryOverline} /></h3>
-              <span class="nf-ids__detail">{copy.libraryBody}</span>
-            </div></li>
-          )}
-        </ul>
+  <section class="gp-sec inf-close">
+    <div class="container-wide">
+      <h2 class="gp-h2"><PhraseText text={copy.noteTitle} /></h2>
+      <p class="gp-lede"><PhraseText flow text={copy.noteBody} /></p>
+      <div class="rd-actions">
+        <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.browseJournals}</a>
+        <a class="rd-btn rd-btn--line" href={localizePath('/standards/open-access/', locale)}>{copy.openAccess}</a>
+        <a class="rd-btn rd-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
       </div>
-    </section>
-
-    <section class="nf-close">
-      <div class="container-wide rd-center">
-        <h2><PhraseText text={copy.noteTitle} /></h2>
-          <p><PhraseText flow text={copy.noteBody} /></p>
-          <div class="rd-actions">
-            <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.browseJournals}</a>
-            <a class="rd-btn rd-btn--line" href={localizePath('/standards/open-access/', locale)}>{copy.openAccess}</a>
-            <a class="rd-btn rd-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
-          </div>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .nf section[id] { scroll-margin-top: 8rem; }
-  .nf h2 { margin: 0; font: 400 clamp(2rem, 3.8vw, 3.25rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
-  .nf h3 { margin: 0; font: 400 1.375rem/1.25 var(--font-display); letter-spacing: 0; }
-  .nf h2:lang(zh), .nf h2:lang(ja), .nf h2:lang(ko), .nf h3:lang(zh), .nf h3:lang(ja), .nf h3:lang(ko) { line-height: 1.35; }
-  .nf h2:lang(ar), .nf h3:lang(ar) { line-height: 1.5; }
-  .nf p { margin: 0; }
+  section[id] { scroll-margin-top: 4.5rem; }
+  .inf-open { padding-block: clamp(2rem, 4vw, 3.5rem) 0; }
+  .inf-open__copy { display: grid; gap: 1.5rem; }
+  .inf-board { --focus-ring: #fff; display: grid; align-items: center; gap: 1rem; margin: clamp(2rem, 4vw, 3.5rem) clamp(0.5rem, 1.6vw, 1.5rem) 0; padding: clamp(1.25rem, 3vw, 3rem) clamp(1rem, 6vw, 5.5rem); color: #fff; background: #0B2426 radial-gradient(60% 90% at 32% 50%, #1D4B4A, transparent); border-radius: clamp(20px, 2.6vw, 36px); }
+  .inf-board svg { display: block; width: 100%; height: auto; fill: none; }
+  .inf-sheet { stroke: #B6C9C6; stroke-width: 1.5; }
+  .inf-wire { stroke: rgb(182 201 198 / 0.3); stroke-width: 1.5; }
+  .inf-beam { stroke: var(--text-accent-inverse); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.3 1.3; stroke-dashoffset: 0.31; animation: inf-beam 3.4s cubic-bezier(.5, 0, .3, 1) var(--d) infinite; }
+  @keyframes inf-beam { 0% { stroke-dashoffset: 0.31; } 45%, 100% { stroke-dashoffset: -1.05; } }
+  .inf-hub { fill: #fff; stroke: rgb(255 255 255 / 0.15); stroke-width: 24; }
+  .inf-board text { fill: var(--brand-primary); font: 600 27px var(--font-body); }
+  .inf-board .inf-tag { fill: var(--p-shu-700); font-size: 19px; }
+  .inf-board nav { display: grid; gap: 0.75rem; }
+  .inf-board nav a { display: grid; gap: 0.2rem; align-content: center; padding: 1.25rem 1.5rem; color: #fff; line-height: 1.45; text-decoration: none; background: rgb(255 255 255 / 0.09); border-radius: 20px; transition: transform 600ms var(--spring), background 250ms; }
+  .inf-board nav a:hover { background: rgb(255 255 255 / 0.16); transform: translateX(8px); }
+  .inf-board nav a:dir(rtl):hover { transform: translateX(-8px); }
+  .inf-board strong { font-size: 1.1875rem; font-weight: 500; }
+  .inf-board nav span { color: #C9D8D5; font-size: 0.9375rem; }
+  @media (min-width: 62rem) { .inf-board { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 0; } .inf-board nav { grid-auto-rows: 1fr; gap: 1rem; } .inf-board nav a { min-height: 7rem; } .inf-board__flow:dir(rtl) { transform: none; } :global([dir='rtl']) .inf-board__flow { transform: scaleX(-1); } :global([dir='rtl']) .inf-board text { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; } }
+  @media (prefers-reduced-motion: reduce) { .inf-beam { animation: none; stroke-dasharray: none; stroke-width: 1.5; } }
 
-  .nf-hero { padding-block: var(--hero-top) var(--hero-bottom); color: #F1F4F2; background: var(--surface-inverse); }
-  .nf-hero__copy { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: center; }
-  .nf-hero h1 { margin: 0; color: inherit; font: 400 clamp(2.5rem, 5.2vw, 4.5rem)/1.13 var(--font-display); letter-spacing: 0; text-wrap: balance; }
-  .nf-hero h1:lang(zh), .nf-hero h1:lang(ja), .nf-hero h1:lang(ko) { line-height: 1.25; }
-  .nf-hero h1:lang(ar) { line-height: 1.45; }
-  .nf-hero__copy p { color: rgb(241 244 242 / 0.82); font: 400 1.125rem/1.6 var(--font-display); }
-  .nf-route { display: flex; gap: 1.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
-  .nf-route__map { flex: none; width: 47.5rem; height: 22.5rem; }
-  .nf-sheet path, .nf-line { fill: none; stroke: rgb(241 244 242 / 0.7); stroke-width: 1.25; }
-  .nf-line { stroke: rgb(241 244 242 / 0.45); }
-  .nf-ring { fill: #F1F4F2; }
-  .nf-ring--outer { fill: none; stroke: rgb(241 244 242 / 0.35); }
-  .nf-type text { fill: #13292A; font: 600 25px ui-monospace, Menlo, Consolas, monospace; }
-  .nf-type .nf-type__tag { fill: #AE4329; font: 600 15px var(--font-body); }
-  .nf-dot { fill: #E58A6F; }
-  :dir(rtl) > .nf-route__map, :dir(rtl) > .nf-route__map .nf-type { transform: scaleX(-1); }
-  :dir(rtl) > .nf-route__map .nf-type { transform-box: fill-box; transform-origin: center; }
-  .nf-route__ends { display: grid; flex: 1; grid-template-rows: repeat(3, 7.5rem); min-width: 0; }
-  .nf-end { display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; color: inherit; text-decoration: none; }
-  .nf-end strong { font: 400 1.75rem/1.25 var(--font-display); text-decoration: underline transparent 1px; text-underline-offset: 0.2em; transition: text-decoration-color var(--p-duration-base); }
-  .nf-end:hover strong { text-decoration-color: #E58A6F; }
-  .nf-end span { color: rgb(241 244 242 / 0.72); font: 400 0.875rem/1.5 var(--font-body); }
-  .nf-end--doi { display: none; }
+  .inf-two { display: grid; gap: 1.5rem clamp(2rem, 6vw, 6rem); }
+  .inf-two .gp-lede + .gp-lede { margin-top: 1.25rem; }
+  @media (min-width: 62rem) { .inf-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
-  .nf-intro.nf-platforms { padding-block-start: var(--sec-half); }
-  .nf-intro:has(+ .nf-platforms) { padding-block-end: var(--sec-half); }
-  .nf-platforms a { text-decoration: underline; text-underline-offset: 0.15em; }
-  .nf-intro { padding-block: var(--sec); }
-  .nf-intro__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem 5rem; align-items: center; }
-  .nf-intro p { font: 400 1.25rem/1.6 var(--font-display); }
-  .nf-intro p + p { margin-top: 1.25rem; color: var(--text-secondary); font: 400 1rem/1.7 var(--font-body); }
+  .nf-platforms { padding-bottom: clamp(4rem, 8vw, 7.5rem); }
+  .nf-platforms .gp-lede { margin-top: 1rem; }
+  .nf-platforms ul { display: grid; gap: 1rem; margin: 2.25rem 0 0; padding: 0; list-style: none; }
+  .nf-platforms li { display: grid; gap: 0.75rem; align-content: start; padding: clamp(1.5rem, 2.4vw, 2.25rem); background: var(--surface-raised); border-radius: 24px; }
+  .nf-platforms h3 a { color: inherit; text-decoration: none; }
+  .nf-platforms h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 24px; }
+  .nf-platforms h3 :global(.icon) { width: 0.85em; height: 0.85em; }
+  @media (min-width: 62rem) { .nf-platforms ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  .nf-doi { padding-block: var(--sec); background: var(--surface-secondary); }
-  .nf-doi__head, .nf-ids__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem 5rem; align-items: center; }
-  .nf-doi__head p, .nf-ids__head p, .nf-disc__copy p { color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
-  .nf-doi__sample { display: block; margin-block: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(1.25rem, 2.5vw, 2rem); overflow-wrap: anywhere; color: var(--text-muted); font: 400 clamp(0.6875rem, 3.6vw, 3rem)/1.3 ui-monospace, Menlo, Consolas, monospace; text-decoration: none; border-block: 1px solid var(--border-strong); }
-  .nf-doi__sample b { color: var(--text-accent); font-weight: 400; }
-  .nf-doi__sample:hover { color: var(--text-primary); }
-  .nf-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-  .nf-steps li { position: relative; padding-inline-end: 2rem; }
-  .nf-steps li::before { position: absolute; inset-block-start: 1.25rem; inset-inline: 0; height: 1px; background: var(--border-strong); content: ''; }
-  .nf-steps li:last-child::before { inset-inline-end: 100%; }
-  .nf-steps__node { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); background: var(--brand-primary); border-radius: 50%; box-shadow: 0 0 0 0.5rem var(--surface-secondary); }
-  .nf-steps h3 { margin-top: 1.5rem; }
-  .nf-steps p { margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .nf-links { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 3rem; }
+  .nf-doi { background: #EFE6DA; }
+  .nf-doi .gp-lede { margin-top: 1rem; color: #4D4436; }
+  .inf-sample { display: inline-block; max-width: 100%; margin-block: clamp(1.75rem, 4vw, 3.25rem); padding: 0.5em 0.8em; color: var(--text-primary); font-size: clamp(1.25rem, 3.6vw, 3.125rem); font-weight: 500; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; background: #fff; border-radius: 0.55em; transition: transform 600ms var(--spring); }
+  .inf-sample:hover { transform: scale(1.015); }
+  .inf-sample b { color: var(--text-accent); font-weight: 600; }
+  .inf-steps { display: grid; gap: 2rem clamp(1.5rem, 4vw, 4rem); margin: 0; padding: 0; list-style: none; }
+  .inf-steps p { margin-top: 0.5rem; color: #4D4436; }
+  .inf-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2.5rem 0 0; }
+  .inf-links a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 1.125rem; color: var(--text-primary); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; text-decoration: none; background: rgb(255 255 255 / 0.6); border-radius: 999px; transition: background 200ms, transform 500ms var(--spring); }
+  .inf-links a:hover { background: #fff; transform: translateY(-2px); }
+  @media (min-width: 50rem) { .inf-steps { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }
 
-  .nf-disc { padding-block: var(--sec); }
-  .nf-disc__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem 4rem; align-items: center; }
-  .nf-disc__copy p { margin-top: 1.25rem; }
-  .nf-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-  .nf-wall a { display: grid; place-items: center; height: 8.5rem; padding: 1rem; }
-  .nf-wall img { width: 100%; max-width: 10.5rem; height: 3.25rem; object-fit: contain; filter: grayscale(1); opacity: 0.78; transition: filter var(--p-duration-base), opacity var(--p-duration-base); }
-  /* BASE prints its name in a pale green, which turns almost white in grey. */
-  .nf-wall :global(img.nf-wall__pale) { filter: grayscale(1) brightness(0.55); }
-  .nf-wall a:hover :global(img.nf-wall__pale) { filter: none; }
-  .nf-wall a:hover img, .nf-wall a:focus-visible img { filter: none; opacity: 1; }
-  .nf-region { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 1.5rem; align-items: stretch; margin-top: clamp(3rem, 6vw, 5rem); }
-  .nf-region__copy { align-self: center; }
-  .nf-region__copy p { max-width: 22rem; margin-top: 0.625rem; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .nf-region__card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border-radius: var(--p-radius-card); }
-  .nf-region__card--dark { color: #F1F4F2; background: var(--surface-inverse); }
-  .nf-region__card img { width: 13rem; max-width: 100%; height: 3.25rem; margin-bottom: 1.25rem; object-fit: contain; object-position: left; }
-  .nf-region__card:dir(rtl) img { object-position: right; }
-  .nf-region__card strong { font: 400 1.125rem/1.35 var(--font-display); }
-  .nf-region__card span { font: 400 0.875rem/1.6 var(--font-body); opacity: 0.8; }
-
-  .nf-vault { padding-block: var(--sec); overflow: hidden; color: #F1F4F2; background: var(--brand-primary); }
-  .nf-vault h2, .nf-vault h3 { color: inherit; }
-  .nf-vault__head { max-width: 46rem; }
-  .nf-vault__head p { margin-top: 1.25rem; color: rgb(255 255 255 / 0.85); font: 400 1.125rem/1.6 var(--font-display); }
-  .nf-vault__stack { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
-  .nf-vault__stack li { margin-inline-start: calc(var(--i) * clamp(1.5rem, 5vw, 5rem)); background: color-mix(in srgb, #0B1B1C calc(18% + var(--i) * 17%), var(--brand-primary)); }
-  .nf-vault__stack a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 8.125rem; gap: 1rem 2rem; align-items: center; min-height: 6.5rem; padding: 1.25rem clamp(1.25rem, 2.5vw, 2rem); color: inherit; text-decoration: none; }
-  .nf-vault__stack h3 { font-size: clamp(1.375rem, 2vw, 1.75rem); }
-  .nf-vault__stack span { color: rgb(255 255 255 / 0.82); font: 400 0.9375rem/1.55 var(--font-body); }
-  .nf-vault__stack img { width: 8.125rem; height: 2.5rem; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.8; transition: opacity var(--p-duration-base); }
-  .nf-vault__stack img.is-colour { filter: none; opacity: 1; }
-  .nf-vault__stack a:hover img { opacity: 1; }
-  .nf-vault__stack a:hover h3 { text-decoration: underline 1px; text-underline-offset: 0.2em; }
-
-  .nf-ids { padding-block: var(--sec); }
-  .nf-ids__list { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
-  .nf-ids__list li { border-bottom: 1px solid var(--border-subtle); }
-  .nf-ids__list li > * { display: grid; grid-template-columns: 9rem minmax(0, 5fr) minmax(0, 5fr) 1.5rem; gap: 1rem 2rem; align-items: center; min-height: 5.5rem; padding-block: 0.875rem; color: inherit; text-decoration: none; }
-  /* The names carry soft hyphens, so long German words break where they should. */
-  .nf .nf-ids__list li h3 { hyphens: manual; overflow-wrap: break-word; }
-  .nf-ids__mark img { display: block; width: 7rem; height: 2.5rem; object-fit: contain; object-position: left; }
-  .nf-ids__mark:dir(rtl) img { object-position: right; }
-  .nf-ids__detail { color: var(--text-secondary); font: 400 0.9375rem/1.55 var(--font-body); }
-  .nf-ids__go { color: var(--text-accent); transition: transform var(--p-duration-base); }
-  .nf-ids__list a:hover h3 { color: var(--interactive-default); }
-  .nf-ids__list a:hover .nf-ids__go { transform: translate(2px, -2px); }
-
-  .nf-close { padding-block: var(--sec); background: var(--surface-secondary); }
-  .nf-close p { color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
-
-  @media (max-width: 75rem) {
-    .nf-route { display: block; }
-    .nf-route__map { display: none; }
-    .nf-route__ends { grid-template-rows: none; gap: 0; border-inline-start: 1px dashed rgb(241 244 242 / 0.5); }
-    .nf-end { position: relative; padding: 1rem 0 1rem 1.75rem; }
-    .nf-end:dir(rtl) { padding: 1rem 1.75rem 1rem 0; }
-    .nf-end::before { position: absolute; inset-block-start: 1.75rem; inset-inline-start: -0.375rem; width: 0.6875rem; height: 0.6875rem; background: #E58A6F; border-radius: 50%; content: ''; }
-    .nf-end--doi { display: flex; }
-    .nf-end strong { font-size: 1.5rem; }
+  .inf-drift { display: grid; gap: 1rem; margin-block: clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
+  .inf-drift__row { display: flex; gap: 1rem; width: max-content; }
+  .inf-drift ul { display: flex; gap: 1rem; margin: 0; padding: 0; list-style: none; animation: inf-drift calc(var(--n) * 9s) linear infinite; }
+  .inf-drift ul.is-back { animation-direction: reverse; }
+  .inf-drift:is(:hover, :focus-within) ul { animation-play-state: paused; }
+  @keyframes inf-drift { to { transform: translateX(calc(-100% - 1rem)); } }
+  :global([dir='rtl']) .inf-drift ul { animation-name: inf-drift-rtl; }
+  @keyframes inf-drift-rtl { to { transform: translateX(calc(100% + 1rem)); } }
+  .inf-drift a { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 15rem; height: 8rem; padding: 1.5rem 2rem; background: var(--surface-raised); border-radius: 22px; }
+  .inf-drift :global(img) { width: 100%; height: 100%; object-fit: contain; transition: transform 600ms var(--spring); }
+  .inf-drift a:hover :global(img) { transform: scale(1.08); }
+  .inf-drift :global(.is-pale) { filter: brightness(0.55); }
+  .inf-drift a:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: -4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .inf-drift__row { width: auto; padding-inline: 1.25rem; }
+    .inf-drift ul { flex-wrap: wrap; animation: none; }
+    .inf-drift .is-copy { display: none; }
   }
-  @media (max-width: 56rem) {
-    .nf-hero__copy, .nf-intro__grid, .nf-doi__head, .nf-ids__head, .nf-disc__grid { grid-template-columns: minmax(0, 1fr); }
-    .nf-region { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nf-region__copy { grid-column: 1 / -1; }
-    .nf-steps { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .nf-steps li { padding-inline: 4rem 0; }
-    .nf-steps li::before { inset-block: 1.25rem -2rem; inset-inline: 1.25rem auto; width: 1px; height: auto; }
-    .nf-steps li:last-child::before { display: none; }
-    .nf-steps__node { position: absolute; inset-block-start: 0; inset-inline-start: 0; box-shadow: none; }
-    .nf-steps h3 { margin-top: 0; padding-top: 0.375rem; }
-    .nf-vault__stack a { grid-template-columns: minmax(0, 1fr) 6rem; }
-    .nf-vault__stack span { grid-row: 2; grid-column: 1 / -1; }
-    .nf-vault__stack img { width: 6rem; }
-    .nf-ids__list li > * { grid-template-columns: 5.5rem minmax(0, 1fr) 1rem; gap: 0.25rem 1.25rem; }
-    .nf-ids__mark { grid-row: span 2; }
-    .nf-ids__mark img { width: 5.5rem; }
-    .nf-ids__detail { grid-row: 2; grid-column: 2; }
+
+  .inf-region { display: grid; gap: 1.5rem; }
+  .inf-region p { margin-top: 0.5rem; }
+  .inf-region a { display: grid; gap: 0.5rem; align-content: start; padding: 1.75rem; color: var(--text-primary); line-height: 1.5; text-decoration: none; background: #fff; border-radius: 24px; transition: transform 600ms var(--spring); }
+  .inf-region a:hover { transform: translateY(-4px); }
+  .inf-region a :global(img) { width: 12rem; height: 3.5rem; margin-bottom: 0.5rem; object-fit: contain; object-position: 0 50%; }
+  .inf-region strong { font-weight: 600; }
+  .inf-region span { color: var(--text-secondary); }
+  .inf-region .is-dark { color: #fff; background: var(--brand-primary); }
+  .inf-region .is-dark span { color: #D5E1DF; }
+  @media (min-width: 62rem) { .inf-region { grid-template-columns: 4fr 4fr 4fr; gap: 2rem; } }
+  .inf-disc { background: var(--surface-secondary); }
+
+  .inf-vault { display: grid; gap: 3rem clamp(2rem, 7vw, 7rem); align-items: center; }
+  .inf-vault .gp-lede { margin-top: 1.25rem; }
+  .inf-vault ul { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .inf-vault a { display: grid; gap: 0.35rem; padding: 1.5rem 1.75rem; color: #C9D8D5; line-height: 1.5; text-decoration: none; background: color-mix(in srgb, #2F6B66 calc(100% - var(--i) * 20%), #123234); border-radius: 22px; transition: translate 700ms var(--spring); }
+  .inf-vault h3 { color: #fff; }
+  .inf-vault h3 :global(.icon) { width: 0.85em; height: 0.85em; }
+  .inf-vault a { color: #E0EAE8; }
+  @media (min-width: 62rem) {
+    .inf-vault { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .inf-vault li { position: relative; z-index: calc(10 - var(--i)); margin-inline: calc(var(--i) * 1.1rem); }
+    .inf-vault ul:hover a { translate: 0 calc(var(--i) * 5px); }
+    .inf-vault li a:hover { translate: 0 calc(var(--i) * 5px - 6px); }
   }
-  @media (max-width: 40rem) {
-    .nf-wall a { height: 6rem; padding: 0.625rem; }
-    .nf-wall img { height: 2.5rem; }
-    .nf-region { grid-template-columns: minmax(0, 1fr); }
-    .nf-vault__stack li { margin-inline-start: calc(var(--i) * 0.625rem); }
-  }
-  @media (prefers-reduced-motion: reduce) { .nf-dot { display: none; } }
+
+  .inf-ids__lede { margin-top: 1rem; }
+  .inf-ids { display: grid; gap: 1rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .inf-ids li { background: var(--surface-raised); border-radius: 24px; }
+  .inf-ids a, .inf-ids__library { display: grid; gap: 0.5rem; align-content: start; height: 100%; padding: 1.75rem; color: var(--text-primary); line-height: 1.5; text-decoration: none; border-radius: 24px; }
+  .inf-ids li :global(img) { width: 9rem; height: 3.5rem; margin-bottom: 1.25rem; object-fit: contain; object-position: 0 50%; }
+  .inf-ids li :global(img:dir(rtl)), .inf-region a :global(img:dir(rtl)) { object-position: 100% 50%; }
+  .inf-ids span { color: var(--text-secondary); }
+  .inf-ids .inf-ids__library { background: #DCE9E6; }
+  .inf-ids h3 { overflow-wrap: break-word; }
+  @media (min-width: 40rem) { .inf-ids { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inf-ids__library:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 62rem) { .inf-ids { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .inf-close { padding-top: 0; }
+  .inf-close .gp-lede { margin: 1.25rem 0 2rem; }
 </style>
