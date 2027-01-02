@@ -129,3 +129,9 @@ and only caught by `tests/interaction-check.mjs`'s explicit href
 assertion — not by visual inspection, since a broken link doesn't look
 different from a working one in a screenshot. Fixed; see
 `docs/HOMEPAGE.md` bug list.
+
+## Language menu and link colours (2027-01)
+
+- Language menu: a small two-column card under its button; on phones the button sits in the bar and the card spans the bar. The phone menu opens the same list in place.
+- Anything to tap is teal on the group site (`--text-link` in `group-theme.css`) and the imprint's own colour on imprint sites. Vermilion is for labels and drawings only.
+- `a:where(:hover)` in `base.css` stays weaker than a class on purpose: as plain `a:hover` it turned button text dark red when tapped.

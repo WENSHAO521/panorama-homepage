@@ -16,6 +16,13 @@ html.site-group {
   --p-shu-700:    #B93A1D;
   --p-shu-800:    #8F2A12;
   --p-shu-300:    #FFA78C;
+  /* Anything to tap is teal; vermilion stays for labels and drawings. */
+  --text-link: #1E6B68;
+  --text-link-hover: #0F4745;
+  --interactive-default: var(--text-link);
+  --interactive-hover: var(--text-link-hover);
+  --selection-bg: #BFE0DB;
+  --selection-ink: #0B2426;
   --p-radius-button: 10px;
   --italic: normal; /* no slanted faces in the sans */
   --spring: linear(0, 0.14 4%, 0.52 9%, 0.94 15%, 1.09 20%, 1.12 24%, 1.06 32%, 0.99 42%, 0.98 50%, 1 65%, 1);
@@ -54,7 +61,7 @@ html:is(.site-group, .site-sans) body :is(h1, h2) { font-weight: 500 !important;
 .hm-lede { margin: 0; color: var(--text-secondary); font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.6; }
 .hm-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--text-primary); font-size: 1rem; font-weight: 600; text-decoration: none; }
 .hm-link .icon { transition: transform 500ms var(--spring); }
-.hm-link:hover { color: var(--text-accent); }
+.hm-link:hover { color: var(--text-link); }
 .hm-link:hover .icon { transform: translateX(5px); }
 .hm-link .icon:dir(rtl) { transform: scaleX(-1); }
 .hm-link:hover .icon:dir(rtl) { transform: scaleX(-1) translateX(5px); }
