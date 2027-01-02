@@ -294,11 +294,18 @@ async function main() {
           ['/standards/ethics/', 'السجل الببليوغرافي ظاهرين'],
           ['/standards/open-access/', 'المتاح للقراءة مجانًا فقط'],
           ['/privacy/', 'خدمات الأطراف الثالثة'],
+          ['/infrastructure/', 'لا يشكّل إدراجها في هذه الصفحة دليلًا'],
+          ['/standards/research-assessment/', 'Panorama Open Scholarly Index (POSI)'],
+          ['/about/logo/', '25 ملم'],
+          ['/news/', 'عدد مصادر الإعلانات'],
         ]) {
           response = await page.goto(root + path, { waitUntil: 'domcontentloaded' });
           record('ar policy parity: ' + path, Boolean(response?.ok()) && (await page.locator('main').textContent()).includes(marker));
         }
         record('ar document direction', await page.locator('html').getAttribute('dir') === 'rtl');
+        response = await page.goto(root + '/infrastructure/', { waitUntil: 'domcontentloaded' });
+        const infrastructureText = await page.locator('main').textContent();
+        record('ar infrastructure: three Group platforms and differentiated DOI routes', Boolean(response?.ok()) && await page.locator('.nf-platforms a').count() === 3 && ['Crossref', 'Zenodo', 'DataCite', 'ليس شبكة لحفظ الدوريات كاملة'].every(marker => (infrastructureText ?? '').includes(marker)));
       }
     }
     await page.close();
