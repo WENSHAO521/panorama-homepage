@@ -21,199 +21,153 @@ const commitmentIcons: IconName[] = ['nib', 'shield', 'eye', 'history'];
   path="/standards/"
 >
   <SectionSubnav section="standards" locale={locale} />
-  <article class="standards-page rp">
-    <!-- Hero: the policies drawn as an orbit around the scholarly record; the outer ring turns slowly. -->
-    <header class="sx-hero">
-      <div class="container-wide sx-hero__grid">
-        <div class="sx-hero__copy rd-enter">
-          <p class="rd-eyebrow">{copy.heroEyebrow}</p>
-          <h1 id="standards-title"><PhraseText text={copy.heroTitle} /></h1>
-          <p class="sx-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
-          <div class="rd-actions">
-            <a class="rd-btn" href={localizePath('/standards/editorial/', locale)}>{copy.readEditorial}</a>
-            <a class="rd-btn rd-btn--line" href="#standards-framework">{copy.exploreFramework}</a>
-          </div>
-        </div>
-        <figure class="sx-orbit" aria-label={copy.asideAria}>
-          <svg viewBox="0 0 440 440" aria-hidden="true">
-            <g class="sx-orbit__spin"><circle cx="220" cy="220" r="200" fill="none" stroke="#C2BBAD" stroke-dasharray="2 8" /></g>
-            <circle cx="220" cy="220" r="150" fill="none" stroke="#151918" stroke-opacity="0.25" />
-            {copy.standards.map((_, i) => {
-              const a = (-90 + i * (360 / copy.standards.length)) * Math.PI / 180;
-              const x = 220 + 150 * Math.cos(a);
-              const y = 220 + 150 * Math.sin(a);
-              return (
-                <>
-                  <line x1="220" y1="220" x2={x.toFixed(1)} y2={y.toFixed(1)} stroke="#151918" stroke-opacity="0.15" />
-                  <circle class="sx-orbit__node" style={`--d: ${i * 110}ms`} cx={x.toFixed(1)} cy={y.toFixed(1)} r="26" fill="#FAF8F4" stroke="#244344" />
-                  <text x={x.toFixed(1)} y={(y + 5).toFixed(1)} text-anchor="middle" class="sx-orbit__n">{String(i + 1).padStart(2, '0')}</text>
-                </>
-              );
-            })}
-            <circle cx="220" cy="220" r="62" fill="#13292A" />
-            <circle cx="220" cy="220" r="8" fill="#AE4329" />
-          </svg>
-          <figcaption>
-            <span>{copy.asideLabel}</span>
-            <strong>{copy.asideStatement}</strong>
-          </figcaption>
-        </figure>
-      </div>
-    </header>
 
+  <!-- The policies themselves open the page: a board of doors sized by how often they are needed. -->
+  <section class="std-open" aria-labelledby="standards-title">
+    <div class="container-wide std-open__copy rd-enter">
+      <h1 class="gp-h1" id="standards-title"><PhraseText text={copy.heroTitle} /></h1>
+      <p class="gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+    </div>
+    <h2 class="visually-hidden" id="directory-title">{copy.directoryTitle}</h2>
+    <ul class="std-board" role="list" aria-label={copy.asideAria}>
+      {copy.standards.map((standard) => (
+        <li class="fx-spot">
+          <Icon name={policyIcons[standard.href]} size="2.75rem" stroke={1.2} />
+          <h3><a href={localizePath(standard.href, locale)}><PhraseText text={standard.title} /></a></h3>
+          <p>{standard.description}</p>
+          <span class="hm-link" aria-hidden="true">{standard.action} <Icon name="arrow" /></span>
+        </li>
+      ))}
+    </ul>
+    <div class="container-wide"><p class="gp-text std-open__note">{copy.directoryBody}</p></div>
+  </section>
 
-    <section id="standards-framework" class="rp-sec rp-sec--dark" aria-labelledby="framework-title">
-      <div class="container-wide">
-        <div class="rp-head">
-          <h2 id="framework-title"><PhraseText text={copy.frameworkTitle} /></h2>
-          <p>{copy.frameworkBody}</p>
-        </div>
-        <div class="sx-commit" role="list">
-          {copy.commitments.map((commitment, index) => (
-            <article role="listitem">
-              <span class="sx-commit__icon"><Icon name={commitmentIcons[index]} size="2.75rem" stroke={1.1} /></span>
-              <h3><PhraseText text={commitment.title} /></h3>
-              <p>{commitment.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+  <section id="standards-framework" class="gp-sec" aria-labelledby="framework-title">
+    <div class="container-wide std-frame">
+      <header>
+        <h2 class="gp-h2" id="framework-title"><PhraseText text={copy.frameworkTitle} /></h2>
+        <p class="gp-lede">{copy.frameworkBody}</p>
+        <p class="std-frame__say"><strong>{copy.asideLabel}</strong> {copy.asideStatement}</p>
+      </header>
+      <ul role="list">
+        {copy.commitments.map((commitment, index) => (
+          <li>
+            <Icon name={commitmentIcons[index]} size="2.25rem" stroke={1.2} />
+            <div><h3 class="gp-h3"><PhraseText text={commitment.title} /></h3><p class="gp-text">{commitment.body}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-    <section class="rp-sec" aria-labelledby="directory-title">
-      <div class="container-wide">
-        <div class="rp-head">
-          <h2 id="directory-title"><PhraseText text={copy.directoryTitle} /></h2>
-          <p>{copy.directoryBody}</p>
-        </div>
-        <ul class="sx-files" role="list">
-          {copy.standards.map((standard) => (
-            <li><a class="sx-file" href={localizePath(standard.href, locale)}>
-              <span class="sx-file__tab" aria-hidden="true">{standard.index}</span>
-              <span class="sx-file__icon"><Icon name={policyIcons[standard.href]} size="1.75rem" stroke={1.4} /></span>
-              <h3><PhraseText text={standard.title} /></h3>
-              <p>{standard.description}</p>
-              <span class="rd-go">{standard.action}</span>
-            </a></li>
-          ))}
-        </ul>
-      </div>
-    </section>
+  <!-- One record through its stages: the line draws itself as the section is scrolled (after "Tracing Beam", Aceternity UI). -->
+  <section class="gp-sec gp-dark" aria-labelledby="workflow-title">
+    <div class="container-wide">
+      <h2 class="gp-h2" id="workflow-title"><PhraseText text={copy.workflowTitle} /></h2>
+      <p class="gp-lede std-flow__lede">{copy.workflowBody}</p>
+      <ol class="std-flow" role="list">
+        {copy.workflow.map((stage) => <li><h3 class="gp-h3"><PhraseText text={stage.title} /></h3><p class="gp-text">{stage.body}</p></li>)}
+      </ol>
+    </div>
+  </section>
 
-    <section class="rp-sec rp-sec--tint" aria-labelledby="workflow-title">
-      <div class="container-wide">
-        <div class="rp-head">
-          <h2 id="workflow-title"><PhraseText text={copy.workflowTitle} /></h2>
-          <p>{copy.workflowBody}</p>
-        </div>
-        <ol class="sx-loop" role="list">
-          {copy.workflow.map((stage) => <li><h3><PhraseText text={stage.title} /></h3><p>{stage.body}</p></li>)}
-        </ol>
-        <svg class="sx-return" aria-hidden="true"><rect x="0.5" y="-40" width="100%" height="99" rx="28" /></svg>
+  <section class="gp-sec" aria-labelledby="sdg-title">
+    <div class="container-wide std-sdg">
+      <figure>
+        <img src="/standards/sdg/sdg-logo-without-un-emblem-horizontal.png" alt={sdgCopy.imageAlt} width="2459" height="450" loading="lazy" decoding="async" />
+        <figcaption>{sdgCopy.disclaimer}</figcaption>
+      </figure>
+      <div>
+        <h2 class="gp-h2" id="sdg-title"><PhraseText text={sdgCopy.title} /></h2>
+        <p class="gp-lede">{sdgCopy.body}</p>
+        <p class="std-sdg__links">
+          <a class="hm-link" href={sdgAgendaUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.agendaLabel} <Icon name="out" /></a>
+          <a class="hm-link" href={sdgSiteUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.siteLabel} <Icon name="out" /></a>
+          <a class="hm-link" href={sdgGuidelinesUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.guidelinesLabel} <Icon name="out" /></a>
+        </p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="rp-sec" aria-labelledby="sdg-title">
-      <div class="container-wide sx-sdg">
-        <figure>
-          <img src="/standards/sdg/sdg-logo-without-un-emblem-horizontal.png" alt={sdgCopy.imageAlt} width="2459" height="450" loading="lazy" decoding="async" />
-          <figcaption>{sdgCopy.disclaimer}</figcaption>
-        </figure>
-        <div>
-          <h2 id="sdg-title"><PhraseText text={sdgCopy.title} /></h2>
-          <p>{sdgCopy.body}</p>
-          <div class="sx-sdg__links">
-            <a class="rd-go rd-go--out" href={sdgAgendaUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.agendaLabel}</a>
-            <a class="rd-go rd-go--out" href={sdgSiteUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.siteLabel}</a>
-            <a class="rd-go rd-go--out" href={sdgGuidelinesUrl} target="_blank" rel="noopener noreferrer">{sdgCopy.guidelinesLabel}</a>
-          </div>
-        </div>
+  <section class="gp-sec std-help" aria-labelledby="contact-title">
+    <div class="container-wide">
+      <div>
+        <h2 class="gp-h2" id="contact-title"><PhraseText text={copy.contactTitle} /></h2>
+        <p class="gp-lede"><PhraseText flow text={copy.contactBody} /></p>
       </div>
-    </section>
-
-    <section class="sx-help" aria-labelledby="contact-title">
-      <div class="container-wide rd-center">
-        <h2 id="contact-title"><PhraseText text={copy.contactTitle} /></h2>
-        <p><PhraseText flow text={copy.contactBody} /></p>
-        <a class="rd-btn rd-btn--light" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a>
-      </div>
-    </section>
-  </article>
+      <a class="rd-btn" href={localizePath('/about/contact/', locale)}>{copy.contactAction}</a>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .sx-hero { padding-block: var(--hero-top) var(--hero-bottom); border-bottom: 1px solid var(--border-subtle); }
-  .sx-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  .sx-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
-  .sx-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.8vw, 3.875rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .sx-hero__lede { max-width: 32em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .sx-orbit { position: relative; margin: 0; }
-  .sx-orbit svg { display: block; width: 100%; max-width: 28rem; height: auto; margin-inline: auto; }
-  .sx-orbit__spin { transform-origin: 220px 220px; animation: sx-spin 60s linear infinite; }
-  @keyframes sx-spin { to { transform: rotate(360deg); } }
-  .sx-orbit__node { transform-box: fill-box; transform-origin: center; animation: sx-pop 0.6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(250ms + var(--d)); transition: fill var(--p-duration-base); }
-  @keyframes sx-pop { from { transform: scale(0); } }
-  .sx-orbit__n { fill: #244344; font: 600 13px var(--font-body); }
-  .sx-orbit figcaption { display: flex; flex-direction: column; gap: 0.25rem; max-width: 24rem; margin: 1rem auto 0; text-align: center; }
-  .sx-orbit figcaption span { color: var(--text-accent); font: 600 0.75rem var(--font-body); }
-  .sx-orbit figcaption strong { font: var(--italic, italic) 400 1.125rem/1.4 var(--font-display); }
-  @media (max-width: 56rem) { .sx-hero__grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (prefers-reduced-motion: reduce) { .sx-orbit__spin, .sx-orbit__node { animation: none; } }
-
-  .sx-commit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(2.5rem, 5vw, 4rem); }
-  .sx-commit article { padding-inline: 1.75rem; border-inline-start: 1px solid rgb(241 244 242 / 0.2); }
-  .sx-commit article:first-child { padding-inline-start: 0; border: 0; }
-  .sx-commit__icon { display: block; margin-block-end: 2rem; margin-inline-start: -0.3125rem; color: #E58A6F; line-height: 0; }
-  .sx-commit p { margin: 0.75rem 0 0; color: rgb(241 244 242 / 0.8); font: 400 0.9375rem/1.6 var(--font-body); }
-
-  .sx-files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5rem 1.75rem; margin: 5.5rem 0 0; padding: 0; list-style: none; }
-  .sx-files li { display: flex; }
-  .sx-file { position: relative; display: flex; flex: 1; flex-direction: column; gap: 0.75rem; min-height: 14rem; padding: 1.75rem; color: inherit; text-decoration: none; background: var(--surface-secondary); border: 1px solid var(--border-strong); border-radius: 0 4px 4px; transition: transform var(--p-duration-base), background var(--p-duration-base); }
-  .sx-file:dir(rtl) { border-radius: 4px 0 4px 4px; }
-  .sx-file__tab { position: absolute; inset-block-end: 100%; inset-inline-start: -1px; display: grid; place-items: center; width: 5rem; height: 2rem; color: var(--text-accent); font: 600 0.8125rem/1 var(--font-body); background: inherit; border: 1px solid var(--border-strong); border-block-end: 0; border-radius: 4px 4px 0 0; }
-  .sx-file__icon { margin-inline-start: -0.25rem; color: var(--brand-primary); line-height: 0; }
-  .sx-file:hover { background: var(--surface-raised); transform: translateY(-6px); }
-  .sx-file h3 { font-size: 1.5rem; }
-  .sx-file p { margin: 0; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .sx-file .rd-go { margin-top: auto; padding-top: 0.75rem; }
-
-  .sx-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
-  /* Each stage is centred in its quarter, so the line, the pills and the return loop share the same axes. */
-  .sx-loop li { position: relative; padding-inline: 1rem; text-align: center; }
-  .sx-loop h3 { position: relative; z-index: 1; width: fit-content; margin-inline: auto; padding: 0.5rem 1.375rem; background: var(--surface-primary); border: 1px solid var(--text-primary); border-radius: 999px; }
-  .sx-loop li:not(:last-child)::before { position: absolute; inset-block-start: 1.4rem; inset-inline: 50% -50%; height: 1px; background: var(--text-accent); content: ''; }
-  .sx-loop p { max-width: 17rem; margin: 1.25rem auto 0; text-wrap: balance !important; color: var(--text-secondary); font: 400 0.9375rem/1.6 var(--font-body); }
-  .sx-return { display: block; width: 75%; height: 3.75rem; margin: 1.5rem auto 0; overflow: hidden; }
-  .sx-return rect { width: calc(100% - 1px); fill: none; stroke: var(--text-accent); stroke-width: 1; stroke-dasharray: 4 5; }
-
-  .sx-sdg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 5rem; align-items: center; }
-  .sx-sdg figure { margin: 0; }
-  .sx-sdg img { display: block; width: 100%; height: auto; }
-  .sx-sdg figcaption { margin-top: 1.25rem; color: var(--text-muted); font: 400 0.8125rem/1.55 var(--font-body); }
-  .sx-sdg p { margin: 1.25rem 0 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); }
-  .sx-sdg__links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
-
-  .sx-help { padding-block: clamp(2.5rem, 5vw, 4rem); color: #F1F4F2; background: var(--brand-primary); }
-  .sx-help p { color: rgb(255 255 255 / 0.85); font: 400 1rem/1.6 var(--font-body); }
-  .sx-help .rd-btn { margin-top: 0.75rem; }
-
-  @media (max-width: 56rem) {
-    .sx-commit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0; }
-    .sx-commit article:nth-child(odd) { padding-inline-start: 0; border: 0; }
-    .sx-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sx-loop { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .sx-loop li { padding-inline: 0; text-align: start; }
-    .sx-loop h3 { margin-inline: 0; }
-    .sx-loop li:not(:last-child)::before { inset-block: 1rem -2rem; inset-inline: 1.375rem auto; width: 1px; height: auto; opacity: 0.4; }
-    .sx-loop p { max-width: none; margin-inline: 0; padding-inline-start: 2.75rem; text-wrap: pretty; }
-    .sx-return { display: none; }
-    .sx-sdg { grid-template-columns: minmax(0, 1fr); }
+  .std-open { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .std-open__copy { display: grid; gap: 1.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .std-board { display: grid; gap: 1rem; margin: 0; padding: 0 clamp(0.5rem, 1.6vw, 1.5rem); list-style: none; }
+  .std-board li { --bg: var(--surface-raised); --spot: rgb(36 67 68 / 0.12); display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(1.5rem, 2.6vw, 2.5rem); background: var(--bg); border-radius: clamp(20px, 2.2vw, 30px); }
+  .std-board li > :global(.icon) { color: var(--text-accent); transition: transform 700ms var(--spring); }
+  .std-board h3 { margin: 2rem 0 0; font-size: clamp(1.5rem, 2.3vw, 2.125rem); font-weight: 500; line-height: 1.24; }
+  .std-board h3:is(:lang(zh), :lang(ja), :lang(ko)) { line-height: 1.35; }
+  .std-board h3:lang(ar) { line-height: 1.5; }
+  .std-board h3 a { color: inherit; text-decoration: none; }
+  .std-board h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .std-board h3 a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .std-board p { max-width: 32em; margin: 0.6rem 0 1rem; color: var(--text-secondary); line-height: 1.55; }
+  .std-board .hm-link { margin-top: auto; }
+  @media (hover: hover) {
+    .std-board li:hover > :global(.icon) { transform: scale(1.18) rotate(-5deg); }
+    .std-board li:hover .hm-link :global(.icon) { transform: translateX(5px); }
   }
-  @media (max-width: 40rem) {
-    .sx-commit, .sx-files { grid-template-columns: minmax(0, 1fr); }
-    .sx-commit article { padding-inline: 0; border: 0; }
-    .sx-commit__icon { margin-block-end: 1rem; }
-    .sx-file { min-height: 0; }
-    .sx-help .rd-btn { width: 100%; }
+  .std-board li:nth-child(1) { --bg: var(--brand-primary); --focus-ring: #fff; --spot: rgb(127 181 173 / 0.3); color: #fff; }
+  .std-board li:nth-child(1) > :global(.icon) { color: var(--text-accent-inverse); }
+  .std-board li:nth-child(1) :is(h3, .hm-link) { color: #fff; }
+  .std-board li:nth-child(1) p { color: #D5E1DF; }
+  .std-board li:nth-child(4) { --bg: #EFE6DA; }
+  .std-board li:nth-child(5) { --bg: #DCE9E6; }
+  .std-open__note { max-width: 48em; margin-top: 2rem; }
+  @media (min-width: 44rem) { .std-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } .std-board li:first-child { grid-column: 1 / -1; } }
+  @media (min-width: 62rem) {
+    .std-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .std-board li { min-height: 21rem; }
+    .std-board li:first-child { grid-column: span 2; }
+    .std-board li:first-child h3 { margin-top: auto; padding-top: 2rem; font-size: clamp(2rem, 3.6vw, 3.25rem); }
+    .std-board li:first-child .hm-link { margin-top: 0; }
+    .std-board li:last-child:nth-child(6) { grid-column: span 2; }
   }
+
+  .std-frame { display: grid; gap: 3rem clamp(2rem, 6vw, 6rem); }
+  .std-frame header { display: grid; gap: 1.25rem; align-content: start; }
+  .std-frame__say { max-width: 30em; margin: 0; line-height: 1.6; }
+  .std-frame ul { display: grid; gap: 2.25rem; margin: 0; padding: 0; list-style: none; }
+  .std-frame li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1.75rem; }
+  .std-frame li > :global(.icon) { color: var(--text-accent); }
+  .std-frame li p { margin-top: 0.5rem; }
+  @media (min-width: 62rem) { .std-frame { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } .std-frame header { position: sticky; top: 7rem; align-self: start; } }
+
+  .std-flow__lede { margin-top: 1.25rem; }
+  .std-flow { position: relative; display: grid; gap: 2.5rem; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; }
+  .std-flow::before, .std-flow::after { content: ''; position: absolute; inset-block: 0.5rem; inset-inline-start: 7px; width: 2px; background: rgb(255 255 255 / 0.16); }
+  .std-flow::after { background: linear-gradient(#7FB5AD, var(--text-accent-inverse)); transform-origin: 0 0; }
+  .std-flow li { position: relative; display: grid; gap: 0.5rem; padding-inline-start: 3rem; }
+  .std-flow li::before { content: ''; position: absolute; z-index: 1; top: 0.45rem; inset-inline-start: 0; width: 1rem; height: 1rem; background: var(--text-accent-inverse); border-radius: 50%; box-shadow: 0 0 0 6px #0B2426; }
+  @media (min-width: 62rem) { .std-flow { margin-inline-start: 33%; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .std-flow { view-timeline: --std-flow block; }
+      .std-flow::after { animation: std-draw linear both; animation-timeline: --std-flow; animation-range: entry 40% exit 10%; }
+    }
+  }
+  @keyframes std-draw { from { transform: scaleY(0); } }
+
+  .std-sdg { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .std-sdg figure { margin: 0; padding: clamp(1.5rem, 3vw, 3rem); background: #fff; border-radius: clamp(20px, 2.2vw, 30px); }
+  .std-sdg img { display: block; width: 100%; height: auto; }
+  .std-sdg figcaption { margin-top: 1.5rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.55; }
+  .std-sdg .gp-lede { margin-top: 1.25rem; }
+  .std-sdg__links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin: 1rem 0 0; }
+  @media (min-width: 62rem) { .std-sdg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .std-help { background: var(--surface-secondary); }
+  .std-help .container-wide { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem 4rem; }
+  .std-help .gp-lede { margin-top: 1.25rem; }
 </style>

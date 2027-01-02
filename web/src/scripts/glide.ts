@@ -2,7 +2,7 @@
 // After "Animated Background" in Motion Primitives (MIT, Julien Thibeaut),
 // rebuilt on Motion's plain-JS API because this site ships no React.
 //   data-glide="hover"   follows the pointer and fades out when it leaves
-//   data-glide="active"  rests on the item with aria-pressed="true"
+//   data-glide="active"  rests on the item with aria-pressed or aria-current "true"
 import { animate } from 'motion';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,10 +32,10 @@ document.querySelectorAll<HTMLElement>('[data-glide]').forEach((group) => {
 
   if (group.dataset.glide === 'active') {
     const rest = (instant = false) => {
-      const on = items.find((item) => item.getAttribute('aria-pressed') === 'true');
+      const on = items.find((item) => item.getAttribute('aria-pressed') === 'true' || item.getAttribute('aria-current') === 'true');
       if (on) moveTo(on, instant);
     };
-    new MutationObserver(() => rest()).observe(group, { subtree: true, attributeFilter: ['aria-pressed'] });
+    new MutationObserver(() => rest()).observe(group, { subtree: true, attributeFilter: ['aria-pressed', 'aria-current'] });
     new ResizeObserver(() => rest(true)).observe(group);
     return;
   }
