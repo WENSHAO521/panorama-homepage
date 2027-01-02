@@ -47,205 +47,138 @@ const routes = copy.routes.map((route, index) => ({
 <BaseLayout title={copy.title} description={copy.metaDescription} path="/publishing/" locale={locale}>
   <SectionSubnav section="publishing" locale={locale} />
 
-  <!-- Hero: five imprint circles overlap on one line, the programme drawn as a Venn of identities. -->
-  <section class="pb-hero" aria-labelledby="pb-title">
-    <div class="container-wide pb-hero__grid">
-      <div class="pb-hero__copy rd-enter">
-        <p class="rd-eyebrow">{copy.overline}</p>
-        <h1 id="pb-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
-        <p class="pb-hero__lede"><PhraseText flow text={copy.heroLede} /></p>
-        <div class="rd-actions">
-          <a class="rd-btn" href={localizePath('/journals/', locale)}>{copy.exploreJournals}</a>
-          <a class="rd-btn rd-btn--line" href="#imprints">{copy.meetImprints}</a>
-        </div>
-      </div>
-      <figure class="pb-circles">
-        <svg viewBox="0 0 640 400" role="img" aria-label={copy.visualAria}>
-          {imprints.map(({ imprint }, i) => (
-            <circle class="pb-circles__c" style={`--d: ${i * 120}ms`} cx={150 + i * 85} cy="190" r="120" fill={`var(--imprint-${imprint.slug})`} stroke="#FAF8F4" stroke-width="3" />
-          ))}
-          <line x1="10" y1="190" x2="630" y2="190" stroke="#F0ECE4" stroke-width="1.5" stroke-dasharray="2 6" />
-          {imprints.map(({ imprint }, i) => (
-            <>
-              <line x1={150 + i * 85} y1="316" x2={150 + i * 85} y2={i % 2 === 0 ? 324 : 352} stroke="#C2BBAD" />
-              <text x={150 + i * 85} y={i % 2 === 0 ? 340 : 368} text-anchor="middle">{imprint.name}</text>
-            </>
-          ))}
-        </svg>
-        <figcaption>{copy.visualLineOne}<br />{copy.visualLineTwo}</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- Routes: three full-width rows, each with its own picture on the far side. -->
-  <section class="pb-routes" aria-labelledby="pb-routes-title">
+  <!-- Opening: the title, then the three ways in as one board of doors. -->
+  <section class="pub-open" aria-labelledby="pb-title">
     <div class="container-wide">
-      <header class="pb-routes__head">
-        <p class="rd-eyebrow">{copy.pathwaysOverline}</p>
-        <h2 class="rd-h2" id="pb-routes-title"><PhraseText text={copy.pathwaysTitle} locale={locale} /></h2>
-      </header>
-      <div class="pb-routes__rows">
+      <div class="pub-open__copy rd-enter">
+        <h1 class="gp-h1" id="pb-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
+        <p class="gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+      </div>
+      <h2 class="visually-hidden" id="pb-routes-title">{copy.pathwaysTitle}</h2>
+      <div class="pub-doors">
         {routes.map((route, index) => (
-          <a class="pb-route" href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
-            <span class="pb-route__n" aria-hidden="true">{route.number}</span>
-            <span class="pb-route__text">
+          <a class:list={['pub-door', `pub-door--${index + 1}`, 'fx-spot']} href={route.href} target={route.external ? '_blank' : undefined} rel={route.external ? 'noopener noreferrer' : undefined}>
+            <span class="pub-door__text">
               <h3><PhraseText text={route.title} /></h3>
               <p>{route.description}</p>
-              <span class="pb-route__link">{route.label} <b aria-hidden="true"><Icon name={route.external ? 'out' : 'arrow'} /></b></span>
-              {route.external && <span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span>}
+              <span class="hm-link">{route.label} <Icon name={route.external ? 'out' : 'arrow'} /></span>
+              {route.external && <span class="visually-hidden"> ({getContent(locale)('common.opensNewTab')})</span>}
             </span>
-            <span class="pb-route__art" aria-hidden="true">
-              {index === 0 && (
-                <span class="pb-fan">{fanCovers.map((cover, i) => <Image src={cover} alt="" widths={[120, 240]} sizes="7.5rem" loading="lazy" style={`--i: ${i}`} />)}</span>
-              )}
-              {index === 1 && (
-                <span class="pb-shelf">{books.map((src, i) => <img src={src} alt="" loading="lazy" style={`--i: ${i}`} />)}</span>
-              )}
-              {index === 2 && (
-                <svg class="pb-seal" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#AE4329" /><circle cx="60" cy="60" r="44" fill="none" stroke="#AE4329" stroke-dasharray="2 4" /><path d="M40 61l14 14 27-30" fill="none" stroke="#AE4329" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              )}
-            </span>
+            {index === 0 && <span class="pub-fan" aria-hidden="true">{fanCovers.map((cover, i) => <Image src={cover} alt="" widths={[200, 400]} sizes="(max-width: 40rem) 22vw, 11rem" style={`--i: ${i}`} />)}</span>}
+            {index === 1 && <span class="pub-books" aria-hidden="true">{books.map((src, i) => <img src={src} alt="" width="400" height="560" style={`--i: ${i}`} />)}</span>}
+            {index === 2 && <svg class="pub-check" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" pathLength="1" /><path d="M38 62l15 15 30-34" pathLength="1" /></svg>}
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Imprints as a ledger table. -->
-  <section id="imprints" class="pb-ledger" aria-labelledby="pb-imprints-title">
+  <!-- The five imprints, one wide row each; the light follows the pointer from row to row. -->
+  <section id="imprints" class="gp-sec pub-imprints" aria-labelledby="pb-imprints-title">
     <div class="container-wide">
-      <header class="pb-ledger__head">
-        <div>
-          <p class="rd-eyebrow">{copy.imprintsOverline}</p>
-          <h2 class="rd-h2" id="pb-imprints-title"><PhraseText text={copy.imprintsTitle} locale={locale} /></h2>
-        </div>
-        <p><PhraseText flow text={copy.imprintsLede} /></p>
+      <header class="pub-imprints__head">
+        <h2 class="gp-h2" id="pb-imprints-title"><PhraseText text={copy.imprintsTitle} locale={locale} /></h2>
+        <p class="gp-lede"><PhraseText flow text={copy.imprintsLede} /></p>
       </header>
-      <table aria-label={copy.tableAria}>
-        <thead>
-          <tr><th scope="col">{copy.imprintHeader}</th><th scope="col">{copy.scopeHeader}</th><th scope="col">{copy.programmeHeader}</th><th scope="col" class="is-num">{copy.activeJournalsLabel}</th></tr>
-        </thead>
-        <tbody>
-          {imprints.map(({ imprint, count, active, preparation }) => (
-            <tr style={`--c: var(--imprint-${imprint.slug})`}>
-              <th scope="row"><a href={localizePath(`/imprints/${imprint.slug}/`, locale)}><span class="pb-dot" aria-hidden="true"></span>{imprint.name}</a></th>
-              <td>{imprint.scope}</td>
-              <td class="pb-ledger__desc">{imprint.description}</td>
-              <td class:list={['is-num', 'pb-ledger__count', { 'pb-ledger__count--status': showProgramme }]} data-imprint-status={showProgramme ? imprint.slug : undefined}>
-                {showProgramme ? <>
-                  <span><strong>{active}</strong> {locale === 'en' ? 'active' : statusCopy.active}</span>
-                  <span><strong>{preparation}</strong> {locale === 'en' ? 'in preparation' : statusCopy.preparation}</span>
-                </> : count}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div class="pb-ledger__foot">
-        <p>
+      <ul class="pub-rows" role="list" aria-label={copy.tableAria} data-glide="hover">
+        {imprints.map(({ imprint, count, active, preparation }) => (
+          <li data-glide-item style={`--c: var(--imprint-${imprint.slug})`}>
+            <a class="pub-rows__name" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{imprint.name}</a>
+            <p class="pub-rows__scope">{imprint.scope}</p>
+            <p class="pub-rows__desc">{imprint.description}</p>
+            <p class="pub-rows__count" data-imprint-status={showProgramme ? imprint.slug : undefined}>
+              {showProgramme ? <>
+                <span><strong>{active}</strong> {locale === 'en' ? 'active' : statusCopy.active}</span>
+                <span><strong>{preparation}</strong> {locale === 'en' ? 'in preparation' : statusCopy.preparation}</span>
+              </> : count}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div class="pub-imprints__foot">
+        <p class="gp-text">
           {showProgramme ? <><span class="pb-ledger__summary">{journalStatusSummary(locale, activeCount, preparationCount, true)}</span>{sentenceBreak(locale)}</> : <><strong>{programme.length}</strong>{countJoin}{countForm(copy.activeJournals, programme.length, locale)}{sentenceBreak(locale)}</>}
           {copy.imprintsClosing}
         </p>
-        <a class="rd-btn rd-btn--line" href={localizePath('/imprints/', locale)}>{copy.exploreAllImprints}</a>
+        <a class="rd-btn" href={localizePath('/imprints/', locale)}>{copy.exploreAllImprints}</a>
       </div>
     </div>
   </section>
 
-  <section class="pb-next" aria-labelledby="pb-next-title">
-    <div class="container-wide pb-next__inner">
-      <p class="rd-eyebrow">{copy.nextOverline}</p>
-      <h2 id="pb-next-title"><PhraseText text={copy.nextTitle} locale={locale} /></h2>
-      <p><PhraseText flow text={copy.nextBody} /></p>
-      <div class="rd-actions">
-        <a class="rd-btn rd-btn--light" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
-        <a class="rd-btn rd-btn--ghost" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+  <section class="gp-sec pub-next" aria-labelledby="pb-next-title">
+    <div class="container-wide pub-next__grid">
+      <h2 class="gp-h1" id="pb-next-title"><PhraseText text={copy.nextTitle} locale={locale} /></h2>
+      <div>
+        <p class="gp-lede"><PhraseText flow text={copy.nextBody} /></p>
+        <div class="rd-actions">
+          <a class="rd-btn" href={localizePath('/standards/editorial/', locale)}>{copy.editorialStandards}</a>
+          <a class="rd-btn rd-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .pb-hero { padding-block: var(--hero-top) var(--sec-half); }
-  .pb-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  .pb-hero__copy { display: flex; flex-direction: column; gap: 1.375rem; }
-  .pb-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .pb-hero__lede { max-width: 30em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
-  .pb-circles { margin: 0; }
-  .pb-circles svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .pb-circles__c { transform-box: fill-box; transform-origin: center; animation: pb-pop 1.1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(200ms + var(--d)); }
-  @keyframes pb-pop { from { opacity: 0; transform: scale(0.2); } }
-  .pb-circles text { fill: var(--text-secondary); font: 500 0.9375rem var(--font-body); }
-  .pb-circles figcaption { margin-top: 0.5rem; text-align: center; font: var(--italic, italic) 400 1.25rem/1.4 var(--font-display); }
+  .pub-open { padding-block: clamp(2rem, 4vw, 3.5rem) 0; }
+  .pub-open__copy { display: grid; gap: 1.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .pub-doors { display: grid; gap: 1rem; }
+  .pub-door { display: grid; gap: 1.5rem; padding: clamp(1.5rem, 2.6vw, 2.5rem); color: var(--text-primary); text-decoration: none; background: var(--surface-raised); border-radius: 24px; transition: transform 600ms var(--spring); }
+  .pub-door:active { transform: scale(0.985); }
+  .pub-door h3 { margin: 0; font-size: clamp(1.625rem, 2.7vw, 2.5rem); font-weight: 500; line-height: 1.24; }
+  .pub-door p { max-width: 30em; margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.55; }
+  .pub-door .hm-link { margin-top: 0.75rem; }
+  .pub-door--1 { background: #DCE9E6; --spot: rgb(255 255 255 / 0.75); }
+  .pub-door--3 { color: #fff; background: var(--brand-primary); --spot: rgb(255 167 140 / 0.22); }
+  .pub-door--3 h3 { color: #fff; }
+  .pub-door--3 p { color: #D5E1DF; }
+  .pub-door--3 .hm-link { color: #fff; }
 
-  .pb-routes { padding-block: var(--sec-half) var(--sec); border-top: 1px solid var(--border-subtle); }
-  .pb-routes__head { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2.5rem; }
-  .pb-routes__head h2 { max-width: 16em; }
-  .pb-routes__rows { border-top: 1px solid var(--text-primary); }
-  .pb-route { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 18.75rem; gap: 2rem; align-items: center; padding-block: 2.25rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-subtle); transition: background var(--p-duration-base); }
-  .pb-route:hover { background: var(--surface-secondary); }
-  .pb-route__n { padding-inline-start: 0.5rem; color: var(--border-strong); font: 300 4rem/1 var(--font-display); transition: color var(--p-duration-base); }
-  .pb-route:hover .pb-route__n { color: var(--text-accent); }
-  .pb-route h3 { margin: 0; font: 400 2.125rem/1.15 var(--font-display); }
-  .pb-route p { max-width: 34em; margin: 0.5rem 0 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
-  .pb-route__link { display: inline-block; margin-top: 0.875rem; font: 600 0.875rem var(--font-body); }
-  .pb-route__link b { display: inline-block; transition: transform var(--p-duration-base); }
-  .pb-route__link b:dir(rtl) { transform: scaleX(-1); }
-  .pb-route:hover .pb-route__link b:dir(ltr) { transform: translateX(4px); }
-  /* Side by side, never overlapping: every cover shows whole. */
-  .pb-fan, .pb-shelf { display: flex; align-items: flex-end; justify-content: flex-end; gap: 0.75rem; }
-  .pb-fan :global(img), .pb-shelf img { flex: 0 1 5rem; min-width: 0; width: 5rem; height: auto; box-shadow: 0 6px 18px -4px rgb(0 0 0 / 0.22); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1); }
-  .pb-shelf img { flex-basis: 6.25rem; width: 6.25rem; }
-  .pb-route:hover .pb-fan :global(img), .pb-route:hover .pb-shelf img { transform: translateY(-6px); }
-  .pb-seal { display: block; width: 7.5rem; height: 7.5rem; margin: 1rem auto 0; transition: transform 0.5s; }
-  .pb-route:hover .pb-seal { transform: rotate(-12deg); }
-
-  .pb-ledger { padding-block: var(--sec); background: var(--surface-secondary); }
-  .pb-ledger__head { display: flex; justify-content: space-between; align-items: center; gap: 3rem; margin-bottom: 2.25rem; }
-  .pb-ledger__head > div { display: flex; flex-direction: column; gap: 0.75rem; }
-  .pb-ledger__head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font: 400 1rem/1.6 var(--font-body); }
-  .pb-ledger table { width: 100%; border-collapse: collapse; }
-  .pb-ledger thead th { padding: 0 1rem 0.75rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); text-align: start; border-bottom: 1px solid var(--text-primary); }
-  .pb-ledger :is(thead, tbody) :is(th, td):first-child { padding-inline-start: 0; }
-  .pb-ledger :is(thead, tbody) :is(th, td):last-child { padding-inline-end: 0; }
-  .pb-ledger tbody tr { border-bottom: 1px solid var(--border-strong); transition: background var(--p-duration-base); }
-  .pb-ledger tbody tr:hover { background: rgb(255 255 255 / 0.6); }
-  .pb-ledger tbody :is(th, td) { padding: 1.5rem 1rem; text-align: start; vertical-align: middle; }
-  .pb-ledger tbody th { font: 400 1.625rem var(--font-display); white-space: nowrap; }
-  .pb-ledger tbody th a { color: inherit; text-decoration: none; }
-  .pb-ledger tbody th a:hover { color: var(--c); }
-  .pb-dot { display: inline-block; width: 0.875rem; height: 0.875rem; margin-inline-end: 0.875rem; vertical-align: 0.15em; background: var(--c); border-radius: 50%; }
-  .pb-ledger tbody td { color: var(--text-secondary); font: 400 0.9375rem/1.5 var(--font-body); }
-  .pb-ledger__desc { max-width: 28em; }
-  .pb-ledger .is-num { text-align: end; }
-  .pb-ledger__count { color: var(--text-primary) !important; font: 400 1.875rem var(--font-display) !important; font-variant-numeric: tabular-nums; }
-  .pb-ledger__count--status { font: 400 0.875rem/1.5 var(--font-body) !important; }
-  .pb-ledger__count--status span { display: block; }
-  .pb-ledger__count--status strong { font-variant-numeric: tabular-nums; }
-  .pb-ledger__foot { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-top: 2rem; }
-  .pb-ledger__foot p { max-width: 36em; margin: 0; font: var(--italic, italic) 400 1.125rem/1.5 var(--font-display); }
-  .pb-ledger__foot strong { font-style: normal; font-weight: 600; }
-
-  .pb-next { padding-block: var(--sec); color: #F1F4F2; text-align: center; background: var(--surface-inverse); }
-  .pb-next__inner { display: flex; flex-direction: column; align-items: center; gap: 1.125rem; }
-  .pb-next .rd-eyebrow { color: var(--text-accent-inverse); }
-  .pb-next h2 { max-width: 14em; margin: 0; color: #fff; font-size: clamp(2.25rem, 4.4vw, 3.25rem); font-weight: var(--fw-regular); line-height: 1.08; letter-spacing: -0.02em; }
-  .pb-next p:not(.rd-eyebrow) { max-width: 36em; margin: 0; color: rgb(241 244 242 / 0.78); font: 400 1.125rem/1.65 var(--font-display); }
-  .pb-next .rd-actions { justify-content: center; }
-
-  @media (max-width: 56rem) {
-    .pb-hero__grid { grid-template-columns: minmax(0, 1fr); }
-    .pb-route { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem 1.25rem; }
-    .pb-route__n { font-size: 2.5rem; padding: 0; }
-    .pb-route__art { grid-column: 1 / -1; }
-    .pb-fan, .pb-shelf { justify-content: flex-start; }
-    .pb-ledger__head, .pb-ledger__foot { flex-direction: column; align-items: flex-start; }
-    .pb-ledger thead { display: none; }
-    .pb-ledger tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 1rem; }
-    .pb-ledger tbody :is(th, td) { padding: 0.25rem 0; }
-    .pb-ledger tbody th { white-space: normal; }
-    .pb-ledger__desc { display: none; }
-    .pb-ledger tbody td:nth-of-type(1) { grid-column: 1; grid-row: 2; }
-    .pb-ledger__count { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  /* Covers stand side by side and whole; pointing at the card spreads them on springs. */
+  .pub-fan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 1.2vw, 1.125rem); align-items: end; }
+  .pub-fan :global(img), .pub-books img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 10px 24px -10px rgb(15 24 24 / 0.45); transition: translate 700ms var(--spring) calc(var(--i) * 45ms), rotate 700ms var(--spring) calc(var(--i) * 45ms); }
+  .pub-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem; align-self: end; max-width: 21rem; }
+  .pub-check { width: clamp(7rem, 12vw, 10rem); fill: none; stroke: var(--text-accent-inverse); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .pub-check * { stroke-dasharray: 1; }
+  @media (hover: hover) {
+    .pub-door:is(:hover, :focus-visible) :is(.pub-fan, .pub-books) :global(img) { translate: 0 -12px; }
+    .pub-door:is(:hover, :focus-visible) .hm-link :global(.icon) { transform: translateX(5px); }
+    .pub-door:hover .pub-check * { animation: pub-draw 900ms ease-out; }
+    .pub-door--3:hover .hm-link { color: #fff; }
   }
-  @media (prefers-reduced-motion: reduce) { .pb-circles__c { animation: none; } }
+  @keyframes pub-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (min-width: 62rem) {
+    .pub-doors { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; }
+    .pub-door--1 { grid-row: 1 / span 2; align-content: space-between; }
+    .pub-door--1 .pub-fan { padding-top: 3rem; }
+    .pub-door--2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    .pub-door--3 { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .pub-books { align-self: center; }
+  }
+
+  .pub-imprints__head { display: grid; gap: 1.25rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .pub-rows { --glide-bg: var(--surface-raised); --glide-radius: 20px; position: relative; margin: 0; margin-inline: -1.25rem; padding: 0; list-style: none; }
+  .pub-rows > li:not(.glide) { position: relative; z-index: 1; display: grid; gap: 0.5rem 2.5rem; align-items: center; padding: clamp(1.5rem, 2.4vw, 2.25rem) 1.25rem; }
+  .pub-rows p { margin: 0; line-height: 1.5; }
+  .pub-rows__name { color: var(--c); font-size: clamp(1.75rem, 3.3vw, 2.875rem); font-weight: 500; line-height: 1.2; text-decoration: none; transition: translate 500ms var(--spring); }
+  .pub-rows__name::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
+  .pub-rows__name:focus-visible { outline: none; }
+  .pub-rows__name:focus-visible::after { outline: 2px solid var(--brand-primary); outline-offset: -2px; }
+  .pub-rows__scope { font-weight: 600; }
+  .pub-rows__desc { color: var(--text-secondary); }
+  .pub-rows__count { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; color: var(--text-secondary); font-size: 0.9375rem; }
+  .pub-rows__count strong { color: var(--text-primary); font-weight: 600; }
+  @media (hover: hover) { .pub-rows > li:hover .pub-rows__name { translate: 6px 0; } .pub-rows > li:hover .pub-rows__name:dir(rtl) { translate: -6px 0; } }
+  @media (min-width: 62rem) {
+    .pub-rows > li:not(.glide) { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) 9rem; grid-template-areas: 'name scope count' 'name desc count'; gap: 0.35rem 2.5rem; }
+    .pub-rows__name { grid-area: name; } .pub-rows__scope { grid-area: scope; } .pub-rows__desc { grid-area: desc; }
+    .pub-rows__count { grid-area: count; flex-direction: column; }
+  }
+  .pub-imprints__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; margin-top: 2.5rem; }
+  .pub-imprints__foot p { max-width: 44em; }
+
+  .pub-next { background: var(--surface-secondary); }
+  .pub-next__grid { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .pub-next .rd-actions { margin-top: 1.75rem; }
+  @media (min-width: 62rem) { .pub-next__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

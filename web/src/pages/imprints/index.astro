@@ -39,155 +39,136 @@ const journalWord = (n: number) => `${n}${countJoin}${n === 1 ? t('common.journa
 <BaseLayout title={t('imprints.editorialImprints')} description={t('imprints.metaDescription')} path="/imprints/" locale={locale}>
   <SectionSubnav section="publishing" locale={locale} />
 
-  <!-- Hero: a two-line title beside an index of the five imprints, like a book's contents page. -->
-  <section class="im-hero" aria-labelledby="im-title">
-    <div class="container-wide im-hero__grid">
-      <div class="im-hero__copy rd-enter">
-        <p class="rd-eyebrow">{t('imprints.overline')}</p>
-        <h1 id="im-title"><span><PhraseText text={t('imprints.titleOne')} /></span> <span class="im-hero__second"><PhraseText text={t('imprints.titleTwo')} /></span></h1>
-        <p><PhraseText flow text={t('imprints.lede')} /></p>
+  <section class="imx-open" aria-labelledby="im-title">
+    <div class="container-wide imx-open__grid">
+      <h1 class="gp-h1 rd-enter" id="im-title"><span><PhraseText text={t('imprints.titleOne')} /></span> <span><PhraseText text={t('imprints.titleTwo')} /></span></h1>
+      <div class="rd-enter">
+        <p class="gp-lede"><PhraseText flow text={t('imprints.lede')} /></p>
+        <nav class="imx-jump" aria-label={t('imprints.editorialImprints')}>
+          {imprintGroups.map(({ imprint }) => <a href={`#imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug})`}>{imprint.name}</a>)}
+        </nav>
       </div>
-      <nav class="im-index" aria-label={t('imprints.editorialImprints')}>
-        <p class="im-index__head"><span>{t('imprints.editorialImprints')}</span><span>{showProgramme ? statusCopy.heading : t('journals.active')}</span></p>
-        <ol>
-          {imprintGroups.map(({ imprint, journals, index }) => (
-            <li>
-              <a href={`#imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug})`}>
-                <span class="im-index__n">{index}</span>
-                <span class="im-index__name">{imprint.name}</span>
-                <span class="im-index__scope">{imprint.scope}</span>
-                <span class:list={["im-index__count", {"im-index__count--status": showProgramme}]}>{showProgramme ? statusSummary(journals).split(' · ').map((part, n) => <>{n > 0 && <i> · </i>}<b>{part}</b></>) : journals.length}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <p class="im-index__total"><span>{showProgramme ? statusCopy.total : t('journals.active')}</span><span>{showProgramme ? journalStatusSummary(locale, totalActive, totalJournals - totalActive) : totalJournals}</span></p>
-      </nav>
     </div>
   </section>
 
-  <h2 class="visually-hidden"><PhraseText text={t('imprints.systemTitle')} /></h2>
-  {imprintGroups.map(({ imprint, journals, index }) => (
-    <section class="im-band" id={`imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug})`} aria-labelledby={`im-band-${imprint.slug}`}>
-      <div class="im-band__grid">
-        <div class="im-band__side">
-          <span class="im-band__n">{index} / {String(imprintGroups.length).padStart(2, '0')}</span>
-          <h3 id={`im-band-${imprint.slug}`} class="im-band__logo">
-            {imprint.logoLight ? <img src={imprint.logoLight} alt={imprint.name} width="260" height="64" loading="lazy" /> : imprint.name}
-          </h3>
-          <p class="im-band__scope">{imprint.scope}</p>
-          <p class="im-band__desc">{imprint.description}</p>
-          <ul class="im-band__tags">{imprint.disciplines?.map((discipline) => <li>{discipline}</li>)}</ul>
-          <a class="im-band__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <b aria-hidden="true"><Icon name="arrow" /></b></a>
+  <!-- Five cards pile up as the page scrolls: each pins, then the next slides over it. -->
+  <h2 class="visually-hidden">{t('imprints.systemTitle')}</h2>
+  <div class="imx-stack" data-stack>
+    {imprintGroups.map(({ imprint, journals }, i) => (
+      <section class="imx-card" id={`imprint-${imprint.slug}`} style={`--c: var(--imprint-${imprint.slug}); --i: ${i}`} aria-labelledby={`im-band-${imprint.slug}`}>
+        <div class="imx-card__in">
+          <div class="imx-card__copy">
+            <h3 id={`im-band-${imprint.slug}`}>
+              {imprint.logoLight ? <img src={imprint.logoLight} alt={imprint.name} width="260" height="64" loading="lazy" /> : imprint.name}
+            </h3>
+            <p class="imx-card__scope">{imprint.scope}</p>
+            <p class="imx-card__desc">{imprint.description}</p>
+            <p class="imx-card__tags">{imprint.disciplines?.map((discipline) => <span>{discipline}</span>)}</p>
+            <a class="rd-btn imx-card__visit" href={localizePath(`/imprints/${imprint.slug}/`, locale)}>{t('common.exploreImprint')} <Icon name="arrow" /><span class="visually-hidden"> · {imprint.name}</span></a>
+          </div>
+          <div class="imx-card__journals">
+            <p class="imx-card__count" data-imprint-summary={showProgramme ? imprint.slug : undefined}>{showProgramme ? statusSummary(journals) : journalWord(journals.length)}</p>
+            <ul role="list" style={`--n: ${journals.length > 4 ? 4 : journals.length}`}>
+              {journals.map((journal) => {
+                const cover = getJournalCoverAsset(journal.cover);
+                return (
+                  <li>
+                    <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
+                      {cover && <Image src={cover} alt="" widths={[200, 400]} sizes="(max-width: 56rem) 40vw, 12rem" loading="lazy" />}
+                      <span class="imx-card__title">{journal.shortTitle ?? journal.title}</span>
+                      {showProgramme && <span class="imx-card__status" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
+                      <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
-        <div class="im-band__covers-wrap">
-          <p class="im-band__count" data-imprint-summary={showProgramme ? imprint.slug : undefined}>{showProgramme ? statusSummary(journals) : journalWord(journals.length)}</p>
-          <ul class="im-band__covers" data-n={journals.length}>
-            {journals.map((journal) => {
-              const cover = getJournalCoverAsset(journal.cover);
-              return (
-                <li>
-                  <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
-                    {cover ? <Image src={cover} alt="" widths={[160, 320]} sizes="(max-width: 56rem) 45vw, 11rem" loading="lazy" /> : <span class="im-band__nocover">{journal.title}</span>}
-                    <span class="im-band__title">{journal.shortTitle ?? journal.title}</span>
-                    {showProgramme && <span class="im-band__status" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
-                    <span class="visually-hidden"> ({t('common.opensNewTab')})</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
-    </section>
-  ))}
+      </section>
+    ))}
+  </div>
 
-  <!-- Shared standards: one numbered list, the same commitments the Standards page states. -->
-  <section class="im-system" aria-labelledby="im-system-title">
-    <div class="container-wide im-system__grid">
-      <div class="im-system__head">
-        <p class="rd-eyebrow">{t('imprints.systemOverline')}</p>
-        <h2 class="rd-h2" id="im-system-title"><PhraseText text={standards.frameworkTitle} /></h2>
-        <p>{t('imprints.systemText')}</p>
-      </div>
+  <section class="gp-sec" aria-labelledby="im-system-title">
+    <div class="container-wide imx-sys">
       <div>
-        <ol class="im-system__list">{standards.commitments.map((commitment) => <li><span>{commitment.title}</span></li>)}</ol>
+        <h2 class="gp-h2" id="im-system-title"><PhraseText text={standards.frameworkTitle} /></h2>
+        <p class="gp-lede">{t('imprints.systemText')}</p>
         <div class="rd-actions">
           <a class="rd-btn" href={localizePath('/standards/', locale)}>{readStandards}</a>
           <a class="rd-btn rd-btn--line" href={localizePath('/journals/', locale)}>{t('common.viewAllJournals')}</a>
         </div>
       </div>
+      <ul role="list">{standards.commitments.map((commitment) => <li><Icon name="check" size="1.5rem" /><PhraseText text={commitment.title} /></li>)}</ul>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  // After "Scroll Stack" (React Bits): a card taller than the window pins once its foot is in view.
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-stack] > section')];
+  const place = () => cards.forEach((card, i) => {
+    const top = 88 + i * 10;
+    card.style.top = `${Math.min(top, innerHeight - card.offsetHeight - 16)}px`;
+  });
+  new ResizeObserver(place).observe(document.body);
+  addEventListener('resize', place);
+  place();
+  // A pinned card has no fixed place on the page, so the jump links scroll to its natural one.
+  document.querySelectorAll<HTMLAnchorElement>('.imx-jump a').forEach((link, i) => link.addEventListener('click', (event) => {
+    event.preventDefault();
+    const stack = cards[0].parentElement!;
+    const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
+    const above = cards.slice(0, i).reduce((sum, card) => sum + card.offsetHeight + gap, 0);
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    history.replaceState(null, '', link.hash);
+    scrollTo({ top: stack.getBoundingClientRect().top + scrollY + above - 88, behavior: smooth ? 'smooth' : 'auto' });
+  }));
+</script>
+
 <style>
-  .im-hero { padding-block: var(--hero-top) var(--hero-bottom); }
-  .im-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
-  .im-hero__copy { display: flex; flex-direction: column; gap: 1.5rem; }
-  .im-hero h1 { display: flex; flex-direction: column; margin: 0; font-size: clamp(2.75rem, 5.6vw, 4.75rem); font-weight: var(--fw-regular); line-height: 1; letter-spacing: -0.03em; }
-  .im-hero__second { color: var(--text-muted); font-style: var(--italic, italic); }
-  .im-hero__copy > p:last-child { max-width: 28em; margin: 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); }
+  .imx-open { padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4.5rem); }
+  .imx-open__grid { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .imx-open h1 > span { display: block; }
+  .imx-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.75rem; }
+  .imx-jump a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1.125rem; color: #fff; font-size: 0.9375rem; font-weight: 600; text-decoration: none; background: var(--c); border-radius: 999px; transition: transform 500ms var(--spring); }
+  .imx-jump a:hover { transform: translateY(-3px); }
+  .imx-jump a:active { transform: scale(0.95); }
+  @media (min-width: 62rem) { .imx-open__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 
-  .im-index__head, .im-index__total { display: flex; justify-content: space-between; margin: 0; padding-bottom: 0.625rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); border-bottom: 1px solid var(--text-primary); }
-  .im-index__total { padding: 0.75rem 0 0; color: var(--text-primary); font-size: 0.875rem; border-top: 1px solid var(--text-primary); border-bottom: 0; }
-  .im-index ol { margin: 0; padding: 0; list-style: none; }
-  .im-index a { position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; column-gap: 0.75rem; padding: 0.875rem 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-subtle); transition: padding var(--p-duration-base); }
-  .im-index a::before { content: ''; position: absolute; inset-block: 0 -1px; inset-inline-start: 0; width: 0; background: var(--c); transition: width var(--p-duration-base); }
-  .im-index a:hover { padding-inline-start: 0.875rem; }
-  .im-index a:hover::before { width: 4px; }
-  .im-index__n { grid-row: span 2; align-self: center; color: var(--text-muted); font: 500 0.8125rem var(--font-body); }
-  .im-index__name { font: 400 1.5rem var(--font-display); }
-  .im-index__scope { grid-column: 2; color: var(--text-muted); font: 400 0.8125rem var(--font-body); }
-  .im-index__count { grid-row: 1 / span 2; grid-column: 3; align-self: center; color: var(--c); font: 400 1.75rem var(--font-display); font-variant-numeric: tabular-nums; }
-
-  .im-band { border-top: 1px solid var(--border-subtle); }
-  .im-band__grid { display: grid; grid-template-columns: minmax(18rem, 4fr) minmax(0, 8fr); max-width: var(--p-container-max, 90rem); margin-inline: auto; }
-  .im-band__side { display: flex; flex-direction: column; gap: 1rem; min-height: 30rem; padding: 3rem clamp(1.5rem, 3vw, 2.5rem); color: #fff; background: var(--c); }
-  .im-band__n { font: 500 0.8125rem var(--font-body); opacity: 0.7; }
-  .im-band__logo { display: flex; align-items: center; min-height: 4rem; margin: 0.75rem 0 0.25rem; font: 400 2rem var(--font-display); }
-  .im-band__logo img { width: auto; max-width: 15rem; height: 3.5rem; object-fit: contain; object-position: left center; }
-  .im-band__logo img:dir(rtl) { object-position: right center; }
-  .im-band__scope { margin: 0; font: 600 0.9375rem var(--font-body); }
-  .im-band__desc { margin: 0; font: 400 1.0625rem/1.6 var(--font-display); opacity: 0.88; }
-  .im-band__tags { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
-  .im-band__tags li { padding: 0.25rem 0.625rem; font: 500 0.75rem var(--font-body); border: 1px solid rgb(255 255 255 / 0.4); border-radius: 999px; }
-  .im-band__visit { margin-top: auto; padding-top: 1rem; color: #fff; font: 600 0.9375rem var(--font-body); text-decoration: none; }
-  .im-band__visit b { display: inline-block; transition: transform var(--p-duration-base); }
-  .im-band__visit:hover b { transform: translateX(4px); }
-  .im-band__visit:dir(rtl) b { transform: scaleX(-1); }
-  .im-band__covers-wrap { padding: 3rem clamp(1.5rem, 3vw, 2.5rem); }
-  .im-band__count { margin: 0 0 1.5rem; color: var(--text-muted); font: 600 0.75rem var(--font-body); }
-  .im-band__covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .im-band__covers[data-n='9'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .im-band__covers li { min-width: 0; }
-  .im-band__covers a { display: flex; flex-direction: column; gap: 0.625rem; color: var(--text-secondary); text-decoration: none; }
-  .im-band__covers :global(img), .im-band__nocover { display: block; width: 100%; height: auto; aspect-ratio: 495 / 700; object-fit: cover; box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 10px 24px rgb(0 0 0 / 0.08); transition: transform 0.3s cubic-bezier(.2, .7, .2, 1), box-shadow 0.3s; }
-  .im-band__covers a:hover :global(img), .im-band__covers a:hover .im-band__nocover { transform: translateY(-4px); box-shadow: 0 4px 8px rgb(0 0 0 / 0.1), 0 18px 36px rgb(0 0 0 / 0.14); }
-  .im-band__nocover { display: flex; align-items: end; padding: 1rem; color: #fff; font: 400 1.0625rem/1.25 var(--font-display); background: var(--c); }
-  .im-index__count :is(i, b) { font: inherit; }
-  .im-index__count--status { max-width: 11rem; font: 600 0.8125rem/1.5 var(--font-body); text-align: end; }
-  .im-band__status { color: var(--text-muted); font: 600 0.75rem/1.4 var(--font-body); }
-  .im-band__title { font: 400 0.875rem/1.35 var(--font-body); overflow-wrap: anywhere; }
-  .im-band__covers a:hover .im-band__title { color: var(--text-primary); }
-
-  .im-system { padding-block: var(--sec); background: var(--surface-secondary); border-top: 1px solid var(--text-primary); }
-  .im-system__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
-  .im-system__head { display: flex; flex-direction: column; gap: 0.875rem; }
-  .im-system__head > p:last-child { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-display); }
-  .im-system__list { margin: 0 0 2rem; padding: 0; list-style: none; counter-reset: c; }
-  .im-system__list li { display: flex; gap: 1.25rem; align-items: center; padding: 1.125rem 0; font: 400 1.5rem var(--font-display); border-bottom: 1px solid var(--border-strong); counter-increment: c; }
-  .im-system__list li::before { content: counter(c, decimal-leading-zero); color: var(--text-accent); font: 500 0.8125rem var(--font-body); }
-
-  @media (max-width: 56rem) {
-    .im-hero__grid, .im-system__grid { grid-template-columns: minmax(0, 1fr); }
-    .im-band__grid { grid-template-columns: minmax(0, 1fr); }
-    .im-index__name { white-space: nowrap; }
-    .im-index__count { text-align: end; }
-    .im-index__count i { display: none; }
-    .im-index__count b { display: block; white-space: nowrap; }
-    .im-band__side { min-height: 0; padding: 2rem 1.5rem; }
-    .im-band__covers, .im-band__covers[data-n='9'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .im-band__covers-wrap { padding: 2rem 1.5rem 3rem; }
+  .imx-stack { display: grid; gap: 1.5rem; padding-inline: clamp(0.5rem, 1.6vw, 1.5rem); }
+  .imx-card { --focus-ring: #fff; position: sticky; top: 5.5rem; color: #fff; background: var(--c); border-radius: clamp(20px, 2.6vw, 36px); box-shadow: 0 -12px 40px -18px rgb(11 36 38 / 0.55); transform-origin: 50% 0; }
+  .imx-card__in { display: grid; gap: 2.5rem clamp(2.5rem, 6vw, 6rem); padding: clamp(1.75rem, 4.6vw, 4.5rem) clamp(1.25rem, 6.4vw, 5.75rem); }
+  .imx-card__copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .imx-card h3 { margin: 0 0 0.5rem; }
+  .imx-card h3 img { display: block; width: clamp(13rem, 24vw, 20rem); height: auto; }
+  .imx-card p { margin: 0; }
+  .imx-card__scope { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 500; line-height: 1.35; }
+  .imx-card__desc { max-width: 34em; color: rgb(255 255 255 / 0.9); line-height: 1.6; }
+  .imx-card__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .imx-card__tags span { padding: 0.35rem 0.75rem; font-size: 0.875rem; line-height: 1.4; background: rgb(0 0 0 / 0.18); border-radius: 999px; }
+  .imx-card__visit, .imx-card__visit:hover { margin-top: auto; color: var(--c); background: #fff; border-color: #fff; }
+  .imx-card__visit:hover :global(.icon) { translate: 4px 0; }
+  .imx-card__count { margin-bottom: 1rem !important; font-size: 0.9375rem; line-height: 1.5; }
+  .imx-card ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.125rem; margin: 0; padding: 0; list-style: none; }
+  .imx-card li a { display: block; color: inherit; text-decoration: none; }
+  .imx-card li :global(img) { display: block; width: 100%; height: auto; margin-bottom: 0.75rem; border-radius: 4px; box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.6); transition: transform 600ms var(--spring); }
+  .imx-card li a:hover :global(img) { transform: translateY(-8px) scale(1.02); }
+  .imx-card__title { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+  .imx-card__status { display: block; margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.4; }
+  @media (min-width: 40rem) { .imx-card ul { grid-template-columns: repeat(var(--n), minmax(0, 11.5rem)); } }
+  @media (min-width: 62rem) { .imx-card__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .imx-card__in { min-height: 34rem; } .imx-card ul { max-height: none; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .imx-card:not(:last-child) .imx-card__in { animation: imx-back linear both; animation-timeline: view(); animation-range: exit-crossing 0% exit-crossing 100%; }
+    }
   }
+  @keyframes imx-back { to { opacity: 0.35; } }
+
+  .imx-sys { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); }
+  .imx-sys .gp-lede { margin: 1.25rem 0 2rem; }
+  .imx-sys ul { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .imx-sys li { display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; padding: 1rem 1.5rem; font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 500; line-height: 1.4; background: var(--surface-raised); border-radius: 18px; }
+  .imx-sys li :global(.icon) { color: var(--text-accent); }
+  @media (min-width: 62rem) { .imx-sys { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; } }
 </style>

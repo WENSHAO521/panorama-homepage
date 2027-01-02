@@ -59,7 +59,7 @@ const first = journals[start].journal;
           <span class="book__text">
             <span class="visually-hidden" data-label>{imprintName.get(journal.imprint)}</span>
             <span class="book__name" data-name dir="auto">{journal.title}</span>
-            <span class="visually-hidden book__status" data-status>{status(journal)}</span>
+            <span class="book__status" data-status>{status(journal)}</span>
             <span class="visually-hidden">({t('common.opensNewTab')})</span>
           </span>
         </a>
@@ -137,6 +137,8 @@ const first = journals[start].journal;
   .book :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 400 / 566; object-fit: cover; border-radius: 2px; }
   .book__spine { display: none; }
   .book__name { display: block; margin-top: 0.6rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; unicode-bidi: plaintext; }
+
+  .book__status { display: block; margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.35; }
 
   [data-ready] .stage { position: relative; display: block; height: 24rem; padding: 0; touch-action: pan-y; user-select: none; cursor: grab; }
   [data-ready] .stage[data-dragging] { cursor: grabbing; }

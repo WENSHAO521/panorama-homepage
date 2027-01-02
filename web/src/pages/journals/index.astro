@@ -44,62 +44,63 @@ const entries = groups.flatMap(({ imprint, journals }) =>
 <BaseLayout title={t('journals.overline')} description={t('journals.metaDescription')} path="/journals/" locale={locale}>
   <SectionSubnav section="publishing" locale={locale} />
 
-  <div class="jd" data-journal-directory>
-    <header class="container-wide jd-head">
-      <h1><PhraseText text={t('journals.title')} /></h1>
-      <div>
-        <p>{`${total}${countJoin}${countForm(t('journals.lede'), total, locale)}`}</p>
-        {showProgramme && <p class="jd-summary">{journalStatusSummary(locale, activeCount, preparationCount)}</p>}
+  <!-- A browsing desk: the filters stay beside the covers, and covers glide to their new places. -->
+  <header class="container-wide jdir-head">
+    <h1 class="gp-h1"><PhraseText text={t('journals.title')} /></h1>
+    <div>
+      <p class="gp-lede">{`${total}${countJoin}${countForm(t('journals.lede'), total, locale)}`}</p>
+      {showProgramme && <p class="jd-summary">{journalStatusSummary(locale, activeCount, preparationCount)}</p>}
+    </div>
+  </header>
+  <div class="container-wide jdir" data-journal-directory>
+    <div class="jdir__side">
+      <label class="jdir__search">
+        <Icon name="search" size="1.25rem" stroke={1.75} />
+        <span class="visually-hidden">{t('journals.searchPlaceholder')}</span>
+        <input type="search" placeholder={t('journals.searchPlaceholder')} data-journal-search autocomplete="off" />
+      </label>
+      {showProgramme && <div class="jdir__status" role="group" aria-label={statusCopy.filter} data-glide="active">
+        <button type="button" aria-pressed="true" data-glide-item data-journal-status-filter="">{statusCopy.all}</button>
+        <button type="button" aria-pressed="false" data-glide-item data-journal-status-filter="active">{statusCopy.active}</button>
+        <button type="button" aria-pressed="false" data-glide-item data-journal-status-filter="preparation">{statusCopy.preparation}</button>
+      </div>}
+      <div class="jdir__imprints" role="group" aria-label={t('journals.filterLabel')} data-glide="active">
+        <button type="button" aria-pressed="true" data-glide-item data-journal-filter="">{t('journals.filterAll')} <span>{total}</span></button>
+        {groups.map(({ imprint, journals }) => (
+          <button type="button" aria-pressed="false" data-glide-item data-journal-filter={imprint.slug} style={`--c: var(--imprint-${imprint.slug})`}>
+            {imprint.name} <span>{journals.length}</span>
+          </button>
+        ))}
       </div>
-    </header>
-
-    <div class="jd-bar">
-      <div class="container-wide jd-bar__row">
-        <label class="jd-search">
-          <Icon name="search" size="1.125rem" stroke={1.75} />
-          <span class="visually-hidden">{t('journals.searchPlaceholder')}</span>
-          <input type="search" placeholder={t('journals.searchPlaceholder')} data-journal-search autocomplete="off" />
-        </label>
-        <div class="jd-filters" role="group" aria-label={t('journals.filterLabel')}>
-          <button type="button" aria-pressed="true" data-journal-filter="">{t('journals.filterAll')} <span>{total}</span></button>
-          {groups.map(({ imprint, journals }) => (
-            <button type="button" aria-pressed="false" data-journal-filter={imprint.slug} style={`--c: var(--imprint-${imprint.slug})`}>
-              <i aria-hidden="true"></i>{imprint.name} <span>{journals.length}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      {showProgramme && <div class="container-wide jd-status-row"><div class="jd-filters" role="group" aria-label={statusCopy.filter}>
-        <button type="button" aria-pressed="true" data-journal-status-filter="">{statusCopy.all} <span>{total}</span></button>
-        <button type="button" aria-pressed="false" data-journal-status-filter="active">{statusCopy.active} <span>{activeCount}</span></button>
-        <button type="button" aria-pressed="false" data-journal-status-filter="preparation">{statusCopy.preparation} <span>{preparationCount}</span></button>
-      </div></div>}
     </div>
 
-    <div class="container-wide">
-      <ul class="jd-grid" role="list">
+    <div class="jdir__main">
+      <ul class="jdir__grid" role="list">
         {entries.map(({ journal, imprint, subject, search, active }, i) => {
           const cover = getJournalCoverAsset(journal.cover);
           return (
             <li class="jd-item" data-imprint={imprint.slug} data-search={search} data-status={showProgramme ? (active ? 'active' : 'preparation') : undefined} style={`--c: var(--imprint-${imprint.slug})`}>
-              <a class="jd-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                {cover && <Image src={cover} alt="" widths={[320, 480, 640]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 290px" loading={i < 4 ? 'eager' : 'lazy'} />}
+              <a class="jdir__cover" data-tilt="9" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                {cover && <Image src={cover} alt="" widths={[320, 480, 640]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 290px" loading={i < 6 ? 'eager' : 'lazy'} />}
               </a>
-              <p class="jd-meta">{imprint.name}{(journal.issn || (showProgramme && journal.eissn)) && <span>ISSN {journal.issn || journal.eissn}</span>}</p>
-              {showProgramme && <p class="jd-status">{active ? statusCopy.active : statusCopy.preparation}</p>}
               <h2><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${journal.title} (${t('common.opensNewTab')})`}>{journal.title}</a></h2>
-              <p class="jd-subject">{subject}</p>
-              {journal.submissionUrl && (!showProgramme || active) && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
+              <p class="jdir__imprint">{imprint.name}{showProgramme && <span class="jdir__state">{active ? statusCopy.active : statusCopy.preparation}</span>}</p>
+              <p class="jdir__subject">{subject}</p>
+              <p class="jdir__foot">
+                {(journal.issn || (showProgramme && journal.eissn)) && <span>ISSN {journal.issn || journal.eissn}</span>}
+                {journal.submissionUrl && (!showProgramme || active) && <a class="jd-submit" href={journal.submissionUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('journals.submit')}: ${journal.title} (${t('common.opensNewTab')})`}>{t('journals.submit')}</a>}
+              </p>
             </li>
           );
         })}
       </ul>
-      <p class="jd-none" role="status" data-journal-none data-text={t('journals.noResults')}></p>
+      <p class="jdir__none" role="status" data-journal-none data-text={t('journals.noResults')}></p>
     </div>
   </div>
 </BaseLayout>
 
 <script>
+  import { reflow } from '@/scripts/effects';
   const root = document.querySelector<HTMLElement>('[data-journal-directory]');
   if (root) {
     const items = [...root.querySelectorAll<HTMLElement>('.jd-item')];
@@ -121,9 +122,15 @@ const entries = groups.flatMap(({ imprint, journals }) =>
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.journalFilter === imprint));
       for (const b of statusButtons) b.setAttribute('aria-pressed', String(b.dataset.journalStatusFilter === journalStatus));
     };
-    for (const b of buttons) b.addEventListener('click', () => { imprint = b.dataset.journalFilter ?? ''; apply(); });
-    for (const b of statusButtons) b.addEventListener('click', () => { journalStatus = b.dataset.journalStatusFilter ?? ''; apply(); });
-    input.addEventListener('input', apply);
+    // With the filters pinned, a shorter result must not leave the reader below it.
+    const pick = () => {
+      reflow(items, apply);
+      const main = root.querySelector<HTMLElement>('.jdir__main')!;
+      if (matchMedia('(min-width: 62rem)').matches && main.getBoundingClientRect().top < 0) window.scrollTo({ top: root.offsetTop - 96 });
+    };
+    for (const b of buttons) b.addEventListener('click', () => { imprint = b.dataset.journalFilter ?? ''; pick(); });
+    for (const b of statusButtons) b.addEventListener('click', () => { journalStatus = b.dataset.journalStatusFilter ?? ''; pick(); });
+    input.addEventListener('input', pick);
     // A link such as /journals/#charter opens with that imprint already chosen.
     const wanted = location.hash.slice(1);
     if (buttons.some((b) => b.dataset.journalFilter === wanted)) imprint = wanted;
@@ -132,57 +139,47 @@ const entries = groups.flatMap(({ imprint, journals }) =>
 </script>
 
 <style>
-  .jd { padding-bottom: var(--sec); background: var(--surface-primary); }
-  .jd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: var(--hero-top) clamp(2rem, 4vw, 3rem); }
-  .jd .jd-head h1 { max-width: none; margin: 0; font: 400 clamp(2.375rem, 4.4vw, 3.5rem)/1.14 var(--font-display); letter-spacing: 0; text-wrap: balance; }
-  .jd .jd-head h1:lang(zh), .jd .jd-head h1:lang(ja), .jd .jd-head h1:lang(ko) { font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.25; }
-  .jd .jd-head h1:lang(ar) { line-height: 1.45; }
-  .jd-head p { margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.55 var(--font-body); }
+  .jdir { display: grid; gap: 2.5rem; padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem); }
+  .jdir__side { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+  .jdir-head { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: end; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 2vw, 2rem); }
+  .jdir-head h1 { font-size: clamp(2.25rem, 5vw, 4.5rem); }
+  @media (min-width: 62rem) { .jdir-head { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+  .jd-summary { margin: 0.75rem 0 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; }
+  .jdir__search { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding-inline: 1.125rem; background: var(--surface-raised); border-radius: 999px; }
+  .jdir__search:focus-within { outline: 2px solid var(--brand-primary); }
+  .jdir__search input { flex: 1; min-width: 0; min-height: 3rem; color: inherit; font: 400 1rem/1.4 var(--font-body); background: none; border: 0; outline: 0; text-overflow: ellipsis; }
+  .jdir__search input::placeholder { color: var(--text-muted); opacity: 1; }
+  .jdir button { position: relative; z-index: 1; min-height: 2.75rem; color: var(--text-secondary); font: 500 0.9375rem/1.25 var(--font-body); background: none; border: 0; cursor: pointer; transition: color 200ms; }
+  .jdir button:is(:hover, [aria-pressed='true']) { color: var(--text-primary); }
+  .jdir__status { --glide-bg: var(--surface-raised); --glide-radius: 999px; position: relative; display: flex; padding: 0.25rem; background: var(--surface-secondary); border-radius: 999px; }
+  .jdir__status button { flex: 1 1 auto; text-align: center; padding-inline: 0.5rem; border-radius: 999px; }
+  .jdir__imprints { --glide-bg: var(--surface-secondary); --glide-radius: 12px; position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .jdir__imprints button { display: flex; align-items: center; gap: 0.75rem; padding-inline: 0.875rem; border-radius: 12px; }
+  .jdir__imprints button[aria-pressed='true'] { color: var(--c, var(--text-primary)); font-weight: 600; }
+  .jdir__imprints span { color: var(--text-muted); font-size: 0.875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
 
-  .jd-head .jd-summary { margin-top: 0.5rem; font-weight: 600; }
-  .jd-status-row { padding-bottom: 0.75rem; }
-  .jd-bar { background: var(--surface-secondary); border-block: 1px solid var(--border-subtle); }
-  .jd-bar__row { display: flex; align-items: center; gap: 1rem 2rem; padding-block: 1rem; }
-  .jd-search { position: relative; flex: 1 1 18rem; min-width: 14rem; }
-  .jd-search :global(svg) { position: absolute; inset-inline-start: 0.875rem; top: 50%; color: var(--text-muted); transform: translateY(-50%); }
-  .jd-search input { width: 100%; min-height: 2.875rem; padding-inline: 2.75rem 0.875rem; color: var(--text-primary); font: 400 0.9375rem var(--font-body); text-overflow: ellipsis; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--p-radius-button); }
-  .jd-search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-  .jd-filters { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-  .jd-filters button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.75rem; color: var(--text-primary); font: 500 0.875rem var(--font-body); white-space: nowrap; background: none; border: 0; border-radius: var(--p-radius-button); cursor: pointer; transition: background var(--p-duration-fast), color var(--p-duration-fast); }
-  .jd-filters button span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .jd-filters i { width: 0.5rem; height: 1.125rem; background: var(--c); }
-  .jd-filters button:hover { background: rgb(19 41 42 / 0.08); }
-  .jd-filters button[aria-pressed='true'] { color: #fff; background: var(--c, var(--surface-inverse)); }
-  .jd-filters button[aria-pressed='true'] span { color: rgb(255 255 255 / 0.8); }
-  .jd-filters button[aria-pressed='true'] i { background: #fff; }
-  .jd-filters button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-
-  .jd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 3.5rem) 1.5rem; margin: 0; padding: clamp(2.5rem, 4vw, 3.5rem) 0 0; list-style: none; }
-  .jd-item { display: flex; flex-direction: column; align-items: flex-start; }
+  .jdir__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1rem; margin: 0; padding: 0; list-style: none; }
+  .jd-item { display: flex; flex-direction: column; min-width: 0; }
   .jd-item[data-off] { display: none; }
-  .jd-cover { display: block; width: 100%; aspect-ratio: 495 / 700; overflow: hidden; background: var(--c); box-shadow: 0 18px 30px -20px rgb(19 41 42 / 0.6); transition: transform 0.35s cubic-bezier(.2, .7, .2, 1), box-shadow 0.35s; }
-  .jd-cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .jd-item:hover .jd-cover { transform: translateY(-6px); box-shadow: 0 28px 36px -22px rgb(19 41 42 / 0.7); }
-  .jd-meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 1.125rem 0 0; color: var(--c); font: 600 0.8125rem/1.5 var(--font-body); }
-  .jd-meta span { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .jd-status { margin: 0.25rem 0 0; color: var(--text-secondary); font: 600 0.8125rem/1.5 var(--font-body); }
-  .jd-item h2 { margin: 0.25rem 0 0; font: 400 1.25rem/1.25 var(--font-display); letter-spacing: -0.005em; }
-  .jd-item h2 a { color: var(--text-primary); text-decoration: none; }
-  .jd-item h2 a:hover { text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 0.2em; }
-  .jd-subject { margin: 0.375rem 0 0; color: var(--text-secondary); font: 400 0.875rem/1.5 var(--font-body); }
-  .jd-submit { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: auto; color: var(--text-accent); font: 600 0.875rem var(--font-body); text-decoration: none; }
-  .jd-submit:hover { text-decoration: underline; text-underline-offset: 0.3em; }
-  .jd-none { margin: 0; color: var(--text-secondary); font: 400 1.25rem/1.4 var(--font-display); }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  @media (max-width: 80rem) { .jd-bar__row { flex-direction: column; align-items: stretch; } .jd-search { flex: none; } }
-  @media (max-width: 64rem) { .jd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 40rem) {
-    .jd-head { grid-template-columns: minmax(0, 1fr); }
-    .jd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; }
-    .jd-item h2 { font-size: 1.0625rem; }
-    .jd-meta { flex-direction: column; }
-    .jd-filters button { flex: none; }
+  .jdir__cover { display: block; margin-bottom: 1rem; background: var(--surface-secondary); border-radius: 6px; box-shadow: 0 14px 30px -16px rgb(15 24 24 / 0.5); overflow: hidden; }
+  .jdir__cover :global(img) { display: block; width: 100%; height: auto; }
+  .jd-item h2 { margin: 0; font-size: clamp(1rem, 1.35vw, 1.1875rem); line-height: 1.3; overflow-wrap: break-word; }
+  .jd-item h2 a { display: block; padding-block: 2px; color: inherit; text-decoration: none; }
+  .jd-item h2 a:hover { color: var(--text-accent); }
+  .jd-item p { margin: 0.35rem 0 0; font-size: 0.875rem; line-height: 1.45; }
+  .jdir__imprint { display: flex; flex-wrap: wrap; gap: 0 0.75rem; color: var(--c); font-weight: 600; }
+  .jdir__state { color: var(--text-muted); font-weight: 400; }
+  .jdir__subject { color: var(--text-secondary); }
+  .jd-item .jdir__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: auto; padding-top: 0.35rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .jd-submit { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text-accent); font-weight: 600; text-decoration: none; }
+  .jd-submit:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .jdir__none { margin: 0; font-size: 1.25rem; }
+  @media (min-width: 44rem) { .jdir__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 1.75rem; } }
+  @media (min-width: 62rem) {
+    .jdir { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); }
+    .jdir__side { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+    .jdir__imprints { flex-direction: column; }
+    .jdir__imprints button { justify-content: space-between; }
   }
-  @media (prefers-reduced-motion: reduce) { .jd-item:hover .jd-cover { transform: none; } }
+  @media (min-width: 100rem) { .jdir__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>
