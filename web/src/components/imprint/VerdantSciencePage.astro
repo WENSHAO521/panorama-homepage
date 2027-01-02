@@ -3,6 +3,7 @@ import wallpaper from '@/assets/wallpapers/verdant-science-wallpaper-4k.jpg';
 import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
+import ImprintArt from '@/components/imprint/ImprintArt.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
 import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
 import { hasJournalIssn } from '@/lib/content/journals';
@@ -19,6 +20,7 @@ const journals = sortImprintJournals('verdant-science', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('verdant-science', Astro.currentLocale ?? 'en');
 const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land', 'rural', 'health'] });
 ---
+
 <ImprintShell imprint={imprint} title="Verdant Science" description={tx('pageDescription')}>
   <div>
     <section class="vd-top im-wrap">
@@ -32,42 +34,52 @@ const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land
       </div>
     </section>
 
-    <!-- The four journals stand at the foot of the plate. -->
-    <section class="vd-plate" aria-labelledby="vd-journals">
-      <div class="vd-plate__img"><Image src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
-      <div class="im-wrap vd-shelf"><ul class="vd-covers" role="list">
-        {journals.map((journal) => {
-          const cover = getJournalCoverAsset(journal.cover);
-          return (
-            <li>
-              <a class="im-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 600]} sizes="(max-width: 48rem) 45vw, 290px" loading="eager" />}</a>
-              <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
-              <p>{tx(`journal.${journal.slug}.label`)}</p>
-              {showProgramme && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
-            </li>
-          );
-        })}
-      </ul></div>
-      <div class="im-wrap vd-head">
-        <h2 class="im-h2" id="vd-journals"><PhraseText text={tx('journalsTitle')} /></h2>
-        <div><p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p><a class="im-go" href={href('journals/')}>{tx('viewAllJournals')}</a></div>
+    <!-- The picture opens to full width as it is scrolled in. -->
+    <div class="vd-plate"><Image src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+
+    <!-- The journals grow from one ground line. -->
+    <section class="im-sec vd-garden" aria-labelledby="vd-journals">
+      <div class="im-wrap">
+        <div class="vd-head">
+          <h2 class="im-h2" id="vd-journals"><PhraseText text={tx('journalsTitle')} /></h2>
+          <div><p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p><a class="im-go" href={href('journals/')}>{tx('viewAllJournals')}</a></div>
+        </div>
+        <ul role="list">
+          {journals.map((journal) => {
+            const cover = getJournalCoverAsset(journal.cover);
+            return (
+              <li>
+                <a class="im-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 600]} sizes="(max-width: 48rem) 45vw, 290px" loading="lazy" />}</a>
+                <div>
+                  <h3 class="im-h3"><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
+                  <p class="im-note">{tx(`journal.${journal.slug}.label`)}</p>
+                  {showProgramme && <p class="im-state" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
 
-    <!-- Fields as strata, from sky to deep soil. -->
-    <section aria-labelledby="vd-fields">
-      <div class="im-wrap vd-fields"><h2 class="im-h2" id="vd-fields"><PhraseText text={tx('disciplinesMeta')} /></h2></div>
-      <ul class="vd-strata" role="list">
+    <!-- Fields as ground layers; the one under the pointer opens up. -->
+    <section class="im-panel vd-strata" aria-labelledby="vd-fields">
+      <div class="im-wrap"><h2 class="im-h2" id="vd-fields"><PhraseText text={tx('disciplinesMeta')} /></h2></div>
+      <ul role="list">
         {strata.map((layer, i) => (
-          <li style={`--i: ${i}`}><a href={href('research/')}><span class="im-wrap"><b><PhraseText text={layer.title} /></b><span>{layer.body}</span></span></a></li>
+          <li style={`--i: ${i}`}><a href={href('research/')}>
+            <ImprintArt slug="verdant-science" seed={i + 1} />
+            <span class="im-wrap"><b><PhraseText text={layer.title} /></b><span>{layer.body}</span></span>
+          </a></li>
         ))}
       </ul>
     </section>
 
     <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
-    <section class="im-tint im-sec">
-      <div class="im-wrap vd-close">
+    <section class="im-panel im-close">
+      <ImprintArt slug="verdant-science" seed={3} />
+      <div class="im-wrap">
         <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
         <div>
           <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
@@ -80,34 +92,60 @@ const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land
     </section>
   </div>
 </ImprintShell>
+
 <style>
-  .vd-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 4vw, 3.5rem); }
-  .vd-top .im-lede { margin-bottom: 1.75rem; color: var(--imprint-text-soft); }
-  .vd-plate__img { height: clamp(24rem, 42vw, 38rem); overflow: hidden; background: var(--imprint-tint-strong); }
-  .vd-plate__img :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-  :global([dir='rtl']) .vd-plate__img :global(img) { transform: scaleX(-1); }
-  .vd-covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: clamp(-20rem, -17vw, -9rem) 0 0; padding: 0; list-style: none; }
-  .vd-covers h3 { margin: 1.125rem 0 0; font-size: 1.25rem; line-height: 1.25; }
-  .vd-covers h3 a { color: inherit; text-decoration: none; }
-  .vd-covers h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .vd-covers p { margin: 0.375rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.5 var(--font-body); }
-  .vd-shelf, .vd-plate { position: relative; }
-  .vd-head, .vd-close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; }
-  .vd-head { padding-block: clamp(3.5rem, 6vw, 5rem) var(--sec); }
-  .vd-fields { padding-block: 0 2.5rem; }
-  .vd-fields .im-h2 { max-width: 20em; }
-  .vd-strata { margin: 0; padding: 0; list-style: none; }
-  .vd-strata a { display: block; color: #fff; text-decoration: none; background: color-mix(in oklab, #1F2A1A calc(var(--i) * 25%), #5C7A54); }
-  .vd-strata .im-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0.25rem clamp(2rem, 6vw, 6rem); align-items: center; min-height: 6.75rem; padding-block: 1.25rem; transition: padding-block 0.35s cubic-bezier(.2, .7, .2, 1); }
-  .vd-strata b { font: 400 clamp(1.5rem, 3vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -0.015em; }
-  .vd-strata span span { font: 400 1rem/1.55 var(--font-body); }
-  .vd-strata a:hover .im-wrap { padding-block: 2.25rem; }
-  .vd-strata a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-  .vd-close .im-text { margin-bottom: 1.75rem; }
-  @media (max-width: 56rem) {
-    .vd-top, .vd-head, .vd-close, .vd-strata .im-wrap { grid-template-columns: minmax(0, 1fr); align-content: center; }
-    .vd-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -8rem; }
+  .vd-top { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: end; padding-block: clamp(3rem, 7vw, 6.5rem) clamp(2rem, 4vw, 3.5rem); }
+  .vd-top .im-actions { margin-top: 1.5rem; }
+  .vd-plate { height: clamp(22rem, 62vw, 54rem); margin-inline: var(--inset); overflow: hidden; border-radius: var(--r); }
+  .vd-plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .vd-plate { animation: vd-open linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
+      .vd-plate img { animation: vd-near linear both; animation-timeline: view(); }
+      .vd-garden li { animation: vd-grow linear backwards; animation-timeline: view(); animation-range: entry 0% entry calc(60% + 14% * var(--n)); }
+    }
   }
-  @media (max-width: 40rem) { .vd-covers { gap: 1.75rem 1rem; } .vd-covers h3 { font-size: 1.0625rem; } }
-  @media (prefers-reduced-motion: reduce) { .vd-strata a:hover .im-wrap { padding-block: 1.25rem; } }
+  @keyframes vd-open { from { clip-path: inset(0 9% 12% round 3rem); } to { clip-path: inset(0 round var(--r)); } }
+  @keyframes vd-near { from { scale: 1.22; } }
+  @keyframes vd-grow { from { translate: 0 calc(4rem + 3rem * var(--n)); } }
+
+  .vd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .vd-garden ul { display: grid; grid-template-columns: 1.5fr 1.1fr 1.3fr 1fr; gap: 0 clamp(1rem, 2.4vw, 2.25rem); margin: 0; padding: 0; list-style: none; }
+  .vd-garden li { --n: 0; display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 1.5rem; }
+  .vd-garden li:nth-child(2) { --n: 2; } .vd-garden li:nth-child(3) { --n: 1; } .vd-garden li:nth-child(4) { --n: 3; }
+  .vd-garden .im-cover { align-self: end; }
+  .vd-garden li > div { display: grid; align-content: start; gap: 0.4rem; padding-top: 1.25rem; }
+  .vd-garden h3 { font-size: clamp(1.125rem, 1.45vw, 1.375rem); }
+  .vd-garden h3 a { color: inherit; text-decoration: none; }
+  .vd-garden h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+  .vd-strata { background: var(--imprint-tint-strong); }
+  .vd-strata h2 { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 3vw, 2.5rem); }
+  .vd-strata ul { display: flex; flex-direction: column; height: clamp(38rem, 62vw, 50rem); margin: 0; padding: 0; list-style: none; }
+  .vd-strata li { flex: 1 1 0; min-height: 0; background: color-mix(in oklab, var(--imprint-deeper) calc(var(--i) * 25%), #A9BE97); border-radius: var(--r) var(--r) 0 0; margin-top: calc(-1 * var(--r)); padding-bottom: var(--r); color: #fff; transition: flex-grow 700ms var(--spring); }
+  .vd-strata li:nth-child(1) { margin-top: 0; }
+  .vd-strata li:last-child { padding-bottom: 0; }
+  .vd-strata li:nth-child(-n + 2) { color: var(--imprint-deeper); }
+  .vd-strata a { position: relative; isolation: isolate; display: flex; align-items: center; height: 100%; overflow: hidden; color: inherit; text-decoration: none; }
+  .vd-strata a > :global(svg) { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 46%; height: 100%; opacity: 0; transition: opacity 500ms; -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); }
+  .vd-strata a > :global(svg):dir(rtl) { scale: -1 1; }
+  .vd-strata .im-wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 0.25rem 2rem; align-items: center; }
+  .vd-strata b { font: 500 clamp(1.375rem, 2.9vw, 2.5rem)/1.25 var(--font-display); transform-origin: 0 50%; transition: transform 700ms var(--spring); }
+  .vd-strata b:dir(rtl) { transform-origin: 100% 50%; }
+  .vd-strata .im-wrap > span { font: 400 1rem/1.55 var(--font-body); }
+  @media (hover: hover) {
+    .vd-strata ul:not(:has(a:is(:hover, :focus-visible))) li:first-child, .vd-strata li:has(a:is(:hover, :focus-visible)) { flex-grow: 2.1; }
+    .vd-strata ul:not(:has(a:is(:hover, :focus-visible))) li:first-child a > :global(svg), .vd-strata a:is(:hover, :focus-visible) > :global(svg) { opacity: 0.55; }
+    .vd-strata a:is(:hover, :focus-visible) b { transform: scale(1.12); }
+  }
+  .vd-strata a:focus-visible { outline-offset: -6px; --focus-ring: currentColor; }
+
+  @media (max-width: 56rem) {
+    .vd-top, .vd-head { grid-template-columns: minmax(0, 1fr); }
+    .vd-garden ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
+    .vd-garden li { padding-bottom: 2rem; }
+    .vd-strata ul { height: auto; }
+    .vd-strata a { min-height: 8rem; padding-block: 1.25rem; }
+    .vd-strata .im-wrap { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

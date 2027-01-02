@@ -3,6 +3,7 @@ import wallpaper from '@/assets/wallpapers/health-nexus-wallpaper-4k.jpg';
 import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
+import ImprintArt from '@/components/imprint/ImprintArt.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
 import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
 import { hasJournalIssn } from '@/lib/content/journals';
@@ -19,20 +20,23 @@ const journals = sortImprintJournals('health-nexus', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('health-nexus', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital', 'ai', 'cancer', 'translational'] });
 ---
+
 <ImprintShell imprint={imprint} title="Health Nexus" description={tx('pageDescription')}>
   <div>
+    <!-- Three joined tiles: the picture with the title, the offer, the lead journal. -->
     <section class="hx-top">
-      <Image class="hx-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
-      <div class="im-wrap hx-top__grid">
-        <div class="hx-top__copy">
-          <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
-          <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
-          <div class="im-actions">
-            <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
-            <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
-          </div>
+      <div class="hx-top__main im-dark">
+        <Image class="hx-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="(max-width: 64rem) 100vw, 66vw" loading="eager" fetchpriority="high" />
+        <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
+      </div>
+      <div class="hx-top__say">
+        <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
+        <div class="im-actions">
+          <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
+          <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
         </div>
       </div>
+      <div class="hx-top__art im-dark"><ImprintArt slug="health-nexus" seed={2} /></div>
     </section>
 
     <section class="im-sec">
@@ -41,17 +45,17 @@ const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital',
           <h2 class="im-h2"><PhraseText text={tx('journalsTitleOne')} /><br /><PhraseText text={tx('journalsTitleTwo')} /></h2>
           <p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p>
         </div>
-        <ul class="hx-journals" role="list">
+        <ul class="hx-journals im-rise" role="list">
           {journals.map((journal) => {
             const cover = getJournalCoverAsset(journal.cover);
             return (
-              <li>
-                <a class="im-cover" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 48rem) 40vw, 380px" loading="lazy" />}</a>
+              <li class="fx-spot">
+                <a class="im-cover" data-tilt="8" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 48rem) 40vw, 340px" loading="lazy" />}</a>
                 <div>
                   <p class="im-label">{tx(`journal.${journal.slug}.label`)}</p>
-                  <h3><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
-                  {showProgramme && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
-                  <p class="hx-sum">{tx(`journal.${journal.slug}.summary`)}</p>
+                  <h3 class="im-h3"><a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">{journal.title}</a></h3>
+                  {showProgramme && <p class="im-state" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</p>}
+                  <p class="im-note">{tx(`journal.${journal.slug}.summary`)}</p>
                 </div>
               </li>
             );
@@ -60,90 +64,106 @@ const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital',
       </div>
     </section>
 
-    <!-- "Health is a system, not a silo": six fields joined to one centre. -->
-    <section class="im-tint im-sec">
+    <!-- "Health is a system, not a silo": six fields circle one centre. -->
+    <section class="im-panel im-dark hx-orbit">
       <div class="im-wrap">
-        <div class="hx-system">
-          <svg viewBox="0 0 1200 660" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            {[[330, 110], [330, 330], [330, 550], [870, 110], [870, 330], [870, 550]].map(([x, y]) => (
-              <path d={`M${x} ${y}C${x < 600 ? 450 : 750} ${y} ${x < 600 ? 450 : 750} 330 600 330`} fill="none" stroke="var(--imprint-primary)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-            ))}
-          </svg>
-          <div class="hx-core">
-            <h2 class="im-h2"><PhraseText text={tx('purposeTitle')} /></h2>
-          </div>
-          <ul role="list">
-            {fields.map((field) => <li><h3><PhraseText text={field.title} /></h3><p>{field.body}</p></li>)}
-          </ul>
+        <div class="hx-orbit__stage" aria-hidden="true">
+          <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="182" /><circle cx="200" cy="200" r="116" /><circle cx="200" cy="200" r="52" /></svg>
+          <div class="hx-orbit__ring">{fields.map((field, i) => <i data-node={field.key} style={`--a: ${i * 60}deg`}></i>)}</div>
+          <span><PhraseText text={fields[0].title} /></span>
         </div>
-        <div class="hx-why"><p class="im-lede"><PhraseText flow text={tx('purposeBody')} /></p><a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a></div>
+        <div class="hx-orbit__copy">
+          <h2 class="im-h2"><PhraseText text={tx('purposeTitle')} /></h2>
+          <p class="im-text"><PhraseText flow text={tx('purposeBody')} /></p>
+          <ul role="list" data-glide="hover">
+            {fields.map((field) => <li data-glide-item data-field={field.key}><h3 class="im-h3"><PhraseText text={field.title} /></h3><p class="im-note">{field.body}</p></li>)}
+          </ul>
+          <a class="im-go" href={href('research/')}>{tx('fieldsKicker')}</a>
+        </div>
       </div>
     </section>
 
     <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
-    <section class="hx-close">
-      <div class="im-wrap hx-close__box im-dark">
+    <section class="im-panel im-close">
+      <ImprintArt slug="health-nexus" seed={5} />
+      <div class="im-wrap">
         <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
-        <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
-        <div class="im-actions">
-          <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
-          <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
+        <div>
+          <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
+          <div class="im-actions">
+            <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
+            <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
+          </div>
         </div>
       </div>
     </section>
   </div>
 </ImprintShell>
+
+<script>
+  // The field under the pointer (or the next in turn) lights its place in the circle.
+  const box = document.querySelector<HTMLElement>('.hx-orbit')!;
+  const name = box.querySelector<HTMLElement>('.hx-orbit__stage > span')!;
+  const rows = [...box.querySelectorAll<HTMLElement>('[data-field]')];
+  const show = (row: HTMLElement) => {
+    box.querySelectorAll('[data-node]').forEach((node) => node.toggleAttribute('data-on', (node as HTMLElement).dataset.node === row.dataset.field));
+    name.textContent = row.querySelector('h3')!.textContent;
+  };
+  show(rows[0]);
+  rows.forEach((row) => row.addEventListener('pointerenter', () => show(row)));
+</script>
+
 <style>
-  h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; }
-  .hx-top { position: relative; overflow: hidden; background: #F4F7F5; }
-  :global(.hx-top__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 60%; }
-  :global([dir='rtl'] .hx-top__img) { transform: scaleX(-1); }
-  .hx-top__grid { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: clamp(36rem, 54vw, 48rem); padding-block: clamp(3rem, 6vw, 5rem); }
-  .hx-top__copy { grid-column: 2; color: var(--imprint-deeper); }
-  .hx-top__copy .im-lede { max-width: 34rem; margin-block: 1.5rem 2rem; }
-  .hx-top__copy .im-btn--line { background: rgb(255 255 255 / 0.75); }
-  .hx-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
-  .hx-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
-  /* The flagship title at full height, its two companions beside it. */
-  .hx-journals { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 6vw, 5rem); margin: 0; padding: 0; list-style: none; }
-  .hx-journals li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
-  .hx-journals li:first-child { grid-row: span 2; grid-template-columns: minmax(0, 24rem) minmax(10rem, 1fr); align-items: center; }
-  .hx-journals li:first-child h3 { font-size: 2.25rem; line-height: 1.22; }
-  .hx-journals li h3:lang(ar) { line-height: 1.45; }
-  .hx-journals .im-label { margin-bottom: 0.5rem; }
+  .hx-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto minmax(12rem, 1fr); gap: clamp(0.5rem, 1vw, 1rem); margin: var(--inset) var(--inset) 0; min-height: min(calc(100svh - 8rem), 50rem); }
+  .hx-top > * { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r); }
+  .hx-top__main { grid-row: 1 / 3; display: flex; align-items: end; padding: clamp(1.5rem, 4vw, 4rem); padding-top: 16rem; }
+  .hx-top__main h1 { max-width: 11em; }
+  .hx-top__img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hx-top__main::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(20deg, color-mix(in srgb, var(--imprint-deeper) 92%, transparent), color-mix(in srgb, var(--imprint-deeper) 42%, transparent) 50%, transparent 85%); }
+  .hx-top__say { display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; padding: clamp(1.5rem, 2.4vw, 2.25rem); background: var(--imprint-tint-strong); }
+  .hx-top__say .im-lede { color: var(--imprint-text); font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.5; }
+  .hx-top__say .im-btn { width: 100%; }
+  .hx-top__art { color: var(--imprint-secondary-light); }
+  .hx-top__art :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .hx-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .hx-journals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+  .hx-journals li { --spot: color-mix(in srgb, var(--imprint-secondary) 20%, transparent); display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: clamp(1.25rem, 2.4vw, 2.25rem); align-items: center; padding: clamp(1.25rem, 2.6vw, 2.5rem); background: var(--imprint-tint); border-radius: var(--r); }
+  .hx-journals li > div { display: grid; gap: 0.625rem; }
   .hx-journals h3 a { color: inherit; text-decoration: none; }
   .hx-journals h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .hx-sum { margin: 0.5rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.6 var(--font-body); }
-  .hx-system { position: relative; }
-  .hx-system svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hx-core { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: clamp(15rem, 25vw, 20rem); aspect-ratio: 1; padding: 2rem; color: #fff; text-align: center; background: var(--imprint-primary); border-radius: 50%; box-shadow: 0 0 0 14px var(--imprint-tint), 0 0 0 15px var(--imprint-primary); transform: translate(-50%, -50%); }
-  .hx-core .im-h2 { font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.25; }
-  .hx-core .im-h2:lang(ar) { line-height: 1.45; }
-  .hx-system ul { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 27.5%)); grid-template-rows: repeat(3, 13.75rem); grid-auto-flow: column; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
-  .hx-system li { align-self: center; padding: 1.25rem 1.375rem; background: var(--imprint-paper); border: 1px solid var(--imprint-line); }
-  .hx-system li p { margin: 0.375rem 0 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.55 var(--font-body); }
-  .hx-why { max-width: 44rem; margin: 2.5rem auto 0; text-align: center; }
-  .hx-why .im-go { margin-top: 0.75rem; }
-  .hx-close { padding-bottom: var(--sec); }
-  .hx-close__box { width: min(100% - 2 * var(--p-gutter-mobile), 76rem); padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 6vw, 5rem); text-align: center; }
-  .hx-close__box h2 { margin-inline: auto; }
-  .hx-close__box .im-text { max-width: 40rem; margin: 1.25rem auto 2rem; color: rgb(255 255 255 / 0.86); }
-  .hx-close__box .im-actions { justify-content: center; }
+  .hx-journals li:first-child { grid-column: 1 / -1; grid-template-columns: minmax(8rem, 20rem) minmax(0, 34rem); gap: clamp(1.5rem, 8vw, 8rem); padding-inline: clamp(1.25rem, 7vw, 7rem); background: var(--imprint-tint-strong); }
+  .hx-journals li:first-child h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 1.22; }
+  .hx-journals li:first-child .im-note { font-size: 1.0625rem; }
+
+  .hx-orbit .im-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: clamp(3rem, 7vw, 6.5rem); }
+  .hx-orbit__stage { position: relative; display: grid; place-items: center; width: 100%; max-width: 34rem; aspect-ratio: 1; margin-inline: auto; }
+  .hx-orbit__stage svg { position: absolute; inset: 0; fill: none; stroke: rgb(255 255 255 / 0.28); }
+  .hx-orbit__stage svg circle:last-child { fill: var(--imprint-secondary); stroke: none; }
+  .hx-orbit__stage > span { position: relative; max-width: 8em; color: #fff; font: 500 clamp(1rem, 1.5vw, 1.25rem)/1.3 var(--font-display); text-align: center; text-wrap: balance; }
+  .hx-orbit__stage svg circle:last-child { r: 84px; }
+  .hx-orbit__ring { position: absolute; inset: 0; animation: hx-turn 60s linear infinite; }
+  .hx-orbit__ring i { position: absolute; top: 50%; left: 50%; width: 11%; aspect-ratio: 1; margin: -5.5%; transform: rotate(var(--a)) translateX(413%); }
+  .hx-orbit__ring i::after { content: ''; display: block; height: 100%; background: var(--imprint-accent-light); border-radius: 50%; transition: background var(--p-duration-base), scale 600ms var(--spring); }
+  .hx-orbit__ring i:nth-child(even) { width: 8%; margin: -4%; transform: rotate(var(--a)) translateX(362%); }
+  .hx-orbit__ring i[data-on]::after { background: var(--imprint-secondary-light); scale: 1.5; }
+  .hx-orbit:hover .hx-orbit__ring { animation-play-state: paused; }
+  @keyframes hx-turn { to { rotate: 1turn; } }
+  .hx-orbit__copy { display: grid; justify-items: start; gap: 1.25rem; }
+  .hx-orbit ul { --glide-bg: rgb(255 255 255 / 0.11); --glide-radius: 1.125rem; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: calc(100% + 2rem); margin: 0.75rem -1rem 0; padding: 0; list-style: none; }
+  .hx-orbit li > * { position: relative; z-index: 1; }
+  .hx-orbit li { padding: 1rem; }
+  .hx-orbit li .im-note { margin-top: 0.375rem; }
+
+  @media (max-width: 64rem) { .hx-orbit .im-wrap { grid-template-columns: minmax(0, 1fr); } .hx-orbit__stage { max-width: 24rem; } }
   @media (max-width: 56rem) {
+    .hx-top { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; }
+    .hx-top__main { grid-row: auto; min-height: 30rem; }
+    .hx-top__art { display: none; }
     .hx-head, .hx-journals { grid-template-columns: minmax(0, 1fr); }
-    .hx-journals li:first-child { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; }
-    .hx-journals li:first-child h3 { font-size: 1.75rem; }
-    .hx-system svg { display: none; }
-    .hx-core { position: static; width: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; transform: none; }
-    .hx-system ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; gap: 1px; background: var(--imprint-line); }
-    .hx-system li { align-self: stretch; border: 0; }
-    .hx-top__grid { grid-template-columns: minmax(0, 1fr); min-height: 50rem; }
-    .hx-top__copy { grid-column: 1; }
-    :global(.hx-top__img) { object-position: 78% 100%; }
+    .hx-journals li:nth-child(n) { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; }
   }
-  @media (max-width: 40rem) {
-    .hx-journals li, .hx-journals li:first-child { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 1.25rem; }
-    .hx-system ul { grid-template-columns: minmax(0, 1fr); }
-  }
+  @media (max-width: 30rem) { .hx-orbit ul { grid-template-columns: minmax(0, 1fr); } .hx-journals li:nth-child(n) { align-items: start; } }
+  @media (prefers-reduced-motion: reduce) { .hx-orbit__ring { animation: none; } }
 </style>

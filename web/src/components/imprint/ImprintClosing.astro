@@ -1,4 +1,5 @@
 ---
+import ImprintArt from '@/components/imprint/ImprintArt.astro';
 import PhraseText from '@/components/ui/PhraseText.astro';
 import type { ImprintSlug } from '@/i18n/imprints';
 import { getImprintCopy } from '@/lib/content/imprint-routes';
@@ -10,17 +11,15 @@ interface Props {
 const { slug, closing } = Astro.props;
 const { tx, join, href } = getImprintCopy(slug, Astro.currentLocale ?? 'en');
 ---
-<section class="im-dark im-sec closing">
-  <div class="im-wrap rd-center">
-      {closing.kicker && <p class="im-label">{tx(closing.kicker)}</p>}
-      <h2 class="im-h2"><PhraseText text={join(closing.title)} /></h2>
+<section class="im-panel im-close">
+  <ImprintArt slug={slug} seed={4} />
+  <div class="im-wrap">
+    <h2 class="im-h2"><PhraseText text={join(closing.title)} /></h2>
+    <div>
       {closing.body && <p class="im-text"><PhraseText flow text={tx(closing.body)} /></p>}
       <div class="im-actions">
         {closing.links.map((link, i) => <a class:list={['im-btn', i > 0 && 'im-btn--line']} href={href(link.path)}>{tx(link.key)}</a>)}
       </div>
+    </div>
   </div>
 </section>
-<style>
-  .closing .im-actions { justify-content: center; margin-top: 0.75rem; }
-  .closing .im-text { color: rgb(255 255 255 / 0.85); }
-</style>

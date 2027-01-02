@@ -19,111 +19,130 @@ const journals = sortImprintJournals('ridgeline', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('ridgeline', Astro.currentLocale ?? 'en');
 const areas = items({ prefix: 'area.', keys: ['ai', 'engineering', 'sustainability', 'society', 'frontiers'] });
 ---
+
 <ImprintShell imprint={imprint} title="Ridgeline" description={tx('pageDescription')}>
   <div>
-    <section class="rg-top">
+    <section class="im-panel im-dark rg-top">
       <Image class="rg-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
       <div class="im-wrap rg-top__copy">
         <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo', 'heroTitleThree'])} /></h1>
-        <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
-        <div class="im-actions">
-          <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
-          <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
+        <div>
+          <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
+          <div class="im-actions">
+            <a class="im-btn" href={href('journals/')}>{tx('exploreJournals')}</a>
+            <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('submitResearch')}</a>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- The journals climb like a slope: each card stands higher than the last. -->
     <section class="im-sec">
-      <div class="im-wrap">
-        <div class="rg-head">
+      <div class="im-wrap rg-slope">
+        <div class="rg-slope__head">
           <h2 class="im-h2"><PhraseText text={tx('journalsTitleOne')} /><br /><PhraseText text={tx('journalsTitleTwo')} /></h2>
           <p class="im-text"><PhraseText flow text={tx('journalsLede')} /></p>
         </div>
-        <ul class="rg-journals" role="list">
-          {journals.map((journal) => {
-            const cover = getJournalCoverAsset(journal.cover);
-            return (
-              <li>
-                <a class="rg-panel" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                  {cover && <span class="im-cover"><Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 56rem) 45vw, 230px" loading="lazy" /></span>}
-                </a>
-                <h3>{journal.title}</h3>
-                {showProgramme && <span class="im-label" style="display: block; margin-top: 0.35rem;" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</span>}
-                <p>{tx(`journal.${journal.slug}.summary`)}</p>
+        {journals.map((journal) => {
+          const cover = getJournalCoverAsset(journal.cover);
+          return (
+            <article class="rg-card fx-spot">
+              <a class="im-cover" data-tilt="9" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">{cover && <Image src={cover} alt="" widths={[240, 480, 720]} sizes="(max-width: 56rem) 45vw, 230px" loading="lazy" />}</a>
+              <div>
+                <h3 class="im-h3">{journal.title}</h3>
+                {showProgramme && <p class="im-state" data-journal-status={hasJournalIssn(journal) ? 'active' : 'preparation'}>{hasJournalIssn(journal) ? statusCopy.active : statusCopy.preparation}</p>}
+                <p class="im-note">{tx(`journal.${journal.slug}.summary`)}</p>
                 <a class="im-go im-go--out" href={journal.journalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${tx('viewJournal')}: ${journal.title}`}>{tx('viewJournal')}</a>
-              </li>
-            );
-          })}
-        </ul>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
 
-    <section class="rg-quote">
-      <ImprintArt slug="ridgeline" seed={5} class="rg-quote__art" />
+    <section class="im-panel im-dark rg-quote">
+      <ImprintArt slug="ridgeline" seed={5} class="rg-quote__still" />
+      <canvas data-field="ridges" aria-hidden="true"></canvas>
       <div class="im-wrap"><p class="im-h1 display-prose"><PhraseText text={tx('quote')} /></p></div>
     </section>
 
     <section class="im-sec">
-      <div class="im-wrap rg-head">
-        <h2 class="im-h2"><PhraseText text={join(['purposeTitleOne', 'purposeTitleTwo', 'purposeTitleThree'])} /></h2>
-        <div><p class="im-text"><PhraseText flow text={tx('purposeBody')} /></p><a class="im-go" href={href('about/')}>{tx('learnMore')}</a></div>
-      </div>
-      <div class="im-wrap">
-        <ul class="rg-areas" role="list">
-          {areas.map((area) => <li><h3><PhraseText text={area.title} /></h3><p>{area.body}</p></li>)}
+      <div class="im-wrap rg-fields">
+        <div class="rg-fields__why">
+          <h2 class="im-h2"><PhraseText text={join(['purposeTitleOne', 'purposeTitleTwo', 'purposeTitleThree'])} /></h2>
+          <p class="im-text"><PhraseText flow text={tx('purposeBody')} /></p>
+          <a class="im-go" href={href('about/')}>{tx('learnMore')}</a>
+        </div>
+        <ul class="im-rise" role="list">
+          {areas.map((area) => <li class="fx-spot"><h3 class="im-h3"><PhraseText text={area.title} /></h3><p class="im-note">{area.body}</p></li>)}
         </ul>
       </div>
     </section>
 
-    <div class="im-tint"><ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} /></div>
+    <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
-    <section class="im-dark im-sec">
-      <div class="im-wrap rg-close">
+    <section class="im-panel im-close">
+      <ImprintArt slug="ridgeline" seed={2} />
+      <div class="im-wrap">
+        <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
         <div>
-          <h2 class="im-h2"><PhraseText text={join(['authorsTitleOne', 'authorsTitleTwo'])} /></h2>
           <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
-        </div>
-        <div class="im-actions">
-          <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
-          <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
+          <div class="im-actions">
+            <a class="im-btn" href={href('for-authors/#submit')}>{tx('submitResearch')}</a>
+            <a class="im-btn im-btn--line" href={href('for-authors/')}>{tx('authorGuidelines')}</a>
+          </div>
         </div>
       </div>
     </section>
   </div>
 </ImprintShell>
+
+<script>import '@/scripts/line-field';</script>
+
 <style>
-  h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; }
-  .rg-top { position: relative; overflow: hidden; }
-  :global(.rg-top__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 70%; }
-  :global([dir='rtl'] .rg-top__img) { transform: scaleX(-1); }
-  .rg-top__copy { position: relative; min-height: clamp(34rem, 54vw, 48rem); padding-block: clamp(3.5rem, 7vw, 6.5rem); color: var(--imprint-deeper); }
-  .rg-top__copy .im-h1 { max-width: 11em; }
-  .rg-top__copy .im-lede { max-width: 32rem; margin-block: 1.5rem 2rem; }
-  .rg-top__copy .im-btn--line { background: rgb(251 249 244 / 0.7); }
-  .rg-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
-  .rg-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
-  .rg-journals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .rg-journals li { display: flex; flex-direction: column; align-items: flex-start; }
-  .rg-journals li > a:last-child { margin-top: auto; }
-  .rg-panel { align-self: stretch; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 1.5rem; background: var(--imprint-tint-strong); transition: background 0.3s; }
-  .rg-panel .im-cover { width: 52%; }
-  .rg-panel:hover { background: var(--imprint-accent-light); }
-  .rg-panel:hover .im-cover { transform: translateY(-6px); }
-  .rg-journals p, .rg-areas p { margin: 0.5rem 0; color: var(--imprint-text-soft); font: 400 0.9375rem/1.6 var(--font-body); }
-  .rg-quote { position: relative; overflow: hidden; color: #fff; background: var(--imprint-primary); }
-  :global(.rg-quote__art) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.32; }
-  .rg-quote .im-wrap { position: relative; display: flex; align-items: center; min-height: clamp(22rem, 36vw, 32rem); }
-  .rg-quote .im-h1 { max-width: 12em; font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
-  .rg-areas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .rg-areas li { padding-top: 1rem; border-top: 2px solid var(--imprint-primary); }
-  .rg-close { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: center; }
-  .rg-close .im-text { max-width: 36rem; margin-top: 1rem; color: rgb(255 255 255 / 0.85); }
-  @media (max-width: 64rem) { .rg-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 48rem) {
-    .rg-head, .rg-close { grid-template-columns: minmax(0, 1fr); }
-    .rg-journals { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
-    .rg-top__copy { min-height: 46rem; }
-    :global(.rg-top__img) { object-position: 78% 100%; }
+  .rg-top { margin-top: var(--inset); }
+  .rg-top__img { position: absolute; z-index: -2; inset: -8% 0 0; width: 100%; height: 108%; object-fit: cover; object-position: 50% 30%; }
+  .rg-top::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--imprint-deeper) 94%, transparent), color-mix(in srgb, var(--imprint-deeper) 55%, transparent) 45%, transparent 80%); }
+  .rg-top__copy { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-content: end; align-items: end; min-height: min(calc(100svh - 8rem), 52rem); padding-block: clamp(14rem, 24vw, 22rem) clamp(2rem, 4.5vw, 4.5rem); }
+  .rg-top .im-actions { margin-top: 1.75rem; }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rg-top__img { animation: rg-drift linear both; animation-timeline: scroll(); animation-range: 0 60rem; }
+    }
   }
-  @media (max-width: 40rem) { .rg-areas { grid-template-columns: minmax(0, 1fr); } }
+  @keyframes rg-drift { to { translate: 0 8%; } }
+
+  .rg-slope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.5rem); }
+  .rg-slope__head { grid-column: 1 / 3; grid-row: 1; align-self: start; display: grid; gap: 1.25rem; padding-bottom: 2.5rem; }
+  .rg-slope__head .im-text { max-width: 32rem; }
+  .rg-card { --spot: color-mix(in srgb, var(--imprint-primary) 22%, transparent); display: flex; flex-direction: column; gap: 2rem; padding: clamp(1.25rem, 2.2vw, 2rem); background: var(--imprint-tint); border-radius: var(--r); }
+  .rg-card:nth-child(2) { grid-area: 2 / 1 / 4; margin-top: 4.5rem; }
+  .rg-card:nth-child(3) { grid-area: 2 / 2 / 4; }
+  .rg-card:nth-child(4) { grid-area: 1 / 3 / 3; background: var(--imprint-tint-strong); }
+  .rg-card .im-cover { align-self: center; width: min(68%, 15rem); margin-block: 1rem; }
+  .rg-card > div { display: grid; gap: 0.625rem; }
+
+  .rg-quote { --field: var(--imprint-deep); }
+  .rg-quote canvas, .rg-quote > :global(.rg-quote__still) { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; color: var(--imprint-accent-light); background: var(--imprint-deep); }
+  .rg-quote:global(.has-field) > :global(.rg-quote__still) { visibility: hidden; }
+  .rg-quote .im-wrap { min-height: clamp(34rem, 62vw, 50rem); padding-block: clamp(3rem, 6vw, 5.5rem); }
+  .rg-quote p { max-width: 14em; font-family: var(--font-display); font-weight: var(--head); }
+
+  .rg-fields { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
+  .rg-fields__why { position: sticky; top: 7.5rem; display: grid; justify-items: start; gap: 1.25rem; }
+  .rg-fields ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.5rem, 1vw, 1rem); margin: 0; padding: 0; list-style: none; }
+  .rg-fields li { --spot: color-mix(in srgb, var(--imprint-primary) 24%, transparent); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; min-height: 13rem; padding: 1.5rem; background: var(--imprint-tint); border-radius: 1.5rem; }
+  .rg-fields li:first-child { grid-column: 1 / -1; min-height: 16rem; }
+  .rg-fields li:first-child h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .rg-fields li:nth-child(2), .rg-fields li:nth-child(5) { background: var(--imprint-tint-strong); }
+
+  @media (max-width: 64rem) { .rg-fields { grid-template-columns: minmax(0, 1fr); } .rg-fields__why { position: static; } }
+  @media (max-width: 56rem) {
+    .rg-top__copy { grid-template-columns: minmax(0, 1fr); }
+    .rg-slope { grid-template-columns: minmax(0, 1fr); }
+    .rg-slope > :nth-child(n) { grid-area: auto; margin: 0; }
+    .rg-card { flex-direction: row; gap: 1.25rem; align-items: center; }
+    .rg-card .im-cover { flex: none; width: 34%; margin: 0; }
+  }
+  @media (max-width: 30rem) { .rg-fields ul { grid-template-columns: minmax(0, 1fr); } .rg-fields li { min-height: 9rem; } }
 </style>
