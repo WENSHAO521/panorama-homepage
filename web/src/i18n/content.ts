@@ -316,7 +316,7 @@ const copy: Record<string, Partial<Record<LocaleCode, string>>> = {
     fr: 'Le Panorama Research Institute soutient la recherche interdisciplinaire, les études sur l’édition scientifique, l’indexation et l’évaluation des revues, l’analyse des politiques publiques et les infrastructures mondiales de la communication scientifique.',
     es: 'El Panorama Research Institute apoya la investigación interdisciplinaria, los estudios sobre edición académica, la indexación y evaluación de revistas, el análisis de políticas públicas y la infraestructura mundial de la comunicación científica.',
     ru: 'Panorama Research Institute поддерживает междисциплинарные исследования, изучение научно-издательского дела, индексацию и оценку журналов, анализ государственной политики и мировую инфраструктуру научной коммуникации.',
-    ar: 'يدعم معهد Panorama Research Institute البحوث المتعددة التخصصات، ودراسات النشر العلمي، وفهرسة الدوريات وتقييمها، وتحليل السياسات العامة، والبنية التحتية العالمية للتواصل العلمي.',
+    ar: 'أنشأت Panorama Scholarly Group Limited معهد Panorama Research Institute (PRI). ويحتفظ المعهد، وفقًا لنظامه الأساسي، بحوكمته الأكاديمية وهويته المؤسسية ضمن الإطار القانوني والإداري للمجموعة، دون أن يتمتع بشخصية اعتبارية مستقلة.',
   },
   'common.visitResearch': {
     en: 'Visit Panorama Research Institute',
