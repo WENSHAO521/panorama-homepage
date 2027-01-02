@@ -67,7 +67,7 @@ const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land
       <div class="im-wrap"><h2 class="im-h2" id="vd-fields"><PhraseText text={tx('disciplinesMeta')} /></h2></div>
       <ul role="list">
         {strata.map((layer, i) => (
-          <li style={`--i: ${i}`}><a href={href('research/')}>
+          <li><a href={href('research/')}>
             <ImprintArt slug="verdant-science" seed={i + 1} />
             <span class="im-wrap"><b><PhraseText text={layer.title} /></b><span>{layer.body}</span></span>
           </a></li>
@@ -122,8 +122,9 @@ const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land
   .vd-strata { background: var(--imprint-tint-strong); }
   .vd-strata h2 { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 3vw, 2.5rem); }
   .vd-strata ul { display: flex; flex-direction: column; height: clamp(38rem, 62vw, 50rem); margin: 0; padding: 0; list-style: none; }
-  .vd-strata li { flex: 1 1 0; min-height: 0; background: color-mix(in oklab, var(--imprint-deeper) calc(var(--i) * 25%), #A9BE97); border-radius: var(--r) var(--r) 0 0; margin-top: calc(-1 * var(--r)); padding-bottom: var(--r); color: #fff; transition: flex-grow 700ms var(--spring); }
-  .vd-strata li:nth-child(1) { margin-top: 0; }
+  .vd-strata li { flex: 1 1 0; min-height: 0; background: color-mix(in oklab, var(--imprint-deeper) var(--d), #A9BE97); border-radius: var(--r) var(--r) 0 0; margin-top: calc(-1 * var(--r)); padding-bottom: var(--r); color: #fff; transition: flex-grow 700ms var(--spring); }
+  .vd-strata li:nth-child(1) { --d: 0%; margin-top: 0; }
+  .vd-strata li:nth-child(2) { --d: 15%; } .vd-strata li:nth-child(3) { --d: 56%; } .vd-strata li:nth-child(4) { --d: 78%; } .vd-strata li:nth-child(5) { --d: 100%; }
   .vd-strata li:last-child { padding-bottom: 0; }
   .vd-strata li:nth-child(-n + 2) { color: var(--imprint-deeper); }
   .vd-strata a { position: relative; isolation: isolate; display: flex; align-items: center; height: 100%; overflow: hidden; color: inherit; text-decoration: none; }
@@ -145,6 +146,7 @@ const strata = items({ prefix: 'section.field.', keys: ['climate', 'food', 'land
     .vd-garden ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
     .vd-garden li { padding-bottom: 2rem; }
     .vd-strata ul { height: auto; }
+    .vd-strata li { flex: none; }
     .vd-strata a { min-height: 8rem; padding-block: 1.25rem; }
     .vd-strata .im-wrap { grid-template-columns: minmax(0, 1fr); }
   }

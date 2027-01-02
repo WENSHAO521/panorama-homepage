@@ -135,6 +135,7 @@ const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital',
   .hx-journals h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .hx-journals li:first-child { grid-column: 1 / -1; grid-template-columns: minmax(8rem, 20rem) minmax(0, 34rem); gap: clamp(1.5rem, 8vw, 8rem); padding-inline: clamp(1.25rem, 7vw, 7rem); background: var(--imprint-tint-strong); }
   .hx-journals li:first-child h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 1.22; }
+  .hx-journals li:first-child h3:lang(ar) { line-height: 1.5; }
   .hx-journals li:first-child .im-note { font-size: 1.0625rem; }
 
   .hx-orbit .im-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: clamp(3rem, 7vw, 6.5rem); }
@@ -147,7 +148,7 @@ const fields = items({ prefix: 'field.', keys: ['clinical', 'public', 'digital',
   .hx-orbit__ring i { position: absolute; top: 50%; left: 50%; width: 11%; aspect-ratio: 1; margin: -5.5%; transform: rotate(var(--a)) translateX(413%); }
   .hx-orbit__ring i::after { content: ''; display: block; height: 100%; background: var(--imprint-accent-light); border-radius: 50%; transition: background var(--p-duration-base), scale 600ms var(--spring); }
   .hx-orbit__ring i:nth-child(even) { width: 8%; margin: -4%; transform: rotate(var(--a)) translateX(362%); }
-  .hx-orbit__ring i[data-on]::after { background: var(--imprint-secondary-light); scale: 1.5; }
+  .hx-orbit__ring i[data-on]::after { background: var(--imprint-secondary-light); scale: 1.35; }
   .hx-orbit:hover .hx-orbit__ring { animation-play-state: paused; }
   @keyframes hx-turn { to { rotate: 1turn; } }
   .hx-orbit__copy { display: grid; justify-items: start; gap: 1.25rem; }

@@ -26,7 +26,7 @@ document.querySelectorAll<HTMLCanvasElement>('canvas[data-field]').forEach((canv
     pointer.near += ((pointer.over ? 1 : 0) - pointer.near) * 0.06;
     for (let row = 0; row < rows; row += 1) {
       const depth = row / (rows - 1);
-      const base = strings ? height * (0.12 + 0.76 * depth) : height * (0.34 + 0.72 * depth);
+      const base = strings ? height * (0.12 + 0.76 * depth) : height * (0.5 + 0.58 * depth);
       energy[row] *= 0.982;
       ctx.beginPath();
       for (let x = -16; x <= width + 16; x += 8) {
@@ -39,7 +39,7 @@ document.querySelectorAll<HTMLCanvasElement>('canvas[data-field]').forEach((canv
           const peak = Math.exp(-(((u - 0.3 - 0.1 * depth) / 0.14) ** 2)) * 0.34 + Math.exp(-(((u - 0.74 + 0.08 * depth) / 0.1) ** 2)) * 0.24;
           const grain = Math.sin(u * 34 + row * 0.9 + t * 0.35) * 5 + Math.sin(u * 79 - row * 1.3 - t * 0.2) * 2.5;
           const lift = Math.exp(-(((x - pointer.x) / 130) ** 2) - ((base - pointer.y - 40) / 130) ** 2) * 72 * pointer.near;
-          y -= peak * height * Math.exp(-(((depth - 0.4) / 0.38) ** 2)) + grain + lift;
+          y -= peak * 0.8 * height * Math.exp(-(((depth - 0.4) / 0.38) ** 2)) + grain + lift;
         }
         if (x > -16) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       }
