@@ -16,7 +16,7 @@ const publishDate = new Date('2026-09-15T00:00:00Z');
   publishDate={publishDate}
 >
   <!-- The same page redrawn three times, each clearer than the last. -->
-  <svg slot="art" viewBox="0 0 1440 560" fill="none" stroke-width="1.5">
+  <svg slot="art" viewBox="0 0 1440 560" preserveAspectRatio="xMaxYMid slice" fill="none" stroke-width="1.5">
     <rect width="1440" height="560" fill="#E6EAE7" />
     {[0, 1, 2].map((i) => (
       <g transform={`translate(${190 + i * 370} ${120 - i * 20})`} stroke="#244344" stroke-opacity={0.35 + i * 0.32}>

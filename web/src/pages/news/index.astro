@@ -10,6 +10,7 @@ import type { Announcement } from '@/data/announcements';
 import { getAllJournals } from '@/lib/content/journals';
 import { getJournalCoverAsset } from '@/lib/assets/journalCovers';
 import { hasCjk, latinTitleClass } from '@/lib/text/latin';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getNewsCopy(locale);
@@ -89,6 +90,13 @@ const linkProps = (post: Announcement) => ({
   href: announcementHref(post.href),
   ...(isExternal(post.href) && { target: '_blank', rel: 'noopener noreferrer' }),
 });
+
+// The rest reads as a timeline: one stop per day.
+const days: { date: string; entries: typeof rest }[] = [];
+for (const entry of rest) {
+  if (days.at(-1)?.date !== entry.post.date) days.push({ date: entry.post.date, entries: [] });
+  days.at(-1)!.entries.push(entry);
+}
 ---
 
 <BaseLayout
@@ -97,173 +105,183 @@ const linkProps = (post: Announcement) => ({
   path="/news/"
   locale={locale}
 >
-  <div class="np rp">
-    <header class="np-mast">
-      <div class="container-wide rd-enter">
-        <h1><PhraseText text={copy.title} /></h1>
-        <p class="np-mast__lede"><PhraseText flow text={copy.heroLede} /></p>
-        <p class="np-mast__facts">
-          {featured && <span>{copy.latestAnnouncement} <time datetime={featured.post.date}>{formatDate(featured.post.date)}</time></span>}
-          <span>{sourceSummary}</span>
-          <a href={localizePath('/news/feed.xml', 'en')}>RSS</a>
-        </p>
-      </div>
-    </header>
+  <header class="container-wide np-mast ntl-open rd-enter">
+    <h1 class="gp-h1"><PhraseText text={copy.title} /></h1>
+    <div>
+      <p class="np-mast__lede gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+      <p class="ntl-open__facts">
+        {featured && <span>{copy.latestAnnouncement} <time datetime={featured.post.date}>{formatDate(featured.post.date)}</time></span>}
+        <span>{sourceSummary}</span>
+        <a href={localizePath('/news/feed.xml', 'en')}>RSS</a>
+      </p>
+    </div>
+  </header>
 
-    {featured ? (
-      <>
-        <section class="np-front" aria-labelledby="latest-announcement-title">
+  {featured ? (
+    <>
+      <section class="ntl-lead fx-spot" aria-labelledby="latest-announcement-title">
+        <div>
+          <p class="ntl-lead__meta"><span>{typeLabel(featured.post)}</span> <time datetime={featured.post.date}>{formatDate(featured.post.date)}</time></p>
+          <h2 id="latest-announcement-title" {...titleAttrs(featured.post)}><span dir="auto"><PhraseText text={featured.post.title} /></span></h2>
+          <p class="ntl-lead__text"><span dir="auto">{wholeSentences(featured.post.summary)}</span></p>
+          {featured.items.length === 1 ? (
+            <div class="ntl-lead__end">
+              <a class="rd-btn rd-btn--light" {...linkProps(featured.post)} aria-label={`${copy.readFullAnnouncement}: ${featured.post.title}`}>{copy.readFullAnnouncement} <Icon name={isExternal(featured.post.href) ? 'out' : 'arrow'} /></a>
+              <span>{displaySource(featured.post.sourceLabel)}</span>
+            </div>
+          ) : (
+            <p class="ntl-sources">{featured.items.map((item) => <a {...linkProps(item)}>{displaySource(item.sourceLabel)}</a>)}</p>
+          )}
+        </div>
+        {coverOf(featured.post) && (
+          <div class="ntl-lead__cover" data-tilt="8" aria-hidden="true">
+            <Image src={coverOf(featured.post)!} alt="" widths={[320, 640, 960]} sizes="(max-width: 62rem) 14rem, 22rem" loading="eager" />
+          </div>
+        )}
+      </section>
+
+      {rest.length > 0 && (
+        <section class="gp-sec" aria-labelledby="recent-updates-title">
           <div class="container-wide">
-            <article class="np-lead">
-              {coverOf(featured.post) && (
-                <div class="np-lead__cover" aria-hidden="true">
-                  <Image src={coverOf(featured.post)!} alt="" widths={[260, 520, 780]} sizes="(max-width: 56rem) 11rem, 17rem" loading="eager" />
-                </div>
-              )}
-              <div class="np-lead__copy">
-                <p class="np-meta"><span>{typeLabel(featured.post)}</span><time datetime={featured.post.date}>{formatDate(featured.post.date)}</time></p>
-                <h2 id="latest-announcement-title" {...titleAttrs(featured.post)}><span dir="auto"><PhraseText text={featured.post.title} /></span></h2>
-                <p class="np-lead__text"><span dir="auto">{wholeSentences(featured.post.summary)}</span></p>
-                {featured.items.length === 1 ? (
-                  <>
-                    <p class="np-lead__source">{displaySource(featured.post.sourceLabel)}</p>
-                    <a class="rd-btn rd-btn--light" {...linkProps(featured.post)} aria-label={`${copy.readFullAnnouncement}: ${featured.post.title}`}>{copy.readFullAnnouncement}</a>
-                  </>
-                ) : (
-                  <p class="np-sources">{featured.items.map((item) => <a {...linkProps(item)}>{displaySource(item.sourceLabel)}</a>)}</p>
-                )}
+            <div class="ntl-head">
+              <div>
+                <h2 class="gp-h2" id="recent-updates-title"><PhraseText text={copy.recentUpdates} /></h2>
+                <p class="gp-lede"><PhraseText flow text={copy.archiveText} /></p>
               </div>
-            </article>
+              {/* Shown by the script below; without it every entry stays listed. */}
+              <div class="ntl-filters" role="group" aria-label={copy.filterLabel} data-news-filters data-glide="active" hidden>
+                <button type="button" data-glide-item data-filter="" aria-pressed="true">{copy.filterAll}</button>
+                {types.filter((type) => rest.some(({ post }) => post.type.toLowerCase() === type)).map((type) => (
+                  <button type="button" data-glide-item data-filter={type} aria-pressed="false">{copy.typeLabels[type as keyof typeof copy.typeLabels] ?? type}</button>
+                ))}
+              </div>
+            </div>
+
+            <!-- The date stays beside its notices while they scroll; a line follows the reader down (after "Timeline", Aceternity UI). -->
+            <ol class="ntl" role="list" data-news-list>
+              {days.map((day) => (
+                <li class="ntl-day" data-day>
+                  <p class="ntl-day__date"><time datetime={day.date}>{formatDate(day.date)}</time></p>
+                  <ul role="list">
+                    {day.entries.map(({ post, items }) => {
+                      const cover = coverOf(post);
+                      return (
+                        <li class="ntl-item" data-type={post.type.toLowerCase()}>
+                          <div class:list={['ntl-item__pic', { 'is-mark': !cover }]} aria-hidden="true">
+                            {cover ? <Image src={cover} alt="" widths={[120, 240, 360]} sizes="7.5rem" loading="lazy" /> : <img src={platformMarks[post.source] ?? platformMarks.group} alt="" loading="lazy" />}
+                          </div>
+                          <div>
+                            <p class="ntl-item__meta"><span>{typeLabel(post)}</span>{items.length === 1 && <span>{displaySource(post.sourceLabel)}</span>}</p>
+                            <h3 {...titleAttrs(post)}>{items.length === 1 ? <a {...linkProps(post)} dir="auto"><PhraseText text={post.title} /></a> : <span dir="auto"><PhraseText text={post.title} /></span>}</h3>
+                            {items.length > 1 && <p class="ntl-sources">{items.map((item) => <a {...linkProps(item)}>{displaySource(item.sourceLabel)}</a>)}</p>}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
-
-        {rest.length > 0 && (
-          <section class="rp-sec rp-sec--tint" aria-labelledby="recent-updates-title">
-            <div class="container-wide">
-              <div class="np-head">
-                <h2 id="recent-updates-title"><PhraseText text={copy.recentUpdates} /></h2>
-                <p><PhraseText flow text={copy.archiveText} /></p>
-                {/* Shown by the script below; without it every entry stays listed. */}
-                <div class="np-filters" role="group" aria-label={copy.filterLabel} data-news-filters hidden>
-                  <button type="button" data-filter="" aria-pressed="true">{copy.filterAll}</button>
-                  {types.filter((type) => rest.some(({ post }) => post.type.toLowerCase() === type)).map((type) => (
-                    <button type="button" data-filter={type} aria-pressed="false">{copy.typeLabels[type as keyof typeof copy.typeLabels] ?? type}</button>
-                  ))}
-                </div>
-              </div>
-              <ul class="np-list" role="list" data-news-list>
-                {rest.map(({ post, items }) => {
-                  const cover = coverOf(post);
-                  return (
-                    <li data-type={post.type.toLowerCase()}>
-                      <div class:list={['np-thumb', { 'np-thumb--mark': !cover }]} aria-hidden="true">
-                        {cover ? <Image src={cover} alt="" widths={[88, 176, 264]} sizes="5.5rem" loading="lazy" /> : <img src={platformMarks[post.source] ?? platformMarks.group} alt="" loading="lazy" />}
-                      </div>
-                      <div class="np-row">
-                        {items.length === 1 && <p class="np-row__source">{displaySource(post.sourceLabel)}</p>}
-                        <h3 {...titleAttrs(post)}>{items.length === 1 ? <a {...linkProps(post)} dir="auto"><PhraseText text={post.title} /></a> : <span dir="auto"><PhraseText text={post.title} /></span>}</h3>
-                        {items.length > 1 && <p class="np-sources">{items.map((item) => <a {...linkProps(item)}>{displaySource(item.sourceLabel)}</a>)}</p>}
-                      </div>
-                      <p class="np-row__side"><time datetime={post.date}>{formatDate(post.date)}</time><span>{typeLabel(post)}</span></p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </section>
-        )}
-      </>
-    ) : (
-      <section class="rp-sec np-empty" aria-labelledby="empty-news-title">
-        <div class="container-wide">
-          <h2 id="empty-news-title"><PhraseText text={copy.emptyTitle} /></h2>
-          <p>{copy.emptyText}</p>
-        </div>
-      </section>
-    )}
-  </div>
+      )}
+    </>
+  ) : (
+    <section class="gp-sec" aria-labelledby="empty-news-title">
+      <div class="container-wide">
+        <h2 class="gp-h2" id="empty-news-title"><PhraseText text={copy.emptyTitle} /></h2>
+        <p class="gp-lede">{copy.emptyText}</p>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <script>
+  import { reflow } from '@/scripts/effects';
   const bar = document.querySelector<HTMLElement>('[data-news-filters]');
   if (bar) {
-    const rows = [...document.querySelectorAll<HTMLElement>('[data-news-list] > li')];
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-news-list] [data-type]')];
+    const days = [...document.querySelectorAll<HTMLElement>('[data-day]')];
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     bar.hidden = false;
     bar.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-filter]');
       if (!button) return;
       const type = button.dataset.filter;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      rows.forEach((row) => { row.hidden = Boolean(type) && row.dataset.type !== type; });
+      reflow(rows, () => {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        rows.forEach((row) => { row.hidden = Boolean(type) && row.dataset.type !== type; });
+        days.forEach((day) => { day.hidden = !day.querySelector('[data-type]:not([hidden])'); });
+      });
     });
   }
 </script>
 
 <style>
-  /* Opening: the same centred arrangement as the Books page. */
-  .np-mast { padding-block: var(--hero-top) clamp(2.25rem, 4vw, 3.5rem); text-align: center; }
-  .np-mast h1 { margin: 0; font: 400 clamp(2.625rem, 5.4vw, 4.25rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
-  .np-mast h1:lang(zh), .np-mast h1:lang(ja), .np-mast h1:lang(ko) { line-height: 1.3; letter-spacing: 0; }
-  .np-mast h1:lang(ar) { line-height: 1.45; letter-spacing: 0; }
-  .np-mast__lede { max-width: 34em; margin: 1.25rem auto 0; color: var(--text-secondary); font: 400 1.1875rem/1.6 var(--font-display); text-wrap: balance !important; }
-  .np-mast__facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; max-width: none; margin: 1.5rem auto 0; color: var(--text-secondary); font: 500 0.875rem/1.6 var(--font-body); }
-  .np-mast__facts a { color: var(--text-accent); text-underline-offset: 0.25em; }
+  .ntl-open { display: grid; gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3.5rem); }
+  .ntl-open__facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin: 1rem 0 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; }
+  .ntl-open__facts a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text-accent); font-weight: 600; text-decoration: none; }
+  @media (min-width: 62rem) { .ntl-open { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
 
-  /* The newest notice. */
-  .np-front { padding-bottom: var(--hero-bottom); }
-  .np-lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; color: #F1F4F2; background: var(--surface-inverse); border-radius: 4px; }
-  .np-lead:not(:has(.np-lead__cover)) { grid-template-columns: minmax(0, 1fr); }
-  .np-lead__cover { display: grid; place-items: center; padding: clamp(2rem, 4vw, 3.5rem); }
-  .np-lead__cover :global(img) { display: block; width: min(100%, 17rem); height: auto; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -12px rgb(0 0 0 / 0.55); }
-  .np-lead__copy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(2rem, 4vw, 3.5rem); padding-inline-start: 0; }
-  .np-lead:not(:has(.np-lead__cover)) .np-lead__copy { padding-inline-start: clamp(2rem, 4vw, 3.5rem); }
-  .np-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; color: rgb(241 244 242 / 0.78); font: 500 0.875rem/1.5 var(--font-body); }
-  .np-meta > :first-child { color: var(--text-accent-inverse); }
-  .np-lead h2 { margin-top: 0.875rem; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.2; }
-  .np-lead__text { max-width: 38rem; margin: 1.25rem 0 0; color: rgb(241 244 242 / 0.85); font: 400 1.0625rem/1.65 var(--font-display); }
-  .np-lead__source { margin: 1.25rem 0 1.75rem; color: rgb(241 244 242 / 0.78); font: 500 0.875rem/1.5 var(--font-body); }
-  .np-lead .np-sources a { color: #fff; }
+  .ntl-lead { --focus-ring: #fff; --spot: rgb(127 181 173 / 0.3); display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; margin-inline: clamp(0.5rem, 1.6vw, 1.5rem); padding: clamp(1.75rem, 5vw, 5rem) clamp(1.25rem, 6.4vw, 5.75rem); color: #fff; background: #244344; border-radius: clamp(20px, 2.6vw, 36px); }
+  .ntl-lead p { margin: 0; }
+  .ntl-lead__meta { display: flex; flex-wrap: wrap; gap: 0 1.25rem; color: #D5E1DF; line-height: 1.5; }
+  .ntl-lead__meta span { color: var(--text-accent-inverse); font-weight: 600; }
+  .ntl-lead h2 { max-width: 20em; margin: 1rem 0 1.25rem; color: #fff; font-size: clamp(1.625rem, 3.3vw, 2.875rem); line-height: 1.22; text-wrap: balance; overflow-wrap: break-word; }
+  .ntl-lead h2:is(:lang(zh), :lang(ja), :lang(ko)) { line-height: 1.35; }
+  .ntl-lead h2:lang(ar) { line-height: 1.5; }
+  .ntl-lead .ntl-lead__text { max-width: 42em; color: #D5E1DF; font-size: 1.0625rem; line-height: 1.65; }
+  .ntl-lead__end { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; line-height: 1.45; }
+  .ntl-lead__cover { width: min(70%, 14rem); border-radius: 6px; box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75); overflow: hidden; }
+  .ntl-lead__cover :global(img) { display: block; width: 100%; height: auto; }
+  @media (min-width: 62rem) { .ntl-lead { grid-template-columns: minmax(0, 1fr) 20rem; } .ntl-lead__cover { width: 100%; } }
 
-  /* Every other notice: a centred head over one ruled list. */
-  .np-head { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; text-align: center; }
-  .np-head > p { max-width: 34em; margin: 0; color: var(--text-secondary); font: 400 1.0625rem/1.65 var(--font-body); text-wrap: balance !important; }
-  .np-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.875rem; }
-  .np-filters[hidden] { display: none; }
-  .np-filters button { min-height: 2.75rem; padding-inline: 1.25rem; color: var(--text-primary); font: 500 0.9375rem/1 var(--font-body); background: transparent; border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; }
-  .np-filters button:hover { border-color: var(--text-primary); }
-  .np-filters button[aria-pressed='true'] { color: #F1F4F2; background: var(--surface-inverse); border-color: var(--surface-inverse); }
-  .np-list { max-width: 64rem; margin: clamp(2rem, 4vw, 3rem) auto 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
-  .np-list li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: 0 2rem; align-items: center; padding-block: 1.5rem; border-bottom: 1px solid var(--border-strong); }
-  .np-list li[hidden] { display: none; }
-  .np-thumb :global(img) { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(20 25 24 / 0.16), 0 8px 16px -8px rgb(20 25 24 / 0.35); }
-  .np-thumb--mark { display: grid; place-items: center; aspect-ratio: 416 / 588; background: #fff; border: 1px solid var(--border-subtle); }
-  /* The square mark at the start of the platform's logo. */
-  .np-thumb--mark img { width: 3rem; height: 3rem; object-fit: cover; object-position: 0 50%; box-shadow: none; }
-  .np-row__source { margin: 0 0 0.375rem; color: var(--text-accent); font: 500 0.875rem/1.5 var(--font-body); }
-  .np-row h3 { max-width: 40rem; font-size: 1.375rem; line-height: 1.35; text-wrap: pretty; }
-  .np-row h3 a { color: inherit; text-decoration: none; }
-  /* The whole row opens the notice. */
-  .np-row h3 a::after { position: absolute; inset: 0; content: ''; }
-  .np-row h3 a:hover { color: var(--interactive-default); text-decoration: underline 1px; text-underline-offset: 0.2em; }
-  .np-row__side { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; color: var(--text-secondary); font: 400 0.875rem/1.5 var(--font-body); text-align: end; white-space: nowrap; }
-  .np-sources { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.625rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
-  .np-sources a { color: var(--text-link); text-underline-offset: 0.2em; }
-  .np-empty { text-align: center; }
-  .np-empty p { margin-inline: auto; }
+  .ntl-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.75rem 3rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .ntl-head .gp-lede { margin-top: 1rem; }
+  .ntl-filters { --glide-bg: var(--brand-primary); --glide-radius: 999px; position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.3rem; background: var(--surface-secondary); border-radius: 28px; }
+  .ntl-filters[hidden] { display: none; }
+  .ntl-filters button { position: relative; z-index: 1; min-height: 2.75rem; padding-inline: 1.125rem; color: var(--text-secondary); font: 500 0.9375rem/1.3 var(--font-body); background: none; border: 0; border-radius: 999px; cursor: pointer; transition: color 250ms; }
+  .ntl-filters button:hover { color: var(--text-primary); }
+  .ntl-filters button[aria-pressed='true'] { color: #fff; }
 
-  @media (max-width: 56rem) {
-    .np-lead { grid-template-columns: minmax(0, 1fr); }
-    .np-lead__cover { padding-bottom: 0; }
-    .np-lead__cover :global(img) { width: 11rem; }
-    .np-lead__copy { align-items: center; padding-inline: clamp(1.25rem, 5vw, 3rem) !important; text-align: center; }
-    .np-lead .np-meta { justify-content: center; }
+  .ntl { position: relative; display: grid; gap: clamp(2.5rem, 5vw, 4rem); margin: 0; padding: 0; list-style: none; }
+  .ntl ul { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .ntl-day[hidden], .ntl-item[hidden] { display: none; }
+  .ntl-day { position: relative; display: grid; gap: 1rem; padding-inline-start: 1.75rem; }
+  .ntl::before, .ntl::after { content: ''; position: absolute; inset-block: 0.75rem 0; inset-inline-start: 5px; width: 2px; background: var(--border-subtle); }
+  .ntl::after { background: var(--text-accent); transform-origin: 0 0; transform: scaleY(0); }
+  .ntl-day::before { content: ''; position: absolute; z-index: 1; top: 0.5rem; inset-inline-start: 0; width: 0.75rem; height: 0.75rem; background: var(--text-accent); border-radius: 50%; box-shadow: 0 0 0 5px var(--surface-primary); }
+  .ntl-day__date { margin: 0; font-size: clamp(1.25rem, 2vw, 1.625rem); font-weight: 500; line-height: 1.35; }
+  .ntl-item { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; padding: 1rem; background: var(--surface-raised); border-radius: 22px; }
+  .ntl-item__pic :global(img) { display: block; width: 100%; height: auto; border-radius: 4px; transition: transform 600ms var(--spring); }
+  .ntl-item:hover .ntl-item__pic :global(img) { transform: scale(1.07) rotate(-2deg); }
+  .ntl-item__pic.is-mark { display: grid; place-items: center; }
+  .ntl-item:has(.is-mark) { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .ntl-item__pic.is-mark { justify-items: start; }
+  .ntl-item__pic.is-mark img { width: auto; max-width: 100%; height: 2.5rem; }
+  .ntl-item__meta { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0 0 0.35rem; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
+  .ntl-item__meta span:first-child { color: var(--text-accent); font-weight: 600; }
+  .ntl-item h3 { margin: 0; font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
+  .ntl-item h3:lang(ar) { line-height: 1.5; }
+  .ntl-item h3 a { color: inherit; text-decoration: none; }
+  .ntl-item h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
+  .ntl-item h3 a:hover { color: var(--text-accent); }
+  .ntl-item h3 a:focus-visible { outline: none; }
+  .ntl-item h3 a:focus-visible::after { outline: 2px solid var(--brand-primary); outline-offset: -2px; }
+  .ntl-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; }
+  .ntl-sources a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.35rem 1rem; color: inherit; font-size: 0.9375rem; line-height: 1.35; text-decoration: none; background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 999px; }
+  .ntl-sources a:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+  @media (min-width: 62rem) {
+    .ntl-day { grid-template-columns: 13rem minmax(0, 1fr); gap: 2.5rem; }
+    .ntl-day__date { position: sticky; top: 7rem; align-self: start; }
+    .ntl-item { grid-template-columns: 7rem minmax(0, 1fr); gap: 2rem; padding: 1.25rem 1.75rem 1.25rem 1.25rem; }
+    .ntl-item:has(.is-mark) { padding: 1.75rem; }
   }
-  @media (max-width: 40rem) {
-    .np-lead .rd-btn { width: 100%; }
-    .np-list li { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.625rem 1.125rem; align-items: start; }
-    .np-thumb { grid-row: 1 / span 2; align-self: center; }
-    .np-row h3 { font-size: 1.1875rem; }
-    .np-row__side { flex-direction: row; gap: 1rem; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ntl { view-timeline: --ntl block; }
+      .ntl::after { animation: ntl-run linear both; animation-timeline: --ntl; animation-range: entry 50% exit 20%; }
+    }
   }
+  @keyframes ntl-run { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 </style>

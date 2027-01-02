@@ -7,7 +7,6 @@ import { getPolicyBody, renderPolicyHtml } from '@/i18n/policy-body';
 const locale = Astro.currentLocale ?? 'en';
 const policy = getPolicyCopy('terms', locale);
 const body = getPolicyBody('terms', locale);
-const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const render = (html: string) => renderPolicyHtml(html, locale);
 const sections = [
   { id: 'acceptance', label: policy.sections.acceptance },
@@ -33,9 +32,9 @@ const sections = [
   railText={policy.railText}
   variant="document"
 >
-  {sections.map((section, index) => (
+  {sections.map((section) => (
     <section class="legal-section" id={section.id}>
-      <h2><span>{romans[index]}</span><PhraseText text={section.label} /></h2>
+      <h2><PhraseText text={section.label} /></h2>
       <div class="legal-section__body" set:html={render(body.sections[section.id])} />
     </section>
   ))}
