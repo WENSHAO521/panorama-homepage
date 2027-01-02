@@ -15,14 +15,9 @@ body.group-site {
 }
 
 body.group-site main {
+  isolation: isolate; /* nothing on a page may cover the floating bar or its menus */
   min-width: 0;
   overflow: clip;
-}
-
-body.group-site .site-header {
-  background: color-mix(in srgb, var(--surface-primary) 96%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 /* Shared section rhythm for group pages. Existing page-specific sections

@@ -14,8 +14,8 @@ export interface NavItem {
   accent?: string;
   /** Number of active journals, shown beside an imprint row. */
   count?: number;
-  /** Journal cover paths for a mega-menu cover column (a column with no children). */
-  covers?: string[];
+  /** Cover of one of the imprint's journals, shown on its tile in the Publishing menu. */
+  cover?: string;
 }
 
 export interface RedirectRule {

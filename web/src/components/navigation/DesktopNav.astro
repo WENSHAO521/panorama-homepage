@@ -17,7 +17,7 @@ interface Props {
 
 const { locale = 'en' } = Astro.props;
 const primaryNav = getPrimaryNav(locale);
-// The section the visitor is in gets the same 2px rule an open menu shows.
+// The section the visitor is in keeps a tinted pill.
 const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const isCurrent = (item: NavItem): boolean =>
   (!!item.path && !/^https?:/.test(item.path) && pathname.startsWith(item.path)) || !!item.children?.some(isCurrent);
@@ -26,7 +26,7 @@ const isCurrent = (item: NavItem): boolean =>
 <nav class="desktop-nav" data-glide="hover" aria-label={getUiStrings(locale).menu}>
   <ul class="desktop-nav__list">
     {primaryNav.map((item) => (
-      <li class="desktop-nav__item" data-glide-item data-current={isCurrent(item) ? '' : undefined}>
+      <li class="desktop-nav__item" data-glide-item data-current={isCurrent(item) ? '' : undefined} data-wide={item.children?.some((c) => c.children?.some((l) => l.accent)) ? '' : undefined}>
         {item.children ? (
           <details class="js-dismissible desktop-nav__dropdown">
             <summary class="desktop-nav__trigger">{item.label}<span class="desktop-nav__chevron"><Icon name="chevron-down" size="0.875rem" /></span></summary>
@@ -43,88 +43,43 @@ const isCurrent = (item: NavItem): boolean =>
 </nav>
 
 <style>
-  .desktop-nav { display: none; }
+  .desktop-nav { --glide-bg: var(--surface-secondary); --glide-radius: 999px; display: none; }
   @media (min-width: 1024px) { .desktop-nav { display: block; } }
+  .desktop-nav__list { display: flex; margin: 0; padding: 0; list-style: none; }
+  .desktop-nav__item { position: relative; display: flex; align-items: center; }
+  /* The Publishing panel is as wide as the bar allows, so the bar holds it. */
+  .desktop-nav__item[data-wide] { position: static; }
 
-  .desktop-nav__list { display: flex; align-items: stretch; margin: 0; padding: 0; list-style: none; }
-  /* Not positioned: the panel spans the whole header, so .site-header is its
-     containing block. */
-  .desktop-nav__item { display: flex; align-items: center; }
-  .desktop-nav { --glide-bg: var(--surface-secondary); --glide-radius: 999px; }
-
-  /* A pill glides under the hovered item (scripts/glide.ts); the current section
-     keeps a short rule. Horizontal padding is tight on purpose: every primary item
-     must fit at 1024px (measured by tests/browser-check.mjs). */
-  .desktop-nav__link,
-  .desktop-nav__trigger {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    z-index: 1;
-    min-height: 2.5rem;
-    padding-inline: 0.625rem;
-    color: var(--text-primary);
-    font: 500 var(--fs-body-sm) / 1 var(--font-body);
-    text-decoration: none;
-    white-space: nowrap;
-    list-style: none;
-    cursor: pointer;
-    transition: color var(--p-duration-fast) var(--p-ease-standard);
-  }
+  /* Horizontal padding is tight on purpose: every primary item must fit at
+     1024px (measured by tests/browser-check.mjs). */
+  .desktop-nav__link, .desktop-nav__trigger { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.3rem; min-height: 2.5rem; padding-inline: 0.625rem; color: var(--text-primary); font: 500 var(--fs-body-sm) / 1 var(--font-body); text-decoration: none; white-space: nowrap; list-style: none; border-radius: 999px; cursor: pointer; transition: background var(--p-duration-base); }
   .desktop-nav__trigger::-webkit-details-marker { display: none; }
-  .desktop-nav__trigger::after,
-  .desktop-nav__link::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0.625rem;
-    bottom: 0.25rem;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--text-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--p-duration-base) var(--p-ease-standard);
-  }
-  .desktop-nav__link:hover,
-  .desktop-nav__trigger:hover,
-  .desktop-nav__dropdown[open] > .desktop-nav__trigger { color: var(--text-accent); }
-  .desktop-nav__item[data-current] .desktop-nav__trigger::after,
-  .desktop-nav__item[data-current] > .desktop-nav__link::after { transform: scaleX(1); }
-  .desktop-nav__trigger:focus-visible,
-  .desktop-nav__link:focus-visible { outline: var(--p-border-strong) solid var(--focus-ring); outline-offset: -4px; }
+  .desktop-nav__item[data-current] :is(.desktop-nav__trigger, .desktop-nav__link) { background: var(--surface-secondary); font-weight: 600; }
+  .desktop-nav__dropdown[open] > .desktop-nav__trigger { color: #fff; background: var(--brand-primary); }
+  .desktop-nav__trigger:focus-visible, .desktop-nav__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
 
-  .desktop-nav__chevron { display: none; line-height: 0; opacity: 0.6; transition: transform var(--p-duration-fast) var(--p-ease-standard); }
+  .desktop-nav__chevron { display: none; line-height: 0; opacity: 0.6; transition: transform 500ms var(--spring); }
   .desktop-nav__dropdown[open] .desktop-nav__chevron { transform: rotate(180deg); }
   @media (min-width: 1440px) {
     .desktop-nav__chevron { display: block; }
-    .desktop-nav__link, .desktop-nav__trigger { padding-inline: 0.8rem; }
-    .desktop-nav__trigger::after, .desktop-nav__link::after { inset-inline: 0.8rem; }
+    .desktop-nav__link, .desktop-nav__trigger { padding-inline: 0.875rem; }
   }
-  @media (min-width: 1024px) and (max-width: 1100px) {
-    .desktop-nav__link, .desktop-nav__trigger { padding-inline: 0.4rem; }
-    .desktop-nav__trigger::after, .desktop-nav__link::after { inset-inline: 0.4rem; }
-  }
+  @media (min-width: 1024px) and (max-width: 1100px) { .desktop-nav__link, .desktop-nav__trigger { padding-inline: 0.4rem; } }
 
   /* Visibility comes ONLY from the [open] attribute -- never a class --
      to avoid the [hidden]/display conflict class of bug (see
      web/src/scripts/nav-behavior.ts header comment / docs/NAVIGATION.md). */
-  .desktop-nav__panel {
-    display: none;
-    position: absolute;
-    inset-inline: 0;
-    top: 100%;
-    z-index: var(--p-z-dropdown);
-    max-height: calc(100vh - var(--header-height, 4.75rem));
-    overflow: hidden auto;
-    background: var(--surface-raised);
-    border-block: 1px solid var(--border-subtle);
-    box-shadow: 0 40px 60px -40px rgb(19 41 42 / 0.45);
-  }
+  .desktop-nav__panel { display: none; position: absolute; top: calc(100% + 1.25rem); left: 50%; z-index: var(--p-z-dropdown); width: max-content; max-width: calc(100vw - 2rem); max-height: calc(100vh - 6rem); overflow: hidden auto; background: #fff; border-radius: 1.5rem; box-shadow: var(--nav-shadow); translate: -50% 0; }
+  .desktop-nav__item[data-wide] .desktop-nav__panel { top: calc(100% + 0.5rem); width: min(100%, 72rem); }
   details[open] > .desktop-nav__panel { display: block; }
+  .desktop-nav { --nav-shadow: 0 0 0 1px rgb(11 36 38 / 0.07), 0 32px 64px -28px rgb(11 36 38 / 0.45); }
 
+  /* With script, one shared card moves and resizes between the menus and the
+     panels lie on it (scripts/nav-behavior.ts). */
+  :global(.has-nav-card) .desktop-nav__panel { background: none; box-shadow: none; }
+  :global(.nav-card) { position: absolute; top: 0; left: 0; background: #fff; border-radius: 1.5rem; box-shadow: 0 0 0 1px rgb(11 36 38 / 0.07), 0 32px 64px -28px rgb(11 36 38 / 0.45); opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .desktop-nav__panel { animation: mega-in 220ms var(--p-ease-decelerate); }
+    .desktop-nav__panel > :global(*) { animation: nav-in 380ms cubic-bezier(.2, .8, .2, 1) both; }
   }
-  @keyframes mega-in { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes nav-in { from { opacity: 0; transform: translate(var(--nav-from, 0), var(--nav-drop, -10px)); } }
 </style>

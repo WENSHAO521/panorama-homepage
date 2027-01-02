@@ -96,9 +96,11 @@ const first = journals[start].journal;
 </script>
 
 <style>
+  /* The opening's ground runs up behind the floating bar. */
+  :global(main:has(> .hero)) { margin-top: -4.75rem; }
   .hero {
     overflow: hidden;
-    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 3vw, 3rem);
+    padding-block: calc(4.75rem + clamp(2rem, 4vw, 3.5rem)) clamp(2rem, 3vw, 3rem);
     background: color-mix(in oklab, var(--tint) 11%, var(--surface-raised));
     transition: background-color 700ms var(--p-ease-standard);
   }

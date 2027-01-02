@@ -28,7 +28,7 @@ const { href, class: className } = Astro.props;
 <style>
   /*
     text-decoration and color both live here, not on the caller's own
-    class (e.g. MegaMenu.astro's .mega-panel__link, which sets both) --
+    class (e.g. MegaMenu.astro's .mega__link, which sets both) --
     a parent component's scoped style never matches an element rendered
     by a child component (this one), so the caller's own rules silently
     never applied: every external link kept the browser's default blue,

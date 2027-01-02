@@ -16,7 +16,7 @@ const currentPath = new URL(Astro.request.url).pathname;
 
 <div data-header-sentinel aria-hidden="true"></div>
 <header class="site-header" data-site-header>
-  <div class="container-wide site-header__row">
+  <div class="site-header__bar" data-nav-bar>
     <Logo href={localizePath('/', locale)} />
 
     <DesktopNav locale={locale} />
@@ -46,17 +46,12 @@ const currentPath = new URL(Astro.request.url).pathname;
     inset-block-start: 0;
   }
 
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: var(--p-z-sticky);
-    --header-height: 4.75rem;
-    background: var(--surface-primary);
-    border-bottom: var(--p-border-hairline) solid var(--border-subtle);
-    transition: box-shadow var(--p-duration-base) var(--p-ease-standard),
-      border-color var(--p-duration-base) var(--p-ease-standard);
-  }
-  .site-header.is-scrolled { box-shadow: 0 10px 30px -22px rgb(19 41 42 / 0.55); }
+  /* A bar that floats over the page and draws in once the page scrolls
+     (after "Resizable Navbar", Aceternity UI; no code copied). */
+  .site-header { --header-height: 4.75rem; --spring: linear(0, 0.14 4%, 0.52 9%, 0.94 15%, 1.04 20%, 1.05 24%, 1.02 32%, 1 42%, 1); position: sticky; top: 0; z-index: var(--p-z-sticky); padding: 0.75rem clamp(0.5rem, 1.6vw, 1.5rem) 0; background: none; pointer-events: none; }
+  .site-header__bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--p-space-2); max-width: 100rem; min-height: 4rem; margin-inline: auto; padding-inline: clamp(1rem, 1.8vw, 1.625rem) clamp(0.5rem, 0.8vw, 0.75rem); background: #fff; border-radius: 1.375rem; box-shadow: 0 0 0 1px rgb(11 36 38 / 0.07); pointer-events: auto; transition: max-width 700ms var(--spring), box-shadow 400ms; }
+  .site-header.is-scrolled .site-header__bar { box-shadow: 0 0 0 1px rgb(11 36 38 / 0.07), 0 18px 40px -20px rgb(11 36 38 / 0.4); }
+  @media (min-width: 1440px) { .site-header.is-scrolled .site-header__bar { max-width: 76rem; } }
 
   .site-header :global(.logo__name) { color: var(--logo-name); }
   @media (min-width: 1280px) {
@@ -64,28 +59,10 @@ const currentPath = new URL(Astro.request.url).pathname;
     .site-header :global(.logo__sub) { font-size: 0.575rem; }
   }
 
-  .site-header__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--p-space-2);
-    min-height: var(--header-height);
-  }
-  @media (max-width: 767px) { .site-header { --header-height: 4rem; } }
-
   .site-header__utility {
     display: flex;
     align-items: center;
     gap: var(--p-space-1);
-  }
-
-  /* 1024-1279px: trim the side padding so the English, German and Spanish
-     primary nav fits next to the utility controls. */
-  @media (min-width: 1024px) and (max-width: 1100px) {
-    .site-header .site-header__row { padding-inline: 1rem; }
-  }
-  @media (min-width: 1101px) and (max-width: 1279px) {
-    .site-header .site-header__row { padding-inline: 2rem; }
   }
 
   /* Russian labels are too long for the eight-item primary nav below
@@ -100,24 +77,16 @@ const currentPath = new URL(Astro.request.url).pathname;
     justify-content: center;
     inline-size: 2.75rem;
     block-size: 2.75rem;
-    border-radius: var(--p-radius-button);
-    background: transparent;
+    border-radius: 1rem;
+    background: var(--surface-secondary);
     border: none;
     color: var(--text-primary);
     cursor: pointer;
   }
-  .mobile-nav-trigger:hover { background: var(--surface-secondary); }
+  .mobile-nav-trigger:hover { background: var(--p-paper-200); }
   /* The button gives way at the width where DesktopNav.astro appears. */
   @media (min-width: 1024px) { :global(html:not(:lang(ru))) .mobile-nav-trigger { display: none; } }
   @media (min-width: 1366px) { .mobile-nav-trigger { display: none; } }
-
-  @media (min-width: 768px) {
-    .site-header__row {
-      padding-inline: clamp(2rem, 7.8vw, 5rem);
-    }
-  }
-  /* From here the bar lines up with the page content below it. */
-  @media (min-width: 1440px) { .site-header__row { padding-inline: var(--p-gutter-desktop); } }
 
   .visually-hidden {
     position: absolute;
