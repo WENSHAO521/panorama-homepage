@@ -1,6 +1,6 @@
 /** Locales with the complete active/preparation journal programme. */
 export function hasProgrammeStatus(locale: string): boolean {
-  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr', 'es', 'ru'].includes(locale);
+  return ['en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr', 'es', 'ru', 'ar'].includes(locale);
 }
 
 export function getJournalStatusCopy(locale: string) {
@@ -52,6 +52,12 @@ export function getJournalStatusCopy(locale: string) {
     beforeLink: 'Здесь представлены только действующие журналы со ссылкой для подачи рукописи. Статус и тематику журналов можно уточнить в ',
     link: 'каталоге журналов', afterLink: '.', inPreparation: ' (в подготовке)',
   };
+  if (locale === 'ar') return {
+    active: 'نشطة', preparation: 'قيد الإعداد', all: 'جميع الحالات', filter: 'تصفية حسب حالة الدورية',
+    heading: 'حالة الدوريات', total: 'الإجمالي', activeJournals: 'دوريات نشطة',
+    beforeLink: 'تُعرض هنا الدوريات النشطة التي تتوفر لها روابط لتقديم المخطوطات فقط. للاطلاع على حالة الدوريات ونطاقها، راجع ',
+    link: 'دليل الدوريات', afterLink: '.', inPreparation: ' (قيد الإعداد)',
+  };
   return {
     active: 'Active', preparation: 'In preparation', all: 'All statuses', filter: 'Filter by journal status',
     heading: 'Journal status', total: 'Total', activeJournals: 'active journals',
@@ -68,6 +74,7 @@ export function journalStatusSummary(locale: string, active: number, preparation
   if (locale === 'de') return `${active} ${full ? (active === 1 ? 'laufende Zeitschrift' : 'laufende Zeitschriften') : 'laufend'} · ${preparation} in Vorbereitung`;
   if (locale === 'fr') return `${active} ${full ? (active === 1 ? 'revue en activité' : 'revues en activité') : 'en activité'} · ${preparation} en préparation`;
   if (locale === 'es') return `${active} ${full ? (active === 1 ? 'revista activa' : 'revistas activas') : (active === 1 ? 'activa' : 'activas')} · ${preparation} en preparación`;
+  if (locale === 'ar') return `الدوريات النشطة: ${active} · قيد الإعداد: ${preparation}`;
   if (locale === 'ru') {
     const form = new Intl.PluralRules('ru').select(active);
     const journal = form === 'one' ? 'действующий журнал' : form === 'few' ? 'действующих журнала' : 'действующих журналов';
