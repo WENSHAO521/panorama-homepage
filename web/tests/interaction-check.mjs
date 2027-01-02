@@ -252,6 +252,7 @@ async function main() {
     for (const [locale, preparation, thesis] of [
       ['es', 'En preparación', 'Libros basados en tesis doctorales'],
       ['ru', 'В подготовке', 'Книги на основе докторских диссертаций'],
+      ['ar', 'قيد الإعداد', 'كتب مستندة إلى أطروحات الدكتوراه'],
     ]) {
       const root = BASE + '/' + locale;
       let response = await page.goto(root + '/journals/', { waitUntil: 'domcontentloaded' });
