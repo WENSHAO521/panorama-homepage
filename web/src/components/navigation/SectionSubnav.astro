@@ -19,12 +19,11 @@ const pathname = localizePath(Astro.url.pathname.endsWith('/') ? Astro.url.pathn
 
 <nav class="section-subnav" aria-label={label}>
   <div class="container-wide section-subnav__inner">
-    <p class="section-subnav__label">{label}</p>
-    <ul class="section-subnav__list" role="list">
+    <ul class="section-subnav__list" role="list" data-glide="hover">
       {items.map((item) => {
         const current = item.path === pathname;
         return (
-          <li>
+          <li data-glide-item>
             <a
               class:list={['section-subnav__link', current && 'section-subnav__link--current']}
               href={item.path}
@@ -51,23 +50,13 @@ const pathname = localizePath(Astro.url.pathname.endsWith('/') ? Astro.url.pathn
 </script>
 
 <style>
-  /* A dark band under the paper header: the section's name in the display face,
-     then its pages as tabs that sit on the band's bottom edge. */
-  .section-subnav { color: #F1F4F2; background: var(--surface-inverse); border-bottom: 1px solid var(--border-inverse); --focus-ring: #fff; }
-  .section-subnav__inner { display: flex; align-items: stretch; gap: clamp(1.5rem, 3vw, 3rem); min-height: 3.5rem; }
-  .section-subnav__label { display: flex; flex: none; align-items: center; margin: 0; padding-inline-end: clamp(1.5rem, 3vw, 3rem); font: 400 1.25rem/1 var(--font-display); letter-spacing: -0.01em; border-inline-end: 1px solid var(--border-inverse); }
-  .section-subnav__list { display: flex; gap: clamp(1.25rem, 2.2vw, 2rem); min-width: 0; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
+  /* A quiet row of pills on the page ground; a light follows the pointer. */
+  .section-subnav { background: var(--surface-primary); }
+  .section-subnav__list { --glide-bg: var(--surface-secondary); --glide-radius: 999px; position: relative; display: flex; gap: 0.25rem; margin: 0; margin-inline: -1rem; padding-block: 0.75rem; padding-inline: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
   .section-subnav__list::-webkit-scrollbar { display: none; }
-  .section-subnav__list li { display: flex; flex: none; }
-  .section-subnav__link { position: relative; display: flex; align-items: center; min-height: 3.5rem; color: #C9D5D2; font: 500 0.875rem/1 var(--font-body); text-decoration: none; white-space: nowrap; transition: color var(--p-duration-fast) var(--p-ease-standard); }
-  .section-subnav__link::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: var(--text-accent-inverse); transform: scaleX(0); transform-origin: left; transition: transform var(--p-duration-base) var(--p-ease-standard); }
-  .section-subnav__link:hover, .section-subnav__link--current { color: #fff; }
-  .section-subnav__link:hover::after, .section-subnav__link--current::after { transform: scaleX(1); }
-  .section-subnav__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
-
-  @media (max-width: 639px) {
-    .section-subnav__inner { flex-direction: column; gap: 0; }
-    .section-subnav__label { padding: 0.875rem 0 0; border: 0; }
-    .section-subnav__link { min-height: 2.875rem; }
-  }
+  .section-subnav__list li:not(.glide) { position: relative; z-index: 1; flex: none; }
+  .section-subnav__link { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; color: var(--text-secondary); font: 500 0.9375rem/1 var(--font-body); text-decoration: none; white-space: nowrap; border-radius: 999px; transition: color var(--p-duration-fast); }
+  .section-subnav__link:hover { color: var(--text-primary); }
+  .section-subnav__link--current, .section-subnav__link--current:hover { color: #fff; background: var(--brand-primary); }
+  .section-subnav__link:focus-visible { outline: 2px solid var(--focus-ring, var(--brand-primary)); outline-offset: -3px; }
 </style>

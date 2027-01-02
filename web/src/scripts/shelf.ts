@@ -50,7 +50,7 @@ function start(root: HTMLElement) {
     left = column.getBoundingClientRect().left - stage.getBoundingClientRect().left + parseFloat(pad.paddingLeft);
     const inner = column.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
     gapX = W < 640 ? 14 : 24;
-    gapY = W < 640 ? 62 : 74;
+    gapY = W < 640 ? 100 : 98;
     cols = W < 640 ? 3 : W < 1024 ? 6 : 8;
     cell = (inner - gapX * (cols - 1)) / cols;
   }
@@ -181,8 +181,8 @@ function start(root: HTMLElement) {
     let front = false;
     link.addEventListener('pointerdown', () => { front = wall || order[chosen] === i; });
     link.addEventListener('click', (event) => {
-      if (moved) { event.preventDefault(); return; }
       const byKeyboard = event.detail === 0;
+      if (moved && !byKeyboard) { event.preventDefault(); return; }
       if (!front && !byKeyboard) { event.preventDefault(); go(slot[i]); }
     });
     link.addEventListener('focus', () => { if (!wall && link.matches(':focus-visible')) go(slot[i]); });
