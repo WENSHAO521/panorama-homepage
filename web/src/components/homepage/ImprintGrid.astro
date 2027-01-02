@@ -92,13 +92,14 @@ const imprints = getLocalizedImprints(imprintsData as Imprint[], locale).map((im
 
   @media (min-width: 900px) {
     .flow__line { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 2rem; }
-    .flow__band .flow__line { grid-template-columns: max-content minmax(0, 15rem) 1fr; gap: 3rem; }
+    .flow__band .flow__line { grid-template-columns: max-content minmax(0, 11rem) 1fr; gap: 2rem; }
     /* The covers run to the edge of the screen. */
-    .flow__window { right: calc(50% - 50vw); width: calc(50vw - 3rem); }
+    .flow__window { right: calc(50% - 50vw); width: 30vw; }
     :global([dir='rtl']) .flow__window { right: auto; left: calc(50% - 50vw); }
   }
+  @media (min-width: 1200px) { .flow__window { width: 36vw; } }
   @media (max-width: 899px) {
-    .flow__window { width: 46%; }
+    .flow__window { width: 37%; }
     .flow__band .flow__about { max-width: 50%; }
     .flow__name { font-size: clamp(1.875rem, 8vw, 3.25rem); }
   }
