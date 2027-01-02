@@ -32,7 +32,7 @@ const showProgramme = hasProgrammeStatus(locale);
 const statusCopy = getJournalStatusCopy(locale);
 const labels = getNavigationLabels(locale);
 const content = imprintContent[slug];
-const { tx, join, count, items, href } = getImprintCopy(slug, locale);
+const { tx, join, items, href } = getImprintCopy(slug, locale);
 const journals = sortImprintJournals(slug, getImprintJournalProgramme(slug, locale));
 const activeJournals = showProgramme ? journals.filter(hasJournalIssn) : journals;
 const submissionJournals = showProgramme ? activeJournals.filter((journal) => journal.submissionUrl) : journals;
@@ -133,7 +133,7 @@ const { fields, position, principles } = content.research;
         )}
         <section class="im-wrap rs" aria-labelledby="fields-title">
           <div class="rs__stage im-dark" aria-hidden="true">
-            {items(fields).map((field, i) => <ImprintArt slug={slug} seed={(i % 5) + 1} class={i === 0 ? 'is-on' : undefined} />)}
+            {items(fields).map((_, i) => <ImprintArt slug={slug} seed={(i % 5) + 1} class={i === 0 ? 'is-on' : undefined} />)}
             <p>{items(fields).map((field, i) => <span class={i === 0 ? 'is-on' : undefined}>{field.title}</span>)}</p>
           </div>
           <div class="rs__list">

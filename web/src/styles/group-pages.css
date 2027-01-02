@@ -14,9 +14,9 @@
 .gp-dark :is(.gp-lede, .gp-text) { color: #B6C9C6; }
 
 /* Text that inks itself in as it is scrolled through (after "Text Reveal", Magic UI). */
-.fx-read { margin: 0; font-size: clamp(1.75rem, 3.9vw, 3.375rem); font-weight: 500; line-height: 1.3; text-wrap: pretty; }
-.fx-read:is(:lang(zh), :lang(ja), :lang(ko)) { line-height: 1.45; }
-.fx-read:lang(ar) { line-height: 1.6; }
+.fx-read { --lh-display-prose: 1.3; margin: 0; font-size: clamp(1.75rem, 3.9vw, 3.375rem); font-weight: 500; line-height: 1.3; text-wrap: pretty; }
+.fx-read:is(:lang(zh), :lang(ja), :lang(ko)) { --lh-display-prose: 1.45; line-height: 1.45; }
+.fx-read:lang(ar) { --lh-display-prose: 1.6; line-height: 1.6; }
 .fx-read > span { display: block; }
 .fx-read > span + span { margin-top: 0.35em; }
 @supports (animation-timeline: view()) {

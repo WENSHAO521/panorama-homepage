@@ -65,9 +65,9 @@ const family = getLocalizedImprints(getAllImprints(), locale).filter((other) => 
   .imprint-footer { --focus-ring: #fff; position: relative; isolation: isolate; overflow: hidden; margin: 0 var(--inset) var(--inset); color: var(--imprint-accent-light); background: var(--imprint-deep); border-radius: var(--r); }
   .imprint-footer > :global(.imprint-footer__art) { position: absolute; z-index: -1; inset-block: -20% auto; inset-inline-end: -4%; width: min(62rem, 78%); height: 42rem; color: var(--imprint-accent-light); opacity: 0.2; -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent); }
   .imprint-footer__opening { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2rem 3rem; padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); }
-  .imprint-footer__tagline { max-width: 15em; margin: 0; color: #fff; font: var(--head) clamp(2rem, 4.4vw, 3.75rem)/1.2 var(--font-display); text-wrap: balance; }
-  .imprint-footer__tagline:is(:lang(zh), :lang(ja), :lang(ko)) { line-height: 1.3; }
-  .imprint-footer__tagline:lang(ar) { line-height: 1.5; }
+  .imprint-footer__tagline { --lh-display-prose: 1.32; max-width: 15em; margin: 0; color: #fff; font: var(--head) clamp(2rem, 4.4vw, 3.75rem)/1.32 var(--font-display); text-wrap: balance; }
+  .imprint-footer__tagline:is(:lang(zh), :lang(ja), :lang(ko)) { --lh-display-prose: 1.34; line-height: 1.34; }
+  .imprint-footer__tagline:lang(ar) { --lh-display-prose: 1.5; line-height: 1.5; }
   .imprint-footer__email { display: inline-flex; align-items: center; min-height: 3.25rem; padding-inline: 1.5rem; color: var(--imprint-deeper); font: 600 1rem/1.2 var(--font-body); text-decoration: none; background: #fff; border-radius: 999px; transition: transform 500ms var(--spring); }
   .imprint-footer__email:hover { transform: scale(1.04); }
   .imprint-footer__top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); padding-bottom: clamp(3rem, 5vw, 4.5rem); }
