@@ -45,9 +45,9 @@ const menuLabel = ui.menu;
       <Logo href={localizePath('/', locale)} inverse />
     </div>
 
-    <nav class="imprint-header__nav" aria-label={`${imprint.name}: ${ui.menu}`}>
+    <nav class="imprint-header__nav" data-glide="hover" aria-label={`${imprint.name}: ${ui.menu}`}>
       {links.map((link) => (
-        <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
+        <a href={link.href} data-glide-item aria-current={link.current ? 'page' : undefined}><span>{link.label}</span></a>
       ))}
     </nav>
 
@@ -95,10 +95,9 @@ const menuLabel = ui.menu;
 </script>
 
 <style>
-  /* The bar wears the imprint's own dark field; its pages are tabs that sit
-     on the bottom edge, as on the Group site. */
-  .imprint-header { --bar: 4.75rem; position: sticky; top: 0; z-index: var(--p-z-sticky); color: var(--imprint-on-deep); background: var(--imprint-deep); border-bottom: 1px solid rgb(255 255 255 / 0.14); --focus-ring: #fff; }
-  .imprint-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: var(--bar); }
+  /* A bar in the imprint's own dark colour that floats over the page. */
+  .imprint-header { --bar: 4.25rem; position: sticky; top: var(--inset); z-index: var(--p-z-sticky); margin: var(--inset) var(--inset) 0; color: var(--imprint-on-deep); background: var(--imprint-deep); border-radius: 1.375rem; --focus-ring: #fff; }
+  .imprint-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: var(--bar); max-width: none; padding-inline: clamp(1rem, 2vw, 1.75rem) clamp(0.5rem, 1vw, 1rem); }
   .imprint-header__brands { display: flex; flex: none; align-items: center; gap: 1.125rem; }
   .imprint-header__divider { width: 1px; height: 1.875rem; background: rgb(255 255 255 / 0.3); }
   .imprint-header__brand { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -117,11 +116,11 @@ const menuLabel = ui.menu;
   [data-imprint-header='charter'] .imprint-header__brand img { aspect-ratio: 160 / 50; }
   [data-imprint-header='threnody'] .imprint-header__brand img { aspect-ratio: 130 / 60; }
 
-  .imprint-header__nav { display: flex; align-self: stretch; gap: clamp(1rem, 2vw, 1.875rem); margin-inline-start: auto; }
-  .imprint-header__nav a { position: relative; display: flex; align-items: center; color: rgb(255 255 255 / 0.82); font: 500 0.9375rem/1 var(--font-body); text-decoration: none; white-space: nowrap; transition: color var(--p-duration-base); }
-  .imprint-header__nav a::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--imprint-secondary-light); transform: scaleX(0); transition: transform var(--p-duration-base) var(--p-ease-standard); }
-  .imprint-header__nav a:hover, .imprint-header__nav a[aria-current='page'] { color: #fff; }
-  .imprint-header__nav a:hover::after, .imprint-header__nav a[aria-current='page']::after { transform: scaleX(1); }
+  .imprint-header__nav { --glide-bg: rgb(255 255 255 / 0.14); --glide-radius: 999px; position: relative; display: flex; gap: 0.125rem; margin-inline-start: auto; }
+  .imprint-header__nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; color: rgb(255 255 255 / 0.84); font: 500 0.9375rem/1 var(--font-body); text-decoration: none; white-space: nowrap; border-radius: 999px; transition: color var(--p-duration-base); }
+  .imprint-header__nav a span { position: relative; z-index: 1; }
+  .imprint-header__nav a:hover { color: #fff; }
+  .imprint-header__nav a[aria-current='page'] { color: var(--imprint-deeper); background: var(--imprint-on-deep); }
 
   .imprint-header__tools { display: flex; align-items: center; }
   .imprint-header__tools :global(.header-tools),
@@ -143,13 +142,13 @@ const menuLabel = ui.menu;
     .imprint-header__menu-line { display: block; height: 2px; background: currentColor; transition: transform var(--p-duration-base); }
     .imprint-header__menu[aria-expanded='true'] .imprint-header__menu-line:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
     .imprint-header__menu[aria-expanded='true'] .imprint-header__menu-line:nth-child(2) { transform: translateY(-4.5px) rotate(-45deg); }
-    .imprint-header__mobile-nav { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - var(--bar)); padding-block: 0.5rem 1.5rem; overflow-y: auto; background: var(--imprint-deeper); }
+    .imprint-header__mobile-nav { position: absolute; inset: calc(100% + 0.5rem) 0 auto; max-height: calc(100dvh - var(--bar) - 2.5rem); padding-block: 0.5rem 1.5rem; overflow-y: auto; background: var(--imprint-deeper); border-radius: 1.375rem; }
     .imprint-header__mobile-nav:not([hidden]) { display: block; }
     .imprint-header__mobile-link { display: flex; align-items: center; min-height: 3.75rem; color: inherit; font: 400 1.5rem/1.2 var(--font-display); text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
     .imprint-header__mobile-link[aria-current='page'] { color: var(--imprint-secondary-light); }
   }
   @media (max-width: 639px) {
-    .imprint-header { --bar: 4rem; }
+    .imprint-header { --bar: 3.75rem; }
     .imprint-header__inner { gap: 0.5rem; }
     .imprint-header__brands { gap: 0.75rem; }
     .imprint-header__brand img { height: 1.5rem; }

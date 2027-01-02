@@ -40,6 +40,8 @@ interface Props {
   robots?: string;
   /** Set false to render a bare shell with no Header/Footer (specimen pages only). */
   showChrome?: boolean;
+  /** Headings in the sans rather than the serif. Group pages always use it. */
+  sans?: boolean;
 }
 
 const {
@@ -49,6 +51,7 @@ const {
   locale = Astro.currentLocale ?? 'en',
   robots = 'index, follow',
   showChrome = true,
+  sans = showChrome,
 } = Astro.props;
 const current = getLocale(locale);
 const t = getUiStrings(locale);
@@ -59,12 +62,12 @@ const englishPath = localizePath(path, 'en');
 ---
 
 <!doctype html>
-<html lang={current.bcp47} dir={current.dir} class={showChrome ? 'site-group' : undefined}>
+<html lang={current.bcp47} dir={current.dir} class={showChrome ? 'site-group' : sans ? 'site-sans' : undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{titleTemplate}</title>
-  <ScriptFonts locale={current.code} sans={showChrome} />
+  <ScriptFonts locale={current.code} sans={sans} />
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
   <link rel="canonical" href={`${siteUrl}${canonicalPath}`} />

@@ -2,6 +2,7 @@
 import { hasProgrammeStatus, getJournalStatusCopy } from '@/i18n/journal-status';
 import { Image } from 'astro:assets';
 import PhraseText from '@/components/ui/PhraseText.astro';
+import ImprintArt from '@/components/imprint/ImprintArt.astro';
 import ImprintShell from '@/components/imprint/ImprintShell.astro';
 import ImprintLatest from '@/components/imprint/ImprintLatest.astro';
 import { hasJournalIssn } from '@/lib/content/journals';
@@ -18,11 +19,12 @@ const journals = sortImprintJournals('charter', Astro.props.journals);
 const { tx, join, items, href } = getImprintCopy('charter', Astro.currentLocale ?? 'en');
 const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communication', 'political', 'global', 'policy', 'oversight', 'computational', 'education', 'society'], body: 'note' });
 ---
+
 <ImprintShell imprint={imprint} title="Charter" description={tx('pageDescription')}>
   <div>
-    <section class="ct-top">
-      <Image class="ct-top__img" src={wallpaper} alt="" widths={[960, 1440, 1920, 2880]} sizes="100vw" loading="eager" fetchpriority="high" />
-      <div class="im-wrap ct-top__copy">
+    <!-- The picture stands in an arch, the imprint's own sign for a court. -->
+    <section class="im-wrap ct-top">
+      <div class="ct-top__copy">
         <h1 class="im-h1"><PhraseText text={join(['heroTitleOne', 'heroTitleTwo'])} /></h1>
         <p class="im-lede"><PhraseText flow text={tx('heroLede')} /></p>
         <div class="im-actions">
@@ -30,33 +32,34 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
           <a class="im-btn im-btn--line" href={href('about/')}>{tx('aboutCharter')}</a>
         </div>
       </div>
+      <div class="ct-arch"><Image src={wallpaper} alt="" widths={[640, 960, 1440]} sizes="(max-width: 56rem) 90vw, 42vw" loading="eager" fetchpriority="high" /></div>
     </section>
 
-    <section class="im-dark im-sec">
-      <div class="im-wrap ct-purpose">
-        <h2 class="im-h1"><PhraseText text={tx('purposeTitleOne')} /><br /><PhraseText text={tx('purposeTitleTwo')} /></h2>
-        <p class="im-text"><PhraseText flow text={tx('purposeBodyOne')} /></p>
-        <p class="im-text"><PhraseText flow text={tx('purposeBodyTwo')} /></p>
+    <section class="im-panel im-dark ct-purpose">
+      <ImprintArt slug="charter" seed={2} />
+      <div class="im-wrap">
+        <h2 class="im-h2"><PhraseText text={tx('purposeTitleOne')} /><br /><PhraseText text={tx('purposeTitleTwo')} /></h2>
+        <div class="fx-read"><span>{tx('purposeBodyOne')}</span><span>{tx('purposeBodyTwo')}</span></div>
       </div>
     </section>
 
-    <!-- The programme as a register: one line to a journal. -->
+    <!-- The programme as a register; the cover follows the pointer along it. -->
     <section class="im-sec" aria-labelledby="ct-journals">
       <div class="im-wrap">
         <div class="ct-head">
           <h2 class="im-h2" id="ct-journals"><PhraseText text={tx('journalsTitle')} /></h2>
           <p class="im-text"><PhraseText flow text={tx('journalsBody')} /></p>
         </div>
-        <ul class="ct-register" role="list">
+        <ul class="ct-register" role="list" data-glide="hover">
           {journals.map((journal) => {
             const cover = getJournalCoverAsset(journal.cover);
             return (
-              <li>
+              <li data-glide-item>
                 <a href={journal.journalUrl} target="_blank" rel="noopener noreferrer">
-                  {cover && <span class="im-cover" aria-hidden="true"><Image src={cover} alt="" widths={[120, 240]} sizes="96px" loading="lazy" /></span>}
+                  {cover && <span class="im-cover" aria-hidden="true"><Image src={cover} alt="" widths={[120, 240, 480]} sizes="(max-width: 64rem) 72px, 220px" loading="lazy" /></span>}
                   <span class="ct-title">{journal.title}</span>
                   <span class="ct-label">{tx(`journal.${journal.slug}.label`)}</span>
-                  <span class="ct-issn" data-journal-status={showProgramme ? (hasJournalIssn(journal) ? 'active' : 'preparation') : undefined}>{showProgramme ? (hasJournalIssn(journal) ? `${statusCopy.active} · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : statusCopy.preparation) : (journal.issn ? `ISSN ${journal.issn}` : '')}</span>
+                  <span class="im-state" data-journal-status={showProgramme ? (hasJournalIssn(journal) ? 'active' : 'preparation') : undefined}>{showProgramme ? (hasJournalIssn(journal) ? `${statusCopy.active} · ISSN ${journal.issn?.trim() || journal.eissn?.trim()}` : statusCopy.preparation) : (journal.issn ? `ISSN ${journal.issn}` : '')}</span>
                 </a>
               </li>
             );
@@ -66,22 +69,23 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
       </div>
     </section>
 
-    <section class="im-tint im-sec" aria-labelledby="ct-fields">
+    <section class="im-panel im-tint ct-fields" aria-labelledby="ct-fields">
       <div class="im-wrap">
         <div class="ct-head">
           <h2 class="im-h2" id="ct-fields"><PhraseText text={tx('manifestoTitle')} /></h2>
           <p class="im-text"><PhraseText flow text={tx('manifestoBody')} /></p>
         </div>
-        <ul class="ct-fields" role="list">
-          {fields.map((field) => <li><h3><PhraseText text={field.title} /></h3><p>{field.body}</p></li>)}
+        <ul class="im-rise" role="list">
+          {fields.map((field) => <li><h3 class="im-h3"><PhraseText text={field.title} /></h3><p class="im-note">{field.body}</p></li>)}
         </ul>
       </div>
     </section>
 
     <ImprintLatest journals={showProgramme ? journals.filter(hasJournalIssn) : journals} />
 
-    <section class="ct-close im-dark">
-      <div class="im-wrap ct-close__grid">
+    <section class="im-panel im-close">
+      <ImprintArt slug="charter" seed={3} />
+      <div class="im-wrap">
         <h2 class="im-h2"><PhraseText text={tx('authorsTitle')} /></h2>
         <div>
           <p class="im-text"><PhraseText flow text={tx('authorsBody')} /></p>
@@ -94,45 +98,69 @@ const fields = items({ prefix: 'field.', keys: ['law', 'psychology', 'communicat
     </section>
   </div>
 </ImprintShell>
-<style>
-  h3 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
-  .ct-top { position: relative; overflow: hidden; background: #EDE3D2; }
-  :global(.ct-top__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-  :global([dir='rtl'] .ct-top__img) { transform: scaleX(-1); }
-  .ct-top__copy { position: relative; display: flex; flex-direction: column; align-items: center; min-height: clamp(40rem, 60vw, 54rem); padding-block: clamp(3rem, 4.5vw, 4.5rem); color: var(--imprint-deeper); text-align: center; }
-  .ct-top__copy .im-lede { max-width: 40rem; margin-block: 1.25rem 1.75rem; }
-  .ct-top__copy .im-btn--line { background: rgb(247 241 230 / 0.8); }
-  .ct-top__copy .im-btn--line:hover { background: var(--imprint-primary); }
-  .ct-purpose { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; }
-  .ct-purpose .im-h1 { grid-row: 1 / span 2; }
-  .ct-purpose p { color: rgb(255 255 255 / 0.86); }
-  .ct-purpose p:nth-of-type(1) { align-self: end; }
-  .ct-purpose p:nth-of-type(2) { align-self: start; }
-  .ct-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: center; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
-  .ct-register { margin: 0 0 1.5rem; padding: 0; list-style: none; border-bottom: 1px solid var(--imprint-primary); }
-  .ct-register a { display: grid; grid-template-columns: 4.5rem minmax(0, 6fr) minmax(0, 4fr) minmax(0, 2fr); gap: 1.75rem; align-items: center; padding-block: 0.875rem; color: inherit; text-decoration: none; border-top: 1px solid var(--imprint-line); transition: background 0.25s, padding 0.25s; }
-  .ct-register li:first-child a { border-top-color: var(--imprint-primary); }
-  .ct-register a:hover { padding-inline: 1rem; background: var(--imprint-tint); }
-  .ct-register .im-cover { box-shadow: none; }
-  .ct-title { font: 400 clamp(1.25rem, 2vw, 1.625rem)/1.2 var(--font-display); letter-spacing: -0.01em; }
-  .ct-label { color: var(--imprint-text-soft); font: 400 0.9375rem/1.45 var(--font-body); }
-  .ct-issn { color: var(--imprint-text-soft); font: 400 0.875rem var(--font-body); font-variant-numeric: tabular-nums; text-align: end; }
-  .ct-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--imprint-primary); border-inline-start: 1px solid var(--imprint-primary); }
-  .ct-fields li { display: grid; align-content: center; min-height: 9.5rem; padding: 1.25rem; border-block-end: 1px solid var(--imprint-primary); border-inline-end: 1px solid var(--imprint-primary); transition: background 0.25s, color 0.25s; }
-  .ct-fields p { margin: 0.5rem 0 0; font: 400 0.9375rem/1.5 var(--font-body); }
-  .ct-fields li:hover { color: #fff; background: var(--imprint-primary); }
-  .ct-close__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); padding-block: var(--sec); align-items: center; }
-  .ct-close .im-text { margin-bottom: 1.75rem; color: rgb(255 255 255 / 0.86); }
-  @media (max-width: 64rem) { .ct-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 56rem) {
-    .ct-head, .ct-close__grid { grid-template-columns: minmax(0, 1fr); }
-    .ct-purpose { grid-template-columns: minmax(0, 1fr); } .ct-purpose .im-h1 { grid-row: auto; }
-    .ct-register a { grid-template-columns: 4rem minmax(0, 1fr); gap: 0.25rem 1.25rem; }
-    .ct-register .im-cover { grid-row: span 3; }
-    .ct-title { align-self: end; }
-    .ct-issn { text-align: start; }
-    :global(.ct-top__img) { object-position: 72% 100%; }
-    .ct-top__copy { min-height: 52rem; }
+
+<script>
+  // After hover-image reveal lists (Aceternity UI): the cover trails the pointer.
+  import { animate } from 'motion';
+  import { reduced } from '@/scripts/effects';
+  const register = document.querySelector<HTMLElement>('.ct-register')!;
+  if (matchMedia('(hover: hover) and (min-width: 64.01rem)').matches) {
+    register.classList.add('is-live');
+    register.querySelectorAll<HTMLElement>('li').forEach((row) => {
+      const cover = row.querySelector<HTMLElement>('.im-cover');
+      if (!cover) return;
+      row.addEventListener('pointermove', (event) => {
+        const box = row.getBoundingClientRect();
+        const middle = innerWidth * 0.62;
+        animate(cover, { x: middle - box.left + (event.clientX - middle) * 0.12, y: (event.clientY - box.top - box.height / 2) * 0.5, rotate: (event.clientX - middle) / 90 }, reduced ? { duration: 0 } : { type: 'spring', stiffness: 180, damping: 22 });
+      });
+    });
   }
-  @media (max-width: 40rem) { .ct-fields li { min-height: 0; padding: 0.75rem; } .ct-fields h3 { font-size: 1.0625rem; } .ct-fields h3:lang(ja), .ct-fields h3:lang(fr) { font-size: 0.9375rem; } }
+</script>
+
+<style>
+  .ct-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
+  .ct-top__copy { display: grid; gap: 1.5rem; padding-bottom: clamp(0rem, 4vw, 4rem); }
+  .ct-top__copy .im-lede { max-width: 34rem; }
+  .ct-arch { position: relative; aspect-ratio: 4 / 5; max-height: 46rem; justify-self: end; width: 100%; overflow: hidden; border-radius: 999px 999px var(--r) var(--r); }
+  .ct-arch img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ct-arch { animation: ct-rise 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+    .ct-arch img { animation: ct-near 2.2s cubic-bezier(.2, .8, .2, 1) both; }
+  }
+  @keyframes ct-rise { from { clip-path: inset(55% 0 0 round 999px 999px 0 0); } to { clip-path: inset(0 round 999px 999px 0 0); } }
+  @keyframes ct-near { from { scale: 1.25; } }
+
+  .ct-purpose > :global(svg) { position: absolute; z-index: -1; inset: auto -10% -6% auto; width: 70%; color: var(--imprint-secondary-light); opacity: 0.22; }
+  .ct-purpose .im-wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 5vw, 5rem); padding-block: clamp(3.5rem, 9vw, 8.5rem); }
+  .ct-purpose h2 { font-size: clamp(1.5rem, 2.3vw, 2.125rem); color: var(--imprint-secondary-light); }
+  .ct-purpose .fx-read { font: 400 clamp(1.5rem, 2.9vw, 2.625rem)/1.4 var(--font-display); }
+  .ct-purpose .fx-read:is(:lang(zh), :lang(ja), :lang(ko), :lang(ar)) { line-height: 1.6; }
+
+  .ct-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .ct-register { --glide-bg: var(--imprint-tint-strong); --glide-radius: 1.25rem; position: relative; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  .ct-register li { position: relative; }
+  .ct-register a { position: relative; z-index: 1; display: grid; grid-template-columns: 4rem minmax(0, 6fr) minmax(0, 4fr) minmax(0, 3.4fr); gap: 0.25rem 1.5rem; align-items: center; min-height: 5rem; padding: 0.75rem 1.25rem; color: inherit; text-decoration: none; }
+  .ct-title { font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.25 var(--font-display); }
+  .ct-label { color: var(--imprint-text-soft); font: 400 0.9375rem/1.5 var(--font-body); }
+  .ct-register:global(.is-live) a { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(0, 3.4fr); min-height: 4.75rem; }
+  .ct-register:global(.is-live) .im-cover { position: absolute; z-index: 2; top: 50%; left: 0; width: 12rem; margin: -8.5rem 0 0 -6rem; opacity: 0; scale: 0.8; transition: opacity 200ms, scale 450ms var(--spring); pointer-events: none; }
+  .ct-register:global(.is-live) li:hover { z-index: 3; }
+  .ct-register:global(.is-live) li:hover .im-cover { opacity: 1; scale: 1; }
+
+  .ct-fields > .im-wrap { padding-block: clamp(3rem, 7vw, 6rem); }
+  .ct-fields ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.5rem, 1vw, 0.875rem); margin: 0; padding: 0; list-style: none; }
+  .ct-fields li { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.5rem; min-height: 17rem; padding: 1.25rem; background: var(--imprint-paper); border-radius: 12rem 12rem 1.25rem 1.25rem; transition: background var(--p-duration-slow), color var(--p-duration-slow); }
+  .ct-fields li h3 { font-size: 1.25rem; }
+  .ct-fields li:hover { --text-secondary: rgb(255 255 255 / 0.84); color: #fff; background: var(--imprint-primary); }
+
+  @media (max-width: 75rem) { .ct-fields ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ct-fields li { min-height: 0; padding: 1.5rem; border-radius: 1.5rem; } }
+  @media (max-width: 64rem) { .ct-register a { grid-template-columns: 4rem minmax(0, 1fr); align-items: start; } .ct-register .im-cover { grid-row: 1 / 4; } .ct-register a > :not(.im-cover) { grid-column: 2; } }
+  @media (max-width: 56rem) {
+    .ct-top, .ct-purpose .im-wrap, .ct-head { grid-template-columns: minmax(0, 1fr); }
+    .ct-top__copy { padding: 0; }
+    .ct-arch { aspect-ratio: 1; order: -1; }
+    .ct-register a { padding-inline: 0; }
+  }
+  @media (max-width: 30rem) { .ct-fields ul { grid-template-columns: minmax(0, 1fr); } }
 </style>

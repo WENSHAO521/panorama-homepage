@@ -17,9 +17,11 @@ const { imprint, title, description, section } = Astro.props;
 const locale = Astro.currentLocale ?? 'en';
 const slug = imprint.slug as ImprintSlug;
 const nav = getImprintNavigation(slug, locale).map(({ key, label, href }) => ({ label, href, current: key === (section ?? 'home') }));
+// Law and the humanities keep the serif; the three science imprints use the sans.
+const sans = !['charter', 'threnody'].includes(slug);
 const { tx } = getImprintCopy(slug, locale);
 ---
-<BaseLayout title={title} description={description} path={`/imprints/${slug}/${section ? `${section}/` : ''}`} locale={locale} showChrome={false}>
+<BaseLayout title={title} description={description} path={`/imprints/${slug}/${section ? `${section}/` : ''}`} locale={locale} showChrome={false} sans={sans}>
   <div class="im" data-imprint-theme={slug}>
     <ImprintHeader imprint={imprint} links={nav} locale={locale} />
     <slot />
