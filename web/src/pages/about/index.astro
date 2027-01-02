@@ -43,297 +43,200 @@ const books = ['/images/books/bk1.jpg', '/images/books/bk2.jpg', '/images/books/
 <BaseLayout title={copy.title} description={copy.metaDescription} path="/about/" locale={locale}>
   <SectionSubnav section="about" locale={locale} />
 
-  <section class="ab-hero" aria-labelledby="about-title">
-    <div class="container-wide ab-hero__top">
-      <div class="ab-hero__head">
-        <p class="ab-eyebrow">{copy.overline}</p>
-        <h1 id="about-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
-      </div>
-      <div class="ab-hero__side">
-        <p><PhraseText flow text={copy.heroLede} /></p>
-        <div class="ab-actions">
-          <a class="ab-btn" href={localizePath('/publishing/', locale)}>{copy.exploreGroup}</a>
-          <a class="ab-btn ab-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
+  <!-- Five imprint pictures in one row; the one under the pointer widens (after "Expandable Gallery", Cult UI). -->
+  <section class="abt-open" aria-labelledby="about-title">
+    <div class="container-wide abt-open__copy rd-enter">
+      <h1 class="gp-h1" id="about-title"><PhraseText text={copy.heroTitle} locale={locale} /></h1>
+      <div>
+        <p class="gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+        <div class="rd-actions">
+          <a class="rd-btn" href={localizePath('/publishing/', locale)}>{copy.exploreGroup}</a>
+          <a class="rd-btn rd-btn--line" href={localizePath('/about/contact/', locale)}>{copy.contactGroup}</a>
         </div>
       </div>
     </div>
-    <nav class="ab-paths" aria-label={copy.facts[0]?.value}>
+    <nav class="abt-panels" aria-label={copy.facts[0]?.value}>
       {imprints.map((imprint, index) => (
-        <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--imprint: var(--imprint-${imprint.slug}); --i: ${index}`}>
+        <a href={localizePath(`/imprints/${imprint.slug}/`, locale)} style={`--c: var(--imprint-${imprint.slug})`}>
           <img src={`/images/art/a${index + 1}.svg`} alt="" loading="eager" />
-          <span class="ab-paths__text">
-            <strong>{imprint.name}</strong>
-            <span><PhraseText flow text={imprint.scope} /></span>
-          </span>
+          <span><strong>{imprint.name}</strong><span><PhraseText flow text={imprint.scope} /></span></span>
         </a>
       ))}
     </nav>
   </section>
 
-  <section class="ab-statement" aria-labelledby="about-statement-title">
-    <div class="container-wide ab-split">
-      <div class="ab-split__key">
-        <p class="ab-eyebrow">{copy.howWorks}</p>
-        <h2 id="about-statement-title"><PhraseText text={copy.statementTitle} locale={locale} /></h2>
-      </div>
-      <div class="ab-split__text">
-        {copy.statementParagraphs.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
+  <section class="gp-sec" aria-labelledby="about-statement-title">
+    <div class="container-wide">
+      <h2 class="fx-read abt-say" id="about-statement-title"><span><PhraseText text={copy.statementTitle} locale={locale} /></span></h2>
+      <div class="abt-say__text">{copy.statementParagraphs.map((paragraph) => <p class="gp-text">{paragraph}</p>)}</div>
     </div>
   </section>
 
-  <section class="ab-divisions" aria-labelledby="divisions-title">
+  <!-- The divisions are read on one side while the picture beside them changes (after "Sticky Scroll Reveal", Aceternity UI). -->
+  <section class="abt-div" aria-labelledby="divisions-title">
     <div class="container-wide">
-      <header class="ab-head">
-        <div>
-          <p class="ab-eyebrow">{copy.organisation}</p>
-          <h2 id="divisions-title"><PhraseText text={copy.divisionsTitle} locale={locale} /></h2>
-        </div>
-        <p>{copy.divisionsIntro}</p>
+      <header class="abt-div__head">
+        <h2 class="gp-h2" id="divisions-title"><PhraseText text={copy.divisionsTitle} locale={locale} /></h2>
+        <p class="gp-lede">{copy.divisionsIntro}</p>
       </header>
-      <div class="ab-divisions__grid">
+      <div class="abt-walk" data-walk>
         {corporateStructure.divisions.map((division, index) => (
-          <a class="ab-tile" href={localizePath(division.path, locale)}>
-            {division.id === 'publishing' && (
-              <div class="ab-tile__pic ab-tile__pic--books" aria-hidden="true">
-                {books.map((src) => <img src={src} alt="" loading="lazy" />)}
-              </div>
-            )}
-            {division.id === 'research' && (
-              <div class="ab-tile__pic ab-tile__pic--globe" aria-hidden="true"><img src="/images/art/b1.svg" alt="" loading="lazy" /></div>
-            )}
-            {division.id === 'infrastructure' && (
-              <div class="ab-tile__pic ab-tile__pic--infra" aria-hidden="true">
-                <img class="ab-tile__posi" src="/brand/psg/platforms/posi-logo.svg" alt="" loading="lazy" />
-                <span>{infraLogos.map((src) => <Image src={src} alt="" height={60} loading="lazy" />)}</span>
-              </div>
-            )}
-            {division.id === 'partnerships' && (
-              <div class="ab-tile__pic ab-tile__pic--partners" aria-hidden="true">
-                {[atriLogo, taoistAssociationLogo, jandlLogo, cashlLogo].map((logo) => <Image src={logo} alt="" widths={[400, 800]} sizes="17rem" loading="lazy" />)}
-              </div>
-            )}
-            <div class="ab-tile__text">
-              <h3><PhraseText text={copy.divisions[index].name} locale={locale} /></h3>
-              <span class="ab-go">{copy.visitDivision}</span>
-              <p>{copy.divisions[index].description}</p>
+          <>
+            <div class:list={['abt-pic', `abt-pic--${division.id}`, { 'is-on': index === 0 }]} style={`--o: ${index * 2}`} aria-hidden="true">
+              {division.id === 'publishing' && books.map((src) => <img src={src} alt="" width="400" height="560" loading="lazy" />)}
+              {division.id === 'research' && <img src="/images/art/b1.svg" alt="" loading="lazy" />}
+              {division.id === 'infrastructure' && <>
+                <img class="abt-pic__posi" src="/brand/psg/platforms/posi-logo.svg" alt="" loading="lazy" />
+                {infraLogos.map((src) => <Image src={src} alt="" height={60} loading="lazy" />)}
+              </>}
+              {division.id === 'partnerships' && [atriLogo, taoistAssociationLogo, jandlLogo, cashlLogo].map((logo) => <Image src={logo} alt="" widths={[400, 800]} sizes="17rem" loading="lazy" />)}
             </div>
-          </a>
+            <article class="abt-step" style={`--o: ${index * 2 + 1}; --r: ${index + 1}`}>
+              <h3 class="gp-h2"><PhraseText text={copy.divisions[index].name} locale={locale} /></h3>
+              <p class="gp-lede">{copy.divisions[index].description}</p>
+              <a class="hm-link" href={localizePath(division.path, locale)}>{copy.visitDivision} <Icon name="arrow" /><span class="visually-hidden"> · {copy.divisions[index].name}</span></a>
+            </article>
+          </>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="ab-common" aria-labelledby="commitments-title">
-    <div class="ab-common__art" aria-hidden="true"><img src="/images/art/c1.svg" alt="" loading="lazy" /></div>
-    <div class="ab-common__body">
-      <p class="ab-eyebrow">{copy.common}</p>
-      <h2 id="commitments-title"><PhraseText text={copy.commitmentsTitle} locale={locale} /></h2>
-      <p class="ab-common__intro">{copy.commitmentsIntro}</p>
-      <ol role="list">
-        {copy.commitments.map((commitment, index) => (
-          <li>
-            <span class="ab-common__n">{String(index + 1).padStart(2, '0')}</span>
-            <h3><PhraseText text={commitment.title} /></h3>
-            <p>{commitment.body}</p>
-          </li>
+  <section class="gp-sec abt-keep" aria-labelledby="commitments-title">
+    <div class="container-wide">
+      <header>
+        <h2 class="gp-h2" id="commitments-title"><PhraseText text={copy.commitmentsTitle} locale={locale} /></h2>
+        <p class="gp-lede">{copy.commitmentsIntro}</p>
+      </header>
+      <ul role="list">
+        {copy.commitments.map((commitment) => (
+          <li class="fx-spot"><h3 class="gp-h3"><PhraseText text={commitment.title} /></h3><p class="gp-text">{commitment.body}</p></li>
         ))}
-      </ol>
+      </ul>
     </div>
   </section>
 
-  <section class="ab-connections" aria-labelledby="connections-title">
+  <section class="gp-sec" aria-labelledby="connections-title">
     <div class="container-wide">
-      <header class="ab-head">
-        <div>
-          <p class="ab-eyebrow">{copy.connections}</p>
-          <h2 id="connections-title"><PhraseText text={copy.connectionsTitle} locale={locale} /></h2>
-        </div>
-        <p>{copy.connectionsIntro}</p>
+      <header class="abt-rel__head">
+        <h2 class="gp-h2" id="connections-title"><PhraseText text={copy.connectionsTitle} locale={locale} /></h2>
+        <p class="gp-lede">{copy.connectionsIntro}</p>
       </header>
-      <ul class="ab-rel" role="list">
+      <ul class="abt-rel" role="list" data-glide="hover">
         {copy.relationships.map((relationship, index) => {
           const logo = relationshipLogos[index];
           return (
-            <li>
-              <span class:list={['ab-rel__logo', { 'ab-rel__logo--dark': logo.inverse }]}>
+            <li data-glide-item>
+              <span class:list={['abt-rel__logo', { 'is-dark': logo.inverse }]}>
                 <Image src={logo.logo} alt={relationship.alt} widths={[320, 640]} sizes="10rem" loading="lazy" />
               </span>
-              <span class="ab-rel__name"><span>{relationship.kind}</span><strong><PhraseText text={relationship.name} locale={locale} /></strong></span>
-              <p>{relationship.description}</p>
-              {logo.href ? <a class="ab-go ab-go--out" href={logo.href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform}<span class="visually-hidden"> ({getContent(Astro.currentLocale ?? 'en')('common.opensNewTab')})</span></a> : <span></span>}
+              <div>
+                <h3 class="gp-h3"><PhraseText text={relationship.name} locale={locale} /></h3>
+                <p class="abt-rel__kind">{relationship.kind}</p>
+              </div>
+              <p class="gp-text">{relationship.description}</p>
+              {logo.href ? <a class="hm-link" href={logo.href} target="_blank" rel="noopener noreferrer">{copy.visitPlatform} <Icon name="out" /><span class="visually-hidden"> · {relationship.name} ({getContent(locale)('common.opensNewTab')})</span></a> : <span></span>}
             </li>
           );
         })}
       </ul>
-      <p class="ab-note">{copy.connectionsNote}</p>
+      <p class="gp-text abt-note">{copy.connectionsNote}</p>
     </div>
   </section>
 
-  <section class="ab-close" aria-labelledby="about-closing-title">
-    <img class="ab-close__art" src="/images/art/d1.svg" alt="" loading="lazy" />
+  <section class="abt-close" aria-labelledby="about-closing-title">
+    <img src="/images/art/d1.svg" alt="" loading="lazy" />
     <div class="container-wide">
-      <div class="ab-close__body">
-        <p class="ab-eyebrow">{copy.continue}</p>
-        <h2 id="about-closing-title"><PhraseText text={copy.closingTitle} locale={locale} /></h2>
-        <p><PhraseText flow text={copy.closingBody} /></p>
-        <nav class="ab-close__links" aria-label={copy.continue}>
-          <a href={localizePath('/journals/', locale)}>{copy.browseJournals} <span aria-hidden="true"><Icon name="arrow" /></span></a>
-          <a href={localizePath('/research/', locale)}>{copy.visitInstitute} <span aria-hidden="true"><Icon name="arrow" /></span></a>
-          <a href={localizePath('/standards/editorial/', locale)}>{copy.readStandards} <span aria-hidden="true"><Icon name="arrow" /></span></a>
-        </nav>
-      </div>
+      <h2 class="gp-h2" id="about-closing-title"><PhraseText text={copy.closingTitle} locale={locale} /></h2>
+      <p class="gp-lede"><PhraseText flow text={copy.closingBody} /></p>
+      <nav aria-label={copy.continue}>
+        <a class="hm-link" href={localizePath('/journals/', locale)}>{copy.browseJournals} <Icon name="arrow" /></a>
+        <a class="hm-link" href={localizePath('/research/', locale)}>{copy.visitInstitute} <Icon name="arrow" /></a>
+        <a class="hm-link" href={localizePath('/standards/editorial/', locale)}>{copy.readStandards} <Icon name="arrow" /></a>
+      </nav>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  import { watchCurrent } from '@/scripts/effects';
+  const walk = document.querySelector<HTMLElement>('[data-walk]');
+  if (walk) {
+    const pics = [...walk.querySelectorAll<HTMLElement>('.abt-pic')];
+    const steps = [...walk.querySelectorAll<HTMLElement>('.abt-step')];
+    walk.dataset.live = '';
+    watchCurrent(steps, (step) => pics.forEach((pic, i) => pic.classList.toggle('is-on', i === steps.indexOf(step))), '-45% 0px -50% 0px');
+  }
+</script>
+
 <style>
-  .ab-eyebrow { margin: 0; color: var(--text-accent); font: 600 0.8125rem/1.4 var(--font-body); }
-  h2 { margin: 0; font-weight: var(--fw-regular); letter-spacing: -0.015em; }
-  .ab-btn { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 1.4rem; color: var(--text-inverse); font: 600 0.9375rem/1 var(--font-body); text-decoration: none; background: var(--brand-primary); border: 1px solid var(--brand-primary); border-radius: var(--p-radius-button); transition: background var(--p-duration-base), border-color var(--p-duration-base), transform var(--p-duration-fast); }
-  .ab-btn:hover { background: var(--brand-primary-hover); }
-  .ab-btn:active { transform: translateY(1px); }
-  .ab-btn--line { color: var(--text-primary); background: transparent; border-color: var(--border-strong); }
-  .ab-btn--line:hover { background: transparent; border-color: var(--text-primary); }
-  .ab-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .ab-go { color: var(--text-accent); font: 500 0.875rem var(--font-body); white-space: nowrap; text-decoration: none; }
-  .ab-go::after { content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-arrow) center / contain no-repeat; forced-color-adjust: none; display: inline-block; vertical-align: -0.125em; margin-inline-start: 0.4rem; transition: transform var(--p-duration-base); }
-  .ab-go--out::after { mask-image: var(--icon-out); }
-  .ab-go:dir(rtl)::after { transform: scaleX(-1); }
-  a:hover > .ab-tile__text .ab-go::after, .ab-go:hover::after { transform: translateX(3px); }
-
-  /* Hero: title and lede over five drawn imprint panels that widen on hover. */
-  .ab-hero { display: flex; flex-direction: column; }
-  .ab-hero__top { display: grid; gap: 1.5rem 1.5rem; padding-block: var(--hero-top) clamp(2rem, 4vw, 3rem); align-items: center; }
-  .ab-hero__head { display: flex; flex-direction: column; gap: 1.25rem; }
-  .ab-hero h1 { margin: 0; max-width: 12em; font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .ab-hero__side { display: flex; flex-direction: column; gap: 1.5rem; }
-  .ab-hero__side p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
-  .ab-paths { display: flex; gap: 3px; height: clamp(18rem, 42vh, 26rem); }
-  .ab-paths a { position: relative; flex: 1 1 0; overflow: hidden; color: #fff; text-decoration: none; transition: flex-grow 0.6s cubic-bezier(.2, .7, .2, 1); }
-  .ab-paths img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2, .7, .2, 1); }
-  .ab-paths a::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(10 18 18 / 0.78), rgb(10 18 18 / 0.3) 40%, transparent 65%); }
-  .ab-paths a::after { content: ''; position: absolute; inset: 0 0 auto; z-index: 2; height: 4px; background: var(--imprint); }
-  .ab-paths__text { position: absolute; inset: auto 1.5rem 1.5rem; z-index: 2; display: flex; flex-direction: column; gap: 0.35rem; }
-  .ab-paths strong { font: 400 1.625rem/1.15 var(--font-display); }
-  .ab-paths__text span { color: #dde5e2; font-size: 0.8125rem; line-height: 1.4; }
-  .ab-paths a:focus-visible { outline: 3px solid var(--text-accent-inverse); outline-offset: -3px; }
-  @media (hover: hover) {
-    .ab-paths:hover a { flex-grow: 0.85; }
-    .ab-paths a:hover { flex-grow: 1.9; }
-    .ab-paths a:hover img { transform: scale(1.03); }
+  .abt-open { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .abt-open__copy { display: grid; gap: 1.75rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .abt-open .rd-actions { margin-top: 1.5rem; }
+  @media (min-width: 62rem) { .abt-open__copy { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  .abt-panels { display: flex; flex-direction: column; gap: 0.75rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-inline: clamp(0.5rem, 1.6vw, 1.5rem); }
+  .abt-panels a { --focus-ring: #fff; position: relative; display: flex; align-items: flex-end; min-height: 9rem; overflow: hidden; color: #fff; text-decoration: none; background: var(--c); border-radius: clamp(18px, 2vw, 28px); transition: flex-grow 800ms var(--spring); }
+  .abt-panels img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .abt-panels a::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--c) 92%, #000) 75%); }
+  .abt-panels a > span { position: relative; z-index: 1; display: grid; gap: 0.35rem; padding: 1.5rem; }
+  .abt-panels strong { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.25; }
+  .abt-panels a > span > span { font-size: 0.9375rem; line-height: 1.45; }
+  .abt-panels a:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
+  @media (min-width: 62rem) {
+    .abt-panels { flex-direction: row; }
+    .abt-panels a { flex: 1 1 0; min-width: 0; min-height: clamp(24rem, 36vw, 36rem); }
+    .abt-panels a:is(:hover, :focus-visible) { flex-grow: 1.9; }
+    .abt-panels a > span > span { min-height: 4.4em; }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .ab-paths a { animation: ab-reveal 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(300ms + var(--i) * 90ms); }
+
+  .abt-say { max-width: 22em; }
+  .abt-say__text { display: grid; gap: 1.25rem clamp(2rem, 5vw, 5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 50rem) { .abt-say__text { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .abt-div { padding-block: clamp(4rem, 8vw, 7.5rem); background: var(--surface-secondary); }
+  .abt-div__head { display: grid; gap: 1.25rem; }
+  .abt-walk { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .abt-pic { order: var(--o); display: flex; align-items: center; justify-content: center; gap: 1.5rem; aspect-ratio: 5 / 4; padding: clamp(1.5rem, 3vw, 3rem); overflow: hidden; background: var(--surface-raised); border-radius: clamp(20px, 2.6vw, 36px); }
+  .abt-pic :global(img) { max-width: 100%; height: auto; }
+  .abt-pic--publishing { background: #EFE6DA; }
+  .abt-pic--publishing img { flex: 1 1 0; min-width: 0; max-width: 11rem; border-radius: 3px; box-shadow: 0 20px 36px -18px rgb(70 48 20 / 0.7); }
+  .abt-pic--research { padding: 0; background: #14282A; }
+  .abt-pic--research img { width: 100%; height: 100%; object-fit: cover; }
+  .abt-pic--infrastructure { aspect-ratio: auto; flex-wrap: wrap; align-content: center; gap: 2rem 2.5rem; }
+  .abt-pic--infrastructure :global(img) { width: auto; max-width: 9rem; max-height: 3rem; object-fit: contain; }
+  .abt-pic--infrastructure .abt-pic__posi { flex: 0 0 100%; max-width: 100%; height: 4.5rem; max-height: none; }
+  .abt-pic--partnerships { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); place-items: center; gap: 2rem; }
+  .abt-pic--partnerships :global(img) { width: 100%; max-height: 7rem; object-fit: contain; }
+  .abt-step { order: var(--o); display: grid; gap: 1rem; align-content: center; justify-items: start; margin-bottom: 2rem; }
+  .abt-step h3 { font-size: clamp(1.75rem, 3.2vw, 2.75rem); font-weight: 500; }
+  @media (min-width: 62rem) {
+    .abt-walk { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(3rem, 6vw, 6rem); margin-top: 1rem; }
+    .abt-step { grid-column: 2; grid-row: var(--r); min-height: 30rem; margin: 0; }
+    .abt-walk[data-live] .abt-pic { position: sticky; top: calc(50vh - 15rem); grid-column: 1; grid-row: 1 / span 4; width: 100%; height: min(34rem, 70vh); aspect-ratio: auto; opacity: 0; transform: scale(0.94) translateY(24px); transition: opacity 400ms, transform 800ms var(--spring); }
+    .abt-walk[data-live] .abt-pic.is-on { z-index: 1; opacity: 1; transform: none; }
+    .abt-walk:not([data-live]) .abt-pic { grid-column: 1; }
   }
-  @keyframes ab-reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-  .ab-statement { padding-block: var(--sec) var(--sec-half); }
-  .ab-split { display: grid; gap: 1.5rem; }
-  .ab-split__key { display: flex; flex-direction: column; gap: 0.9rem; }
-  .ab-split h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
-  .ab-split__text { display: flex; flex-direction: column; gap: 1.35rem; }
-  .ab-split__text p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.75 var(--font-display); }
-  .ab-split__text p:first-child { color: var(--text-primary); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.5; }
+  .abt-keep header { display: grid; gap: 1.25rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .abt-keep ul { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .abt-keep li { --spot: rgb(36 67 68 / 0.13); display: grid; gap: 0.75rem; align-content: start; padding: clamp(1.5rem, 2.6vw, 2.5rem); background: var(--surface-raised); border-radius: 24px; }
+  @media (min-width: 62rem) { .abt-keep ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } .abt-keep li { grid-column: span 2; } .abt-keep li:nth-last-child(-n + 2):nth-child(n + 4) { grid-column: span 3; } .abt-keep li:nth-child(4):last-child { grid-column: 1 / -1; } .abt-keep ul:has(li:nth-child(4):last-child) li { grid-column: span 3; } }
 
-  .ab-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2.5rem; padding-bottom: 1.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--text-primary); }
-  .ab-head > div { display: flex; flex-direction: column; gap: 0.75rem; }
-  .ab-head h2 { font-size: clamp(1.875rem, 3.2vw, 2.5rem); line-height: 1.15; }
-  .ab-head > p { max-width: 24em; margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.6; }
+  .abt-rel__head { display: grid; gap: 1.25rem; margin-bottom: 2rem; }
+  .abt-rel { --glide-bg: var(--surface-raised); --glide-radius: 20px; position: relative; margin: 0; margin-inline: -1.25rem; padding: 0; list-style: none; }
+  .abt-rel > li:not(.glide) { position: relative; z-index: 1; display: grid; gap: 1rem 2.5rem; align-items: center; padding: 1.25rem; }
+  .abt-rel__logo { display: grid; place-items: center; width: 10rem; height: 5.5rem; }
+  .abt-rel__logo.is-dark { padding: 0.75rem; background: var(--brand-primary); border-radius: 12px; }
+  .abt-rel__logo :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .abt-rel__kind { margin: 0.35rem 0 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
+  .abt-note { max-width: 48em; margin-top: 2rem; }
+  @media (min-width: 62rem) { .abt-rel > li:not(.glide) { grid-template-columns: 10rem minmax(0, 4fr) minmax(0, 6fr) 8.5rem; } .abt-rel .hm-link { justify-self: end; } }
 
-  .ab-divisions { padding-block: var(--sec-half) var(--sec); }
-  .ab-divisions__grid { display: grid; gap: 2.5rem 1.5rem; }
-  .ab-tile { display: flex; flex-direction: column; gap: 1.4rem; color: var(--text-primary); text-decoration: none; transition: transform var(--p-duration-base); }
-  .ab-tile:hover { transform: translateY(-2px); }
-  .ab-tile__pic { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 8.4; overflow: hidden; border-radius: 2px; }
-  .ab-tile__pic--books { display: flex; align-items: center; justify-content: center; gap: 4%; background: var(--surface-secondary); }
-  .ab-tile__pic--books img { width: 24%; height: auto; aspect-ratio: 600 / 844; object-fit: cover; box-shadow: 0 1px 2px rgb(20 25 24 / 0.18), 0 14px 28px -12px rgb(20 25 24 / 0.4); transition: transform 0.45s cubic-bezier(.2, .7, .2, 1); }
-  .ab-tile:hover .ab-tile__pic--books img { transform: translateY(-6px); }
-  .ab-tile:hover .ab-tile__pic--books img:nth-child(2) { transition-delay: 50ms; }
-  .ab-tile:hover .ab-tile__pic--books img:nth-child(3) { transition-delay: 100ms; }
-  .ab-tile__pic--globe { background: var(--surface-inverse); }
-  .ab-tile__pic--globe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2, .7, .2, 1); }
-  .ab-tile:hover .ab-tile__pic--globe img { transform: scale(1.03); }
-  .ab-tile__pic--infra, .ab-tile__pic--partners { background: var(--surface-primary); border: 1px solid var(--border-subtle); }
-  .ab-tile__pic--infra { align-content: center; gap: 2rem; }
-  .ab-tile__posi { height: auto; width: auto; max-height: 3.4rem; max-width: 80%; object-fit: contain; }
-  .ab-tile__pic--infra span { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem 2.75rem; padding-inline: 2rem; }
-  .ab-tile__pic--infra span :global(img) { height: 1.9rem; width: auto; max-width: 7rem; object-fit: contain; filter: grayscale(1); opacity: 0.7; transition: filter 0.3s, opacity 0.3s; }
-  .ab-tile:hover .ab-tile__pic--infra span :global(img) { filter: none; opacity: 1; }
-  .ab-tile__pic--partners { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; align-content: center; justify-items: center; padding: 1.5rem; }
-  .ab-tile__pic--partners :global(img) { height: 3.5rem; width: auto; max-width: 100%; object-fit: contain; }
-  .ab-tile__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1.5rem; align-items: baseline; }
-  .ab-tile h3 { margin: 0; font: 400 1.75rem/1.2 var(--font-display); }
-  .ab-tile p { grid-column: 1; margin: 0; max-width: 34em; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.65; }
-
-  .ab-common { display: grid; color: var(--text-inverse); background: var(--surface-inverse); }
-  .ab-common__art { position: relative; min-height: 15rem; overflow: hidden; }
-  .ab-common__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .ab-common__body { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: var(--sec) var(--p-gutter-mobile); }
-  .ab-common .ab-eyebrow { color: var(--text-accent-inverse); }
-  .ab-common h2 { max-width: 13em; color: #fff; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
-  .ab-common__intro { max-width: 32em; margin: 0; color: #c9d5d2; font: 400 1.125rem/1.7 var(--font-display); }
-  .ab-common ol { margin: 2.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid #2f4a4a; }
-  .ab-common li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid #2f4a4a; }
-  .ab-common__n { grid-row: 1 / span 2; align-self: center; color: var(--text-accent-inverse); font-size: 0.9375rem; line-height: 1.9; font-variant-numeric: tabular-nums; }
-  .ab-common h3 { margin: 0; color: #fff; font: 400 1.625rem/1.25 var(--font-display); }
-  .ab-common li p { grid-column: 2; margin: 0.4rem 0 0; color: #c9d5d2; font-size: 1rem; line-height: 1.65; }
-
-  .ab-connections { padding-block: var(--sec); }
-  .ab-rel { margin: 0; padding: 0; list-style: none; }
-  .ab-rel li { display: grid; grid-template-columns: 11.5rem minmax(0, 4fr) minmax(0, 5fr) minmax(7.5rem, max-content); column-gap: 2.5rem; align-items: center; padding-block: 1.75rem; border-bottom: 1px solid var(--border-subtle); }
-  .ab-rel__logo { display: grid; place-items: center; width: 11.5rem; height: 6rem; background: var(--surface-primary); border: 1px solid var(--border-subtle); border-radius: 2px; }
-  .ab-rel__logo--dark { background: var(--surface-inverse); border-color: var(--surface-inverse); }
-  .ab-rel__logo :global(img) { max-width: 9.5rem; max-height: 3.75rem; width: auto; height: auto; object-fit: contain; }
-  .ab-rel__name > span { color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
-  .ab-rel__name strong { display: block; margin-top: 0.25rem; font: 400 1.5rem/1.25 var(--font-display); }
-  .ab-rel p { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.65; }
-  .ab-rel .ab-go { justify-self: end; }
-  .ab-rel .ab-go:hover { text-decoration: underline; text-underline-offset: 0.3em; }
-  .ab-note { max-width: 56em; margin: 0; padding-top: 1.25rem; color: var(--text-muted); font-size: 0.8125rem; line-height: 1.6; }
-
-  .ab-close { position: relative; overflow: hidden; padding-block: var(--sec); background: var(--surface-secondary); }
-  .ab-close__art { position: absolute; inset-block: 0; inset-inline-end: 0; width: 58%; height: 100%; object-fit: cover; object-position: 100% 50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
-  .ab-close__art:dir(rtl) { transform: scaleX(-1); }
-  .ab-close .container-wide { position: relative; z-index: 1; }
-  .ab-close__body { display: flex; flex-direction: column; gap: 1.1rem; max-width: 35rem; }
-  .ab-close h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
-  .ab-close__body > p { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
-  .ab-close__links { display: flex; flex-direction: column; margin-top: 1.1rem; }
-  .ab-close__links a { display: flex; justify-content: space-between; padding-block: 1rem; color: var(--text-primary); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--border-strong); transition: color var(--p-duration-base), padding var(--p-duration-base); }
-  .ab-close__links a:first-child { border-top: 1px solid var(--border-strong); }
-  .ab-close__links a:hover { color: var(--text-accent); padding-inline-start: 0.4rem; }
-  .ab-close__links span:dir(rtl) { transform: scaleX(-1); }
-
-  @media (min-width: 900px) {
-    .ab-hero__top { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .ab-hero__head { grid-column: 1 / span 8; }
-    .ab-hero__side { grid-column: 9 / span 4; }
-    .ab-split { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
-    .ab-split__key { grid-column: 1 / span 5; }
-    .ab-split__text { grid-column: 7 / span 6; }
-    .ab-divisions__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ab-common { grid-template-columns: 5fr 7fr; }
-    .ab-common__body { padding-inline: clamp(3rem, 6vw, 5rem) max(var(--p-gutter-tablet), calc((100vw - var(--p-container-max)) / 2 + 3.5rem)); }
-  }
-  @media (max-width: 899px) {
-    /* Stacked bands, so every imprint shows whole. */
-    .ab-paths { flex-direction: column; height: auto; }
-    .ab-paths a { flex: none; height: 8.5rem; }
-    .ab-paths__text { inset: auto var(--p-gutter-mobile) 1.125rem; }
-    .ab-actions .ab-btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
-    .ab-tile__text { grid-template-columns: minmax(0, 1fr); }
-    .ab-tile__text .ab-go { order: 3; }
-    .ab-tile__pic--partners :global(img) { height: 2.25rem; }
-    .ab-tile__pic--infra span :global(img) { height: 1.25rem; }
-    .ab-rel li { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; }
-    .ab-rel .ab-go { justify-self: start; }
-    .ab-rel__logo { width: 100%; }
-    /* The drawing sits above the text, so the sun never covers the heading. */
-    .ab-close { padding-top: 0; }
-    .ab-close__art { position: static; display: block; width: 100%; height: 13rem; margin-bottom: 2.5rem; -webkit-mask-image: none; mask-image: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ab-paths a, .ab-paths img, .ab-tile, .ab-tile img { transition: none; }
-  }
+  .abt-close { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(5rem, 11vw, 10rem); background: #F0ECE4; }
+  .abt-close > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+  .abt-close > img:dir(rtl) { transform: scaleX(-1); }
+  .abt-close h2, .abt-close .gp-lede { max-width: 17em; }
+  .abt-close .gp-lede { max-width: 30em; margin-top: 1.25rem; }
+  .abt-close nav { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-top: 1.5rem; }
+  @media (max-width: 40rem) { .abt-close > img { opacity: 0.35; } }
 </style>

@@ -6,6 +6,7 @@ import imprintsData from '@/data/imprints.json';
 import type { Imprint } from '@/types';
 import { getLogoGuidelinesCopy } from '@/i18n/brand';
 import { localizePath } from '@/i18n/utils';
+import Icon from '@/components/ui/Icon.astro';
 
 const locale = Astro.currentLocale ?? 'en';
 const copy = getLogoGuidelinesCopy(locale);
@@ -38,139 +39,125 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
   path="/about/logo/"
   locale={locale}
 >
-  <div class="logo-page rp">
+  <div class="logo-page">
     <SectionSubnav section="about" locale={locale} />
 
-    <!-- Hero: a brand-book spec sheet on grid paper; the wordmark inside its clear-space frame. -->
-    <section class="lg-hero" aria-labelledby="logo-title">
-      <div class="container-wide lg-hero__grid">
-        <div class="lg-hero__copy rd-enter">
-          <p class="rd-eyebrow">{copy.overline}</p>
-          <h1 id="logo-title"><PhraseText text={copy.heroTitle} /></h1>
-          <p><PhraseText flow text={copy.heroLede} /></p>
-          <dl class="lg-hero__facts" aria-label={copy.briefLabel}>
-            {copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
-          </dl>
-        </div>
-        <div class="lg-hero__spec" aria-hidden="true">
-          <span class="lg-hero__zone"></span>
-          <span class="lg-hero__x lg-hero__x--top">X</span>
-          <span class="lg-hero__x lg-hero__x--bottom">X</span>
-          <span class="lg-hero__x lg-hero__x--start">X</span>
+    <!-- A full-width stage: the mark with its clear space, and a handle that sets its size. -->
+    <section aria-labelledby="logo-title">
+      <div class="container-wide lgo-open rd-enter">
+        <h1 class="gp-h1" id="logo-title"><PhraseText text={copy.heroTitle} /></h1>
+        <p class="gp-lede"><PhraseText flow text={copy.heroLede} /></p>
+      </div>
+      <div class="lgo-stage" data-size-stage>
+        <div class="lgo-stage__mark" aria-hidden="true">
+          <i>X</i><i>X</i><i>X</i><i>X</i>
           <img src={`${wordmarkDir}/panorama-wordmark.svg`} alt="" width="618" height="148" />
         </div>
+        <div class="lgo-stage__tool">
+          <label for="lgo-size">{copy.minimumSizeLabel}: <span dir="ltr">96 px / 25 mm</span></label>
+          <input id="lgo-size" type="range" min="96" max="620" value="440" />
+          <output for="lgo-size" dir="ltr">440 px</output>
+        </div>
+      </div>
+      <div class="container-wide lgo-space">
+        <h2 class="gp-h2"><PhraseText text={copy.spaceTitle} /></h2>
+        <div><p class="gp-lede">{copy.clearSpace}</p><p class="gp-lede">{copy.minimumSize}</p></div>
+        <dl aria-label={copy.briefLabel}>{copy.brief.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
       </div>
     </section>
 
-    <!-- The three files shown edge to edge, each on the ground it is made for. -->
-    <section id="versions" aria-labelledby="versions-title">
-      <div class="container-wide lb-top rp-head">
-        <h2 id="versions-title"><PhraseText text={copy.versionsTitle} /></h2>
-        <p>{copy.versionsIntro}</p>
+    <section id="versions" class="gp-sec lgo-tint" aria-labelledby="versions-title">
+      <div class="container-wide lgo-head">
+        <h2 class="gp-h2" id="versions-title"><PhraseText text={copy.versionsTitle} /></h2>
+        <p class="gp-lede">{copy.versionsIntro}</p>
       </div>
-      <ul class="lb-versions" role="list">
+      <ul class="lgo-versions" role="list">
         {versions.map((version) => (
-          <li class={`lb-version lb-version--${version.tone}`}>
-            <img src={`${wordmarkDir}/${version.slug}.svg`} alt="Panorama Scholarly Group" width="618" height="148" />
-            <div>
-              <h3>{version.name}</h3>
-              <p>{version.use}</p>
-              <p class="lb-dl">
-                <a href={`${wordmarkDir}/${version.slug}.svg`} download aria-label={`${copy.download} ${version.name} SVG`}>SVG</a>
-                <a href={`${wordmarkDir}/${version.slug}.png`} download aria-label={`${copy.download} ${version.name} PNG`}>PNG</a>
-              </p>
-            </div>
+          <li class={`lgo-version lgo-version--${version.tone}`}>
+            <span><img src={`${wordmarkDir}/${version.slug}.svg`} alt="Panorama Scholarly Group" width="618" height="148" /></span>
+            <h3 class="gp-h3">{version.name}</h3>
+            <p>{version.use}</p>
+            <p class="lgo-dl">
+              <a href={`${wordmarkDir}/${version.slug}.svg`} download aria-label={`${copy.download} ${version.name} SVG`}><Icon name="arrow" /> SVG</a>
+              <a href={`${wordmarkDir}/${version.slug}.png`} download aria-label={`${copy.download} ${version.name} PNG`}><Icon name="arrow" /> PNG</a>
+            </p>
           </li>
         ))}
       </ul>
     </section>
 
-    <!-- Minimum size, printed at its real size on screen, against the same mark at full width. -->
-    <section class="rp-sec lb-min" aria-labelledby="space-title">
-      <div class="container-wide lb-space">
-        <div>
-          <h2 id="space-title"><PhraseText text={copy.spaceTitle} /></h2>
-          <p>{copy.clearSpace}</p>
-          <p>{copy.minimumSize}</p>
-        </div>
-        <div class="lb-scale">
-          {[{ size: '288px', label: '288 px' }, { size: '192px', label: '192 px' }, { size: '96px', label: `96 px / 25 mm`, min: true }].map((row) => (
-            <div class:list={['lb-scale__row', row.min && 'is-min']}>
-              <span><img src={`${wordmarkDir}/panorama-wordmark.svg`} alt="" width="618" height="148" style={`width: ${row.size}`} /></span>
-              <small dir="ltr">{row.label}</small>
-              {row.min && <em>{copy.minimumSizeLabel}</em>}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="colour-title" class="lb-colour">
-      <div class="container-wide rp-head lb-top">
-        <h2 id="colour-title"><PhraseText text={copy.colourTitle} /></h2>
-        <p>{copy.colourIntro}</p>
-      </div>
-      <ul class="lb-inks" role="list">
-        {swatches.map((swatch) => (
-          <li style={`background: ${swatch.hex}`} class:list={[swatch.hex === '#F6F1E8' && 'is-light']}><strong>{swatch.name}</strong><code dir="ltr">{swatch.hex}</code></li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="rp-sec" aria-labelledby="usage-title">
+    <section class="gp-sec" aria-labelledby="colour-title">
       <div class="container-wide">
-        <div class="rp-head">
-          <h2 id="usage-title"><PhraseText text={copy.usageTitle} /></h2>
-          <p>{copy.usageIntro}</p>
+        <div class="lgo-head">
+          <h2 class="gp-h2" id="colour-title"><PhraseText text={copy.colourTitle} /></h2>
+          <p class="gp-lede">{copy.colourIntro}</p>
         </div>
-        <div class="lb-do">
-          <div class="lb-do__tile"><img src={`${wordmarkDir}/panorama-wordmark.svg`} alt="" width="618" height="148" /></div>
-          <div><h3><PhraseText text={copy.doLabel} /></h3><ul>{copy.dos.map((item) => <li>{item}</li>)}</ul></div>
-        </div>
-        <h3 class="lb-dont-title"><PhraseText text={copy.dontLabel} /></h3>
-        <ul class="lb-donts" role="list">
-          {misuses.map((misuse) => (
-            <li>
-              <div class={`lb-bad lb-bad--${misuse.kind}`} aria-hidden="true">
-                {misuse.kind === 'retype' ? <span>Panorama Scholarly Group</span> : <img src={`${wordmarkDir}/panorama-wordmark${misuse.kind === 'busy' ? '-black' : ''}.svg`} alt="" width="618" height="148" />}
-              </div>
-              <p>{misuse.caption}</p>
-            </li>
+        <ul class="lgo-inks" role="list">
+          {swatches.map((swatch) => (
+            <li><i style={`background: ${swatch.hex}`}></i><strong>{swatch.name}</strong><code dir="ltr">{swatch.hex}</code></li>
           ))}
         </ul>
       </div>
     </section>
 
-    <section class="rp-sec rp-sec--tint" aria-labelledby="imprints-title">
+    <section class="gp-sec lgo-tint" aria-labelledby="usage-title">
       <div class="container-wide">
-        <div class="rp-head">
-          <h2 id="imprints-title"><PhraseText text={copy.imprintsTitle} /></h2>
-          <p>{copy.imprintsIntro}</p>
+        <div class="lgo-head">
+          <h2 class="gp-h2" id="usage-title"><PhraseText text={copy.usageTitle} /></h2>
+          <p class="gp-lede">{copy.usageIntro}</p>
         </div>
-        <ul class="lb-imprints" role="list">
+        <div class="lgo-use">
+          <div class="lgo-do">
+            <h3 class="gp-h3"><PhraseText text={copy.doLabel} /></h3>
+            <ul>{copy.dos.map((item) => <li><Icon name="check" size="1.25rem" />{item}</li>)}</ul>
+          </div>
+          <div class="lgo-dont">
+            <h3 class="gp-h3"><PhraseText text={copy.dontLabel} /></h3>
+            <ul role="list">
+              {misuses.map((misuse) => (
+                <li>
+                  <div class={`lgo-bad lgo-bad--${misuse.kind}`} aria-hidden="true">
+                    {misuse.kind === 'retype' ? <span>Panorama Scholarly Group</span> : <img src={`${wordmarkDir}/panorama-wordmark${misuse.kind === 'busy' ? '-black' : ''}.svg`} alt="" width="618" height="148" />}
+                  </div>
+                  <p>{misuse.caption}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gp-sec" aria-labelledby="imprints-title">
+      <div class="container-wide">
+        <div class="lgo-head">
+          <h2 class="gp-h2" id="imprints-title"><PhraseText text={copy.imprintsTitle} /></h2>
+          <p class="gp-lede">{copy.imprintsIntro}</p>
+        </div>
+        <ul class="lgo-imprints" role="list">
           {imprints.map((imprint) => (
             <li data-imprint={imprint.slug} style={`--c: var(--imprint-${imprint.slug})`}>
-              <h3>{imprint.name}</h3>
-              <a class="lb-half" href={imprint.logo} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onLight}, SVG`}><img src={imprint.logo} alt="" loading="lazy" /><small>{copy.onLight}</small></a>
-              <a class="lb-half lb-half--dark" href={imprint.logoLight} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onDark}, SVG`}><img src={imprint.logoLight} alt="" loading="lazy" /><small>{copy.onDark}</small></a>
+              <h3 class="visually-hidden">{imprint.name}</h3>
+              <a href={imprint.logo} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onLight}, SVG`}><img src={imprint.logo} alt="" loading="lazy" /><small>{copy.onLight}</small></a>
+              <a class="is-dark" href={imprint.logoLight} download aria-label={`${copy.download}: ${imprint.name}, ${copy.onDark}, SVG`}><img src={imprint.logoLight} alt="" loading="lazy" /><small>{copy.onDark}</small></a>
             </li>
           ))}
         </ul>
       </div>
     </section>
 
-    <section class="rp-sec" aria-labelledby="logo-closing-title">
-      <div class="container-wide lb-close">
+    <section class="gp-sec lgo-tint" aria-labelledby="logo-closing-title">
+      <div class="container-wide lgo-close">
         <div>
-          <h2 id="logo-closing-title"><PhraseText text={copy.closingTitle} /></h2>
-          <p><PhraseText flow text={copy.closingBody} /></p>
+          <h2 class="gp-h2" id="logo-closing-title"><PhraseText text={copy.closingTitle} /></h2>
+          <p class="gp-lede"><PhraseText flow text={copy.closingBody} /></p>
           <div class="rd-actions">
             <a class="rd-btn" href={localizePath('/about/contact/', locale)}>{copy.contact}</a>
             <a class="rd-btn rd-btn--line" href={localizePath('/about/partnerships/', locale)}>{copy.partnerships}</a>
           </div>
         </div>
         <div>
-          <h3><PhraseText text={copy.termsLabel} /></h3>
+          <h3 class="gp-h3"><PhraseText text={copy.termsLabel} /></h3>
           <ol>{copy.terms.map((term) => <li>{term}</li>)}</ol>
         </div>
       </div>
@@ -178,114 +165,92 @@ const misuses = ['stretch', 'recolour', 'rotate', 'effects', 'busy', 'retype'].m
   </div>
 </BaseLayout>
 
-<style>
-  .lg-hero { padding-block: var(--hero-top) var(--hero-bottom); background-color: var(--surface-secondary); background-image: linear-gradient(rgb(36 67 68 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(36 67 68 / 0.07) 1px, transparent 1px); background-size: 24px 24px; border-bottom: 1px solid var(--border-subtle); }
-  .lg-hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
-  .lg-hero__copy { display: flex; flex-direction: column; gap: 1.25rem; }
-  .lg-hero h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.022em; }
-  .lg-hero__copy > p:not(.rd-eyebrow) { margin: 0; color: var(--text-secondary); font: 400 1.125rem/1.65 var(--font-display); }
-  .lg-hero__facts { display: flex; margin: 0.75rem 0 0; border-top: 1px solid var(--text-primary); }
-  .lg-hero__facts div { flex: 1; padding-block: 0.875rem 0; padding-inline: 0 0.75rem; }
-  .lg-hero__facts dt { color: var(--text-muted); font: 600 0.75rem var(--font-body); }
-  .lg-hero__facts dd { margin: 0.25rem 0 0; font: 500 0.875rem var(--font-body); }
-  .lg-hero__spec { position: relative; padding: clamp(3rem, 6vw, 4.5rem) clamp(2rem, 5vw, 4rem); background: #fff; border: 1px solid var(--border-subtle); }
-  .lg-hero__spec img { position: relative; display: block; width: 100%; height: auto; }
-  .lg-hero__zone { position: absolute; inset: 1.75rem; border: 1px dashed var(--text-accent); }
-  .lg-hero__x { position: absolute; padding: 0 0.25rem; color: var(--text-accent); font: 600 0.75rem var(--font-body); background: #fff; }
-  .lg-hero__x--top { top: 1.25rem; left: 50%; transform: translateX(-50%); }
-  .lg-hero__x--bottom { bottom: 1.25rem; left: 50%; transform: translateX(-50%); }
-  .lg-hero__x--start { top: 50%; inset-inline-start: 1.1rem; transform: translateY(-50%) rotate(-90deg); }
-  @media (max-width: 56rem) { .lg-hero__grid { grid-template-columns: minmax(0, 1fr); } .lg-hero__facts { flex-direction: column; } }
-  .logo-page { background: var(--surface-primary); }
-  .logo-page p { color: var(--text-secondary); }
-  .lb-top { padding-block: var(--sec) clamp(2.5rem, 5vw, 4rem); }
-
-  .lb-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border-subtle); }
-  .lb-version { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; min-height: 30rem; padding: clamp(1.5rem, 3vw, 3rem); }
-  .lb-version > img { width: min(100%, 21rem); height: auto; margin: auto; }
-  .lb-version p { max-width: 22rem; margin: 0.5rem 0 0; font: 400 0.9375rem/1.6 var(--font-body); }
-  /* Two lines of text in every column, so the three wordmarks stand on one line. */
-  @media (min-width: 64.01rem) { .lb-version p { min-height: 3.2em; } }
-  .lb-version--paper { background: var(--surface-secondary); }
-  .lb-version--white { background: #fff; }
-  .lb-version--ink { color: #F1F4F2; background: var(--surface-inverse); }
-  .lb-version--ink p { color: rgb(241 244 242 / 0.8); }
-  .lb-dl { display: flex; gap: 0.625rem; }
-  .lb-dl a { display: inline-grid; place-items: center; min-width: 4rem; min-height: 2.75rem; color: inherit; font: 600 0.8125rem/1 var(--font-body); text-decoration: none; border: 1px solid currentColor; border-radius: 999px; }
-  .lb-dl a:hover { color: var(--surface-inverse); background: #F1F4F2; }
-  .lb-version:not(.lb-version--ink) .lb-dl a { color: var(--text-primary); }
-  .lb-version:not(.lb-version--ink) .lb-dl a:hover { color: #fff; background: var(--surface-inverse); }
-
-  .lb-space { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem 5rem; align-items: center; }
-  .lb-space p { margin: 1.25rem 0 0; font: 400 1.0625rem/1.65 var(--font-body); }
-  .lb-scale { border-top: 1px solid var(--text-primary); }
-  .lb-scale__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.5rem; align-items: center; padding-block: 1.75rem; border-bottom: 1px solid var(--border-subtle); }
-  .lb-scale__row img { display: block; max-width: 100%; height: auto; }
-  .lb-scale__row small { color: var(--text-secondary); font: 400 0.9375rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
-  .lb-scale__row em { grid-column: 2; color: var(--text-accent); font: 600 0.8125rem/1.4 var(--font-body); }
-  .is-min small { color: var(--text-accent); }
-
-  .lb-min { padding-block-end: var(--sec-half); }
-  .lb-colour .lb-top { padding-block-start: var(--sec-half); }
-  .lb-colour { background: var(--surface-primary); border-top: 1px solid var(--border-subtle); }
-  .lb-inks { display: grid; grid-template-columns: 5fr 3fr 2fr 3fr; margin: 0; padding: 0; list-style: none; }
-  .lb-inks li { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.375rem; min-height: 22rem; padding: 1.5rem clamp(1rem, 2vw, 2rem); color: #fff; }
-  .lb-inks li.is-light { color: #151918; }
-  .lb-inks strong { font: 400 1.25rem/1.3 var(--font-display); }
-  .lb-inks code { font: 400 0.9375rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
-
-  .lb-do { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 4rem; align-items: center; margin-top: clamp(2.5rem, 5vw, 4rem); }
-  .lb-do__tile { display: grid; place-items: center; min-height: 20rem; padding: 2rem; background: var(--surface-secondary); }
-  .lb-do__tile img { width: min(100%, 24rem); height: auto; }
-  .lb-do ul { margin: 1rem 0 0; padding: 0; list-style: none; }
-  .lb-do li { padding-block: 0.875rem; font: 400 1.0625rem/1.55 var(--font-body); border-top: 1px solid var(--border-strong); }
-  .lb-dont-title { margin-top: clamp(3rem, 6vw, 5rem) !important; }
-  .lb-donts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-  .lb-donts p { margin: 0.875rem 0 0; font: 400 0.9375rem/1.5 var(--font-body); }
-  .lb-bad { position: relative; display: grid; place-items: center; overflow: hidden; height: 11rem; padding: 2rem; background: #fff; border: 1px solid var(--border-subtle); }
-  .lb-bad img { width: 13rem; max-width: 100%; height: auto; }
-  .lb-bad::after { position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; color: #fff; font: 600 0.9375rem/1 var(--font-body); background: #AE4329; border-radius: 50%; content: '×'; }
-  .lb-bad--stretch img { transform: scale(1.18, 0.62); }
-  .lb-bad--recolour img { filter: hue-rotate(150deg) saturate(4) brightness(1.4); }
-  .lb-bad--rotate img { transform: rotate(-14deg); }
-  .lb-bad--effects img { filter: drop-shadow(4px 5px 3px rgb(28 28 28 / 0.55)) drop-shadow(0 0 1px #c62); }
-  .lb-bad--busy { background: repeating-linear-gradient(115deg, #355a5b 0 10px, #9f8a63 10px 22px, #2f3a4a 22px 30px, #b5a99a 30px 44px); }
-  .lb-bad span { color: #244344; font: 600 1.0625rem/1.4 Arial, Helvetica, sans-serif; text-align: center; }
-
-  .lb-imprints { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text-primary); }
-  .lb-imprints li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4.5fr) minmax(0, 4.5fr); align-items: stretch; border-bottom: 1px solid var(--border-strong); }
-  .lb-imprints h3 { align-self: center; }
-  .lb-half { position: relative; display: grid; place-items: center; min-height: 9rem; padding: 1.5rem 1.5rem 2.25rem; color: var(--text-secondary); text-decoration: none; background: #fff; }
-  .lb-half--dark { color: #fff; background: var(--c); }
-  /* The files leave blank canvas after the name; show only the name, so it sits in the middle (same ratios as ImprintHeader). */
-  .lb-half img { --h: 2.375rem; width: min(100%, var(--h) * (var(--ratio))); height: auto; aspect-ratio: var(--ratio); object-fit: cover; object-position: left; }
-  [data-imprint='ridgeline'] { --ratio: 143 / 50; }
-  [data-imprint='health-nexus'] { --ratio: 226 / 44; }
-  [data-imprint='verdant-science'] { --ratio: 80 / 56; }
-  [data-imprint='charter'] { --ratio: 160 / 50; }
-  [data-imprint='threnody'] { --ratio: 130 / 60; }
-  :is([data-imprint='verdant-science'], [data-imprint='threnody']) .lb-half img { --h: 2.875rem; }
-  [data-imprint='health-nexus'] .lb-half img { --h: 1.75rem; }
-  .lb-half small { position: absolute; inset-block-end: 0.75rem; inset-inline-start: 1rem; font: 500 0.75rem/1.4 var(--font-body); }
-  .lb-half small::after { display: inline-block; margin-inline-start: 0.375rem; vertical-align: -0.125em; content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--icon-down) center / contain no-repeat; forced-color-adjust: none; }
-  .lb-half:hover small { text-decoration: underline; text-underline-offset: 0.2em; }
-
-  .lb-close { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 3rem 5rem; }
-  .lb-close p { margin: 1.25rem 0 2rem; font: 400 1.0625rem/1.65 var(--font-body); }
-  .lb-close ol { margin: 1rem 0 0; padding: 0; counter-reset: t; list-style: none; }
-  .lb-close li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; padding-block: 1rem; font: 400 1rem/1.6 var(--font-body); border-top: 1px solid var(--border-strong); counter-increment: t; }
-  .lb-close li:last-child { border-bottom: 1px solid var(--border-strong); }
-  .lb-close li::before { color: var(--text-accent); font: 400 1.25rem/1.3 var(--font-display); content: counter(t); }
-
-  @media (max-width: 56rem) {
-    .lb-versions, .lb-space, .lb-do, .lb-close { grid-template-columns: minmax(0, 1fr); }
-    .lb-version { min-height: 22rem; }
-    .lb-inks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lb-inks li { min-height: 11rem; }
-    .lb-donts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
-    .lb-bad { height: 8rem; padding: 1.25rem; }
-    .lb-imprints li { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 1.25rem; }
-    .lb-imprints h3 { grid-column: 1 / -1; padding-block: 1.25rem 0.75rem; }
-    .lb-half { min-height: 7.5rem; }
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-size-stage]');
+  const range = stage?.querySelector<HTMLInputElement>('input');
+  if (stage && range) {
+    const out = stage.querySelector('output')!;
+    const set = () => { stage.style.setProperty('--w', `${range.value}px`); out.textContent = `${Math.round(stage.querySelector('img')!.getBoundingClientRect().width)} px`; };
+    range.addEventListener('input', set);
+    addEventListener('resize', set);
+    set();
   }
+</script>
+
+<style>
+  .lgo-open { display: grid; gap: 1.5rem; padding-block: clamp(2rem, 4vw, 3.5rem); }
+  .lgo-stage { --w: 440px; margin-inline: clamp(0.5rem, 1.6vw, 1.5rem); overflow: hidden; background: #DCE9E6 radial-gradient(circle, rgb(36 67 68 / 0.28) 1px, transparent 1.5px) 0 0 / 24px 24px; border-radius: clamp(20px, 2.6vw, 36px); }
+  .lgo-stage__mark { --x: calc(min(var(--w), 62vw) * 0.13); position: relative; display: grid; place-items: center; width: max-content; min-height: clamp(17rem, 34vw, 30rem); margin-inline: auto; align-content: center; }
+  .lgo-stage__mark img { width: min(var(--w), 62vw); height: auto; padding: 0; margin: var(--x); background: #DCE9E6; outline: 1px dashed var(--text-accent); box-shadow: 0 0 0 var(--x) rgb(255 255 255 / 0.65); }
+  .lgo-stage__mark i { position: absolute; z-index: 1; color: var(--text-accent); font: 600 clamp(0.75rem, calc(var(--x) * 0.4), 1.25rem)/1 var(--font-body); }
+  .lgo-stage__mark i:nth-child(1), .lgo-stage__mark i:nth-child(2) { inset-inline: 0; margin-inline: auto; width: max-content; }
+  .lgo-stage__mark i:nth-child(1) { top: calc(50% - var(--x) * 1.55 - 0.4em); } .lgo-stage__mark i:nth-child(2) { bottom: calc(50% - var(--x) * 1.55 - 0.4em); }
+  .lgo-stage__mark i:nth-child(3), .lgo-stage__mark i:nth-child(4) { top: calc(50% - 0.5em); }
+  .lgo-stage__mark i:nth-child(3) { left: calc(var(--x) * 0.5 - 0.3em); } .lgo-stage__mark i:nth-child(4) { right: calc(var(--x) * 0.5 - 0.3em); }
+  .lgo-stage__tool { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin: 0 clamp(0.75rem, 1.6vw, 1.5rem) clamp(0.75rem, 1.6vw, 1.5rem); padding: 1rem 1.5rem; font-size: 0.9375rem; line-height: 1.45; background: var(--surface-raised); border-radius: 20px; }
+  .lgo-stage__tool input { flex: 1 1 12rem; min-width: 0; height: 2.75rem; accent-color: var(--brand-primary); cursor: ew-resize; }
+  .lgo-stage__tool output { min-width: 4.5em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lgo-space { display: grid; gap: 1.5rem clamp(2rem, 6vw, 6rem); padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7.5rem); }
+  .lgo-space .gp-lede + .gp-lede { margin-top: 1rem; }
+  .lgo-space dl { display: grid; gap: 1.25rem 2.5rem; margin: 1rem 0 0; }
+  .lgo-space dt { color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
+  .lgo-space dd { margin: 0.25rem 0 0; font-weight: 600; line-height: 1.45; }
+  @media (min-width: 48rem) { .lgo-space dl { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
+  @media (min-width: 62rem) { .lgo-space { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .lgo-space dl { grid-column: 1 / -1; } }
+
+  .lgo-tint { background: var(--surface-secondary); }
+  .lgo-head { display: grid; gap: 1.25rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .lgo-versions { display: grid; gap: 1rem; margin: 0; padding: 0 clamp(0.5rem, 1.6vw, 1.5rem); list-style: none; }
+  .lgo-version { padding: clamp(1.5rem, 2.4vw, 2.25rem); background: var(--surface-primary); border-radius: clamp(20px, 2.2vw, 30px); }
+  .lgo-version > span { display: grid; place-items: center; min-height: 15rem; }
+  .lgo-version img { width: min(100%, 20rem); height: auto; transition: transform 800ms var(--spring); }
+  .lgo-version:hover img { transform: scale(1.06); }
+  .lgo-version > p { margin: 0.5rem 0 0; color: var(--text-secondary); line-height: 1.55; }
+  .lgo-version--white { background: #fff; }
+  .lgo-version--ink { --focus-ring: #fff; color: #fff; background: #0B2426; }
+  .lgo-version--ink :is(h3, p) { color: #fff; }
+  .lgo-dl { display: flex; gap: 0.5rem; margin-top: 1.25rem !important; }
+  .lgo-dl a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 1.125rem; color: inherit; font-weight: 600; text-decoration: none; background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 999px; transition: transform 500ms var(--spring); }
+  .lgo-dl a:hover { transform: translateY(-2px); }
+  .lgo-dl :global(.icon) { rotate: 90deg; }
+  @media (min-width: 62rem) { .lgo-versions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .lgo-inks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .lgo-inks li { display: grid; gap: 0.2rem; line-height: 1.45; }
+  .lgo-inks i { display: block; width: min(100%, 13rem); aspect-ratio: 1; margin-bottom: 1rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(15 24 24 / 0.12); transition: border-radius 700ms var(--spring); }
+  .lgo-inks li:hover i { border-radius: 24%; }
+  .lgo-inks strong { font-weight: 600; }
+  .lgo-inks code { color: var(--text-secondary); font: 400 0.9375rem/1.4 var(--font-body); text-align: start; }
+  @media (min-width: 56rem) { .lgo-inks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .lgo-use { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+  .lgo-do ul { display: grid; gap: 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .lgo-do li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.875rem; line-height: 1.55; }
+  .lgo-do li :global(.icon) { margin-top: 0.15rem; color: #2F7A55; }
+  .lgo-dont ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .lgo-dont p { margin: 0.75rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.5; }
+  .lgo-bad { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 1rem; overflow: hidden; background: #fff; border-radius: 18px; }
+  .lgo-bad img { width: 78%; height: auto; }
+  .lgo-bad--stretch img { height: 78%; object-fit: fill; width: 60%; }
+  .lgo-bad--recolour img { filter: invert(43%) sepia(97%) saturate(1900%) hue-rotate(330deg); }
+  .lgo-bad--rotate img { transform: rotate(-16deg); }
+  .lgo-bad--effects img { filter: drop-shadow(5px 6px 3px rgb(0 0 0 / 0.55)); }
+  .lgo-bad--busy { background: repeating-linear-gradient(45deg, #B3745F 0 10px, #D9B38C 10px 18px, #6C8F86 18px 30px); }
+  .lgo-bad span { font: italic 700 1.125rem/1.3 'Comic Sans MS', cursive; text-align: center; }
+  @media (min-width: 62rem) { .lgo-use { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } .lgo-dont ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .lgo-imprints { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .lgo-imprints li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border-radius: 24px; }
+  .lgo-imprints a { display: grid; grid-template-rows: 1fr auto; gap: 0.75rem; place-items: center; min-height: 11rem; padding: 1.5rem 1rem 1rem; color: var(--text-secondary); text-decoration: none; background: #fff; }
+  .lgo-imprints .is-dark { --focus-ring: #fff; color: #fff; background: var(--c); }
+  .lgo-imprints img { width: min(80%, 14rem); height: auto; max-height: 4.5rem; transition: transform 700ms var(--spring); }
+  .lgo-imprints a:hover img { transform: scale(1.07); }
+  .lgo-imprints a:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+  .lgo-imprints small { font-size: 0.875rem; line-height: 1.4; }
+  @media (min-width: 62rem) { .lgo-imprints { grid-template-columns: repeat(6, minmax(0, 1fr)); } .lgo-imprints li { grid-column: span 2; } .lgo-imprints li:nth-child(-n + 2) { grid-column: span 3; } }
+
+  .lgo-close { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); }
+  .lgo-close .gp-lede { margin: 1.25rem 0 2rem; }
+  .lgo-close ol { display: grid; gap: 0.875rem; margin: 1.25rem 0 0; padding-inline-start: 1.25rem; color: var(--text-secondary); line-height: 1.6; }
+  @media (min-width: 62rem) { .lgo-close { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
