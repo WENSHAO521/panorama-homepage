@@ -53,6 +53,19 @@ directly: adding an `index.panorama-sg.com` link would be fabricating
 a URL. It's omitted from the header mega menu, the homepage
 infrastructure section, and the footer alike, consistently.
 
+## Look and behaviour (2027-01)
+
+- The header is one white bar floating over the page; at 1440px and up it
+  narrows once the page scrolls.
+- Section menus open on mouse hover, click or keyboard. A click pins a menu;
+  Escape, a click outside or another menu closes it. One shared card moves and
+  resizes between menus (`scripts/nav-behavior.ts`); without script each panel
+  is its own card and opens on click.
+- Publishing shows one tile per imprint with a journal cover (`cover` on the
+  nav item). Menu items stay text only, without icons.
+- Every menu lists the section's landing page first, as its overview.
+- The phone and tablet menu is a light sheet: sections, search, language.
+
 ## Component architecture
 
 ```

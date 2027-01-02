@@ -94,6 +94,7 @@ export const primaryNav: NavItem[] = [
           label: imprint.name,
           path: `/imprints/${imprint.slug}/`,
           accent: imprint.accent,
+          cover: getFeaturedJournals().find((journal) => journal.imprint === imprint.slug)?.cover,
           count: getImprintJournalProgramme(imprint.slug, 'en').length,
           description: {
             ridgeline: 'Technology, engineering, and applied AI',
@@ -103,16 +104,6 @@ export const primaryNav: NavItem[] = [
             threnody: 'Humanities, arts, and philosophy',
           }[imprint.slug],
         })),
-      },
-      // A small cover wall leading to the journal directory, echoing the
-      // homepage imprint cards. One featured cover per imprint, first three.
-      {
-        label: 'All journals',
-        path: '/journals/',
-        covers: imprints
-          .map((imprint) => getFeaturedJournals().find((journal) => journal.imprint === imprint.slug)?.cover)
-          .filter((cover): cover is string => Boolean(cover))
-          .slice(0, 3),
       },
     ],
   },
