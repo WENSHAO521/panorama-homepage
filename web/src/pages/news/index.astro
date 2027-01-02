@@ -57,7 +57,9 @@ const types = [...new Set(posts.map((post) => post.type.toLowerCase()))];
 const sourceCount = new Set(posts.map((post) => post.sourceLabel)).size;
 const countNoSpace = ['ja', 'ko'].includes(locale);
 const countJoin = countNoSpace ? '' : ' ';
-const sourceSummary = `${sourceCount}${countJoin}${sourceCount === 1 ? copy.publishingSourceSingular : countForm(copy.publishingSources, sourceCount, locale)}`;
+const sourceSummary = locale === 'ar'
+  ? copy.publishingSources.replace('{count}', String(sourceCount))
+  : `${sourceCount}${countJoin}${sourceCount === 1 ? copy.publishingSourceSingular : countForm(copy.publishingSources, sourceCount, locale)}`;
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(dateLocale, {
